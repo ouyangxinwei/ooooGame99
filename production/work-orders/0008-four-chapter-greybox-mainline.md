@@ -1,5 +1,8 @@
 # 0008 四章灰盒主线贯通
 
+> **历史路径说明：** 本任务保留原始执行上下文。文中的 `original-game/...` 路径及 `ouyangxinwei/BeyondOasis` 提交链接（如有）均为任务创建/执行时的旧仓库引用，不是当前路径或当前代码版本。当前仓库为 `ouyangxinwei/ooooGame99`；如需重新执行或定位文件，请使用项目根目录相对路径（例如 `prototype/index.html`、`production/work-orders/README.md`），不对历史路径、提交 SHA 或旧链接作机械替换。
+
+
 - 状态：**已完成第一轮 L1 灰盒路线与事件占位；真实试玩待集中复核。**
 - 分支：main
 - 依据：四章主线骨架 L1 V0.1、四章关卡设计、第一段灰盒原型。
