@@ -5,6 +5,9 @@
 - 核心目的：明确决策权、统筹权、执行责任和专业能力的边界，避免多 AI 多头指挥与重复管理。
 - 组织原则：轻量组织、按任务组队、专业能力共享；不要求每个岗位配置独立 Agent。
 
+
+> **通用规范来源：** 本文件是《沉寂之境》的项目组织配置。跨项目通用的角色责任、决策边界、任务协调与交接原则，以 [PersonalSkills《AI 项目协作规范 V1.0](https://github.com/ouyangxinwei/PersonalSkills/blob/main/projectCollaboration/ai-project-collaboration-standard-v1.0.md) 为权威来源；本文件只维护当前游戏的岗位映射、职责细化和项目执行约定。
+
 ## 1. 总体组织结构
 
 ```text
