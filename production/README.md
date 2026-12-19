@@ -2,6 +2,10 @@
 
 本目录主要维护《沉寂之境》的项目级制作方法、开发计划、任务工作包、资源准备和验收记录。
 
+## 1. 文档关系索引
+
+- [Production 权威文档关系索引 V0.1](production-document-index-v0.1.md)：查看 production 全部文档的职责、权威来源、关联关系、冲突判断顺序，以及 work-orders 任务记录入口。涉及当前规则或任务状态时，仍以索引指向的专项文档和最新执行记录为准。
+
 ## 1. 协作规范的权威来源
 
 跨项目通用的人类—AI 协作机制已抽取到 [PersonalSkills：AI 项目协作规范 V1.0](https://github.com/ouyangxinwei/PersonalSkills/blob/main/projectCollaboration/ai-project-collaboration-standard-v1.0.md)，配套 [通用工作任务模板](https://github.com/ouyangxinwei/PersonalSkills/blob/main/projectCollaboration/templates/WORK-ORDER-TEMPLATE.md)。
@@ -14,7 +18,7 @@
 
 本目录不再作为跨项目协作规范的第二权威来源。这里保留的文档是《沉寂之境》对通用方法的项目适配、具体工作包和实际执行要求。
 
-## 2. 本目录资料分类
+## 3. 本目录资料分类
 
 ### 2.1 项目级协作与推进配置
 - [AI 开发团队组织结构](ai-development-team-organization-v0.1.md)：当前项目的制作人、参谋、A/B 路线和游戏专业角色配置。
@@ -29,7 +33,7 @@
 ### 2.3 游戏行业方法与项目执行资料
 游戏开发成熟度、垂直切片、素材制作、音乐音效、第三方素材许可、当前章节计划、测试和发布准备等文档，按其实际适用范围留在本项目中。它们不是通用软件项目必须采用的规范。
 
-## 3. 维护原则
+## 4. 维护原则
 
 1. 通用协作机制只在 PersonalSkills 的权威文档中维护；本目录只保留项目适配和具体任务。
 2. 项目专属角色、PREP 编号、章节、素材清单、设计基线、任务状态和路径不得推广成所有项目的强制要求。
