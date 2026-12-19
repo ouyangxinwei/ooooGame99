@@ -8,7 +8,7 @@
 
 涉及：
 - `01-story/story-framework-v0.2.md`
-- `01-story/story-proposal-v0.1.md`
+- `99-history/story-proposal-v0.1.md`
 - `99-history/story-framework-v0.1.md`
 
 ### 对照结论
