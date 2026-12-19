@@ -17,7 +17,7 @@
 | Production 文档职责和权威来源 | [Production 权威文档关系索引](production/production-document-index-v0.1.md) |
 | 任务队列、执行记录和验收状态 | [Work Orders 任务中心](production/work-orders/README.md) |
 | 当前可运行的灰盒原型 | [打开原型](prototype/index.html) · [原型运行与试玩说明](prototype/README.md) |
-| 研究与工具调查 | [Research 资料目录](research/) |
+| 研究与工具调查 | [PREP-04 工具链初步调查](research/prep-04-toolchain-initial-research-2026-12-19.md) |
 | 项目级 AI 开发边界 | [AGENTS.md](AGENTS.md) |
 
 ## 当前进展
