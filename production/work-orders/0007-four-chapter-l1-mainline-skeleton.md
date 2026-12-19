@@ -1,5 +1,8 @@
 # 0007 四章 L1 主线骨架建立
 
+> **历史路径说明：** 本任务保留原始执行上下文。文中的 `original-game/...` 路径及 `ouyangxinwei/BeyondOasis` 提交链接（如有）均为任务创建/执行时的旧仓库引用，不是当前路径或当前代码版本。当前仓库为 `ouyangxinwei/ooooGame99`；如需重新执行或定位文件，请使用项目根目录相对路径（例如 `prototype/index.html`、`production/work-orders/README.md`），不对历史路径、提交 SHA 或旧链接作机械替换。
+
+
 - 状态：**已完成（L1 结构文档）；灰盒实现与试玩待后续任务。**
 - 路线：A线主线结构准备。
 - 责任：参谋/AI；制作人保留最终验收权。
