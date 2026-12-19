@@ -1,3 +1,5 @@
+> **模板说明：** 本文件是《沉寂之境》的项目专用任务模板，保留制作人审批、A/B 路线、章节/专业领域和游戏验收字段。跨项目基础模板见 [PersonalSkills 通用工作任务模板](https://github.com/ouyangxinwei/PersonalSkills/blob/main/projectCollaboration/templates/WORK-ORDER-TEMPLATE.md)。项目字段可按需要增加，不应反向推广为所有项目的必填项。
+
 # [任务编号] [任务名称]
 
 ## 0. 任务元数据
