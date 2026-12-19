@@ -59,6 +59,7 @@
 - [第三方参考隔离规范](05-assets-and-tools/third-party-reference-isolation-policy-v0.1.md)：第三方资料与原创项目的边界。
 - [工具与素材制作流程](05-assets-and-tools/toolchain-and-asset-production-workflow-v0.1.md)：工具候选和制作流程。
 - [软件工程学习路线](06-engineering/software-engineering-learning-track-v0.1.md)：本项目工程学习；跨项目通用方法引用 PersonalSkills。
+- [引擎环境暂缓的预研与分阶段开发路线](06-engineering/engine-independent-development-roadmap-v0.1.md)：记录当前不安装完整游戏引擎、先积累引擎无关规则与伪代码、未来再完成正式引擎集成的预留路线；不代表已确定引擎或启动实施。
 
 ## 8. 历史参考
 
