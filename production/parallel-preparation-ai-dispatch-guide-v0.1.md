@@ -7,6 +7,9 @@
 - 权威任务池：[可并行提前准备工作包](parallel-preparation-work-packages-v0.1.md)
 - 权威设计依据：[模块01–14整体设计基线审查](overall-design-baseline-review-v0.1.md)
 
+
+> **通用规范来源：** 本指南只授权和约束《沉寂之境》的 B 线准备任务；其中 PREP 编号、设计基线、素材范围和具体执行限制均为项目专用。通用 AI 任务派发与交接原则见 [PersonalSkills《AI 项目协作规范 V1.0](https://github.com/ouyangxinwei/PersonalSkills/blob/main/projectCollaboration/ai-project-collaboration-standard-v1.0.md)。
+
 ## 1. 任务定位：这是 B 线，不是游戏主开发线
 
 项目当前有两条并行路线：
