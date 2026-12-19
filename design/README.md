@@ -22,7 +22,12 @@
 4. 后续如合并重复内容，应先核对独有信息、决策依据及引用关系，再更新索引。
 5. 新增设计文档时，放入最匹配的主题目录，并在必要时更新本索引。
 
-## 整理与审查记录\n\n- [文档整理过程与后续计划](./00-overview/design-document-organization-history-and-plan.md)：记录本轮目录分类起因、原则和后续审查顺序。\n- [文档重复内容审查记录 V0.1](./00-overview/design-document-overlap-review-v0.1.md)：记录各组文档对照结论、归档/保留决定及发现的设计冲突。\n\n## 文档关系提示
+## 整理与审查记录
+
+- [文档整理过程与后续计划](./00-overview/design-document-organization-history-and-plan.md)：记录本轮目录分类起因、原则和后续审查顺序。
+- [文档重复内容审查记录 V0.1](./00-overview/design-document-overlap-review-v0.1.md)：记录各组文档对照结论、归档/保留决定及发现的设计冲突。
+
+## 文档关系提示
 
 - 故事框架是叙事方向的主要依据；四章主线骨架与事件连续性文档分别承担概要和细化职责。
 - Sourceflow 规则与分布式恢复/区域连接规则分别描述能力规则和区域机制。
