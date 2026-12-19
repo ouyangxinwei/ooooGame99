@@ -21,7 +21,7 @@
 | 跨项目人机协作、通用任务流程、审查与交接 | [PersonalSkills：AI 项目协作规范 V1.0](https://github.com/ouyangxinwei/PersonalSkills/blob/main/projectCollaboration/ai-project-collaboration-standard-v1.0.md) | [通用工作任务模板](https://github.com/ouyangxinwei/PersonalSkills/blob/main/projectCollaboration/templates/WORK-ORDER-TEMPLATE.md) | 上游通用规范；本项目不复制维护。 |
 | 本项目角色配置与职责映射 | [ai-development-team-organization-v0.1.md](ai-development-team-organization-v0.1.md) | 双轨推进机制、B 线派发指南 | 只维护《沉寂之境》的制作人、参谋、A/B 路线和专业角色配置。 |
 | 本项目 A/B 双轨推进机制及非阻塞应用 | [two-track-progress-and-advance-preparation-v0.1.md](two-track-progress-and-advance-preparation-v0.1.md) | 总体路线图、PREP 工作包、派发指南 | 维护本项目如何应用双轨机制；通用原则仍以上游 PersonalSkills 为准。 |
-| 制作人—AI 批量设计、集中审批与跨主题延续 | [designer-ai-collaboration-workflow-v0.2.md](designer-ai-collaboration-workflow-v0.2.md) | [V0.1 基础流程](designer-ai-collaboration-workflow-v0.1.md)、设计—开发同步登记册 | V0.2 是当前 README 指向的工作流程版本；V0.1 保留为早期基础版本。两版状态声明仍需在后续校准时统一。 |
+| 制作人—AI 批量设计、集中审批与跨主题延续 | [designer-ai-collaboration-workflow-v0.2.md](designer-ai-collaboration-workflow-v0.2.md) | [V0.1 基础规则](designer-ai-collaboration-workflow-v0.1.md)、设计—开发同步登记册 | V0.2 是当前唯一默认设计协作流程；V0.1 保留角色边界、状态标记、范围控制等未被覆盖的基础规则，不再单独作为默认推进流程。 |
 | PREP 工作包内容、优先级、依赖与交付 | [parallel-preparation-work-packages-v0.1.md](parallel-preparation-work-packages-v0.1.md) | 双轨推进机制、B 线派发指南 | 只维护 PREP 工作包本身及其项目状态，不重复定义通用派发方法。 |
 | B 线 AI 开发者派发边界与必读资料 | [parallel-preparation-ai-dispatch-guide-v0.1.md](parallel-preparation-ai-dispatch-guide-v0.1.md) | PREP 工作包、角色组织结构、work-orders | 负责如何派发和执行具体 B 线工作；工作包内容和优先级以 PREP 文件为准。 |
 | 设计与开发的阶段同步过程 | [next-phase-design-and-development-sync-plan-v0.1.md](next-phase-design-and-development-sync-plan-v0.1.md) | [design-development-sync-register-v0.1.md](design-development-sync-register-v0.1.md)、总体路线图 | 同步计划负责当前阶段的同步安排；登记册保留持续发生的同步记录和决策轨迹。 |
@@ -36,7 +36,7 @@
 | 最小灰盒原型的范围、技术边界与验证目标 | [minimum-greybox-prototype-plan-v0.1.md](minimum-greybox-prototype-plan-v0.1.md) | Developer A 首个组件验证任务、四章任务拆解 | 负责原型计划和验证范围；具体组件任务以对应 work-order 为准。 |
 | 首个组件的具体验证任务与交付 | [developer-a-first-component-validation-task-v0.1.md](developer-a-first-component-validation-task-v0.1.md) | 灰盒原型计划、work-orders 任务模板 | 是具体开发任务说明，不是全局原型规范；完成状态应以实际执行证据为准。 |
 | 当前阶段优先级的历史决策参考 | [next-phase-priorities-v0.1.md](next-phase-priorities-v0.1.md) | 当前总体路线图、设计—开发同步计划 | 历史优先级参考；当前执行顺序以 master 路线图和最新任务状态为准。 |
-| 早期总体制作路线构想 | [production-roadmap-v0.1.md](production-roadmap-v0.1.md) | 当前总体路线图 | 早期路线参考，不作为当前执行路线的第二权威来源。 |
+| 早期总体制作路线构想 | [production-roadmap-v0.1.md](production-roadmap-v0.1.md) | 当前总体路线图 | 已明确标记为历史草案；仅用于追溯早期流程构想，不作为当前阶段、A/B 优先级或工时安排依据。 |
 
 ## 4. 设计基线与阶段记录
 
@@ -61,7 +61,7 @@
 |---|---|---|
 | 本项目的软件工程实践与学习路线 | [software-engineering-learning-track-v0.1.md](software-engineering-learning-track-v0.1.md) | 项目内的工程学习路线；跨项目通用方法引用 PersonalSkills，不复制其规范。 |
 | 独立迁移前的准备度审计 | [standalone-migration-readiness-audit-v0.1.md](standalone-migration-readiness-audit-v0.1.md) | 迁移阶段审计记录，主要用于追溯迁移前检查，不作为当前仓库结构说明。 |
-| 独立路径提升与迁移操作清单 | [standalone-path-uplift-checklist-v0.1.md](standalone-path-uplift-checklist-v0.1.md) | 迁移阶段执行清单；历史操作证据应保留，当前路径状态需结合实际仓库核对。 |
+| 独立路径提升与迁移操作清单 | [standalone-path-uplift-checklist-v0.1.md](standalone-path-uplift-checklist-v0.1.md) | 迁移记录与后续复核清单；保留迁移前路径样例，当前状态以第 9 节为准。 |
 
 ## 7. work-orders：任务索引、执行记录与模板
 
@@ -126,10 +126,9 @@
 
 以下是本次盘点时发现、尚未在本索引步骤中修改的事项，留待后续校准：
 
-- `designer-ai-collaboration-workflow-v0.1.md` 与 V0.2 的“当前生效”声明需要统一。
-- `work-orders/README.md` 顶部下一个可用编号为 0027，但后文仍出现 0026 的旧值，需要统一。
-- 迁移审计和路径提升清单仍保留迁移前的路径与未来时态；应保留历史证据，同时明确当前仓库状态。
-- 早期 work-order 中的旧仓库路径和旧仓库提交链接属于历史执行上下文，不应伪装成当前路径；后续新增的当前操作引用应使用现仓库路径。
-- 路线图、优先级、双轨机制和 PREP 文件的职责边界已在本索引中区分；后续清理应只删重复规则，不删除各文件独有的阶段信息和决策记录。
+- `work-orders/README.md` 顶部下一个可用编号为 0027，但后文仍出现 0026 的旧值；编号与旧路径问题留待后续校准。
+- 早期 work-order 中的旧仓库路径和旧仓库提交链接属于历史执行上下文，不应伪装成当前路径；后续新增的当前操作引用应使用 `ooooGame99` 仓库根目录路径。
+- 双轨机制维护本项目 A/B 关系与阶段适配；PREP 文件维护 PREP 工作包内容/优先级/状态；派发指南维护 B 线授权和项目执行边界。跨项目通用执行与交接规则统一引用 PersonalSkills。
+- V0.2 设计协作流程、迁移文档当前状态和早期路线图状态已完成本轮校准；迁移后的真实浏览器验收与旧仓库历史风险仍未据此视为完成。
 
 本索引的建立不代表上述事项已经修复，也不改变当前任务顺序、A/B 优先级或任何已批准的游戏设计。
