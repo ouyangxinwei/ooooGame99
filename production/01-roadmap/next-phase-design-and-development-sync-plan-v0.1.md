@@ -185,7 +185,7 @@
 
 ## 2J. 开发工具与素材制作流程（模块10，制作人已批准）
 
-权威基线见[开发工具与素材制作流程 V0.1](toolchain-and-asset-production-workflow-v0.1.md)。
+权威基线见[开发工具与素材制作流程 V0.1](../../05-assets-and-tools/toolchain-and-asset-production-workflow-v0.1.md)。
 
 **制作人已确认：**
 - 像素美术工具 A：Pixelorama 优先候选。
@@ -210,7 +210,7 @@
 
 ## 9. 模块10完成与下一步
 
-- 模块10「开发工具与素材制作流程」已由制作人整体批准；权威基线见 [开发工具与素材制作流程 V0.1](toolchain-and-asset-production-workflow-v0.1.md)。
+- 模块10「开发工具与素材制作流程」已由制作人整体批准；权威基线见 [开发工具与素材制作流程 V0.1](../../05-assets-and-tools/toolchain-and-asset-production-workflow-v0.1.md)。
 - 第一轮候选组合：Pixelorama（像素美术）、Tiled（地图编辑，LDtk 备选）、LMMS（音乐小样）、Audacity（音效编辑）。
 - 工具均为“候选已批准、实测待完成”；不锁定正式引擎、最终工具链或资产规格。
 - **下一步：PREP-04 最小实操切片。** 优先核验 Pixelorama 与 Tiled 的官方仓库/版本/平台支持/许可证，并完成一张原创测试精灵图与一张小型灰盒地图的编辑导出验证；记录真实步骤和证据。
@@ -256,12 +256,12 @@
 - FEEDBACK-DEV-01..08 已加入设计—开发同步清单；均为设计交接，实际实现和跨系统验证待后续执行。
 - 与模块01–13一致性检查未发现实质冲突；模块14不改变既有玩法、故事、角色、关卡、Sourceflow、UI、音频、资产投入或工具链基线。
 - PREP-04 实操继续按制作人安排暂缓。
-- **此前下一步建议：模块01–14整体设计基线审查与开发交接整理。** 已于本计划第14节完成，审查结果见 [整体设计基线审查 V0.1](overall-design-baseline-review-v0.1.md)。
+- **此前下一步建议：模块01–14整体设计基线审查与开发交接整理。** 已于本计划第14节完成，审查结果见 [整体设计基线审查 V0.1](../../03-progress-records/overall-design-baseline-review-v0.1.md)。
 
 
 ## 14. 模块01–14整体设计基线审查完成（2026-12-19）
 
-整体审查报告：[整体设计基线审查 V0.1](overall-design-baseline-review-v0.1.md)。
+整体审查报告：[整体设计基线审查 V0.1](../../03-progress-records/overall-design-baseline-review-v0.1.md)。
 
 **审查结论：**
 - 模块01–14已批准设计之间未发现需要推翻核心方向的实质冲突。
@@ -298,7 +298,7 @@ A线不得因为B线尚未完成而暂停。第一段切片不包含Boss、完�
 
 ### B线：提前准备（独立并行）
 
-B线保留PREP-01～10，当前批次与状态以[可并行提前准备工作包 V0.1 的 V0.2 双轨修订](parallel-preparation-work-packages-v0.1.md)为准：
+B线保留PREP-01～10，当前批次与状态以[可并行提前准备工作包 V0.1 的 V0.2 双轨修订](../../00-governance/parallel-preparation-work-packages-v0.1.md)为准：
 
 - **B1 基础资源与安全体系：** PREP-01、PREP-03、PREP-02、PREP-08。
 - **B2 美术准备体系：** PREP-09；PREP-04桌面实测继续暂缓。

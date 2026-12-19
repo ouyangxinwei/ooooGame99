@@ -342,7 +342,7 @@
 
 ## A/B 两线的通用执行与交付规则
 
-A/B 两线共用的移动端执行原则、真实状态标记、测试与验收证据、任务收尾报告及交接要求，统一遵循 [PersonalSkills《AI 项目协作规范 V1.0》](https://github.com/ouyangxinwei/PersonalSkills/blob/main/projectCollaboration/ai-project-collaboration-standard-v1.0.md)。本文件不再复制维护通用规则；本项目当前阶段与测试状态以 [总开发路线图](master-development-roadmap-v0.1.md) 和具体 work-order 为准。
+A/B 两线共用的移动端执行原则、真实状态标记、测试与验收证据、任务收尾报告及交接要求，统一遵循 [PersonalSkills《AI 项目协作规范 V1.0》](https://github.com/ouyangxinwei/PersonalSkills/blob/main/projectCollaboration/ai-project-collaboration-standard-v1.0.md)。本文件不再复制维护通用规则；本项目当前阶段与测试状态以 [总开发路线图](../../01-roadmap/master-development-roadmap-v0.1.md) 和具体 work-order 为准。
 
 本文件只补充 A/B 双轨的项目适配：B 线准备不得阻塞 A 线；无法实测的事项先完成可准备部分并保留待验证状态；素材下载、许可证据、缓存与导入边界遵循对应 PREP 工作包。
 

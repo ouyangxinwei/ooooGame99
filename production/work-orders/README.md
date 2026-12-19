@@ -219,13 +219,13 @@ work-orders/
 
 ## 11. 关联规范
 
-- [AI 辅助开发项目组组织结构](../ai-development-team-organization-v0.1.md)：责任边界、专业角色池和汇报关系。
-- [总开发路线图](../master-development-roadmap-v0.1.md)：阶段与里程碑。
-- [开发推进方法与内容成熟度规范](../development-approach-and-maturity-standard-v0.1.md)：垂直切片、完整主线骨架、分层扩充及L1/L2/L3成熟度；任务拆分应服务于该方法，但编号不代表固定开发顺序。
-- [四章统一实际制作任务拆解](../four-chapter-production-task-breakdown-v0.1.md)：制作工作包与验收标准。
-- [双轨推进与提前准备机制](../two-track-progress-and-advance-preparation-v0.1.md)：A/B 路线原则。
-- [B线 AI 开发者派发与执行指南](../parallel-preparation-ai-dispatch-guide-v0.1.md)：B线准备任务执行要求。
-- [设计—开发同步事项清单](../design-development-sync-register-v0.1.md)：跨专业设计—开发关联事项。
+- [AI 辅助开发项目组组织结构](../00-governance/ai-development-team-organization-v0.1.md)：责任边界、专业角色池和汇报关系。
+- [总开发路线图](../01-roadmap/master-development-roadmap-v0.1.md)：阶段与里程碑。
+- [开发推进方法与内容成熟度规范](../01-roadmap/development-approach-and-maturity-standard-v0.1.md)：垂直切片、完整主线骨架、分层扩充及L1/L2/L3成熟度；任务拆分应服务于该方法，但编号不代表固定开发顺序。
+- [四章统一实际制作任务拆解](../01-roadmap/four-chapter-production-task-breakdown-v0.1.md)：制作工作包与验收标准。
+- [双轨推进与提前准备机制](../00-governance/two-track-progress-and-advance-preparation-v0.1.md)：A/B 路线原则。
+- [B线 AI 开发者派发与执行指南](../00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md)：B线准备任务执行要求。
+- [设计—开发同步事项清单](../03-progress-records/design-development-sync-register-v0.1.md)：跨专业设计—开发关联事项。
 
 
 ## 12. 人员变动、替补与连续性交接（强制规则）

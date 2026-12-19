@@ -4,8 +4,8 @@
 - 日期：2026-12-19
 - 状态：可直接派发
 - 适用对象：承担 PREP-01～PREP-10 的 AI 研究者、工具开发者、美术技术开发者和音频开发者
-- 权威任务池：[可并行提前准备工作包](parallel-preparation-work-packages-v0.1.md)
-- 权威设计依据：[模块01–14整体设计基线审查](overall-design-baseline-review-v0.1.md)
+- 权威任务池：[可并行提前准备工作包](../../00-governance/parallel-preparation-work-packages-v0.1.md)
+- 权威设计依据：[模块01–14整体设计基线审查](../../03-progress-records/overall-design-baseline-review-v0.1.md)
 
 
 > **通用规范来源：** 本指南只授权和约束《沉寂之境》的 B 线准备任务；其中 PREP 编号、设计基线、素材范围和具体执行限制均为项目专用。通用 AI 任务派发与交接原则见 [PersonalSkills《AI 项目协作规范 V1.0](https://github.com/ouyangxinwei/PersonalSkills/blob/main/projectCollaboration/ai-project-collaboration-standard-v1.0.md)。
@@ -22,14 +22,14 @@
 ## 2. 开始前必须读取的资料
 
 1. 本文件。
-2. [可并行提前准备工作包](parallel-preparation-work-packages-v0.1.md)，尤其第10节 V0.2 双轨修订。
-3. [整体设计基线审查](overall-design-baseline-review-v0.1.md)。
+2. [可并行提前准备工作包](../../00-governance/parallel-preparation-work-packages-v0.1.md)，尤其第10节 V0.2 双轨修订。
+3. [整体设计基线审查](../../03-progress-records/overall-design-baseline-review-v0.1.md)。
 4. 与当前任务直接相关的模块专项设计：
    - 美术/场景：模块05、06、11、12。
    - 音乐/音效：模块09、13、14。
    - 战斗/敌人素材：模块07。
    - Sourceflow规则：模块02。
-5. [工具与素材制作流程](toolchain-and-asset-production-workflow-v0.1.md)。
+5. [工具与素材制作流程](../../05-assets-and-tools/toolchain-and-asset-production-workflow-v0.1.md)。
 
 模块01–14专项设计优先于早期提案、旧聊天摘要和累计开发同步清单中的历史描述。不要重新讨论已批准设计。
 
@@ -114,7 +114,7 @@ PREP-01 与 PREP-03 应同步推进；PREP-02 与 PREP-08 可以独立开发，�
 
 ## 通用执行与交付规则
 
-本指南只定义《沉寂之境》B 线 PREP 任务的授权范围、项目输入、优先级和交付对象。移动端执行、任务拆分、证据状态、审查与交接等通用要求，统一遵循 [PersonalSkills《AI 项目协作规范 V1.0》](https://github.com/ouyangxinwei/PersonalSkills/blob/main/projectCollaboration/ai-project-collaboration-standard-v1.0.md)；A/B 两线的项目适配见[双轨推进与提前准备机制](two-track-progress-and-advance-preparation-v0.1.md)。本指南不再复制维护通用执行规则。
+本指南只定义《沉寂之境》B 线 PREP 任务的授权范围、项目输入、优先级和交付对象。移动端执行、任务拆分、证据状态、审查与交接等通用要求，统一遵循 [PersonalSkills《AI 项目协作规范 V1.0》](https://github.com/ouyangxinwei/PersonalSkills/blob/main/projectCollaboration/ai-project-collaboration-standard-v1.0.md)；A/B 两线的项目适配见[双轨推进与提前准备机制](../../00-governance/two-track-progress-and-advance-preparation-v0.1.md)。本指南不再复制维护通用执行规则。
 
 
 ## 任务编号与交接记录补充
