@@ -1,5 +1,8 @@
 # 0006 第一段垂直切片路线扩展与收尾
 
+> **历史路径说明：** 本任务保留原始执行上下文。文中的 `original-game/...` 路径及 `ouyangxinwei/BeyondOasis` 提交链接（如有）均为任务创建/执行时的旧仓库引用，不是当前路径或当前代码版本。当前仓库为 `ouyangxinwei/ooooGame99`；如需重新执行或定位文件，请使用项目根目录相对路径（例如 `prototype/index.html`、`production/work-orders/README.md`），不对历史路径、提交 SHA 或旧链接作机械替换。
+
+
 ## 0. 任务元数据
 - 任务编号：0006
 - 状态：代码与说明已完成；集中试玩待复核
