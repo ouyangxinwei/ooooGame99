@@ -20,6 +20,7 @@
 | 当前可运行的灰盒原型 | [打开原型](prototype/index.html) · [原型运行与试玩说明](prototype/README.md) |
 | 研究与工具调查 | [PREP-04 工具链初步调查](research/prep-04-toolchain-initial-research-2026-12-19.md) |
 | 项目级 AI 开发边界 | [AGENTS.md](AGENTS.md) |
+| 共用系统复用与按需检索 | [共用系统复用登记册与影响范围分析规范](production/06-engineering/reusable-system-registry-and-impact-analysis-v0.1.md) |
 
 ## 当前进展
 
@@ -28,6 +29,7 @@
 - 该原型尚缺独立场景/地图管理、通用碰撞和可扩展的内容组织，不宜继续无边界地向单文件追加章节。
 - **当前内容制作范围：第一章是唯一重点；第二至第四章暂缓实际内容开发**，既有设计保留，不自动启动。详细规则见 [第一章当前唯一重点制作规则](production/00-governance/chapter-1-first-priority-policy-v0.1.md)。
 - 地图/区域开发遵循“先复用、后扩展”：先检查已实现系统，优先通过配置和数据复用；只有存在真实能力缺口时才新增代码。详细规则见 [开发推进方法与成熟度规范 §6.1](production/01-roadmap/development-approach-and-maturity-standard-v0.1.md)。
+- AI 开发按需读取系统索引和相关地图，不默认遍历全部历史地图；系统变更按影响范围检查和回归。详见 [共用系统复用登记册与影响范围分析规范](production/06-engineering/reusable-system-registry-and-impact-analysis-v0.1.md)。
 - 下一步按 MPG 原则检查可复用行为，建立第一章真实可跑图场景；旧版四项灰盒门禁记录保留为历史验证参考，不再定义 A 线的唯一完成目标。
 - 新想法先按 [许愿池流程](production/00-governance/wish-pool-workflow-v0.1.md) 快速收集，集中整理后再决定是否转为设计或任务。
 
