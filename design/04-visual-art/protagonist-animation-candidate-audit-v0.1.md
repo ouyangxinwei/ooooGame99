@@ -47,19 +47,34 @@
 - 尚未核实：图集实际布局、镜像方向、帧序、透明边距、动画帧数、下载包内容和附件是否完整。
 - 重要限制：当前环境无法访问原始 PNG 附件进行图像检查。镜像复用是否会造成武器手、服装或轮廓左右不一致，仍需实物检查。
 
-### 2.3 候选比较（当前仅基于公开描述）
+### 2.3 Free 8-Directional Melee Character — Hormelz
 
-| 维度 | daniloMattos | Fry |
-|---|---|---|
-| 视角线索 | OpenGameArt 标注 Top-down；作者 itch.io 页面标注 Sidescroller，冲突待实物确认 | OpenGameArt 原始说明 Top-down |
-| 像素风 | 是 | 是 |
-| 待机 | 公开描述为四方向、每方向 6 帧 | 四方向，具体帧数待核 |
-| 移动 | Run 四方向、每方向 4 帧 | Walk 四方向，具体帧数待核 |
-| 近战攻击 | 5 帧，方向布局待核 | 无 |
-| 远程攻击 | 5 帧，仅左右 | 无 |
-| 公开许可线索 | OpenGameArt 与作者 itch.io 均标注 CC0 | OpenGameArt 原始页面标注 CC0 |
-| 适合作为 | 动作覆盖和攻击节奏参考 | 四方向移动/待机对照 |
-| 当前可否直接采用 | 否；视角冲突，暂缓作为俯视角候选 | 否；待实物图集检查和许可附件复核 |
+- 作者原始页面：https://hormelz.itch.io/8-directional-melee-character
+- 索引详情：https://getassetpack.com/asset/8-directional-melee-character
+- 作者：Hormelz；页面发布日期：2025-09-10。
+- 作者页面明确标注 Creative Commons Zero v1.0 Universal（CC0），并说明没有使用生成式 AI。
+- 作者页面列出 38 种动画，包含 Combo、Battlecry、Ready Idle、Standing Idle、Fireball、Roll、多个拳脚攻击、Hit、Die、Jump、Strafe Walk/Run、Walk Forward 等。
+- 作者说明图集有 8 个方向：Down-Left、Left、Up-Left、Up、Up-Right、Right、Down-Right、Down；并明确指出 Up、Down、Left、Right 图集可作为标准四方向俯视角色使用。
+- 作者页面下载文件为 MeleeCharacter.zip（13 MB）。
+- 目前结论：**P0 优先实物核验候选**。其公开动作覆盖远高于前两项，且作者明确说明四个主方向可用于四方向俯视角色；值得优先检查攻击、受击、翻滚和待机动作质量。
+- 关键风险：资源面向 HD2D / 2D3D 像素风格，实际画风是否符合《沉寂之境》的精致高清像素风仍未知；页面标签同时包含 Isometric 与 Top-Down，必须检查实际投影。
+- 尺寸信息存在不一致：资源索引显示 Canvas size 126×132；作者页面评论中，作者曾说明每帧画布尺寸为 256×256，另有用户反馈 JSON 导出为空、按 128×128 网格切片出现偏移。作者回复承认 JSON 导出器可能存在问题，并建议使用 256×256 帧画布。下载包必须实测，不得预设图集尺寸或 JSON 可用。
+- 尚未核实：ZIP 内实际文件列表、PNG/GIF 预览、每动作帧数、每帧裁切边界、实际画布尺寸、锚点一致性、JSON 是否已修复，以及附件内容是否全部由作者创作。
+- 重要限制：当前仅核验作者页面文字和评论，未下载或播放素材；不能据此宣称资源已适配或可直接进入游戏。
+
+### 2.4 候选比较（当前仅基于公开描述）
+
+| 维度 | daniloMattos | Fry | Hormelz |
+|---|---|---|---|
+| 视角线索 | OpenGameArt 标注 Top-down；作者 itch.io 页面标注 Sidescroller，冲突待实物确认 | OpenGameArt 原始说明 Top-down | 作者说明 8 方向中四个主方向可用于 Top-down；标签同时含 Isometric，待实物确认 |
+| 像素风 | 是 | 是 | 是，偏 HD2D / 2D3D 像素风 |
+| 待机 | 公开描述为四方向、每方向 6 帧 | 四方向，具体帧数待核 | Ready Idle、Standing Idle，方向/帧数待核 |
+| 移动 | Run 四方向、每方向 4 帧 | Walk 四方向，具体帧数待核 | Strafe Walk/Run、Walk Forward 等，方向/帧数待核 |
+| 近战攻击 | 5 帧，方向布局待核 | 无 | 多种拳脚、Combo 等，具体方向/帧数待核 |
+| 远程/能力动作 | Ranged Attack 5 帧，仅左右 | 无 | Fireball、Battlecry 等，具体方向/帧数待核 |
+| 公开许可线索 | OpenGameArt 与作者 itch.io 均标注 CC0 | OpenGameArt 原始页面标注 CC0 | 作者 itch.io 页面标注 CC0 1.0 Universal |
+| 适合作为 | 动作覆盖和攻击节奏参考 | 四方向移动/待机对照 | 多方向动作结构与战斗动作覆盖研究 |
+| 当前可否直接采用 | 否；视角冲突，暂缓作为俯视角候选 | 否；待实物图集检查和许可附件复核 | 否；待实物检查画风、投影、尺寸和图集问题 |
 
 ## 3. 许可核验规则
 
@@ -120,9 +135,9 @@
 
 ## 6. 当前工作顺序
 
-1. 暂停将 daniloMattos 作为俯视角主角候选；只有取得图片并确认实际投影后，才恢复评估。
-2. 优先核验 Fry 附件：重点检查四方向待机/行走布局、镜像规则和动作连续性。
-3. 如两者均不足，再从已有 GitHub 资源调查记录中选择第三个候选；不扩大搜索范围来制造候选数量。
+1. 优先核验 Hormelz 的 MeleeCharacter.zip：重点检查四方向俯视投影、动作质量、帧尺寸、图集锚点和 JSON 导出问题。
+2. 对照核验 Fry 附件：重点检查四方向待机/行走布局、镜像规则和动作连续性。
+3. 暂停将 daniloMattos 作为俯视角主角候选；只有取得图片并确认实际投影后，才恢复评估。
 4. 将实际检查结果更新到本文件和项目资产许可台账。
 5. 只有候选结构确实有价值时，才制作独立评估预览或小样；任何小样都不得冒充正式角色资产。
 6. 主角素材评估完成后，再转向敌人/NPC 与三个区域的环境资源核验。
@@ -151,4 +166,10 @@
 - 沿 OpenGameArt 下载入口检查 [作者 itch.io 页面](https://dam-artful-minds.itch.io/animated-character-top-down-pixel-art)：页面标题与说明却标注 Sidescroller Perspective，并列出 13 个 PNG 文件；页面也标注 CC0 / Creative Commons Zero v1.0 Universal。该页面与 OpenGameArt 的 top-down 标签存在视角冲突，评论区亦出现“并非 top-down”的质疑。故该资源降级为来源冲突候选，暂不作为俯视角角色候选。
 - 检查 [Fry OpenGameArt 原始条目](https://opengameart.org/content/hero-character-sprite-sheet)：页面标注 CC0；作者描述为 40×64 像素、top-down、四方向 Idle/Walk，无攻击动作；player.png 与 player_full_animation.png 均列为附件，并说明部分精灵需要镜像。
 - 当前环境可以读取原始条目的文字和许可字段，但附件 ZIP/PNG 链接不可访问，未能完成图像实物检查、尺寸/透明通道/帧序核验或动画播放。
-- 因此，Fry 暂保留为优先实物核验对象；daniloMattos 暂缓作为俯视角候选。两个资源均未导入项目，页面级 CC0 声明不等同于已完成附件内容核验。
+- 因此，Fry 暂保留为待实物核验对象；daniloMattos 暂缓作为俯视角候选。两个资源均未导入项目，页面级 CC0 声明不等同于已完成附件内容核验。
+
+### 2026-12-20 — 新增 Hormelz 候选
+- 检查 [Hormelz 作者原始 itch.io 页面](https://hormelz.itch.io/8-directional-melee-character)：页面标注 CC0 1.0 Universal，列出 38 种动画、8 个方向和 13 MB 下载包；作者明确说明 Up/Down/Left/Right 四个主方向可作为标准四方向俯视角色使用。
+- 作者页面同时说明其目标风格为 HD2D / 2D3D pixel art；标签包含 Isometric 与 Top-Down，需检查实际图像投影和风格是否符合本项目。
+- 页面评论记录了 JSON 导出为空和切片偏移问题；作者回复承认 JSON 导出器可能存在问题，并提到每帧画布尺寸为 256×256。资源索引另显示 126×132，尺寸信息冲突，列为下载后优先核验项。
+- 该候选升级为 P0 优先实物核验对象，但当前仍未下载、检查或播放；不代表已经通过项目适配。
