@@ -17,9 +17,9 @@
 | 项目角色与职责映射 | [AI 开发团队组织结构](00-governance/ai-development-team-organization-v0.1.md) | 仅维护本项目制作人、参谋、路线与专业角色配置。 |
 | 设计协作默认流程 | [设计协作 V0.2](00-governance/designer-ai-collaboration-workflow-v0.2.md) | 当前唯一默认流程；V0.1 保留未被覆盖的基础规则。 |
 | 设计协作基础规则 | [设计协作 V0.1](00-governance/designer-ai-collaboration-workflow-v0.1.md) | 角色边界、状态标记、范围控制等基础规则；与推进节奏冲突时以 V0.2 为准。 |
-| A/B 双轨项目适配 | [双轨推进机制](00-governance/two-track-progress-and-advance-preparation-v0.1.md) | 维护本项目双轨关系和阶段适配。 |
-| PREP 工作包内容与优先级 | [PREP 工作包](00-governance/parallel-preparation-work-packages-v0.1.md) | 唯一维护 PREP 工作包、依赖、批次和状态的文件。 |
-| B 线派发执行边界 | [B 线 AI 派发指南](00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md) | 维护项目专属派发要求，不重复通用协作规范。 |
+| A/B 双轨项目适配 | [双轨推进机制](00-governance/two-track-progress-and-advance-preparation-v0.1.md) | 只维护 A/B 关系与协调原则；不维护当前阶段或 PREP 状态。 |
+| PREP 工作包内容与优先级 | [PREP 工作包](00-governance/parallel-preparation-work-packages-v0.1.md) | 唯一维护 PREP 定义、依赖、优先级、批次和状态的文件。 |
+| B 线派发执行边界 | [B 线 PREP 派发指南](00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md) | 只说明如何派发、执行和交付，不复制 PREP 状态表。 |
 
 ## 3. 总体路线与制作计划
 
@@ -28,7 +28,7 @@
 | 当前总体开发阶段与里程碑 | [Master Development Roadmap](01-roadmap/master-development-roadmap-v0.1.md) | 当前总体路线与阶段顺序。 |
 | 四章工作包与依赖 | [四章制作任务拆解](01-roadmap/four-chapter-production-task-breakdown-v0.1.md) | 章节/阶段具体工作拆解，不替代总体路线。 |
 | 开发方法与成熟度 | [开发推进方法与成熟度标准](01-roadmap/development-approach-and-maturity-standard-v0.1.md) | 说明阶段成熟度和垂直切片方法。 |
-| 阶段同步安排 | [设计与开发同步计划](01-roadmap/next-phase-design-and-development-sync-plan-v0.1.md) | 当前阶段同步安排；真实过程记录见进度登记册。 |
+| 历史设计—开发同步计划 | [设计与开发同步计划](01-roadmap/next-phase-design-and-development-sync-plan-v0.1.md) | 保留模块01–14设计推进与早期交接背景；当前阶段以总路线图为准。 |
 | 最小灰盒原型计划 | [最小灰盒原型计划](01-roadmap/minimum-greybox-prototype-plan-v0.1.md) | 原型范围和验证目标。 |
 
 ## 4. 专项制作准备
@@ -44,7 +44,7 @@
 | 文件 | 维护边界 |
 |---|---|
 | [整体设计基线审查](03-progress-records/overall-design-baseline-review-v0.1.md) | 一次性审查结论与待处理事项的历史记录；设计规则以 design/ 为准。 |
-| [设计—开发同步登记册](03-progress-records/design-development-sync-register-v0.1.md) | 持续累计同步记录和决策轨迹，不作为专项规则的重复来源。 |
+| [设计—开发同步登记册](03-progress-records/design-development-sync-register-v0.1.md) | 维护具体设计/技术影响、验证需求和交接证据；不维护 A/B 或 PREP 状态表。 |
 
 ## 6. 迁移记录
 
