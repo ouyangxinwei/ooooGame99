@@ -5,13 +5,15 @@
 ## 1. 从这里开始
 
 - [Production 权威文档关系索引](production-document-index-v0.1.md)：查找每份文档的职责、权威来源和关联关系。
+- [第一章当前唯一重点制作规则](00-governance/chapter-1-first-priority-policy-v0.1.md)：当前章节范围与启动条件。
+- [许愿池](00-governance/wish-pool.md)及[收集、整理与转化流程](00-governance/wish-pool-workflow-v0.1.md)：想法的快速收集、定期整理和正式转化。
 - [work-orders 任务中心](work-orders/README.md)：查看任务队列、编号、执行记录与验收状态。
 
 ## 2. 文档分类
 
 | 目录 | 内容 | 适合查找 |
 |---|---|---|
-| [00-governance/](00-governance/) | 协作规则与项目制作机制 | 角色分工、设计协作、A/B 双轨、PREP 工作包与派发 |
+| [00-governance/](00-governance/) | 协作规则与项目制作机制 | 角色分工、设计协作、A/B 双轨、PREP 工作包、当前章节范围与许愿池机制 |
 | [01-roadmap/](01-roadmap/) | 总体路线与阶段计划 | 开发阶段、章节工作包、成熟度与灰盒计划 |
 | [02-production-plans/](02-production-plans/) | 专项制作与开发准备 | 组件验证、素材准备、角色/敌人/Boss 准备 |
 | [03-progress-records/](03-progress-records/) | 审查与过程记录 | 设计基线审查、设计—开发同步记录 |
