@@ -30,15 +30,15 @@
 
 ### SYS-RUNTIME｜运行骨架
 
-- **能力摘要：** 原生 ES 模块启动、固定逻辑步长（1/60 秒）、帧循环调度、种子随机数、深冻结状态、错误捕获与错误画面。
+- **能力摘要：** 原生 ES 模块启动、固定逻辑步长（1/60 秒）、帧循环调度、GameState 构造（七个分区，唯一构造入口）、单个逻辑步的处理顺序、种子随机数、深冻结状态、错误捕获与错误画面。
 - **职责边界 / 关联系统：** 提供运行时基础；不拥有玩法规则、地图数据或存档格式。与 SYS-RUN-CONTROL、SYS-VIEWPORT-RENDER、SYS-DEBUG-LOG、SYS-DATA-CHECK 协作。
 - **成熟度：** 已实现（A01–A02 范围内已验证）。
 - **权威依据：** [工程规范 V0.1](software-development-standard-v0.1.md) §3–5、§8–9、§14；模块头部注释与 [0029](../work-orders/0029-mpg-runtime-foundation-and-first-village-scene.md)。
-- **代码入口：** `game/main.js`、`game/app/bootstrap.js`、`game/app/session.js`、`game/app/step-scheduler.js`、`game/core/rng.js`、`game/core/freeze.js`、`game/core/errors.js`。
-- **测试入口：** 直接：`tests/app/step-scheduler.test.js`、`tests/core/rng.test.js`、`tests/core/freeze.test.js`；间接：`tests/flows/run-control.test.js`、`tests/flows/autopilot-run.test.js` 覆盖会话逻辑与重复运行，不替代浏览器帧循环检查。
-- **验证证据：** 自动化：有（0029 起 59 项；0032 交付时全套 173 项通过）；本地浏览器：有（0029/0032 执行记录）；线上：有（0029/0032 部署与运行记录）；真机：待制作人验收。
+- **代码入口：** `game/main.js`、`game/app/bootstrap.js`、`game/app/session.js`、`game/app/step-scheduler.js`、`game/rules/state.js`（GameState 构造）、`game/rules/step.js`（逻辑步处理顺序，各系统规则在其中依次调用）、`game/core/rng.js`、`game/core/freeze.js`、`game/core/errors.js`、`game/ui/error-screen.js`（错误画面）。
+- **测试入口：** 直接：`tests/app/step-scheduler.test.js`、`tests/core/rng.test.js`、`tests/core/freeze.test.js`、`tests/rules/state.test.js`、`tests/rules/step.test.js`；错误画面暂无测试（0029 浏览器运行记录）；间接：`tests/flows/run-control.test.js`、`tests/flows/autopilot-run.test.js` 覆盖会话逻辑与重复运行，不替代浏览器帧循环检查。
+- **验证证据：** 自动化：有（0029 起 59 项；0032 交付时全套 173 项通过）；本地浏览器：有（0030 起为动画帧驱动的实际运行；0029 因内置浏览器隐藏时动画帧不触发，以定时器代替观察，见 0029 §6）；线上：有（0029/0032 部署与运行记录）；真机：待制作人验收。
 - **适用范围与限制：** A01、A02；逻辑层与绘制分离。当前固定单屏区域，不含滚动摄像机；运行时调度器不是游戏状态，不写入存档。
-- **最近变更：** 0029，提交 [5c0c3f0](https://github.com/ouyangxinwei/ooooGame99/commit/5c0c3f0)。
+- **最近变更：** 0032，提交 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)（`rules/step.js`）；`bootstrap.js`、`rules/state.js` 最近为 0031 [fa498ec](https://github.com/ouyangxinwei/ooooGame99/commit/fa498ec)；`session.js` 最近为 0030 [38aa696](https://github.com/ouyangxinwei/ooooGame99/commit/38aa696)；其余（`main.js`、`step-scheduler.js`、`core/` 三个文件、`error-screen.js`）来自 0029 [5c0c3f0](https://github.com/ouyangxinwei/ooooGame99/commit/5c0c3f0)。
 
 ### SYS-RUN-CONTROL｜运行控制
 
@@ -46,8 +46,8 @@
 - **职责边界 / 关联系统：** `app/controller.js` 唯一持有 GameState 和运行状态；UI 只调用注入命令。与 SYS-RUNTIME、SYS-SAVE、SYS-AUTOPILOT、SYS-DEBUG-LOG 关联。
 - **成熟度：** 已实现（A01–A02 范围内已验证）。
 - **权威依据：** [工程规范 V0.1](software-development-standard-v0.1.md) §4.3–4.4、§5.4；[0029](../work-orders/0029-mpg-runtime-foundation-and-first-village-scene.md)、[0030](../work-orders/0030-json-save-and-checkpoint-restart.md)。
-- **代码入口：** `game/app/controller.js`、`game/core/run-status.js`、`game/app/step-scheduler.js`、`game/ui/controls.js`。
-- **测试入口：** 直接/流程：`tests/flows/run-control.test.js`、`tests/app/step-scheduler.test.js`；覆盖开始、暂停、继续、开场重开及暂停期间不补算逻辑步。
+- **代码入口：** `game/app/controller.js`、`game/core/run-status.js`、`game/app/step-scheduler.js`、`game/ui/controls.js`、`game/ui/notice-banner.js`（玩家提示条：显示快照中的最新提示，如导入、存档结果，数秒后隐藏）。
+- **测试入口：** 直接/流程：`tests/flows/run-control.test.js`、`tests/app/step-scheduler.test.js`；覆盖开始、暂停、继续、开场重开及暂停期间不补算逻辑步。提示条显示暂无测试（0030 浏览器运行记录）。
 - **验证证据：** 自动化：有；本地浏览器：有（控制按钮运行检查，0029/0030）；线上：有（部署版本冒烟，0029/0030）；真机：待制作人验收。
 - **适用范围与限制：** 当前 MPG 控制流程；“从开场重新开始”与“从存档点恢复”是不同命令。没有设置菜单、云存档或多槽位。
 - **最近变更：** 0031，提交 [fa498ec](https://github.com/ouyangxinwei/ooooGame99/commit/fa498ec)；基础实现来自 0029，存档恢复来自 0030。
@@ -74,7 +74,7 @@
 - **测试入口：** 直接：`tests/rules/movement.test.js`；间接：`tests/flows/autopilot-run.test.js`、`tests/rules/area-a02.test.js` 覆盖实际路线、障碍绕行与卡住行为。
 - **验证证据：** 自动化：有；本地浏览器：有（A01/A02 自动路线运行）；线上：有（0029/0032 主流程）；真机：待制作人验收。
 - **适用范围与限制：** A01、A02；矩形静态障碍与区域边界。没有动态障碍开关、坡面/多边形碰撞、寻路网格或战斗位移系统。
-- **最近变更：** 0029，提交 [5c0c3f0](https://github.com/ouyangxinwei/ooooGame99/commit/5c0c3f0)。
+- **最近变更：** `movement.js` 自 0029 [5c0c3f0](https://github.com/ouyangxinwei/ooooGame99/commit/5c0c3f0) 未变；所列 `step.js` 与两个区域数据文件最近为 0032 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)。
 
 ### SYS-AREA｜区域与切换
 
@@ -134,11 +134,11 @@
 - **测试入口：** 直接：`tests/rules/checkpoints.test.js`；间接：`tests/flows/save-restore.test.js`、`tests/flows/autopilot-run.test.js`。
 - **验证证据：** 自动化：有；本地浏览器：有（CP02/CP03 流程）；线上：有（0030/0032）；真机：待制作人验收。
 - **适用范围与限制：** 当前 A01 的 CP01/CP02 与 A02 的 CP03；对跨多步事件期间的存档安全有规则约束。检查点与存档位置距离未做额外校验（0032 已记录此限制）。
-- **最近变更：** 0030，提交 [38aa696](https://github.com/ouyangxinwei/ooooGame99/commit/38aa696)。
+- **最近变更：** 0032，提交 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)（`data/checkpoints.js` 新增 CP03、`rules/step.js`）；`rules/checkpoints.js` 自 0030 [38aa696](https://github.com/ouyangxinwei/ooooGame99/commit/38aa696) 未变。
 
 ### SYS-AUTOPILOT｜自动跑图
 
-- **能力摘要：** 按数据计划执行走路、交互和对话推进步骤；以规则层真实状态判定步骤完成；检测无进展、交互拒绝、出口未开放和计划区域不匹配。
+- **能力摘要：** 按数据计划执行走路（walk）和交互（interact）两种步骤，对话进行中自动发送推进意图（这是交互步骤内的行为，不是独立步骤）；以规则层真实状态判定步骤完成；检测无进展、交互拒绝、对话不推进、出口未开放和计划区域不匹配（卡住原因：`no_progress`、`interaction_rejected`、`dialogue_not_advancing`、`exit_blocked`、`plan_area_mismatch`）。
 - **职责边界 / 关联系统：** 只生成意图和自动驾驶状态，不直接移动坐标或设置剧情结果。与 SYS-MOVEMENT、SYS-INTERACT、SYS-DIALOGUE、SYS-AREA、SYS-CHECKPOINT 关联。
 - **成熟度：** 已实现（A01–A02 当前计划范围内已验证）。
 - **权威依据：** [0029](../work-orders/0029-mpg-runtime-foundation-and-first-village-scene.md)、[0031](../work-orders/0031-eve-dialogue-and-mainline-entry.md)、[0032](../work-orders/0032-a02-dry-creek-trail-and-water-trace-observation.md)。
@@ -157,7 +157,7 @@
 - **代码入口：** `game/save/save-codec.js`、`game/save/save-migrations.js`、`game/save/save-validation.js`、`game/save/save-validation-story.js`、`game/app/save-store.js`、`game/app/controller.js`。
 - **测试入口：** 直接：`tests/save/save-codec.test.js`、`tests/save/save-migration.test.js`、`tests/app/save-store.test.js`；流程：`tests/flows/save-restore.test.js`；样例：`tests/fixtures/saves/v1-ch01-cp02.json`、`v2-ch01-cp02.json`、`v2-ch01-cp03.json`。
 - **验证证据：** 自动化：有（0030 120 项；0031 152 项；0032 全套 173 项）；本地浏览器：有（导出/导入/恢复检查）；线上：有（0030/0032 冒烟）；真机：待制作人验收。
-- **适用范围与限制：** schema v2，单槽本地存储；不含云存档/多槽。新增剧情 flag/event 时必须同步 `save-validation-story.js` 的允许值和语义校验，并验证旧样例仍可迁移/恢复；是否需要升 schema 由实际字段结构变化决定，不能仅因新增内容 ID 自动升级。
+- **适用范围与限制：** schema v2，单槽本地存储；不含云存档/多槽。**存档中的 `world` 分区必须为空**（`game/save/save-validation.js:37-38`，`EMPTY_PARTITIONS`），要等新的 schema 版本定义它之后才能写入；因此在 schema 升级前，世界状态变化只能通过旗标、事件等已校验的分区表达。新增剧情 flag/event 时必须同步 `save-validation-story.js` 的允许值和语义校验，并验证旧样例仍可迁移/恢复；是否需要升 schema 由实际字段结构变化决定，不能仅因新增内容 ID 自动升级。
 - **最近变更：** 0032 存档一致性校验更新，提交 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)；schema v2/迁移来自 0031 [fa498ec](https://github.com/ouyangxinwei/ooooGame99/commit/fa498ec)，基础存档来自 0030 [38aa696](https://github.com/ouyangxinwei/ooooGame99/commit/38aa696)。
 
 ### SYS-DATA-CHECK｜数据检查
@@ -178,11 +178,11 @@
 - **职责边界 / 关联系统：** logger 持有诊断缓冲；面板只读快照和日志，不拥有玩法状态；不写入存档。与 SYS-RUNTIME、SYS-RUN-CONTROL、SYS-STORY、SYS-SAVE 关联。
 - **成熟度：** 已实现（A01–A02 范围内部分验证）。
 - **权威依据：** [工程规范 V0.1](software-development-standard-v0.1.md) §8；`game/core/logger.js`、`game/ui/debug-panel.js` 模块注释。
-- **代码入口：** `game/core/logger.js`、`game/ui/debug-panel.js`、`game/ui/controls.js`、`game/app/bootstrap.js`。
-- **测试入口：** 直接：`tests/core/logger.test.js`；面板 DOM 与刷新/可读性没有专门自动化测试；间接浏览器检查见 0029–0032。
+- **代码入口：** `game/core/logger.js`、`game/ui/debug-panel.js`、`game/ui/controls.js`、`game/app/bootstrap.js`、`game/app/version-check.js`（资源版本检查）、`game/core/version.js`（版本号）。
+- **测试入口：** 直接：`tests/core/logger.test.js`、`tests/app/version-check.test.js`；面板 DOM 与刷新/可读性没有专门自动化测试；间接浏览器检查见 0029–0032。
 - **验证证据：** 自动化：有（logger 单测；无面板 DOM 自动化）；本地浏览器：有（调试面板运行检查）；线上：有（A01/A02 运行）；真机：待制作人验收。
 - **适用范围与限制：** 日志缓冲仅内存、最多 500 条；面板 200ms 刷新（默认 5Hz），最近事件展示规则事件而非全部系统日志；没有远程遥测或日志持久化。
-- **最近变更：** 面板最近由 0031 更新，提交 [fa498ec](https://github.com/ouyangxinwei/ooooGame99/commit/fa498ec)；logger 基础来自 0029 [5c0c3f0](https://github.com/ouyangxinwei/ooooGame99/commit/5c0c3f0)。
+- **最近变更：** 面板最近由 0031 更新，提交 [fa498ec](https://github.com/ouyangxinwei/ooooGame99/commit/fa498ec)；`core/version.js` 版本号最近由 0032 更新 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)；logger 与版本检查基础来自 0029 [5c0c3f0](https://github.com/ouyangxinwei/ooooGame99/commit/5c0c3f0)。
 
 ## 3. 数据驱动扩展点（尽量复用现有规则层）
 
@@ -206,19 +206,21 @@
 
 | 区域 | 设计需求 | 当前状态 | 证据 / 设计依据 |
 |---|---|---|---|
-| A03 | 道路机关操作后改变通路（CH01-E005） | **部分支持**：已有交互、事件、旗标和静态碰撞；没有按世界/旗标状态动态改变障碍的能力 | [A03 区域设计](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md)；`game/rules/movement.js` 使用区域静态 `obstacles`；`GameState.world` 当前为空 |
-| A03 | 基础敌人遭遇、普通攻击、受击、失败恢复（CH01-E004） | **待设计决定**：新 MPG `game/` 中没有战斗/敌人系统；战斗具体范围尚未批准 | [A03 区域设计](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md)；当前代码树无 combat/enemy 模块；设计注明战斗范围待专项确认 |
+| A03 | 道路机关操作后改变通路（CH01-E005） | **部分支持**：已有交互、事件、旗标和静态碰撞；没有按世界/旗标状态动态改变障碍的能力 | [A03 区域设计](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md)；`game/rules/movement.js` 使用区域静态 `obstacles`；`GameState.world` 当前为空，且存档校验要求它为空（`game/save/save-validation.js:37-38`），schema 升级前不能用 `world` 记录机关状态（0035 已决定用旗标 `ch01_forest_gate_open` 记录） |
+| A03 | 基础敌人遭遇、普通攻击、受击、失败恢复（CH01-E004） | **待设计决定**：新 MPG `game/` 中没有战斗/敌人系统；战斗具体范围尚未批准 | [A03 区域设计](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md)；当前代码树无 combat/enemy 模块；设计注明战斗范围待专项确认；第一章完整内容另有森林/旧水道轻量守护者遭遇的要求（A03 区域设计“场景与事件”、[A05 区域设计](../../design/03-level-design/chapter-01/areas/05-sourceflow-node.md)“玩法边界”），位置与实现同样待战斗专项确认 |
 | A04 | 感知意图、局部线索反馈与首次教学（CH01-E003） | **已确认缺失**：0033 已批准设计，但代码尚未实现 | [A04 区域设计](../../design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md)、[事件登记表](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md)；当前 `game/rules/intents.js` 无感知意图，`game/data/ch01-story.js` 无 E003 |
-| A04 | 导流设施状态与有效反馈（CH01-E006） | **部分支持**：可复用交互/事件/旗标基础；没有已登记的导流世界状态和设施状态转换 | [A04 区域设计](../../design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md)、[事件登记表](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md)；当前 `world` 为空 |
+| A04 | 导流设施状态与有效反馈（CH01-E006） | **部分支持**：可复用交互/事件/旗标基础；没有已登记的导流世界状态和设施状态转换 | [A04 区域设计](../../design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md)、[事件登记表](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md)；当前 `world` 为空，且存档校验要求为空（`game/save/save-validation.js:37-38`），如需用 `world` 记录设施状态须先升级 schema（工程规范 §7 存档实现、§13.2 结构变更须先提案） |
 | A05 | 节点状态转换、恢复条件和环境反馈（CH01-E007） | **已确认缺失**：当前没有节点/设施状态转换系统 | [A05 区域设计](../../design/03-level-design/chapter-01/areas/05-sourceflow-node.md)；当前代码无节点恢复模块或对应事件数据 |
 | A06 | 返回路线、恢复后村庄状态复用、结尾对话与章节完成（CH01-E008–E010） | **已确认缺失**：当前只装配 A01/A02；没有 A06 路线、恢复后世界状态和章节完成事件 | [A06 区域设计](../../design/03-level-design/chapter-01/areas/06-return-to-village.md)；`game/app/game-data.js` 只装配 A01/A02 |
 | 通用 | 真人键盘/触屏/虚拟摇杆输入 | **已确认缺失**：当前 `game/input/` 只有自动驾驶模块 | [AGENTS.md](../../AGENTS.md) §3；当前代码树无键盘/触屏输入模块 |
 | 通用 | 滚动摄像机 | **当前无需求**：A01/A02 均为单屏 960×540，A03–A06 当前设计未要求超过单屏的地图 | [A03](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md)–[A06](../../design/03-level-design/chapter-01/areas/06-return-to-village.md) 区域设计；当前视口固定 16:9 |
-| 通用 | 音频播放与事件接入 | **待设计决定**：已有音频方向设计，但 MPG 第一阶段何时接入尚未确定 | [设计—开发同步登记册](../03-progress-records/design-development-sync-register-v0.1.md) 音频模块；当前 `game/` 无音频模块 |
+| 通用 | 音频播放与事件接入 | **待设计决定**：已有音频方向设计，但 MPG 第一阶段何时接入尚未确定 | [设计—开发同步登记册](../03-progress-records/design-development-sync-register-v0.1.md) 音频模块；[A05 区域设计](../../design/03-level-design/chapter-01/areas/05-sourceflow-node.md)“事件与反馈”要求设施、水流、环境和视听反馈由节点状态驱动；当前 `game/` 无音频模块 |
 
 ## 5. A03 复用检查演练草稿（非批准结论）
 
-**演练范围：** 模拟开始“A03 枯溪森林深处（上）：道路机关”开发任务。仅依据本索引、A03 区域设计、当前代码入口和 0029–0032 执行证据；此草稿供 A03 任务单引用，不代替制作人批准，也不提前决定战斗范围。
+**演练范围：** 模拟开始“A03 枯溪森林深处（上）：道路机关”开发任务。实际输入为本索引、A03 区域设计、当前代码入口和 0029–0032 执行证据，**超出了 0034 任务单第 4 节第 8 项限定的输入**（AGENTS.md、复用登记规范、本索引、A03 区域设计、A03 任务单草稿）。超出的原因：演练时索引尚在编写，障碍是否静态、`world` 是否可用等结论需要直接查代码确认；这些结论现已写入索引条目（SYS-MOVEMENT、SYS-SAVE）和第 4 节缺口，之后的任务按限定输入即可得到同样结论。
+
+**效力：** 本草稿不代替制作人批准，也不提前决定战斗范围。0035 任务单（已批准）第 4 节“复用检查”已覆盖本演练内容，**以 0035 任务单为准**；本节保留为 0034 的交付证据，不再更新。
 
 1. **可直接复用的系统及验证依据**
    - SYS-RUNTIME：固定步长、状态快照、错误处理；A01/A02 已运行，173 项自动化测试通过。
@@ -250,3 +252,4 @@
 | 日期 | 变更 | 依据 |
 |---|---|---|
 | 2026-12-20 | 首次登记 13 个系统能力条目、数据扩展点、A03–A06/通用能力缺口及 A03 复用检查演练草稿。 | 0034；0029–0033；当前 `game/` 与 `tests/` 代码/测试入口。 |
+| 2026-12-20 | 按 0034 独立审查修正：SYS-SAVE 与 A03/A04 缺口补充 `world` 分区必须为空的存档约束；补登记 `rules/state.js`、`rules/step.js`、错误画面、提示条、版本检查及对应测试；改正 SYS-RUNTIME、SYS-MOVEMENT、SYS-CHECKPOINT、SYS-DEBUG-LOG 的最近变更；说明演练实际输入并注明以 0035 任务单为准；次要：0029 帧循环证据说明、守护者与音频缺口依据、自动跑图步骤与卡住原因。 | 0034 第 7 节独立审查；`git log -- <路径>`；`game/save/save-validation.js`、`game/rules/constants.js`。 |
