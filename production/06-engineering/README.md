@@ -12,11 +12,13 @@
 | 本文件 | 目录说明与决策记录 | 当前生效版本、版本管理规则、技术决策。 |
 | [software-engineering-learning-track-v0.1.md](software-engineering-learning-track-v0.1.md) | 学习路线（非强制） | 工程学习目标、What/How 沉淀、原则背景。已写进工程规范的条款，以工程规范为准。 |
 | [engine-independent-development-roadmap-v0.1.md](engine-independent-development-roadmap-v0.1.md) | 预留路线（非强制） | 正式引擎未定前的长期路线。当前 MPG 是轻量 Web 实现，不等于已选定正式引擎。 |
+| [reusable-system-registry-and-impact-analysis-v0.1.md](reusable-system-registry-and-impact-analysis-v0.1.md) | **当前生效的复用与影响分析规范** | 维护共用系统能力登记、地图差异边界、AI 按需读取、变更影响分析和分级回归测试；不要求全量遍历历史地图。 |
 
 ## 2. 与其他文档的关系
 
 - 项目级强制规则：[AGENTS.md](../../AGENTS.md)。
 - 玩家可见功能与验收：[MPG 实施方案](../01-roadmap/minimum-playable-game-implementation-plan-v0.1.md)。
+- 地图/系统复用与按需检索：[共用系统复用登记册与影响范围分析规范](reusable-system-registry-and-impact-analysis-v0.1.md)。
 - 任务中的引用方式：[TASK-TEMPLATE](../work-orders/TASK-TEMPLATE.md) 第 0 节记录所依据的规范版本，第 5 节“工程检查”对应工程规范第 15 节。
 - PersonalSkills 等仓库外资料只作通用参考，不作为执行依据（D-003）。
 
