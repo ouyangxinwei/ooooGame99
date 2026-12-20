@@ -2,7 +2,7 @@
 
 ## 0. 任务元数据
 - 任务编号：0028
-- 状态：待审批
+- 状态：已完成（代码/文档）；部署待实际测试（仓库未启用 GitHub Pages）；规范 v0.1 待制作人审核
 - 路线：A线（MPG 正式开发前置）
 - 所属阶段/章节/功能：MPG 第一阶段开发前的工程规范落地
 - 专业领域/部门：工程/技术治理、文档、CI 配置
@@ -12,7 +12,7 @@
 - 参与角色/协作者：参谋（索引维护、初审）
 - 审查者：制作人
 - 集成责任人（如适用）：不适用
-- 制作人审批：待审批
+- 制作人审批：已批准执行（2026-12-20）；规范 v0.1 内容待审核
 - 依据工程规范版本：不适用（本任务负责建立 v0.1）
 
 ## 1. 背景与目标
@@ -219,19 +219,48 @@
 - 是否需要制作人实际体验：否；需要制作人审核规范 v0.1 并批准生效。
 
 ## 6. 执行记录（由执行者填写）
-- 执行者/角色：
-- 开始与结束日期：
-- 结果：完成 / 部分完成 / 阻塞 / 暂缓
+- 执行者/角色：AI 执行者（Claude Code），由制作人在对话中指示开始执行。
+- 开始与结束日期：2026-12-20 / 2026-12-20
+- 结果：部分完成。第 4 节第 1–8 项全部完成；部署因仓库未启用 GitHub Pages 而失败（早就存在的问题，与本任务修改无关），“Pages 仍显示旧原型”一项无法验证。
 - 实际完成内容：
-- 未完成内容与原因：
-- 修改文件：
+  - 新建 `production/06-engineering/README.md`：当前规范指针、版本管理规则、决策记录 D-001–D-010。
+  - 新建 `production/06-engineering/software-development-standard-v0.1.md`：按 0027 报告 E 节大纲编写 15 节，状态为“待制作人审核”。
+  - MPG 实施方案新增 §3.3 实时调试面板，第 7 节新增“调试面板”验收条目，开头追加修订说明；其余章节未改。
+  - `AGENTS.md`：§3 旧原型条目改为只读、MPG 放在 `game/`、已批准原生 ES 模块与 Node 测试运行器；新增 §8 工程规范。没有改动其他章节，也没有调整原有章节编号。
+  - 文档索引 §1 第 5 条、§7、§10，`production/README.md` §2、§3，组织规范开头说明：PersonalSkills 改为参考定位；索引 §10 改为以 AGENTS §2 为整体优先级。
+  - `TASK-TEMPLATE.md`：第 0 节增加规范版本字段，第 3 节增加工程规范必读，第 4 节在“接口与协作约定”下增加填写提示，第 5 节增加“工程检查”6 项。`work-orders/README.md`：§6.5 增加一条，§11 增加工程规范链接。
+  - workflow：Node 版本从 `package.json` 读取；测试门禁在上传之前；按 `game/index.html` 选择部署目录；触发路径加入 `game/**`、`tests/**`、`package.json`。workflow 显示名改为 “Deploy Game Site”，文件名不变。同步更新 `.github/workflows/README.md`。
+  - 新建 `package.json`：无任何依赖；`engines.node` 为 `26.x`；`scripts.test` 运行 `tests/**/*.test.js`。
+- 未完成内容与原因：部署未完成，原因是仓库没有启用 GitHub Pages（见“已知问题”）。需要制作人在仓库设置中启用，属于账号设置操作，执行者没有代为修改。
+- 修改文件：见提交 `37a17da` 的文件清单（12 个文件）。
 - 关键实现/设计决定：
+  - workflow 中运行测试时，把找到的测试文件逐个传给 `node --test`，不依赖 glob 展开，以便准确判断“没有测试文件”的情况。
+  - 规范第 5.3 节以文件名后缀 `-device.js` 区分 `input/` 中可以访问 DOM 的设备适配文件，从而保持只规定一级目录。
+  - 规范第 14 节的版本确认方式：`game/core/version.js` 中的版本号、入口引用参数、调试面板显示三者一致。
 - 实际执行的检查及结果：
+  - 本地 Node 版本：v26.13.0。在仓库根目录执行 `npm test`（尚无测试文件）：退出码 0，结果为 pass 0 / fail 0。
+  - 测试门禁本地模拟：把 workflow 中的测试脚本原样提取出来，在仓库外的临时目录中按四种情况运行：
+    - a）没有 `game/`、没有测试：退出码 0，输出 “::notice::已跳过测试…”；
+    - b）有 `game/index.html`、没有测试：退出码 1，输出 error；
+    - c）有一个必然失败的测试：退出码 1（fail 1）；
+    - d）有 `game/index.html` 和一个通过的测试：退出码 0（pass 1）。
+    
+    临时文件没有进入仓库。
+  - workflow 结构检查：测试步骤位于 Configure/Upload/Deploy 之前；没有 `continue-on-error`；脚本使用 `set -euo pipefail`。
+  - 链接检查：用同一个链接扫描脚本扫描本次新增和修改的 Markdown 文件，新写入的相对链接全部有效。扫描仍报出 learning-track 第 7、77 行两处原有失效链接，按范围留给后续文档维护任务。
+  - GitHub Actions 实际运行：https://github.com/ouyangxinwei/ooooGame99/actions/runs/50568586344（提交 `37a17da`）。Checkout ✓；Set up Node.js ✓（“Resolved package.json as 26.x”，node v26.15.0）；Run tests ✓（日志中有 “已跳过测试” notice）；Select site directory ✓（prototype）；Configure GitHub Pages ✗（Get Pages site failed: Not Found）；Upload 和 Deploy 未执行。
 - 未执行的测试（明确写明）：
+  - Pages 实际部署与“站点仍显示旧原型”：因 Pages 未启用而无法验证，待实际测试。
+  - 测试在 Actions 中真实失败时部署被拦下：按任务单不为此推送失败测试，待第一次真实发生时补记。
+  - 部署目录切换到 `game/`：移交 0029 验证。
+  - workflow YAML 没有在本地解析（本机没有 YAML 库）；它已在 GitHub 上实际运行，前五个步骤按预期执行。
 - 已知问题、风险和假设：
-- 资源来源/许可证证据（如适用）：
-- Commit SHA / PR / GitHub 链接：
-- 执行者自检结论：
+  - **GitHub Pages 未启用**：`gh api repos/ouyangxinwei/ooooGame99/pages` 返回 404。本仓库全部 5 次部署运行（2026-12-19 起，包括本任务之前的 4 次）都在 Configure GitHub Pages 步骤失败，说明这是独立仓库迁移后一直存在的问题，与本任务无关。处理方式：仓库 Settings → Pages → Build and deployment → Source 选择 “GitHub Actions”，然后在 Actions 页面手动运行一次本 workflow。
+  - Actions 提示 `actions/checkout@v4`、`configure-pages@v5`、`setup-node@v4` 基于即将停用的 Node 20 运行时，目前被强制在 Node 24 上运行，不影响结果。升级这些 action 属于修改 workflow，需另行确认。
+  - 规范第 2 节第 6 条使用 `npm test` 只是调用 `package.json` 中的脚本，不安装任何包。
+- 资源来源/许可证证据（如适用）：不适用。
+- Commit SHA / PR / GitHub 链接：`37a17da`（交付物）；本执行记录在后续提交中写入。
+- 执行者自检结论：第 4 节第 1–8 项已完成，并对照第 5 节验收标准逐项核对；只有依赖 Pages 的那一项因仓库设置原因无法完成，已如实记录。没有修改范围外的文件。
 
 ## 7. 审查、测试与验收记录
 - 参谋初审：通过 / 需修改 / 未执行；审查范围与发现：
@@ -247,6 +276,9 @@
 ## 9. 问题与后续
 - 新建的缺陷/调查/修复任务编号：
 - 需要制作人决定的事项：
+  - 在仓库 Settings → Pages 中把 Source 设为 “GitHub Actions”，以启用部署（执行者不代为修改仓库设置）。
+  - 审核工程规范 v0.1，批准后将 `06-engineering/README.md` 和规范文件中的“待审核”改为“当前生效”。
+  - 是否另行升级 workflow 中基于 Node 20 运行时的 actions。
 - 后续任务建议：
   - 0029：MPG 首个开发任务，按 0027 报告 F.1 起草，依据工程规范 v0.1；其验收标准必须包含部署目录首次从 `prototype/` 切换到 `game/` 的实际验证；
   - 文档维护任务（另行编号）：Learning Track 定位调整、引擎路线补充与 MPG 的关系、组织规范中“执行者可自主决定局部代码组织”的措辞调整、修复 0027 勘误附录中的失效链接。
