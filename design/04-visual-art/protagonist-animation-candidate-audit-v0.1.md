@@ -29,9 +29,11 @@
 - 创作者：daniloMattos
 - 公开索引所示许可：CC0
 - 公开索引描述：俯视角像素角色；Idle 每方向 6 帧、Run 每方向 4 帧、Melee Attack 5 帧、Ranged Attack 5 帧（远程攻击仅左右）。
-- 目前结论：**P0 优先实物核验候选**。动作覆盖范围最接近本轮需要研究的“待机 + 移动 + 攻击”组合。
-- 尚未核实：原始下载包是否与公开索引描述完全一致；每个动作的方向排列、实际帧尺寸、帧间距、透明边界、帧序、是否有重复/缺失帧；原始下载包内许可声明；角色是否适合项目精致高清像素风。
-- 重要限制：动作名称和帧数来自公开索引描述，不等于已检查原始图集；目前没有下载、切图、播放或游戏内运行验证。
+- 目前结论：**P0 来源冲突核验候选 / 暂不作为俯视角主角候选**。OpenGameArt 原始条目标注 top down，并列出 Idle 6 帧、Run 4 帧、Melee Attack 5 帧、Ranged Attack 5 帧（仅左右）；但其下载入口指向的作者 itch.io 页面标题和说明写的是 Sidescroller Perspective，且页面评论也质疑其并非俯视角。视角存在直接冲突，必须以实际图片为准。
+- 许可证据：OpenGameArt 原始条目和作者 itch.io 页面均标注 CC0 / Creative Commons Zero v1.0 Universal。当前可以确认作者页面声明 CC0，但尚未检查附件内部是否混有第三方内容，也未核验具体附件包。
+- 作者 itch.io 页面列出 13 个 PNG 文件名，包括 Idle、Walking、attack、ranged 等文件；这只能确认页面列出的文件名，不能据此推断完整方向覆盖或帧序。
+- 尚未核实：实际图像投影、每个动作的方向排列、帧尺寸、帧间距、透明边界、帧序、是否有重复/缺失帧，以及这些 PNG 是否与 OpenGameArt 附件完全一致。
+- 重要限制：OpenGameArt 的标签和作者页面文字互相矛盾；当前环境无法访问附件 ZIP/PNG 进行实物检查。没有切图、播放或游戏内运行验证。
 
 ### 2.2 Hero character sprite sheet — Fry
 
@@ -39,28 +41,29 @@
 - 公开索引详情：https://getassetpack.com/asset/oga-hero-character-sprite-sheet
 - 创作者：Fry
 - 公开索引所示许可：CC0
-- 公开描述：40×64 像素俯视角 RPG 角色；四方向 Idle 与 Walk；没有攻击动作。说明中提到 player.png 与 player_full_animation.png，部分方向需要镜像。
-- 目前结论：**P0 对照核验候选**。适合研究四方向移动与待机的帧组织，可作为 daniloMattos 候选的方向/步态对照。
-- 尚未核实：40×64 是单帧还是资源描述的角色尺寸；图集实际布局、镜像方向、帧序、透明边距、动画帧数、下载包内容和原始许可文件。
-- 重要限制：没有攻击动作，不能单独覆盖主角战斗动画需求；镜像复用是否会造成武器手、服装或轮廓左右不一致，需要检查。
+- OpenGameArt 原始页面说明：40×64 像素角色，top down view；只有所有方向的 walk cycle 和 idle，没有攻击动作；player.png 足以制作动画，但需要镜像部分精灵，player_full_animation.png 用作参考。
+- 许可证据：OpenGameArt 原始页面明确标注 CC0，并说明署名非强制。
+- 目前结论：**P0 对照核验候选，来源描述较一致**。适合研究四方向移动与待机的帧组织，可作为动作结构对照；但没有攻击动作，不能单独覆盖主角战斗动画需求。
+- 尚未核实：图集实际布局、镜像方向、帧序、透明边距、动画帧数、下载包内容和附件是否完整。
+- 重要限制：当前环境无法访问原始 PNG 附件进行图像检查。镜像复用是否会造成武器手、服装或轮廓左右不一致，仍需实物检查。
 
 ### 2.3 候选比较（当前仅基于公开描述）
 
 | 维度 | daniloMattos | Fry |
 |---|---|---|
-| 视角线索 | Top-down | Top-down |
+| 视角线索 | OpenGameArt 标注 Top-down；作者 itch.io 页面标注 Sidescroller，冲突待实物确认 | OpenGameArt 原始说明 Top-down |
 | 像素风 | 是 | 是 |
 | 待机 | 公开描述为四方向、每方向 6 帧 | 四方向，具体帧数待核 |
 | 移动 | Run 四方向、每方向 4 帧 | Walk 四方向，具体帧数待核 |
 | 近战攻击 | 5 帧，方向布局待核 | 无 |
 | 远程攻击 | 5 帧，仅左右 | 无 |
-| 公开许可线索 | CC0 | CC0 |
+| 公开许可线索 | OpenGameArt 与作者 itch.io 均标注 CC0 | OpenGameArt 原始页面标注 CC0 |
 | 适合作为 | 动作覆盖和攻击节奏参考 | 四方向移动/待机对照 |
-| 当前可否直接采用 | 否，待实物和许可复核 | 否，待实物和许可复核 |
+| 当前可否直接采用 | 否；视角冲突，暂缓作为俯视角候选 | 否；待实物图集检查和许可附件复核 |
 
 ## 3. 许可核验规则
 
-公开索引显示 CC0 只能作为检索线索。正式采用前必须回到 OpenGameArt 原始条目和具体下载包，至少检查：
+公开索引显示 CC0 只能作为检索线索。当前已直接检查两项 OpenGameArt 原始页面：两者页面均显示 CC0；daniloMattos 作者 itch.io 页面也显示 CC0。正式采用前仍必须检查具体下载包，至少检查：
 1. 原始作者、原始条目、附件文件名及下载包内容；
 2. 条目页面的许可选择/声明是否明确覆盖附件；
 3. 下载包内是否有 LICENSE、README、credits 或其他来源说明；
@@ -68,7 +71,7 @@
 5. 如需改色、裁切、重组、补帧或随游戏发行，许可是否允许相应使用；
 6. 保存核验日期、原始链接、许可证据和最终决定到项目资产许可台账。
 
-许可结论采用项目统一分类：Verified-Usable、Verified-With-Conditions、Research-Only、Pending-License、Rejected。在完成核验前，两个候选均保持 **Pending-License / Research-Only（仅研究）**，不得复制到正式游戏资产目录。
+许可结论采用项目统一分类：Verified-Usable、Verified-With-Conditions、Research-Only、Pending-License、Rejected。当前页面级许可线索为 CC0，但附件内部成分尚未核验；两个候选均不得进入正式游戏资产目录。daniloMattos 另因视角来源冲突暂缓；Fry 保留为待实物核验候选。
 
 ## 4. 实物核验清单
 
@@ -117,8 +120,8 @@
 
 ## 6. 当前工作顺序
 
-1. 优先核验 daniloMattos 原始下载包：先确认其动作覆盖、图集结构与许可。
-2. 对照核验 Fry：重点检查四方向待机/行走布局、镜像规则和动作连续性。
+1. 暂停将 daniloMattos 作为俯视角主角候选；只有取得图片并确认实际投影后，才恢复评估。
+2. 优先核验 Fry 附件：重点检查四方向待机/行走布局、镜像规则和动作连续性。
 3. 如两者均不足，再从已有 GitHub 资源调查记录中选择第三个候选；不扩大搜索范围来制造候选数量。
 4. 将实际检查结果更新到本文件和项目资产许可台账。
 5. 只有候选结构确实有价值时，才制作独立评估预览或小样；任何小样都不得冒充正式角色资产。
@@ -139,7 +142,13 @@
 
 ### 2026-12-20 — V0.1 建立
 - 根据资源优先复用原则，确定主角动画候选专项核验为下一步。
-- 将 daniloMattos 的 Simple animated character 列为 P0 优先实物核验候选。
-- 将 Fry 的 Hero character sprite sheet 列为 P0 对照核验候选。
-- 当前动作帧数、方向和 CC0 信息均为公开索引描述，尚未逐帧检查原始下载包。
+- 初步将 daniloMattos 的 Simple animated character 列为 P0 候选，将 Fry 列为 P0 对照候选。
+- 当前动作帧数、方向和许可信息均来自公开页面描述，尚未逐帧检查原始下载包。
 - 本文件建立于独立工作分支；没有下载、导入素材或修改游戏代码。
+
+### 2026-12-20 — 原始来源与许可页面核验
+- 检查 [daniloMattos OpenGameArt 原始条目](https://opengameart.org/content/simple-animated-character)：作者为 daniloMattos，页面标注 Pixel Art、top down、CC0；明确列出 Idle 6 帧、Run 4 帧、Melee Attack 5 帧、Ranged Attack 5 帧（仅左右）；附件为 sora.zip。
+- 沿 OpenGameArt 下载入口检查 [作者 itch.io 页面](https://dam-artful-minds.itch.io/animated-character-top-down-pixel-art)：页面标题与说明却标注 Sidescroller Perspective，并列出 13 个 PNG 文件；页面也标注 CC0 / Creative Commons Zero v1.0 Universal。该页面与 OpenGameArt 的 top-down 标签存在视角冲突，评论区亦出现“并非 top-down”的质疑。故该资源降级为来源冲突候选，暂不作为俯视角角色候选。
+- 检查 [Fry OpenGameArt 原始条目](https://opengameart.org/content/hero-character-sprite-sheet)：页面标注 CC0；作者描述为 40×64 像素、top-down、四方向 Idle/Walk，无攻击动作；player.png 与 player_full_animation.png 均列为附件，并说明部分精灵需要镜像。
+- 当前环境可以读取原始条目的文字和许可字段，但附件 ZIP/PNG 链接不可访问，未能完成图像实物检查、尺寸/透明通道/帧序核验或动画播放。
+- 因此，Fry 暂保留为优先实物核验对象；daniloMattos 暂缓作为俯视角候选。两个资源均未导入项目，页面级 CC0 声明不等同于已完成附件内容核验。
