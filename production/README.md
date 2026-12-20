@@ -26,7 +26,7 @@
 - [美术资产准备路线 V0.1](02-production-plans/visual-asset-preparation-roadmap-v0.1.md)
 - [美术资产总表与生产决策 V0.1](02-production-plans/visual-asset-master-register-and-production-decisions-v0.1.md)
 - [四位主要角色美术制作任务书 V0.1](02-production-plans/four-protagonists-character-art-production-brief-v0.1.md)
-- [第一章场景美术分解 V0.1](02-production-plans/chapter1-scene-art-breakdown-v0.1.md)
+- [第一章场景美术分解 V0.1](02-production-plans/chapter1-scene-art-breakdown-v0.1.md)\n- [UI、特效与道具美术制作任务书 V0.1](02-production-plans/ui-vfx-props-art-production-brief-v0.1.md)
 
 ## 3. 权威来源原则
 
