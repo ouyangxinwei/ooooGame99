@@ -5,7 +5,7 @@
 - 版本：V0.1
 - 状态：**待实际运行画面核对**
 - 核对对象：`main` 分支 `prototype/index.html`；第一章村庄、枯溪森林、旧水道遗迹
-- 关联规范：[统一视觉风格规范 V0.1](./game-visual-style-standard-v0.1.md)
+- 关联规范：[统一视觉风格规范 V0.1](https://github.com/ouyangxinwei/ooooGame99/blob/docs/game-visual-style-standard-v0.1/design/04-visual-art/game-visual-style-standard-v0.1.md)
 - 关联资源计划：[GitHub 优先素材复用与视觉生产任务 V0.1](../../production/02-production-plans/github-first-asset-reuse-and-visual-production-task-v0.1.md)
 
 ---
