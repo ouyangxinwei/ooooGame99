@@ -395,7 +395,7 @@
 
 本文件是 PREP 工作包的唯一权威来源，负责维护 PREP-01～PREP-10 的任务定义、B1–B4 批次、B 线内部优先级、依赖、当前状态和专用交付要求。
 
-A/B 两线的关系与不阻塞原则见[双轨推进机制](two-track-progress-and-advance-preparation-v0.1.md)；A 线阶段和当前执行顺序见[总开发路线图](../../01-roadmap/master-development-roadmap-v0.1.md)。本文件不重复维护 A 线当前任务清单，也不改变 Work Orders 的全局任务编号、责任人和验收流程。
+A/B 两线的关系与不阻塞原则见[双轨推进机制](two-track-progress-and-advance-preparation-v0.1.md)；A 线阶段和当前执行顺序见[总开发路线图](../01-roadmap/master-development-roadmap-v0.1.md)。本文件不重复维护 A 线当前任务清单，也不改变 Work Orders 的全局任务编号、责任人和验收流程。
 
 ### 10.2 PREP-01～10 当前状态与批次
 
@@ -443,5 +443,5 @@ A/B 两线的关系与不阻塞原则见[双轨推进机制](two-track-progress-
 - 每个工作包都必须交付 What（本项目成果、证据、状态）和 How（从零可复做的操作手册）。
 - 记录真实执行过的版本、步骤、命令、提示词/参数、输入输出、失败和排错；未执行内容标记“待实测”。
 - 大型素材和音频缓存放仓库外；仓库保存来源、哈希、许可证据、索引、脚本和操作手册。
-- 同一文件由集成者顺序更新；多个 AI 不得同时覆盖同一路径。正式任务编号、并行依赖、审查和交接遵循 PersonalSkills 通用规范及 [work-orders 任务中心](work-orders/README.md)，本文件只维护 PREP 业务标识与工作包状态。
+- 同一文件由集成者顺序更新；多个 AI 不得同时覆盖同一路径。正式任务编号、并行依赖、审查和交接遵循 PersonalSkills 通用规范及 [work-orders 任务中心](../work-orders/README.md)，本文件只维护 PREP 业务标识与工作包状态。
 - 完成一项后更新 PREP 状态和对应任务证据；不因批次未全部完成而阻塞另一条路线。
