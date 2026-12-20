@@ -2,7 +2,7 @@
 
 ## 0. 任务元数据
 - 任务编号：0028
-- 状态：已完成（代码/文档）；部署待实际测试（仓库未启用 GitHub Pages）；规范 v0.1 待制作人审核
+- 状态：已完成（代码/文档，部署已实际验证）；规范 v0.1 待制作人审核
 - 路线：A线（MPG 正式开发前置）
 - 所属阶段/章节/功能：MPG 第一阶段开发前的工程规范落地
 - 专业领域/部门：工程/技术治理、文档、CI 配置
@@ -221,7 +221,7 @@
 ## 6. 执行记录（由执行者填写）
 - 执行者/角色：AI 执行者（Claude Code），由制作人在对话中指示开始执行。
 - 开始与结束日期：2026-12-20 / 2026-12-20
-- 结果：部分完成。第 4 节第 1–8 项全部完成；部署因仓库未启用 GitHub Pages 而失败（早就存在的问题，与本任务修改无关），“Pages 仍显示旧原型”一项无法验证。
+- 结果：完成。第 4 节第 1–8 项全部完成。首次推送时部署因仓库未启用 GitHub Pages 而失败（早就存在的问题）；制作人启用 Pages 后，手动重跑部署成功（见下方“实际执行的检查”）。
 - 实际完成内容：
   - 新建 `production/06-engineering/README.md`：当前规范指针、版本管理规则、决策记录 D-001–D-010。
   - 新建 `production/06-engineering/software-development-standard-v0.1.md`：按 0027 报告 E 节大纲编写 15 节，状态为“待制作人审核”。
@@ -231,7 +231,7 @@
   - `TASK-TEMPLATE.md`：第 0 节增加规范版本字段，第 3 节增加工程规范必读，第 4 节在“接口与协作约定”下增加填写提示，第 5 节增加“工程检查”6 项。`work-orders/README.md`：§6.5 增加一条，§11 增加工程规范链接。
   - workflow：Node 版本从 `package.json` 读取；测试门禁在上传之前；按 `game/index.html` 选择部署目录；触发路径加入 `game/**`、`tests/**`、`package.json`。workflow 显示名改为 “Deploy Game Site”，文件名不变。同步更新 `.github/workflows/README.md`。
   - 新建 `package.json`：无任何依赖；`engines.node` 为 `26.x`；`scripts.test` 运行 `tests/**/*.test.js`。
-- 未完成内容与原因：部署未完成，原因是仓库没有启用 GitHub Pages（见“已知问题”）。需要制作人在仓库设置中启用，属于账号设置操作，执行者没有代为修改。
+- 未完成内容与原因：无。
 - 修改文件：见提交 `37a17da` 的文件清单（12 个文件）。
 - 关键实现/设计决定：
   - workflow 中运行测试时，把找到的测试文件逐个传给 `node --test`，不依赖 glob 展开，以便准确判断“没有测试文件”的情况。
@@ -249,18 +249,19 @@
   - workflow 结构检查：测试步骤位于 Configure/Upload/Deploy 之前；没有 `continue-on-error`；脚本使用 `set -euo pipefail`。
   - 链接检查：用同一个链接扫描脚本扫描本次新增和修改的 Markdown 文件，新写入的相对链接全部有效。扫描仍报出 learning-track 第 7、77 行两处原有失效链接，按范围留给后续文档维护任务。
   - GitHub Actions 实际运行：https://github.com/ouyangxinwei/ooooGame99/actions/runs/50568586344（提交 `37a17da`）。Checkout ✓；Set up Node.js ✓（“Resolved package.json as 26.x”，node v26.15.0）；Run tests ✓（日志中有 “已跳过测试” notice）；Select site directory ✓（prototype）；Configure GitHub Pages ✗（Get Pages site failed: Not Found）；Upload 和 Deploy 未执行。
+  - 制作人于 2026-12-20 将 Pages Source 设为 “GitHub Actions”（API 确认 `build_type: workflow`）后，手动运行 workflow：https://github.com/ouyangxinwei/ooooGame99/actions/runs/50569047521 ，全部步骤成功，注释中有 “已跳过测试” notice，部署目录为 prototype。
+  - 站点检查：`https://ouyangxinwei.github.io/ooooGame99/` 返回 HTTP 200，页面标题为“沉寂之境｜灰盒原型 V0.1”，内容为旧原型。
 - 未执行的测试（明确写明）：
-  - Pages 实际部署与“站点仍显示旧原型”：因 Pages 未启用而无法验证，待实际测试。
   - 测试在 Actions 中真实失败时部署被拦下：按任务单不为此推送失败测试，待第一次真实发生时补记。
   - 部署目录切换到 `game/`：移交 0029 验证。
   - workflow YAML 没有在本地解析（本机没有 YAML 库）；它已在 GitHub 上实际运行，前五个步骤按预期执行。
 - 已知问题、风险和假设：
-  - **GitHub Pages 未启用**：`gh api repos/ouyangxinwei/ooooGame99/pages` 返回 404。本仓库全部 5 次部署运行（2026-12-19 起，包括本任务之前的 4 次）都在 Configure GitHub Pages 步骤失败，说明这是独立仓库迁移后一直存在的问题，与本任务无关。处理方式：仓库 Settings → Pages → Build and deployment → Source 选择 “GitHub Actions”，然后在 Actions 页面手动运行一次本 workflow。
+  - **GitHub Pages 未启用**：`gh api repos/ouyangxinwei/ooooGame99/pages` 返回 404。本仓库全部 5 次部署运行（2026-12-19 起，包括本任务之前的 4 次）都在 Configure GitHub Pages 步骤失败，说明这是独立仓库迁移后一直存在的问题，与本任务无关。**已解决**：制作人于 2026-12-20 启用 Pages，重跑部署成功（run 50569047521）。
   - Actions 提示 `actions/checkout@v4`、`configure-pages@v5`、`setup-node@v4` 基于即将停用的 Node 20 运行时，目前被强制在 Node 24 上运行，不影响结果。升级这些 action 属于修改 workflow，需另行确认。
   - 规范第 2 节第 6 条使用 `npm test` 只是调用 `package.json` 中的脚本，不安装任何包。
 - 资源来源/许可证证据（如适用）：不适用。
 - Commit SHA / PR / GitHub 链接：`37a17da`（交付物）；本执行记录在后续提交中写入。
-- 执行者自检结论：第 4 节第 1–8 项已完成，并对照第 5 节验收标准逐项核对；只有依赖 Pages 的那一项因仓库设置原因无法完成，已如实记录。没有修改范围外的文件。
+- 执行者自检结论：第 4 节第 1–8 项已完成，并对照第 5 节验收标准逐项核对；部署在制作人启用 Pages 后已实际验证。没有修改范围外的文件。
 
 ## 7. 审查、测试与验收记录
 - 参谋初审：通过 / 需修改 / 未执行；审查范围与发现：
@@ -276,7 +277,7 @@
 ## 9. 问题与后续
 - 新建的缺陷/调查/修复任务编号：
 - 需要制作人决定的事项：
-  - 在仓库 Settings → Pages 中把 Source 设为 “GitHub Actions”，以启用部署（执行者不代为修改仓库设置）。
+  - （已处理）在仓库 Settings → Pages 中把 Source 设为 “GitHub Actions”：制作人已于 2026-12-20 完成。
   - 审核工程规范 v0.1，批准后将 `06-engineering/README.md` 和规范文件中的“待审核”改为“当前生效”。
   - 是否另行升级 workflow 中基于 Node 20 运行时的 actions。
 - 后续任务建议：
