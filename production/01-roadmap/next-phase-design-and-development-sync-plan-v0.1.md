@@ -176,7 +176,7 @@
 
 ## 8. 模块09完成与下一模块
 
-- 模块09「音乐与音效设计」已由制作人整体批准，权威基线见 [音乐与音效设计 V0.1](../design/music-and-sound-design-v0.1.md)。
+- 模块09「音乐与音效设计」已由制作人整体批准，权威基线见 [音乐与音效设计 V0.1](../../design/music-and-sound-design-v0.1.md)。
 - 动态音乐采用 A：固定场景音乐 + 少量关键切换；正式音乐、音效资产和音频集成仍待准备与验证。
 - AUDIO-DEV-01..10 已进入设计—开发同步清单。
 - 本次批准不自动启动 PREP-05 至 PREP-10，也不要求暂停当前灰盒原型。
@@ -185,7 +185,7 @@
 
 ## 2J. 开发工具与素材制作流程（模块10，制作人已批准）
 
-权威基线见[开发工具与素材制作流程 V0.1](../../05-assets-and-tools/toolchain-and-asset-production-workflow-v0.1.md)。
+权威基线见[开发工具与素材制作流程 V0.1](../05-assets-and-tools/toolchain-and-asset-production-workflow-v0.1.md)。
 
 **制作人已确认：**
 - 像素美术工具 A：Pixelorama 优先候选。
@@ -210,7 +210,7 @@
 
 ## 9. 模块10完成与下一步
 
-- 模块10「开发工具与素材制作流程」已由制作人整体批准；权威基线见 [开发工具与素材制作流程 V0.1](../../05-assets-and-tools/toolchain-and-asset-production-workflow-v0.1.md)。
+- 模块10「开发工具与素材制作流程」已由制作人整体批准；权威基线见 [开发工具与素材制作流程 V0.1](../05-assets-and-tools/toolchain-and-asset-production-workflow-v0.1.md)。
 - 第一轮候选组合：Pixelorama（像素美术）、Tiled（地图编辑，LDtk 备选）、LMMS（音乐小样）、Audacity（音效编辑）。
 - 工具均为“候选已批准、实测待完成”；不锁定正式引擎、最终工具链或资产规格。
 - **下一步：PREP-04 最小实操切片。** 优先核验 Pixelorama 与 Tiled 的官方仓库/版本/平台支持/许可证，并完成一张原创测试精灵图与一张小型灰盒地图的编辑导出验证；记录真实步骤和证据。
@@ -219,7 +219,7 @@
 
 ## 10. 模块11完成与下一步
 
-- 模块11「角色美术与动画需求设计」已由制作人整体批准；权威基线见[角色美术与动画需求设计 V0.1](../design/character-art-and-animation-requirements-v0.1.md)。
+- 模块11「角色美术与动画需求设计」已由制作人整体批准；权威基线见[角色美术与动画需求设计 V0.1](../../design/character-art-and-animation-requirements-v0.1.md)。
 - 制作人选择：游戏内像素角色为主、重要剧情适当增加立绘/特写；NPC只制作必要动作；先保证必要动作流畅，再精细化重要动作。
 - 已明确岚、三位主要NPC、第一轮基础敌人和Boss的动画投入层级；像素尺寸、帧数、方向数量和正式资源规格仍待实际画面/技术验证。
 - CHAR-ANIM-01..08 已加入设计—开发同步清单。
@@ -230,7 +230,7 @@
 
 ## 11. 模块12设计提案与下一步
 
-- 模块12「第一章场景美术与环境资源需求设计」已由制作人整体批准，权威文件见[第一章场景美术与环境资源需求设计 V0.1](../design/chapter1-environment-art-and-asset-requirements-v0.1.md)。
+- 模块12「第一章场景美术与环境资源需求设计」已由制作人整体批准，权威文件见[第一章场景美术与环境资源需求设计 V0.1](../../design/chapter1-environment-art-and-asset-requirements-v0.1.md)。
 - 提案按村庄、枯溪森林、旧水道遗迹拆分资源类别、复用边界和恢复前后环境状态；不锁定引擎、瓦片尺寸、像素规格或最终色板。
 - 制作人批准：模块化资源组织；同一场景状态切换；先做灰盒最小资源集再扩展正式资源。\n- ENV-ART-01..08 已加入设计—开发同步清单，设计基线已批准，但均未视为实测或正式制作完成。
 - PREP-04 Pixelorama/Tiled 实操继续暂缓，不作为本模块审批或下一步设计的前置条件。
@@ -239,7 +239,7 @@
 
 ## 12. 模块13完成与下一步
 
-- 模块13「特效、环境反馈与 Sourceflow 视觉表现设计」已由制作人整体批准；权威文件见[特效、环境反馈与 Sourceflow 视觉表现设计 V0.1](../design/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md)。
+- 模块13「特效、环境反馈与 Sourceflow 视觉表现设计」已由制作人整体批准；权威文件见[特效、环境反馈与 Sourceflow 视觉表现设计 V0.1](../../design/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md)。
 - 制作人审批：Sourceflow 视觉风格 A（自然写实型）；整体特效强度 A（克制型）；节点恢复表现 A（短暂启动高潮后渐进稳定）。
 - 已明确水流与环境状态、Perceive、Guide、Connect、机关、战斗/Boss反馈，以及特效与游戏逻辑、角色动画、场景资源、UI、音乐音效的职责边界。
 - FX-DEV-01..10 已加入设计—开发同步清单；全部属于设计交接，实际制作、技术验证和集成仍待执行。
@@ -250,18 +250,18 @@
 
 ## 13. 模块14完成与下一步
 
-- 模块14「游戏表现一致性与反馈规范整合」已由制作人整体批准；权威文件见[游戏表现一致性与反馈规范整合 V0.1](../design/game-presentation-consistency-and-feedback-guidelines-v0.1.md)。
+- 模块14「游戏表现一致性与反馈规范整合」已由制作人整体批准；权威文件见[游戏表现一致性与反馈规范整合 V0.1](../../design/game-presentation-consistency-and-feedback-guidelines-v0.1.md)。
 - 制作人审批：反馈优先级 A（游戏操作与信息清晰优先）；多事件处理 A（重要事件优先，其余延后或降级）；失败反馈 A（简洁明确型）。
 - 已建立 P0–P4 反馈层级、重要事件生命周期、多事件并发处理、失败/无效操作/取消/中断规则，以及逻辑与动画、特效、UI、音频的职责边界。
 - FEEDBACK-DEV-01..08 已加入设计—开发同步清单；均为设计交接，实际实现和跨系统验证待后续执行。
 - 与模块01–13一致性检查未发现实质冲突；模块14不改变既有玩法、故事、角色、关卡、Sourceflow、UI、音频、资产投入或工具链基线。
 - PREP-04 实操继续按制作人安排暂缓。
-- **此前下一步建议：模块01–14整体设计基线审查与开发交接整理。** 已于本计划第14节完成，审查结果见 [整体设计基线审查 V0.1](../../03-progress-records/overall-design-baseline-review-v0.1.md)。
+- **此前下一步建议：模块01–14整体设计基线审查与开发交接整理。** 已于本计划第14节完成，审查结果见 [整体设计基线审查 V0.1](../03-progress-records/overall-design-baseline-review-v0.1.md)。
 
 
 ## 14. 模块01–14整体设计基线审查完成（2026-12-19）
 
-整体审查报告：[整体设计基线审查 V0.1](../../03-progress-records/overall-design-baseline-review-v0.1.md)。
+整体审查报告：[整体设计基线审查 V0.1](../03-progress-records/overall-design-baseline-review-v0.1.md)。
 
 **审查结论：**
 - 模块01–14已批准设计之间未发现需要推翻核心方向的实质冲突。
