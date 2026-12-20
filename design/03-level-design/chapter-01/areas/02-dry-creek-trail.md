@@ -29,7 +29,7 @@
 
 - **使用的共用系统：** SYS-RUNTIME、SYS-RUN-CONTROL、SYS-VIEWPORT-RENDER、SYS-MOVEMENT、SYS-AREA、SYS-INTERACT、SYS-DIALOGUE、SYS-STORY、SYS-CHECKPOINT、SYS-AUTOPILOT、SYS-SAVE、SYS-DATA-CHECK、SYS-DEBUG-LOG。通用行为与代码入口见[共用系统能力索引](../../../../production/06-engineering/system-capability-index.md)。
 - **本地图数据：** `game/data/areas/ch01-a02-dry-creek-trail.js`；关联剧情数据 `game/data/ch01-story.js`、路线/计划 `game/data/autopilot-routes.js`、检查点 `game/data/checkpoints.js`、配置 `game/data/game-config.js`。
-- **地图专属差异：** 干涸河床绘制细节、倒木与碎石静态障碍、主路绕行、可跳过旧设施观察支路、异常水痕标记；CH01-E011 通过普通交互完成观察并设置 `ch01_creek_trace_observed`。水痕观察不是出口前置。A02 出口目前只设置结果阶段，尚未切换到 A03。
+- **地图专属差异：** 干涸河床绘制细节、倒木与碎石静态障碍、主路绕行、可跳过旧设施观察支路、异常水痕标记；CH01-E011 通过普通交互完成观察并设置 `ch01_creek_trace_observed`。水痕观察不是出口前置。A02 出口自 0035 起切换到 A03（落点 (30, 300)，阶段 `forest_deep`）。
 - **已验证项：** A01→A02 真实区域切换；A02 主路移动/障碍绕行；E011 水痕观察、线索显示与状态记录；CP03；A02 出口结果阶段。自动化覆盖见 `tests/rules/area-a02.test.js`、`tests/flows/mainline.test.js`、`tests/flows/autopilot-run.test.js`、`tests/flows/save-restore.test.js`。任务记录：0032。
 - **验证维度：** 自动化测试：有（0032 交付时全套 173 项通过，含 A02 专项与主线流程）；本地浏览器：有（0032 执行记录）；线上运行：有（0032 部署后跑到 A02 出口）；真机验收：待制作人验收。
-- **未验证/限制：** 真机横屏、触控与试玩体验尚未验收；正式美术/最终线索文本待后续制作；本区域不实现感知。A02→A03 的连接尚未实现。
+- **未验证/限制：** 真机横屏、触控与试玩体验尚未验收；正式美术/最终线索文本待后续制作；本区域不实现感知。A02→A03 的连接已由 0035 实现（自动化测试与本地/线上浏览器运行已验证）。

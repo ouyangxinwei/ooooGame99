@@ -66,39 +66,39 @@
 
 ### SYS-MOVEMENT｜移动与碰撞
 
-- **能力摘要：** 固定步长移动、方向归一化、矩形障碍碰撞、区域边界限制、分轴碰撞与沿墙滑动。
-- **职责边界 / 关联系统：** `rules/movement.js` 只计算移动结果；`rules/step.js` 按意图应用移动。当前障碍来自静态区域数据。
-- **成熟度：** 已实现（A01–A02 范围内已验证）。
-- **权威依据：** [工程规范 V0.1](software-development-standard-v0.1.md) §5；`game/rules/movement.js` 模块注释。
-- **代码入口：** `game/rules/movement.js`、`game/rules/step.js`、`game/data/areas/ch01-a01-border-village.js`、`game/data/areas/ch01-a02-dry-creek-trail.js`。
-- **测试入口：** 直接：`tests/rules/movement.test.js`；间接：`tests/flows/autopilot-run.test.js`、`tests/rules/area-a02.test.js` 覆盖实际路线、障碍绕行与卡住行为。
+- **能力摘要：** 固定步长移动、方向归一化、矩形障碍碰撞、区域边界限制、分轴碰撞与沿墙滑动；条件障碍（`openWhenFlag`：旗标为真时不挡路，0035）。
+- **职责边界 / 关联系统：** `rules/movement.js` 只计算移动结果；`rules/step.js` 按意图应用移动并传入当前旗标。障碍来自区域数据；是否挡路只由 `isObstacleOpen` 判断，移动、存档位置校验、绘制都调用它；出生点、检查点落点、路线点等静态检查不带旗标，条件障碍按“关闭”处理。
+- **成熟度：** 已实现（A01–A03 范围内已验证）。
+- **权威依据：** [工程规范 V0.1](software-development-standard-v0.1.md) §5；`game/rules/movement.js` 模块注释；[0035](../work-orders/0035-a03-forest-road-mechanism.md)。
+- **代码入口：** `game/rules/movement.js`、`game/rules/step.js`、`game/data/areas/ch01-a01-border-village.js`、`game/data/areas/ch01-a02-dry-creek-trail.js`、`game/data/areas/ch01-a03-dry-creek-forest.js`。
+- **测试入口：** 直接：`tests/rules/movement.test.js`、`tests/rules/area-a03.test.js`（条件障碍边界、沿边滑动、打开后从内部移出、存档恢复后的碰撞）；间接：`tests/flows/autopilot-run.test.js`、`tests/rules/area-a02.test.js` 覆盖实际路线、障碍绕行与卡住行为。
 - **验证证据：** 自动化：有；本地浏览器：有（A01/A02 自动路线运行）；线上：有（0029/0032 主流程）；真机：待制作人验收。
-- **适用范围与限制：** A01、A02；矩形静态障碍与区域边界。没有动态障碍开关、坡面/多边形碰撞、寻路网格或战斗位移系统。
-- **最近变更：** `movement.js` 自 0029 [5c0c3f0](https://github.com/ouyangxinwei/ooooGame99/commit/5c0c3f0) 未变；所列 `step.js` 与两个区域数据文件最近为 0032 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)。
+- **适用范围与限制：** A01–A03；矩形障碍与区域边界；条件障碍只能由旗标单向打开（旗标只会被事件设为真，没有关闭）。没有坡面/多边形碰撞、寻路网格或战斗位移系统。
+- **最近变更：** 0035，提交 [31421e8](https://github.com/ouyangxinwei/ooooGame99/commit/31421e8)（`movement.js`、`step.js`、A02/A03 区域数据）；A01 区域数据最近为 0029 [5c0c3f0](https://github.com/ouyangxinwei/ooooGame99/commit/5c0c3f0)。
 
 ### SYS-AREA｜区域与切换
 
 - **能力摘要：** 区域数据索引、出口触发矩形、旗标/任务前置、同一逻辑步内更新区域/玩家落点/朝向，并触发目标区域进入事件。
 - **职责边界 / 关联系统：** 区域几何与连接定义在 `data/areas`；规则负责检查出口并应用切换。与 SYS-MOVEMENT、SYS-STORY、SYS-CHECKPOINT、SYS-AUTOPILOT 关联。
-- **成熟度：** 已实现（A01→A02 已验证；A02→A03 尚未实现）。
+- **成熟度：** 已实现（A01→A02→A03 已验证）。
 - **权威依据：** [0029](../work-orders/0029-mpg-runtime-foundation-and-first-village-scene.md)、[0032](../work-orders/0032-a02-dry-creek-trail-and-water-trace-observation.md)；`game/rules/story.js` 的 `checkExit`。
 - **代码入口：** `game/app/game-data.js`、`game/rules/story.js`、`game/rules/step.js`、`game/data/areas/ch01-a01-border-village.js`、`game/data/areas/ch01-a02-dry-creek-trail.js`。
 - **测试入口：** 直接/流程：`tests/flows/mainline.test.js`、`tests/rules/area-a02.test.js`、`tests/data/game-data.test.js`；覆盖 A01→A02 同步切换和 A02 终点结果，不覆盖 A02→A03。
 - **验证证据：** 自动化：有；本地浏览器：有（0032）；线上：有（0032 A02 跑通）；真机：待制作人验收。
-- **适用范围与限制：** 目前仅装配 A01、A02 两张地图。A02 出口当前只设置结果阶段，不切换到 A03；新区域需同时补充区域数据、连接、路线/计划和数据检查。
-- **最近变更：** 0032，提交 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)。
+- **适用范围与限制：** 目前装配 A01–A03 三张地图。A03 出口（要求 `ch01_forest_gate_open`）是当前版本终点，只设置结果阶段；区域可登记 `reservedSpaces`（留给后续任务的空间，数据检查保证其中没有障碍、标记和检查点）。新区域需同时补充区域数据、连接、路线/计划和数据检查。
+- **最近变更：** 0035，提交 [31421e8](https://github.com/ouyangxinwei/ooooGame99/commit/31421e8)。
 
 ### SYS-INTERACT｜交互
 
-- **能力摘要：** NPC 与可观察物共用 `interact` 意图；按当前区域、最近目标、交互半径、事件状态和前置条件决定开始或拒绝，并提供拒绝原因。
-- **职责边界 / 关联系统：** 交互只启动事件，不直接完成剧情结果；事件完成由 SYS-STORY 负责。与 SYS-DIALOGUE、SYS-AUTOPILOT 关联。
-- **成熟度：** 已实现（A01 NPC、A02 观察点范围内已验证）。
+- **能力摘要：** NPC、可观察物与机关（0035）共用 `interact` 意图；按当前区域、最近目标、交互半径、事件状态和前置条件决定开始或拒绝，并提供拒绝原因。
+- **职责边界 / 关联系统：** NPC 与可观察物的交互只启动事件，结果在对话/线索读完后由 SYS-STORY 完成；**机关的“操作”事件在交互的同一步完成**（0035 决定 2），完成结果同样由 SYS-STORY 的事件完成逻辑写入。拒绝顺序：没有目标 → 距离太远 → 有事件进行中 → 已完成 → 前置条件不满足。与 SYS-DIALOGUE、SYS-AUTOPILOT 关联。
+- **成熟度：** 已实现（A01 NPC、A02/A03 观察点、A03 机关范围内已验证）。
 - **权威依据：** [0031](../work-orders/0031-eve-dialogue-and-mainline-entry.md)、[0032](../work-orders/0032-a02-dry-creek-trail-and-water-trace-observation.md)；`game/rules/story.js`。
 - **代码入口：** `game/rules/intents.js`、`game/rules/story.js`、`game/rules/step.js`、`game/data/ch01-story.js`。
-- **测试入口：** 直接：`tests/rules/story.test.js`；间接：`tests/flows/mainline.test.js`、`tests/rules/area-a02.test.js`、`tests/flows/autopilot-run.test.js`。
+- **测试入口：** 直接：`tests/rules/story.test.js`、`tests/rules/area-a03.test.js`（操作成功、条件不满足、再次操作为“已完成”）；间接：`tests/flows/mainline.test.js`、`tests/rules/area-a02.test.js`、`tests/flows/autopilot-run.test.js`。
 - **验证证据：** 自动化：有；本地浏览器：有（伊芙交互及水痕观察）；线上：有（0031/0032）；真机：待制作人验收。
-- **适用范围与限制：** A01 伊芙 NPC、A02 异常水痕观察；目前没有任意物件操作、战斗交互或感知专用意图。
-- **最近变更：** 0032，提交 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)。
+- **适用范围与限制：** A01 伊芙 NPC、A02 异常水痕观察、A03 障碍观察与道路机关；操作只能单向完成一次（没有可反复切换的开关）；没有战斗交互或感知专用意图。
+- **最近变更：** 0035，提交 [31421e8](https://github.com/ouyangxinwei/ooooGame99/commit/31421e8)。
 
 ### SYS-DIALOGUE｜对话与观察线索显示
 
@@ -114,15 +114,15 @@
 
 ### SYS-STORY｜事件、旗标、任务、目标与阶段
 
-- **能力摘要：** 数据驱动的事件状态、完成结果、旗标、任务、目标、阶段和出口前置；包含区域进入事件。
+- **能力摘要：** 数据驱动的事件状态、完成结果（设置旗标、完成任务、开始任务〔0035〕、更新目标）、旗标、任务、目标、阶段和出口前置；包含区域进入事件和立即完成的操作事件。
 - **职责边界 / 关联系统：** `rules/story.js` 是纯状态转换；`data/ch01-story.js` 只放 ID 和数据；不允许 UI/自动驾驶直接写剧情状态。与 SYS-INTERACT、SYS-DIALOGUE、SYS-AREA、SYS-SAVE 关联。
 - **成熟度：** 已实现（A01–A02 当前剧情范围内已验证）。
 - **权威依据：** [第一章事件登记表](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md)、[0031](../work-orders/0031-eve-dialogue-and-mainline-entry.md)、[0032](../work-orders/0032-a02-dry-creek-trail-and-water-trace-observation.md)。
 - **代码入口：** `game/rules/story.js`、`game/rules/step.js`、`game/rules/queries.js`、`game/data/ch01-story.js`。
 - **测试入口：** 直接：`tests/rules/story.test.js`；间接：`tests/flows/mainline.test.js`、`tests/flows/save-restore.test.js`；A02 专项：`tests/rules/area-a02.test.js`。
 - **验证证据：** 自动化：有；本地浏览器：有（A01 主线及 A02 观察）；线上：有（0031/0032）；真机：待制作人验收。
-- **适用范围与限制：** 代码仅包含 E001、E002、E011 对应内容及当前 Q001/Q002 范围；E003–E010 等后续第一章事件尚未实现。0033 已批准的 E003/感知教学状态尚未进入代码。
-- **最近变更：** 0032，提交 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)。
+- **适用范围与限制：** 代码包含 E001、E002、E011、E012、E005 及 Q001–Q003；E003、E004、E006–E010 等后续第一章事件尚未实现。当前目标是独立于任务的流程提示。0033 已批准的 E003/感知教学状态尚未进入代码。
+- **最近变更：** 0035，提交 [31421e8](https://github.com/ouyangxinwei/ooooGame99/commit/31421e8)。
 
 ### SYS-CHECKPOINT｜检查点
 
@@ -152,25 +152,25 @@
 
 - **能力摘要：** JSON 存档 schema v2；序列化、结构/语义校验、版本 1→2 迁移、反序列化、本地单槽、导入/导出、从有效存档恢复；本地存储失败时保留会话内存档。
 - **职责边界 / 关联系统：** `save/` 只处理存档对象；`app/` 协调逻辑步、存储与状态替换；UI 负责文件选择/下载。与 SYS-CHECKPOINT、SYS-RUN-CONTROL、SYS-STORY 关联。
-- **成熟度：** 已实现（A01–A02 存档结构范围内已验证）。
+- **成熟度：** 已实现（A01–A03 存档结构范围内已验证）。
 - **权威依据：** [0030](../work-orders/0030-json-save-and-checkpoint-restart.md)、[0031](../work-orders/0031-eve-dialogue-and-mainline-entry.md)、[0032](../work-orders/0032-a02-dry-creek-trail-and-water-trace-observation.md)。
 - **代码入口：** `game/save/save-codec.js`、`game/save/save-migrations.js`、`game/save/save-validation.js`、`game/save/save-validation-story.js`、`game/app/save-store.js`、`game/app/controller.js`。
-- **测试入口：** 直接：`tests/save/save-codec.test.js`、`tests/save/save-migration.test.js`、`tests/app/save-store.test.js`；流程：`tests/flows/save-restore.test.js`；样例：`tests/fixtures/saves/v1-ch01-cp02.json`、`v2-ch01-cp02.json`、`v2-ch01-cp03.json`。
+- **测试入口：** 直接：`tests/save/save-codec.test.js`、`tests/save/save-migration.test.js`、`tests/app/save-store.test.js`；流程：`tests/flows/save-restore.test.js`；样例：`tests/fixtures/saves/v1-ch01-cp02.json`、`v2-ch01-cp02.json`、`v2-ch01-cp03.json`、`v2-ch01-cp04.json`。
 - **验证证据：** 自动化：有（0030 120 项；0031 152 项；0032 全套 173 项）；本地浏览器：有（导出/导入/恢复检查）；线上：有（0030/0032 冒烟）；真机：待制作人验收。
 - **适用范围与限制：** schema v2，单槽本地存储；不含云存档/多槽。**存档中的 `world` 分区必须为空**（`game/save/save-validation.js:37-38`，`EMPTY_PARTITIONS`），要等新的 schema 版本定义它之后才能写入；因此在 schema 升级前，世界状态变化只能通过旗标、事件等已校验的分区表达。新增剧情 flag/event 时必须同步 `save-validation-story.js` 的允许值和语义校验，并验证旧样例仍可迁移/恢复；是否需要升 schema 由实际字段结构变化决定，不能仅因新增内容 ID 自动升级。
-- **最近变更：** 0032 存档一致性校验更新，提交 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)；schema v2/迁移来自 0031 [fa498ec](https://github.com/ouyangxinwei/ooooGame99/commit/fa498ec)，基础存档来自 0030 [38aa696](https://github.com/ouyangxinwei/ooooGame99/commit/38aa696)。
+- **最近变更：** 0035，提交 [31421e8](https://github.com/ouyangxinwei/ooooGame99/commit/31421e8)（位置校验使用存档自身旗标；事件开始的任务纳入来源规则）；0032 存档一致性校验 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)；schema v2/迁移来自 0031 [fa498ec](https://github.com/ouyangxinwei/ooooGame99/commit/fa498ec)，基础存档来自 0030 [38aa696](https://github.com/ouyangxinwei/ooooGame99/commit/38aa696)。
 
 ### SYS-DATA-CHECK｜数据检查
 
 - **能力摘要：** 启动时校验配置、区域、障碍、检查点、路线、路径连接、交互对象、事件、对白、任务、阶段与出口引用的一致性。
 - **职责边界 / 关联系统：** 启动前拒绝不一致的静态数据；不代替运行时规则和完整玩法测试。与 SYS-AREA、SYS-INTERACT、SYS-STORY、SYS-AUTOPILOT、SYS-CHECKPOINT 关联。
-- **成熟度：** 已实现（A01–A02 数据范围内已验证）。
+- **成熟度：** 已实现（A01–A03 数据范围内已验证）。
 - **权威依据：** `game/rules/data-check.js`、`game/rules/data-check-story.js` 模块注释；[工程规范 V0.1](software-development-standard-v0.1.md) §6.6。
 - **代码入口：** `game/app/session.js`、`game/app/game-data.js`、`game/rules/data-check.js`、`game/rules/data-check-story.js`。
 - **测试入口：** 直接：`tests/data/game-data.test.js`；间接：`tests/flows/mainline.test.js` 启动会话时调用校验。数据校验通过不代表运行流程通过。
 - **验证证据：** 自动化：有；本地浏览器：有（启动成功）；线上：有（部署后正常启动）；真机：待制作人验收。
-- **适用范围与限制：** 当前只装配 A01/A02 数据；A03+ 新增地图、计划、ID、出口和状态时必须补齐对应检查和负向测试。
-- **最近变更：** 0032，提交 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)。
+- **适用范围与限制：** 当前装配 A01–A03 数据。0035 新增：条件障碍引用的旗标必须存在且由事件设置；计划中的路线和衔接段只有在设置该旗标的交互步骤之后才能穿过条件障碍；操作事件只能对应机关且不带对话；非初始任务只能有一个来源；预留空间中不能有障碍、标记和检查点。限制：不被任何计划引用的路线不检查条件障碍（目前所有路线都被引用）。新增地图、计划、ID、出口和状态时必须补齐对应检查和负向测试。
+- **最近变更：** 0035，提交 [31421e8](https://github.com/ouyangxinwei/ooooGame99/commit/31421e8)。
 
 ### SYS-DEBUG-LOG｜调试面板与日志
 
@@ -190,9 +190,9 @@
 
 | 扩展内容 | 数据入口 | 说明 / 边界 |
 |---|---|---|
-| 新增静态区域布局、装饰、障碍、标记 | `game/data/areas/*.js` | 复用区域数据结构；新增区域还需在 `game/app/game-data.js` 装配，并补齐数据检查/流程测试；障碍目前是静态矩形。 |
+| 新增静态区域布局、装饰、障碍、标记 | `game/data/areas/*.js` | 复用区域数据结构；新增区域还需在 `game/app/game-data.js` 装配，并补齐数据检查/流程测试；障碍是矩形，可用 `openWhenFlag` 让它在旗标为真时打开（0035）。 |
 | 区域出口、触发矩形、前置旗标/任务、切换落点 | `game/data/areas/*.js` | 规则已支持同一步切换；需配套目标区域数据和流程计划。 |
-| NPC、可观察物及交互半径 | `game/data/ch01-story.js` | 复用 interactables/event/dialogue 数据结构；目前交互结果以事件完成为主。 |
+| NPC、可观察物、机关及交互半径 | `game/data/ch01-story.js` | 复用 interactables/event/dialogue 数据结构；机关对应 `operate` 事件（立即完成，无对话）。 |
 | 对话/观察线索文本和显示样式 | `game/data/ch01-story.js` | 当前支持 dialogue / observation 两种样式，逐句推进。 |
 | 事件、旗标、任务、目标、阶段与完成结果 | `game/data/ch01-story.js` | 必须同步 `game/save/save-validation-story.js` 存档语义校验；不能仅靠新增数据实现任意世界状态变化。 |
 | 检查点位置、触发区与绑定的自动计划步骤 | `game/data/checkpoints.js` | 新检查点必须验证路线可到达、触发区唯一性和存档一致性。 |
@@ -206,7 +206,7 @@
 
 | 区域 | 设计需求 | 当前状态 | 证据 / 设计依据 |
 |---|---|---|---|
-| A03 | 道路机关操作后改变通路（CH01-E005） | **部分支持**：已有交互、事件、旗标和静态碰撞；没有按世界/旗标状态动态改变障碍的能力 | [A03 区域设计](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md)；`game/rules/movement.js` 使用区域静态 `obstacles`；`GameState.world` 当前为空，且存档校验要求它为空（`game/save/save-validation.js:37-38`），schema 升级前不能用 `world` 记录机关状态（0035 已决定用旗标 `ch01_forest_gate_open` 记录） |
+| A03 | 道路机关操作后改变通路（CH01-E005） | **已实现（0035）**：条件障碍 `openWhenFlag` + 机关 `operate` 事件；A04 导流设施可复用同一能力 | [A03 区域设计](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md)；`game/rules/movement.js` 使用区域静态 `obstacles`；`GameState.world` 当前为空，且存档校验要求它为空（`game/save/save-validation.js:37-38`），schema 升级前不能用 `world` 记录机关状态（0035 已决定用旗标 `ch01_forest_gate_open` 记录） |
 | A03 | 基础敌人遭遇、普通攻击、受击、失败恢复（CH01-E004） | **待设计决定**：新 MPG `game/` 中没有战斗/敌人系统；战斗具体范围尚未批准 | [A03 区域设计](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md)；当前代码树无 combat/enemy 模块；设计注明战斗范围待专项确认；第一章完整内容另有森林/旧水道轻量守护者遭遇的要求（A03 区域设计“场景与事件”、[A05 区域设计](../../design/03-level-design/chapter-01/areas/05-sourceflow-node.md)“玩法边界”），位置与实现同样待战斗专项确认 |
 | A04 | 感知意图、局部线索反馈与首次教学（CH01-E003） | **已确认缺失**：0033 已批准设计，但代码尚未实现 | [A04 区域设计](../../design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md)、[事件登记表](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md)；当前 `game/rules/intents.js` 无感知意图，`game/data/ch01-story.js` 无 E003 |
 | A04 | 导流设施状态与有效反馈（CH01-E006） | **部分支持**：可复用交互/事件/旗标基础；没有已登记的导流世界状态和设施状态转换 | [A04 区域设计](../../design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md)、[事件登记表](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md)；当前 `world` 为空，且存档校验要求为空（`game/save/save-validation.js:37-38`），如需用 `world` 记录设施状态须先升级 schema（工程规范 §7 存档实现、§13.2 结构变更须先提案） |
@@ -253,3 +253,4 @@
 |---|---|---|
 | 2026-12-20 | 首次登记 13 个系统能力条目、数据扩展点、A03–A06/通用能力缺口及 A03 复用检查演练草稿。 | 0034；0029–0033；当前 `game/` 与 `tests/` 代码/测试入口。 |
 | 2026-12-20 | 按 0034 独立审查修正：SYS-SAVE 与 A03/A04 缺口补充 `world` 分区必须为空的存档约束；补登记 `rules/state.js`、`rules/step.js`、错误画面、提示条、版本检查及对应测试；改正 SYS-RUNTIME、SYS-MOVEMENT、SYS-CHECKPOINT、SYS-DEBUG-LOG 的最近变更；说明演练实际输入并注明以 0035 任务单为准；次要：0029 帧循环证据说明、守护者与音频缺口依据、自动跑图步骤与卡住原因。 | 0034 第 7 节独立审查；`git log -- <路径>`；`game/save/save-validation.js`、`game/rules/constants.js`。 |
+| 2026-12-20 | 按 0035 回写：SYS-MOVEMENT（条件障碍）、SYS-AREA（A03、预留空间）、SYS-INTERACT（机关与立即完成的操作事件，更新原“交互只启动事件”的边界）、SYS-STORY（事件开始任务、E012/E005、Q003）、SYS-SAVE（CP04 样例、按存档旗标校验位置）、SYS-DATA-CHECK（0035 新检查）；第 3 节扩展点与第 4 节 A03 缺口。 | 0035；提交 31421e8。 |

@@ -17,3 +17,13 @@
 
 ## 状态/检查点/验收
 建议检查点：森林入口、道路机关前。记录遭遇和机关状态。验收：战斗反馈可读；机关因果清楚；道路真实开放；支路不阻塞；普通失败可恢复。
+
+## 实现差异与验证（0035）
+
+- **实现 ID（已在代码中使用；改名需提供存档迁移）：** 区域 `CH01-A03`；检查点 `CH01-CP04`（森林入口，(106, 300)）；障碍可观察物 `CH01-OBS-FOREST-BARRIER`（事件 `CH01-E012`，线索 `CH01-CLUE-002` 占位）；机关 `CH01-MECH-FOREST-GATE`（事件 `CH01-E005`）；条件障碍 `CH01-A03-GATE`（旗标 `ch01_forest_gate_open` 为真时打开）；出口 `CH01-A03-EXIT-RUINS`；阶段 `forest_deep`、`forest_exit_reached`；任务 `CH01-Q003`。
+- **使用的共用系统：** 见[共用系统能力索引](../../../../production/06-engineering/system-capability-index.md)；本区域扩展了 SYS-MOVEMENT（条件障碍）、SYS-INTERACT（机关/操作事件）、SYS-STORY（事件开始任务）。
+- **本地图数据：** `game/data/areas/ch01-a03-dry-creek-forest.js`；剧情 `game/data/ch01-story.js`；路线/计划 `game/data/autopilot-routes.js`；检查点 `game/data/checkpoints.js`。
+- **布局（灰盒）：** 西侧入口 → 主路向东穿过开阔区 → 北转 → 东进岩石通道 → 维护入口障碍 → 东侧出口。操作装置在通道西南、观察位置可见，与障碍之间有同色连线。南侧短支路通向只展示的“动物痕迹”标记，不影响主线。
+- **预留遭遇空间：** `CH01-A03-ENCOUNTER-SPACE`，x 260–480、y 220–380（主路穿过）。森林遭遇任务须遵守：遭遇触发区放在此空间内；不修改 A03 计划第 0 步（路线 `CH01-A03-R01`）和 `CH01-CP04`；“道路机关前”检查点由该任务新增。
+- **未实现：** 森林遭遇 `CH01-E004`、敌人与战斗、`ch01_forest_encounter_done`、“道路机关前”检查点、进入 A04；A03 出口目前是本版本终点（“已到达旧水道入口：森林遭遇与 A04 尚未实现”）。
+- **验证维度：** 自动化测试：有（`tests/rules/area-a03.test.js`、`tests/flows/mainline.test.js` 等，0035 交付时 192 项通过）；本地浏览器：有（新游戏和 CP04 重开跑到终点，含手机横屏尺寸）；线上运行：有（0.1.5 部署后跑到终点）；真机与制作人体验：待验收。
