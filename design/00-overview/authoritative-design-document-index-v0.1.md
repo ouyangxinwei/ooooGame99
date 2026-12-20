@@ -29,10 +29,11 @@
 | Sourceflow 本体、自然规律、岚的能力及使用边界 | [Sourceflow（源流）完整规则 V0.1](../02-gameplay/sourceflow-rules-v0.1.md) | 章节和交互文档只写能力在具体场景中的教学与应用；不另行定义能力本质或边界。 |
 | 区域节点恢复、有限连接、连接调整与区域反馈规则 | [分散恢复机制与区域连接规则 V0.1](../02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md) | 故事和章节文档描述机制的剧情作用与关卡应用；Sourceflow 文档不重复维护节点状态流程和连接细则。 |
 | 玩家战斗循环、敌人行为、四章战斗递进与 Boss 规则 | [战斗与敌人表现设计 V0.1](../02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 章节文档负责遭遇位置和叙事作用；角色/敌人/Boss 概念简表负责视觉方向，不维护招式数值和战斗规则。 |
-| 各章地图结构、路线、区域探索与关卡流程 | [第一章完整关卡设计 V0.1](../03-level-design/chapter-01-level-design-v0.1.md)、[第二章](../03-level-design/chapter-02-level-design-v0.1.md)、[第三章](../03-level-design/chapter-03-level-design-v0.1.md)、[第四章](../03-level-design/chapter-04-level-design-v0.1.md) | 每份章节文档只维护对应章节的关卡内容；跨章事件顺序回到四章事件连续性文档，系统规则回到对应玩法专项。 |
-| 第一章交互体验、能力教学、机关与基础战斗应用 | [第一章玩法体验与关卡交互细化 V0.1](../03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md) | 第一章完整关卡负责整体路线和区域结构；本文件负责交互细节，不扩展成全游戏通用规则。 |
-| 首个 5–10 分钟可玩切片的范围与验收 | [第一段可玩内容大纲 V0.1](../03-level-design/first-playable-segment-outline-v0.1.md) | 仅定义最小原型范围，不代表完整第一章范围，也不替代第一章完整关卡设计。 |
-| 第一章地图空间组织、动线、探索节奏与灰盒边界 | [第一章场景与地图整体设计 V0.1](../04-visual-art/chapter1-scene-and-map-overall-design-v0.1.md) | 场景视觉阶段记录负责视觉决策和过程；环境资源需求文档负责资源清单，不复制地图结构。 |
+| 第一章关卡流程、区域职责与开发实施入口 | [第一章关卡实施主设计 V1.0](../03-level-design/chapter-01/chapter-01-master-v1.0.md) | 第一章区域细节由区域文件维护；逻辑区域与物理场景映射见区域地图与连接表；任务/事件条件见事件登记表。旧版[第一章完整关卡设计 V0.1](../03-level-design/chapter-01-level-design-v0.1.md)保留为原始批准基线与追溯材料，不再作为开发者首要入口。 |
+| 第二至第四章关卡流程 | [第二章](../03-level-design/chapter-02-level-design-v0.1.md)、[第三章](../03-level-design/chapter-03-level-design-v0.1.md)、[第四章](../03-level-design/chapter-04-level-design-v0.1.md) | 各章节维护自身关卡内容；跨章事件顺序回到四章事件连续性文档。 |
+| 第一章交互体验、能力教学、机关与基础战斗应用 | [第一章玩法体验与关卡交互细化 V0.1](../03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md) | 该文件继续作为交互体验与边界的权威来源；第一章主文档和区域文件只描述本章应用，不复制完整规则。 |
+| 首个 5–10 分钟可玩切片的范围与验收 | [第一段可玩内容大纲 V0.1](../03-level-design/first-playable-segment-outline-v0.1.md) | 仅定义最小原型范围，不代表完整第一章范围；完整章节入口见第一章主设计 V1.0。 |
+| 第一章地图空间组织、动线、探索节奏与灰盒边界 | [第一章场景与地图整体设计 V0.1](../04-visual-art/chapter1-scene-and-map-overall-design-v0.1.md) | 该文件继续维护物理空间与地图制作边界；第一章区域地图与连接表只维护逻辑区域映射、连接和返回路线。 |
 | 第一章场景视觉基线与阶段决策 | [第一章场景视觉设计阶段记录 V0.1](../04-visual-art/chapter1-environment-visual-design-progress-v0.1.md) | 作为阶段记录保留视觉选择和决策过程；地图细节以场景与地图整体设计为准。 |
 | 第一章环境资产类别、资源需求与复用要求 | [第一章场景美术与环境资源需求 V0.1](../04-visual-art/chapter1-environment-art-and-asset-requirements-v0.1.md) | 场景地图和视觉阶段记录提供空间/视觉依据；资源文档负责资产需求，不重新定义关卡布局。 |
 | 角色、敌人和 Boss 的视觉概念方向 | [角色、敌人与 Boss 概念方向简表 V0.1](../04-visual-art/character-enemy-boss-concept-brief-v0.1.md) | 人物弧线由角色关系文档维护；战斗行为由战斗设计维护；角色美术与动画需求负责制作层级和动画需求。 |
@@ -42,6 +43,10 @@
 | UI、HUD、地图界面、菜单、存档与交互提示 | [游戏界面与交互设计 V0.1](../05-ui-audio/game-ui-and-interaction-design-v0.1.md) | 玩法与表现决策只保留全局方向；跨系统反馈优先级与并发处理以表现一致性规范为准。 |
 | 音乐、音效、动态音乐与音频需求 | [音乐与音效设计 V0.1](../05-ui-audio/music-and-sound-design-v0.1.md) | 其他文档可提出场景音频需求，但音频分类、音乐切换和声音设计原则由本文件维护。 |
 | 跨系统反馈优先级、事件生命周期、并发和失败反馈 | [游戏表现一致性与反馈规范 V0.1](../05-ui-audio/game-presentation-consistency-and-feedback-guidelines-v0.1.md) | UI、VFX、音频和玩法文档定义各自表现内容；反馈优先级和冲突处理统一回到本规范。 |
+
+## 2.1 第一章关卡文档结构
+
+第一章采用“主设计文档 + N 个区域文件 + 区域地图与连接表 + 任务事件登记表 + 验收清单”。主文档是开发入口；区域文件负责局部实施；地图连接表负责逻辑段与物理空间映射；事件登记表负责本章任务/事件编排。全局故事、玩法、地图和美术规则仍由各自专项权威文档维护。
 
 ## 3. 文档之间发生冲突时的判断顺序
 
