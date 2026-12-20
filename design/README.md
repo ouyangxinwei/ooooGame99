@@ -32,6 +32,15 @@
 - [文档重复内容审查记录 V0.1](./00-overview/design-document-overlap-review-v0.1.md)：记录各组文档对照结论、归档/保留决定及发现的设计冲突。
 - [权威设计文档关系索引 V0.1](./00-overview/authoritative-design-document-index-v0.1.md)：明确每类设计主题由哪份文档负责完整定义，以及概要、专项、章节和阶段记录之间的职责边界。
 
+## 美术资产准备资料
+
+- [四位主角动画需求矩阵 V0.1](./04-visual-art/four-protagonists-animation-requirements-matrix-v0.1.md)
+- [主角动画候选横向评估 V0.1](./04-visual-art/protagonist-animation-candidate-comparison-v0.1.md)
+- [第一章场景资产候选研究 V0.1](./04-visual-art/chapter1-scene-asset-candidate-research-v0.1.md)
+- [UI、特效与道具资产候选研究 V0.1](./04-visual-art/ui-vfx-props-asset-candidate-research-v0.1.md)
+
+以上为制作准备和公开候选研究资料，不代表外部素材已完成实物核验或采用。统一生产决策见 Production 的[美术资产总表与生产决策](../production/02-production-plans/visual-asset-master-register-and-production-decisions-v0.1.md)。
+
 ## 文档关系提示
 
 各主题的权威维护文档、辅助文档职责、冲突判断顺序和后续维护规则，统一见[权威设计文档关系索引 V0.1](./00-overview/authoritative-design-document-index-v0.1.md)。
