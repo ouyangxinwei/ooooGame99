@@ -77,7 +77,7 @@
 6. 形成明确的第一章阶段结果和继续前进的入口。
 7. 执行运行测试与人工试玩，修复阻断主线推进的问题。
 
-本阶段不追求正式美术、完整动画/音频、复杂存档、大型背包/成长系统或四章一次性全部完成；Boss与其他玩法按第一章主线实际需要安排。
+本阶段不追求正式美术、完整动画/音频、大型背包/成长系统或四章一次性全部完成；但手机横屏视口、自动跑通、暂停/继续/指定存档点重开，以及 JSON 存档导入导出恢复属于 MPG 第一阶段范围。具体实施和验收以[《最小可运行游戏实施方案》](minimum-playable-game-implementation-plan-v0.1.md)为准。
 
 验收：玩家能从入口进入真实场景，自由探索可达区域，沿主线触发关键事件并进入下一段；移动、碰撞/边界、交互和状态变化均为真实功能。未实际运行的内容必须标记待实际测试或待人工验收。
 
@@ -190,12 +190,13 @@
 ## 11. 文档权威关系
 
 1. 设计规则：模块01–14及各专项设计文档。
-2. 整体一致性与当前阶段判断：overall-design-baseline-review-v0.1.md。
-3. 总开发路线与阶段工时：本文件。
-4. 详细工作包ID、依赖和验收：four-chapter-production-task-breakdown-v0.1.md。
-5. A/B双轨与PREP执行：two-track-progress-and-advance-preparation-v0.1.md、parallel-preparation-work-packages-v0.1.md、parallel-preparation-ai-dispatch-guide-v0.1.md。
-6. 历史设计决策：next-phase-design-and-development-sync-plan-v0.1.md；其第15节记录双轨阶段计划。
-7. production-roadmap-v0.1.md为早期通用流程草案，当前项目阶段顺序和工期不再以其旧时间线为准。
+2. MPG实施、自动跑通、手机横屏视口与JSON存档验收：[最小可运行游戏实施方案](minimum-playable-game-implementation-plan-v0.1.md)。
+3. 整体一致性与当前阶段判断：overall-design-baseline-review-v0.1.md。
+4. 总开发路线与阶段工时：本文件。
+5. 详细工作包ID、依赖和验收：four-chapter-production-task-breakdown-v0.1.md。
+6. A/B双轨与PREP执行：two-track-progress-and-advance-preparation-v0.1.md、parallel-preparation-work-packages-v0.1.md、parallel-preparation-ai-dispatch-guide-v0.1.md。
+7. 历史设计决策：next-phase-design-and-development-sync-plan-v0.1.md；其第15节记录双轨阶段计划。
+8. production-roadmap-v0.1.md为早期通用流程草案，当前项目阶段顺序和工期不再以其旧时间线为准。
 
 ## 12. 主要风险与估算限制
 
