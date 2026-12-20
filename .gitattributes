@@ -1,0 +1,11 @@
+# Normalize text files to LF in the repository (engineering standard v0.1, section 11).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary

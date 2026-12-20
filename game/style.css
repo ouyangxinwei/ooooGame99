@@ -1,0 +1,104 @@
+/* Layout: 16:9 stage above, debug panel below (MPG plan 2 and 3.3). */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #101410;
+  color: #e9e5d8;
+  font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.game-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.stage canvas {
+  display: block;
+}
+
+.controls {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: flex;
+  gap: 4px;
+}
+
+.controls button {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 10px;
+  border: 1px solid #8a8370;
+  border-radius: 4px;
+  background: rgba(20, 24, 20, 0.85);
+  color: #f2eee2;
+  cursor: pointer;
+}
+
+.controls button[hidden] {
+  display: none;
+}
+
+.debug-panel {
+  flex: 0 0 auto;
+  max-height: 40%;
+  overflow: auto;
+  border-top: 1px solid #3a4038;
+  background: #161b17;
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 4px 8px;
+}
+
+.debug-panel[hidden] {
+  display: none;
+}
+
+.debug-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1px 16px;
+}
+
+.debug-row-wide {
+  grid-column: 1 / -1;
+}
+
+.debug-label {
+  color: #9aa38f;
+  margin-right: 6px;
+}
+
+.debug-warn {
+  color: #f0b75a;
+}
+
+.error-screen {
+  margin: auto;
+  max-width: 520px;
+  padding: 24px;
+  text-align: center;
+}
+
+.error-summary {
+  color: #f0b75a;
+  word-break: break-word;
+}

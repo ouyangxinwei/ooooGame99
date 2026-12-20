@@ -1,0 +1,32 @@
+/**
+ * @module app/session
+ * Responsibility: validate data and create the controller, reporting startup failure instead of throwing.
+ * Owns state: none.
+ * Public API: createGameSession({ data, logger }) -> { ok: true, controller } | { ok: false, error }
+ * Depends on: core/logger, rules/data-check, app/controller
+ */
+import { createLogger } from "../core/logger.js";
+import { validateGameData } from "../rules/data-check.js";
+import { createController } from "./controller.js";
+
+/**
+ * @param {{ data: object, logger: object }} options logger is the controller's logger; startup failures are
+ *   logged under this module's own name.
+ * @returns {{ ok: true, controller: object } | { ok: false, error: Error }}
+ */
+export function createGameSession({ data, logger }) {
+  try {
+    validateGameData(data);
+    const controller = createController({
+      data,
+      checkpointId: data.config.startCheckpointId,
+      seed: data.config.defaultSeed,
+      logger,
+    });
+    return { ok: true, controller };
+  } catch (error) {
+    // Reported to the caller, which shows the error screen (standard 9.1).
+    createLogger("app/session").error("app.boot.failed", { stage: "session" }, error);
+    return { ok: false, error };
+  }
+}
