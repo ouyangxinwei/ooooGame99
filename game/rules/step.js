@@ -4,9 +4,10 @@
  *   besides createInitialState (standard 4.4).
  * Owns state: none (pure function).
  * Public API: stepGame(state, { intents, autopilot }, data) -> { state, events }
- * Depends on: core/errors, rules/constants, rules/intents, rules/movement
+ * Depends on: core/errors, rules/checkpoints, rules/constants, rules/intents, rules/movement
  */
 import { FatalError } from "../core/errors.js";
+import { findReachedCheckpoint } from "./checkpoints.js";
 import { AUTOPILOT_PHASE, RULE_EVENT, STEP_SECONDS } from "./constants.js";
 import { INTENT_TYPE } from "./intents.js";
 import { facingFor, moveBody } from "./movement.js";
@@ -67,6 +68,17 @@ export function stepGame(state, input, data) {
       moving: player.moving || moved.moved,
       facing: facingFor(intent.dx, intent.dy, player.facing),
     };
+  }
+
+  // Checkpoints are evaluated on the position at the end of this logic step.
+  const reached = findReachedCheckpoint(state, player, data);
+  if (reached) {
+    progress = { ...progress, checkpointId: reached.id };
+    events.push({
+      type: RULE_EVENT.CHECKPOINT_REACHED,
+      level: "INFO",
+      context: { checkpointId: reached.id, areaId, saveable: reached.saveable === true },
+    });
   }
 
   events.push(...autopilotEvents(state.autopilot, nextAutopilot, areaId, data));

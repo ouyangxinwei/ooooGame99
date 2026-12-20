@@ -2,7 +2,7 @@
  * @module app/session
  * Responsibility: validate data and create the controller, reporting startup failure instead of throwing.
  * Owns state: none.
- * Public API: createGameSession({ data, logger }) -> { ok: true, controller } | { ok: false, error }
+ * Public API: createGameSession({ data, logger, saveStore?, now? }) -> { ok: true, controller } | { ok: false, error }
  * Depends on: core/logger, rules/data-check, app/controller
  */
 import { createLogger } from "../core/logger.js";
@@ -10,11 +10,12 @@ import { validateGameData } from "../rules/data-check.js";
 import { createController } from "./controller.js";
 
 /**
- * @param {{ data: object, logger: object }} options logger is the controller's logger; startup failures are
- *   logged under this module's own name.
+ * @param {{ data: object, logger: object, saveStore?: object|null, now?: () => string }} options logger is the
+ *   controller's logger; startup failures are logged under this module's own name. saveStore and now are
+ *   passed to the controller unchanged.
  * @returns {{ ok: true, controller: object } | { ok: false, error: Error }}
  */
-export function createGameSession({ data, logger }) {
+export function createGameSession({ data, logger, saveStore = null, now }) {
   try {
     validateGameData(data);
     const controller = createController({
@@ -22,6 +23,8 @@ export function createGameSession({ data, logger }) {
       checkpointId: data.config.startCheckpointId,
       seed: data.config.defaultSeed,
       logger,
+      saveStore,
+      now,
     });
     return { ok: true, controller };
   } catch (error) {

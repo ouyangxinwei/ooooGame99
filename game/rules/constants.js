@@ -24,6 +24,7 @@ export const AUTOPILOT_PHASE = Object.freeze({
 /** Event types returned by rules/step; the debug panel's "recent events" shows only these. */
 export const RULE_EVENT = Object.freeze({
   AREA_ENTERED: "area.entered",
+  CHECKPOINT_REACHED: "checkpoint.reached",
   AUTOPILOT_PHASE_CHANGED: "autopilot.phase.changed",
   AUTOPILOT_STUCK: "autopilot.stuck",
   AUTOPILOT_WAYPOINT_REACHED: "autopilot.waypoint.reached",

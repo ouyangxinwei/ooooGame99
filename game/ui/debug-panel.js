@@ -13,7 +13,18 @@ import { GAME_VERSION } from "../core/version.js";
 import { RULE_EVENT } from "../rules/constants.js";
 import { getArea, getAutopilot, getCurrentTarget, getPlayer } from "../rules/queries.js";
 
-const ROWS = ["area", "position", "behavior", "target", "autoMode", "quest", "system", "lastIssue", "recentEvents"];
+const ROWS = [
+  "area",
+  "position",
+  "behavior",
+  "target",
+  "autoMode",
+  "quest",
+  "save",
+  "system",
+  "lastIssue",
+  "recentEvents",
+];
 const RECENT_EVENT_COUNT = 5;
 const ISSUE_SEARCH_COUNT = 500;
 const RULE_EVENT_TYPES = new Set(Object.values(RULE_EVENT));
@@ -68,6 +79,8 @@ export function createDebugPanel(host, { getSnapshot, getRecentLogs, data, onErr
     values.target.textContent = describeTarget(target);
     values.autoMode.textContent = describeAutoMode(runStatus, autopilot);
     values.quest.textContent = text.panel.notImplemented;
+    values.save.textContent = describeSave(snapshot.save);
+    values.save.classList.toggle("debug-warn", snapshot.save?.persisted === false);
     values.system.textContent = `${text.panel.version} ${GAME_VERSION} · ${text.versionStatus[versionStatus.status]}`;
     values.system.classList.toggle("debug-warn", versionStatus.status === "mismatch");
     const issue = findLast(logs, (entry) => entry.level === "WARN" || entry.level === "ERROR");
@@ -87,6 +100,12 @@ export function createDebugPanel(host, { getSnapshot, getRecentLogs, data, onErr
     if (target.arrived) return `${target.label}${text.panel.arrivedSuffix} ${point}`;
     if (target.isFinal) return `${target.label} ${point}`;
     return `${text.panel.waypoint} ${target.index + 1}/${target.count} ${point}`;
+  }
+
+  function describeSave(save) {
+    if (!save) return text.panel.none;
+    const where = save.persisted ? text.panel.savePersisted : text.panel.saveSessionOnly;
+    return `${save.checkpointId} · ${save.createdAt} · v${save.schemaVersion} · ${where}`;
   }
 
   function describeAutoMode(runStatus, autopilot) {

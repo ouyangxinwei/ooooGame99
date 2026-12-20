@@ -3,11 +3,12 @@
  * Responsibility: verify that static game data is complete and consistent before a session starts.
  * Owns state: none.
  * Public API: validateGameData(data) -> void
- * Depends on: core/errors, rules/movement
+ * Depends on: core/errors, rules/checkpoints, rules/movement
  *
  * Called once at startup by app/ and by tests/data; never per frame (standard 6.6).
  */
 import { FatalError } from "../core/errors.js";
+import { isInsideRect } from "./checkpoints.js";
 import { isBodyBlocked } from "./movement.js";
 
 /**
@@ -48,6 +49,9 @@ export function validateGameData(data) {
     } else if (route.areaId !== checkpoint.areaId) {
       problems.push(`route ${route.id} belongs to ${route.areaId}, not ${checkpoint.areaId}`);
     }
+    if (checkpoint.trigger) {
+      problems.push(...checkTrigger(checkpoint, area, route));
+    }
   }
 
   for (const route of Object.values(data.autopilotRoutes ?? {})) {
@@ -77,4 +81,47 @@ export function validateGameData(data) {
       context: { problems },
     });
   }
+}
+
+function checkTrigger(checkpoint, area, route) {
+  const problems = [];
+  const t = checkpoint.trigger;
+  if (!(t.w > 0 && t.h > 0) || t.x < 0 || t.y < 0 || t.x + t.w > area.width || t.y + t.h > area.height) {
+    problems.push(`checkpoint ${checkpoint.id}: trigger must be a non-empty rect inside the area`);
+  }
+  if (!isInsideRect(checkpoint.position.x, checkpoint.position.y, t)) {
+    problems.push(`checkpoint ${checkpoint.id}: position must lie inside its trigger`);
+  }
+  // Otherwise the autopilot would never reach the checkpoint and never save.
+  const waypoints = route?.waypoints ?? [];
+  const crossed = waypoints.slice(1).some((to, i) => segmentIntersectsRect(waypoints[i], to, t));
+  if (route && !crossed) {
+    problems.push(`checkpoint ${checkpoint.id}: route ${route.id} does not cross its trigger`);
+  }
+  return problems;
+}
+
+/** Liang-Barsky clipping: does the segment from a to b touch the rect? */
+function segmentIntersectsRect(a, b, rect) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  let t0 = 0;
+  let t1 = 1;
+  const edges = [
+    [-dx, a.x - rect.x],
+    [dx, rect.x + rect.w - a.x],
+    [-dy, a.y - rect.y],
+    [dy, rect.y + rect.h - a.y],
+  ];
+  for (const [p, q] of edges) {
+    if (p === 0) {
+      if (q < 0) return false;
+    } else {
+      const r = q / p;
+      if (p < 0) t0 = Math.max(t0, r);
+      else t1 = Math.min(t1, r);
+      if (t0 > t1) return false;
+    }
+  }
+  return true;
 }

@@ -1,0 +1,93 @@
+/**
+ * @module save/save-codec
+ * Responsibility: the only place that builds or reads the save structure (standard 7.2).
+ * Owns state: none.
+ * Public API: serializeSave(state, { createdAt, gameVersion }), saveToText(saveObject),
+ *   parseSaveText(text), deserializeSave(saveObject, data), readSaveText(text, data), summarizeSave(saveObject)
+ * Depends on: save/save-errors, save/save-migrations, save/save-validation
+ *
+ * Save object (schemaVersion 1): { schemaVersion, createdAt, gameVersion, checkpointId, state }, where
+ * state is the complete GameState (all seven partitions, including autopilot and rng).
+ */
+import { SAVE_ERROR, rejectSave } from "./save-errors.js";
+import { SAVE_SCHEMA_VERSION, migrateSave } from "./save-migrations.js";
+import { validateSave } from "./save-validation.js";
+
+/**
+ * @param {object} state Current GameState (may be frozen; the save holds an independent copy).
+ * @param {{ createdAt: string, gameVersion: string }} meta createdAt is an ISO time from app/.
+ * @returns {object} Save object.
+ * @throws {TypeError} When createdAt or gameVersion is missing (programming error).
+ */
+export function serializeSave(state, { createdAt, gameVersion }) {
+  if (typeof createdAt !== "string" || typeof gameVersion !== "string") {
+    throw new TypeError("serializeSave needs createdAt and gameVersion strings");
+  }
+  return {
+    schemaVersion: SAVE_SCHEMA_VERSION,
+    createdAt,
+    gameVersion,
+    checkpointId: state.progress.checkpointId,
+    state: structuredClone(state),
+  };
+}
+
+/** @returns {string} Readable JSON text for localStorage and export files. */
+export function saveToText(saveObject) {
+  return JSON.stringify(saveObject, null, 2);
+}
+
+/**
+ * @param {string} text
+ * @returns {object} Parsed save object (not yet migrated or validated).
+ * @throws {RecoverableError} save.not_json when the text is not a JSON object.
+ */
+export function parseSaveText(text) {
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (error) {
+    rejectSave(SAVE_ERROR.NOT_JSON, `Save is not valid JSON: ${error.message}`);
+  }
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+    rejectSave(SAVE_ERROR.NOT_JSON, "Save JSON is not an object");
+  }
+  return parsed;
+}
+
+/**
+ * Migrate, fully validate, then return an independent copy of the saved GameState.
+ * Nothing is re-initialized: position, route progress, autopilot phase and rng come from the save.
+ * @param {object} saveObject Parsed save of any supported version.
+ * @param {object} data Frozen game data.
+ * @returns {object} GameState.
+ * @throws {RecoverableError} With a SAVE_ERROR code.
+ */
+export function deserializeSave(saveObject, data) {
+  const { save } = migrateSave(saveObject);
+  validateSave(save, data);
+  return structuredClone(save.state);
+}
+
+/**
+ * The full import pipeline up to (not including) any storage or state replacement:
+ * parse -> migrate -> validate -> GameState.
+ * @param {string} text
+ * @param {object} data
+ * @returns {{ save: object, state: object, migratedFrom: number|null }} save is the migrated save object.
+ * @throws {RecoverableError} With a SAVE_ERROR code.
+ */
+export function readSaveText(text, data) {
+  const { save, migratedFrom } = migrateSave(parseSaveText(text));
+  validateSave(save, data);
+  return { save, state: structuredClone(save.state), migratedFrom };
+}
+
+/** @returns {{ checkpointId: string, createdAt: string, schemaVersion: number }} For display only. */
+export function summarizeSave(saveObject) {
+  return {
+    checkpointId: saveObject.checkpointId,
+    createdAt: saveObject.createdAt,
+    schemaVersion: saveObject.schemaVersion,
+  };
+}

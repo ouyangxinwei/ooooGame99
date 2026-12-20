@@ -32,3 +32,23 @@ export function createRecordingLogger() {
     error: record("ERROR"),
   };
 }
+
+/** In-memory stand-in for localStorage; set failWrites / failReads to simulate storage errors. */
+export function createFakeStorage(initial = {}) {
+  const items = new Map(Object.entries(initial));
+  return {
+    items,
+    failWrites: false,
+    failReads: false,
+    writes: 0,
+    getItem(key) {
+      if (this.failReads) throw new Error("SecurityError: storage blocked");
+      return items.has(key) ? items.get(key) : null;
+    },
+    setItem(key, value) {
+      if (this.failWrites) throw new Error("QuotaExceededError: storage full");
+      this.writes += 1;
+      items.set(key, String(value));
+    },
+  };
+}

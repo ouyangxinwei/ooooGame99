@@ -38,8 +38,50 @@ body {
   position: absolute;
   top: 6px;
   left: 6px;
+  right: 6px;
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
+  pointer-events: none;
+}
+
+.controls button {
+  pointer-events: auto;
+}
+
+.controls button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.notice {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  max-width: 90%;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: rgba(20, 24, 20, 0.9);
+  border: 1px solid #8a8370;
+  font-size: 13px;
+  text-align: center;
+}
+
+.notice[hidden] {
+  display: none;
+}
+
+.notice-warn {
+  color: #f0b75a;
+  border-color: #f0b75a;
+}
+
+@media (max-height: 420px) {
+  .controls button {
+    font-size: 12px;
+    padding: 3px 7px;
+  }
 }
 
 .controls button {

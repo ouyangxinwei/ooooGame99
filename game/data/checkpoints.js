@@ -6,6 +6,9 @@
  * Depends on: none
  *
  * The current checkpoint of a run lives in GameState.progress, not here (standard 6.2).
+ * `trigger` (optional) is the rect that makes the checkpoint current when the player's centre is inside
+ * it at the end of a logic step. `position` is descriptive for triggered checkpoints: restoring a save
+ * always uses the saved GameState, never this position.
  */
 export const CHECKPOINTS = [
   {
@@ -16,6 +19,19 @@ export const CHECKPOINTS = [
     position: { x: 30, y: 315 },
     facing: "east",
     autopilotRouteId: "CH01-A01-R01",
+    saveable: true,
+  },
+  {
+    // Confirmed by the producer for 0030: main road entering the ancient tree plaza.
+    id: "CH01-CP02",
+    name: "古树广场",
+    chapterId: "CH01",
+    areaId: "CH01-A01",
+    position: { x: 386, y: 315 },
+    facing: "east",
+    autopilotRouteId: "CH01-A01-R01",
+    // 12 units wide: one logic step moves 1.5 units, so a passing body always lands inside once.
+    trigger: { x: 380, y: 299, w: 12, h: 32 },
     saveable: true,
   },
 ];

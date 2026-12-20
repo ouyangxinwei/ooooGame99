@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-20T00:00:00.000Z",
+  "gameVersion": "0.1.2",
+  "checkpointId": "CH01-CP02",
+  "state": {
+    "progress": {
+      "chapterId": "CH01",
+      "areaId": "CH01-A01",
+      "enteredAreaId": "CH01-A01",
+      "checkpointId": "CH01-CP02"
+    },
+    "player": {
+      "x": 381,
+      "y": 315,
+      "facing": "east",
+      "moving": true
+    },
+    "flags": {},
+    "events": {},
+    "world": {},
+    "autopilot": {
+      "phase": "running",
+      "routeId": "CH01-A01-R01",
+      "waypointIndex": 1,
+      "bestDistance": 60.5,
+      "stallSteps": 0,
+      "stuckReason": null
+    },
+    "rng": {
+      "seed": 20261220,
+      "state": 20261220
+    }
+  }
+}
