@@ -116,7 +116,7 @@
 
 ## 4. B线提前准备路线
 
-以《可并行提前准备工作包V0.2双轨修订》和《B线AI开发者派发与执行指南》为准。
+本节仅提供路线图层面的概览。PREP-01～PREP-10 的具体定义、批次、优先级、依赖和实时状态，唯一以[可并行提前准备工作包](../00-governance/parallel-preparation-work-packages-v0.1.md)为准；派发步骤见[B线 PREP 任务派发指南](../00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md)。本表不复制单项状态，也不构成 A 线前置条件。
 
 | 批次 | 工作包 | 交付重点 | 与A线关系 |
 |---|---|---|---|
