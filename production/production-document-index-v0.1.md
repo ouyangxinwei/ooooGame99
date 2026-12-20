@@ -43,6 +43,7 @@
 | 第一章场景美术分解 | [第一章场景美术分解](02-production-plans/chapter1-scene-art-breakdown-v0.1.md) | 将已批准地图与环境需求拆分为区域资产组、优先级、状态映射和场景验收要求；不锁定技术规格。 |
 | UI、特效与道具美术制作任务 | [UI、特效与道具美术制作任务书](02-production-plans/ui-vfx-props-art-production-brief-v0.1.md) | 将既有 UI、VFX、世界道具和物品图标需求转化为制作任务、语义边界、依赖和验收要求；不新增系统或锁定技术规格。 |
 | 项目原创视觉资产专项设计 | [项目原创视觉资产专项设计](02-production-plans/original-visual-assets-special-design-v0.1.md) | 明确 Sourceflow 三能力、节点主体/状态、旧水道设施与局部恢复反馈的项目专属视觉语义和验收边界；不新增玩法/剧情，不锁定技术规格。 |
+| 美术生产执行计划与验收标准 | [美术生产执行计划与验收标准](02-production-plans/visual-asset-production-execution-and-acceptance-plan-v0.1.md) | 汇总 C1–C4 的生产顺序、批次依赖、交付物、G1–G7 验收门槛、许可/版本证据和任务状态管理；不授权实际素材操作，不锁定技术规格。 |
 
 ## 5. 进度与决策记录
 
