@@ -14,7 +14,7 @@
 | [engine-independent-development-roadmap-v0.1.md](engine-independent-development-roadmap-v0.1.md) | 预留路线（非强制） | 正式引擎未定前的长期路线。当前 MPG 是轻量 Web 实现，不等于已选定正式引擎。 |
 | [system-capability-index.md](system-capability-index.md) | **共用系统能力索引** | 查询已登记系统的能力、成熟度、代码/测试入口、验证范围、数据扩展点和已知缺口；作为地图开发前复用检查的首要入口。 |
 | [reusable-system-registry-and-impact-analysis-v0.1.md](reusable-system-registry-and-impact-analysis-v0.1.md) | **当前生效的复用与影响分析规范** | 维护共用系统能力登记、地图差异边界、AI 按需读取、变更影响分析和分级回归测试；不要求全量遍历历史地图。 |
-| [claude-code-workload-tracking-design-v0.1.md](claude-code-workload-tracking-design-v0.1.md) | 工程工具设计（待技术评审） | Claude Code 工作量自动统计工具设计：任务/会话关联、Token、estimate 时间、Git 变更、测试记录、隐私和 0036 试点边界。 |
+| [claude-code-workload-tracking-design-v0.2.md](claude-code-workload-tracking-design-v0.2.md) | 工程工具设计（已按技术评审修订，待制作人确认） | Claude Code 工作量自动统计工具设计：显式登记与会话关联、Transcript 事后解析（第一版不依赖 Hooks）、按 message.id 去重的 Token、三口径时间、Git 归属确认、测试人工补录、隐私和 0036 试点边界。v0.1 已被取代，仅作历史追溯。 |
 
 ## 2. 与其他文档的关系
 
