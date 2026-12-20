@@ -29,6 +29,7 @@
 - [第一章场景美术分解 V0.1](02-production-plans/chapter1-scene-art-breakdown-v0.1.md)
 - [UI、特效与道具美术制作任务书 V0.1](02-production-plans/ui-vfx-props-art-production-brief-v0.1.md)
 - [项目原创视觉资产专项设计 V0.1](02-production-plans/original-visual-assets-special-design-v0.1.md)
+- [美术生产执行计划与验收标准 V0.1](02-production-plans/visual-asset-production-execution-and-acceptance-plan-v0.1.md)
 
 ## 3. 权威来源原则
 
