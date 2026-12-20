@@ -16,7 +16,7 @@
 5. 上传选定目录并部署到 GitHub Pages。
 
 **测试门禁：**
-- `tests/` 中有 `*.test.js` 文件时，用 `node --test` 全部运行，必须全部通过。
+- `tests/` 中有 `*.test.js` 文件时，执行 `npm test`（与本地相同的入口），必须全部通过。
 - `game/index.html` 尚不存在且没有测试文件时，跳过测试，并在运行日志中输出“已跳过测试”提示。
 - `game/index.html` 已存在却没有测试文件时，视为失败。
 - 任何一步失败，整个工作流立即终止，不上传、不部署，也不会改为部署旧原型。
@@ -26,3 +26,4 @@
 - 规则依据：[工程规范](../../production/06-engineering/software-development-standard-v0.1.md)第 14 节，以及[决策记录](../../production/06-engineering/README.md) D-002、D-004。
 - 修改本工作流属于工程规范第 13.2 节所列的变更，需先提出方案并经制作人确认。
 - Pages 有约 10 分钟缓存；在手机上确认新版本的方法见工程规范第 14 节。
+- 并发设置为不取消正在进行的部署（`cancel-in-progress: false`）。GitHub 仍可能用更新的运行替换排队中的运行，因此不保证每次推送都会单独部署一次。

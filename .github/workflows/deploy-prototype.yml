@@ -19,7 +19,8 @@ permissions:
 
 concurrency:
   group: pages-prototype
-  cancel-in-progress: true
+  # Let an in-progress deployment finish; GitHub may still replace a queued run with a newer one.
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -43,8 +44,8 @@ jobs:
         run: |
           set -euo pipefail
           node --version
-          mapfile -t test_files < <(find tests -type f -name '*.test.js' 2>/dev/null | sort)
-          if [ "${#test_files[@]}" -eq 0 ]; then
+          test_count=$( (find tests -type f -name '*.test.js' 2>/dev/null || true) | wc -l)
+          if [ "$test_count" -eq 0 ]; then
             if [ -f game/index.html ]; then
               echo "::error::game/index.html exists but tests/ contains no *.test.js files. Deployment blocked."
               exit 1
@@ -52,7 +53,8 @@ jobs:
             echo "::notice::已跳过测试：game/index.html 尚不存在，且 tests/ 中没有测试文件。"
             exit 0
           fi
-          node --test "${test_files[@]}"
+          # Same entry point as local development (package.json scripts.test).
+          npm test
 
       - name: Select site directory
         id: site
