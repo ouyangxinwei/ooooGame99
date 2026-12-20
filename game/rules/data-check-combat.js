@@ -1,0 +1,134 @@
+/**
+ * @module rules/data-check-combat
+ * Responsibility: consistency checks for the combat data of 0036: player combat numbers, enemy types,
+ *   encounters and their events, combat plan steps and the numbers the autopilot's win depends on.
+ * Owns state: none.
+ * Public API: checkCombatData(data) -> string[] problems
+ * Depends on: rules/checkpoints, rules/constants, rules/movement
+ */
+import { isInsideRect } from "./checkpoints.js";
+import { STEP_SECONDS } from "./constants.js";
+import { isBodyBlocked } from "./movement.js";
+
+const PLAYER_NUMBERS = ["playerHp", "attackReach", "attackWidth", "attackDamage"];
+const PLAYER_STEPS = ["attackWindupSteps", "attackRecoverySteps", "playerInvulnSteps", "hitFlashSteps"];
+const ENEMY_NUMBERS = ["hp", "speed", "halfSize", "attackStartDistance", "telegraphOffset", "telegraphRadius", "damage"];
+const ENEMY_STEPS = ["windupSteps", "strikeSteps", "recoverySteps", "cooldownSteps", "invulnSteps"];
+const FACINGS = new Set(["east", "west", "north", "south"]);
+
+/**
+ * @param {object} data Assembled game data.
+ * @returns {string[]}
+ */
+export function checkCombatData(data) {
+  const problems = [];
+  const config = data.config ?? {};
+  const combat = config.combat ?? {};
+  for (const key of PLAYER_NUMBERS) {
+    if (!(combat[key] > 0)) problems.push(`config.combat.${key} must be positive`);
+  }
+  for (const key of PLAYER_STEPS) {
+    if (!(Number.isInteger(combat[key]) && combat[key] > 0)) problems.push(`config.combat.${key} must be a positive integer`);
+  }
+  const autopilot = config.autopilot ?? {};
+  if (!(Number.isInteger(autopilot.encounterStuckSteps) && autopilot.encounterStuckSteps > 0)) {
+    problems.push("config.autopilot.encounterStuckSteps must be a positive integer");
+  }
+  if (!(autopilot.dodgeMargin >= 0)) problems.push("config.autopilot.dodgeMargin must not be negative");
+  if (!(autopilot.keepDistance > 0)) problems.push("config.autopilot.keepDistance must be positive");
+
+  for (const type of Object.values(data.enemyTypes ?? {})) {
+    for (const key of ENEMY_NUMBERS) {
+      if (!(type[key] > 0)) problems.push(`enemy type ${type.id}: ${key} must be positive`);
+    }
+    for (const key of ENEMY_STEPS) {
+      if (!(Number.isInteger(type[key]) && type[key] > 0)) problems.push(`enemy type ${type.id}: ${key} must be a positive integer`);
+    }
+    problems.push(...checkAutopilotCanWin(type, config));
+  }
+
+  for (const encounter of Object.values(data.encounters ?? {})) problems.push(...checkEncounter(encounter, data));
+  for (const event of Object.values(data.events ?? {})) {
+    if (event.kind !== "encounter") continue;
+    const encounter = Object.hasOwn(data.encounters ?? {}, event.encounterId) ? data.encounters[event.encounterId] : null;
+    if (!encounter || encounter.eventId !== event.id) problems.push(`event ${event.id}: encounter ${event.encounterId} is missing or not linked to it`);
+    else if (encounter.areaId !== event.areaId) problems.push(`event ${event.id}: area ${event.areaId} is not the encounter's area`);
+  }
+
+  for (const plan of Object.values(data.autopilotPlans ?? {})) {
+    (plan.steps ?? []).forEach((step, index) => {
+      if (step.kind !== "combat") return;
+      const where = `plan ${plan.id} step ${index}`;
+      const encounter = Object.hasOwn(data.encounters ?? {}, step.encounterId) ? data.encounters[step.encounterId] : null;
+      if (!encounter || encounter.areaId !== plan.areaId) problems.push(`${where}: encounter ${step.encounterId} is missing or in another area`);
+      else if (encounter.eventId !== step.eventId) problems.push(`${where}: event ${step.eventId} is not the encounter's event`);
+      if (plan.steps[index - 1]?.kind !== "walk") problems.push(`${where}: a combat step must follow a walk step`);
+    });
+  }
+
+  for (const checkpoint of Object.values(data.checkpoints ?? {})) {
+    for (const flagId of checkpoint.requiresFlags ?? []) {
+      if (!Object.hasOwn(data.flags ?? {}, flagId)) problems.push(`checkpoint ${checkpoint.id}: required flag ${flagId} is missing`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * The autopilot's fixed fight wins only if the numbers allow it (0036 decision 5):
+ * - the windup lasts long enough to walk out of the attack area from the worst place (the enemy's centre);
+ * - a windup never starts while the player is locked in its own attack (cooldown covers one attack);
+ * - the recovery lasts longer than the player's attack windup, so a counter-attack can land.
+ */
+function checkAutopilotCanWin(type, config) {
+  const problems = [];
+  const combat = config.combat ?? {};
+  const escape = type.telegraphOffset + type.telegraphRadius + config.playerHalfSize + (config.autopilot?.dodgeMargin ?? 0);
+  const walked = type.windupSteps * config.playerSpeed * STEP_SECONDS;
+  if (!(walked >= escape)) problems.push(`enemy type ${type.id}: windup (${walked} units of walking) is too short to leave the attack area (${escape})`);
+  if (!(type.cooldownSteps > combat.attackWindupSteps + combat.attackRecoverySteps)) {
+    problems.push(`enemy type ${type.id}: cooldownSteps must be longer than the player's whole attack`);
+  }
+  if (!(type.recoverySteps > combat.attackWindupSteps)) problems.push(`enemy type ${type.id}: recoverySteps must be longer than the player's attack windup`);
+  return problems;
+}
+
+/** Trigger and enemy inside one reserved space (0035 decision 3), enemy free, no checkpoint in the trigger. */
+function checkEncounter(encounter, data) {
+  const problems = [];
+  const where = `encounter ${encounter.id}`;
+  const area = data.areas?.[encounter.areaId];
+  if (!area) return [`${where}: area ${encounter.areaId} is missing`];
+  const event = Object.hasOwn(data.events ?? {}, encounter.eventId) ? data.events[encounter.eventId] : null;
+  if (!event || event.kind !== "encounter" || event.encounterId !== encounter.id) problems.push(`${where}: event ${encounter.eventId} is missing or not its encounter event`);
+  else if (!(event.onComplete?.setFlags?.length > 0)) problems.push(`${where}: event ${event.id} sets no flag`);
+  const t = encounter.trigger;
+  const space = (area.reservedSpaces ?? []).find((s) => t && contains(s, t));
+  if (!t || !(t.w > 0 && t.h > 0)) problems.push(`${where}: trigger must be a non-empty rect`);
+  else if (!space) problems.push(`${where}: trigger must lie inside a reserved space of ${area.id}`);
+  const enemy = encounter.enemy ?? {};
+  const type = Object.hasOwn(data.enemyTypes ?? {}, enemy.typeId) ? data.enemyTypes[enemy.typeId] : null;
+  if (!type) {
+    problems.push(`${where}: enemy type ${enemy.typeId} is missing`);
+  } else if (!Number.isFinite(enemy.x) || !Number.isFinite(enemy.y) || isBodyBlocked(enemy.x, enemy.y, type.halfSize, area)) {
+    problems.push(`${where}: enemy start position is blocked or invalid`);
+  } else if (space && !contains(space, { x: enemy.x - type.halfSize, y: enemy.y - type.halfSize, w: type.halfSize * 2, h: type.halfSize * 2 })) {
+    problems.push(`${where}: enemy must start inside the reserved space ${space.id}`);
+  }
+  if (!FACINGS.has(enemy.facing)) problems.push(`${where}: enemy facing is invalid`);
+  for (const checkpoint of Object.values(data.checkpoints ?? {})) {
+    if (checkpoint.areaId !== area.id || !t) continue;
+    if ((checkpoint.trigger && overlaps(checkpoint.trigger, t)) || isInsideRect(checkpoint.position.x, checkpoint.position.y, t)) {
+      problems.push(`${where}: checkpoint ${checkpoint.id} lies in the trigger`);
+    }
+  }
+  return problems;
+}
+
+function contains(outer, inner) {
+  return inner.x >= outer.x && inner.y >= outer.y && inner.x + inner.w <= outer.x + outer.w && inner.y + inner.h <= outer.y + outer.h;
+}
+
+function overlaps(a, b) {
+  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}

@@ -39,6 +39,17 @@ export const UI_TEXT = {
     save: "存档",
     savePersisted: "已保存到本地",
     saveSessionOnly: "仅本次会话有效",
+    encounter: "战斗状态",
+    enemy: "敌人",
+    playerHp: "主角生命",
+  },
+  // 0036 combat: canvas text and panel names.
+  combat: {
+    failed: "战斗失败",
+    failedHint: "即将回到最近的存档点重来",
+    encounterStatus: { idle: "未开始（敌人待机）", active: "进行中", failed: "已失败", completed: "已完成" },
+    enemyPhase: { idle: "待机", approach: "接近", windup: "攻击预警", strike: "出招", recovery: "收招" },
+    attackPhase: { none: "", windup: "攻击起手", recovery: "攻击收招" },
   },
   notices: {
     local_invalid: "本地存档无法使用，下次经过检查点时会被覆盖。",
@@ -47,6 +58,7 @@ export const UI_TEXT = {
     import_ok: "存档已导入，从存档点继续。",
     import_ok_session_only: "存档已导入，但未能保存到本地：仅本次会话有效。",
     import_rejected: "无法导入这个存档：",
+    encounter_restarted: "战斗失败，已回到最近的存档点重来。",
   },
   // Player-readable reasons for rejected imports, by save error code.
   importReasons: {
@@ -86,9 +98,9 @@ export const UI_TEXT = {
     completed: "已完成",
     stuck: "卡住",
   },
-  stepKind: { walk: "移动", interact: "交互" },
+  stepKind: { walk: "移动", interact: "交互", combat: "战斗" },
   // Kinds of interactable objects, shown with the current target.
-  interactableKind: { npc: "人物", observable: "可观察物", mechanism: "机关" },
+  interactableKind: { npc: "人物", observable: "可观察物", mechanism: "机关", enemy: "敌人" },
   questStatus: { active: "进行中", completed: "已完成" },
   // Readable stuck reasons by code (the part before ":" in autopilot.stuckReason).
   stuckReasons: {
@@ -97,6 +109,7 @@ export const UI_TEXT = {
     dialogue_not_advancing: "对话未推进",
     exit_blocked: "出口未开放",
     plan_area_mismatch: "下一段计划与当前区域不符",
+    encounter_not_finished: "遭遇未结束",
   },
   versionStatus: {
     ok: "资源已是最新",

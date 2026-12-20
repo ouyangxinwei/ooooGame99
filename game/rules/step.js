@@ -4,24 +4,31 @@
  *   besides createInitialState and save/ deserialization (standard 4.4).
  * Owns state: none (pure function).
  * Public API: stepGame(state, { intents, autopilot }, data) -> { state, events }
- * Depends on: core/errors, rules/checkpoints, rules/constants, rules/intents, rules/movement, rules/story
+ * Depends on: core/errors, rules/checkpoints, rules/combat, rules/constants, rules/intents, rules/movement,
+ *   rules/story
  *
- * Fixed order inside one logic step (0031 section 4.3):
- *   1. intents in production order (move, interact, advance_dialogue);
+ * Fixed order inside one logic step (0031 section 4.3, 0036 section 4 item 1):
+ *   1. intents in production order (move, interact, advance_dialogue, attack); a move is ignored while a
+ *      dialogue is read, while the player's attack runs, or after an encounter has failed;
  *   2. events, dialogue, quests and flags (area-enter events);
- *   3. checkpoints;
- *   4. exits, and the move into another area (0032: area, enteredAreaId, position and facing change
+ *   3. the running encounter (rules/combat): player attack -> enemy behaviour -> hits -> result; a win
+ *      completes the encounter's event, sets its flags and clears world here, before checkpoints;
+ *   4. an encounter starts when the player's centre is in its trigger;
+ *   5. checkpoints (not saveable while an event or an encounter, also a failed one, is in progress);
+ *   6. exits, and the move into another area (0032: area, enteredAreaId, position and facing change
  *      together in this same step, then that area's entry events run);
- *   5. autopilot events.
- * So a checkpoint touched on the step a dialogue ends sees the completed, saveable state. The move into
- * another area never creates a save: progress.checkpointId keeps the last checkpoint passed.
+ *   7. autopilot events.
+ * So a checkpoint touched on the step a dialogue ends or an enemy falls sees the completed, saveable
+ * state. The move into another area never creates a save: progress.checkpointId keeps the last
+ * checkpoint passed.
  */
 import { FatalError } from "../core/errors.js";
 import { findReachedCheckpoint } from "./checkpoints.js";
+import { getActiveEncounter, isMovementLocked, startEncounterIfEntered, updateEncounter } from "./combat.js";
 import { AUTOPILOT_PHASE, RULE_EVENT, STEP_SECONDS } from "./constants.js";
 import { INTENT_TYPE } from "./intents.js";
 import { facingFor, moveBody } from "./movement.js";
-import { advanceDialogue, checkExit, completeAreaEnterEvents, hasEventInProgress, startInteraction } from "./story.js";
+import { advanceDialogue, checkExit, completeAreaEnterEvents, hasDialogueInProgress, hasEventInProgress, startInteraction } from "./story.js";
 
 /**
  * @typedef {{ type: string, level: "DEBUG"|"INFO"|"WARN", context: object }} StepEvent
@@ -62,11 +69,16 @@ export function stepGame(state, input, data) {
 
   // 1. Intents, in production order.
   let player = { ...state.player, moving: false };
+  let world = state.world;
+  let attackRequested = false;
   for (const intent of intents) {
     if (intent.type === INTENT_TYPE.MOVE) {
-      // The player stands still while a dialogue is in progress.
-      if (hasEventInProgress(story.events)) continue;
+      // The player stands still while a dialogue is read, during an attack, and after a failed encounter.
+      if (hasDialogueInProgress(story.events) || isMovementLocked(world)) continue;
       player = applyMove(player, intent, area, story.flags, data);
+    } else if (intent.type === INTENT_TYPE.ATTACK) {
+      // Resolved in the encounter update below, after every move of this step.
+      attackRequested = true;
     } else if (intent.type === INTENT_TYPE.INTERACT) {
       ({ story } = collect(startInteraction(story, player, data), events));
     } else if (intent.type === INTENT_TYPE.ADVANCE_DIALOGUE) {
@@ -82,12 +94,18 @@ export function stepGame(state, input, data) {
   // 2. Events driven by entering the area.
   if (newlyEntered) ({ story } = collect(completeAreaEnterEvents(story, newlyEntered, data), events));
 
-  // 3. Checkpoints, on the position at the end of this step. A checkpoint touched during an event still
-  // becomes current, but this occurrence is not saveable (standard 7.6), so app/ does not save.
-  const reached = findReachedCheckpoint({ progress: story.progress }, player, data);
+  // 3. The running encounter; 4. an encounter starting at the player's position.
+  ({ story, world } = collect(updateEncounter({ story, world, player }, attackRequested, data), events));
+  ({ story, world } = collect(startEncounterIfEntered({ story, world, player }, data), events));
+
+  // 5. Checkpoints, on the position at the end of this step. A checkpoint whose requiresFlags are not set
+  // is not reached at all (0036 decision 6). A checkpoint touched during an event or an encounter (also a
+  // failed one) still becomes current, but this occurrence is not saveable (standard 7.6), so app/ does
+  // not save.
+  const reached = findReachedCheckpoint({ progress: story.progress, flags: story.flags }, player, data);
   if (reached) {
     story = { ...story, progress: { ...story.progress, checkpointId: reached.id } };
-    const eventInProgress = hasEventInProgress(story.events) !== null;
+    const eventInProgress = hasEventInProgress(story.events) !== null || getActiveEncounter(world) !== null;
     events.push({
       type: RULE_EVENT.CHECKPOINT_REACHED,
       level: "INFO",
@@ -100,7 +118,7 @@ export function stepGame(state, input, data) {
     });
   }
 
-  // 4. Exits. A move into another area takes effect in this step, with its own entry report and events.
+  // 6. Exits. A move into another area takes effect in this step, with its own entry report and events.
   const exitResult = collect(checkExit(story, state.player, player, data), events);
   story = exitResult.story;
   const transition = exitResult.transition;
@@ -120,7 +138,7 @@ export function stepGame(state, input, data) {
     ({ story } = collect(completeAreaEnterEvents(story, transition.areaId, data), events));
   }
 
-  // 5. Autopilot.
+  // 7. Autopilot.
   events.push(...autopilotEvents(state.autopilot, nextAutopilot, areaId, data));
 
   return {
@@ -130,6 +148,7 @@ export function stepGame(state, input, data) {
       player,
       flags: story.flags,
       events: story.events,
+      world,
       autopilot: { ...nextAutopilot },
     },
     events,

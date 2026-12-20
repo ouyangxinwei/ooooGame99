@@ -34,6 +34,12 @@ const OPENED = {
   flags: { ch01_forest_barrier_found: true, ch01_forest_gate_open: true },
   events: { "CH01-E012": { status: "completed" }, "CH01-E005": { status: "completed" } },
 };
+// OPENED with the forest encounter won as well (0036): what a normal run holds before the exit.
+const OPENED_FOUGHT = {
+  ...OPENED,
+  flags: { ...OPENED.flags, ch01_forest_encounter_done: true },
+  events: { ...OPENED.events, "CH01-E004": { status: "completed" } },
+};
 
 /** A real A03 state (the CH01-CP04 save) moved to (x, y), with optional changes. */
 function inA03({ x, y }, changes = {}) {
@@ -215,12 +221,12 @@ test("operating again is rejected as already completed, not precondition, and ch
 
 // --- A03 exit (0035 decision 4) ---
 
-test("the A03 exit needs the open gate and then ends this build's flow", () => {
-  // Stepping into the exit trigger without ch01_forest_gate_open (only possible in a test state).
+test("the A03 exit needs the won encounter and the open gate, then ends this build's flow", () => {
+  // Stepping into the exit trigger without the flags (only possible in a test state).
   const blocked = step(inA03({ x: 927, y: 140 }, FOUND), [createMoveIntent(1, 0)]);
   assert.equal(blocked.events[0].type, RULE_EVENT.EXIT_BLOCKED);
   assert.equal(blocked.events[0].context.reason, "flag_missing");
-  const { state } = step(inA03({ x: 944, y: 140 }, OPENED), []);
+  const { state } = step(inA03({ x: 944, y: 140 }, OPENED_FOUGHT), []);
   assert.equal(state.progress.stage, "forest_exit_reached");
   assert.equal(state.progress.objectiveId, "CH01-OBJ-A03-DONE");
   assert.equal(data.stageInfo[state.progress.stage].result, true);
@@ -246,7 +252,7 @@ test("the autopilot moves on to the A03 plan only after rules have moved the pla
 });
 
 test("a rejected operation makes the autopilot stuck once with the reason, without sending it again", () => {
-  let state = inA03(NEAR_LEVER, { autopilot: { stepIndex: 4, routeId: null, waypointIndex: 0, phase: AUTOPILOT_PHASE.RUNNING } });
+  let state = inA03(NEAR_LEVER, { autopilot: { stepIndex: 5, routeId: null, waypointIndex: 0, phase: AUTOPILOT_PHASE.RUNNING } });
   const first = tick(state);
   assert.deepEqual(first.intents.map((i) => i.type), ["interact"]);
   state = first.state;
@@ -262,7 +268,7 @@ test("a rejected operation makes the autopilot stuck once with the reason, witho
 });
 
 test("with the gate still closed the walk to the exit cannot pass it and ends stuck", () => {
-  let state = inA03(NEAR_LEVER, { ...FOUND, autopilot: { stepIndex: 5, routeId: "CH01-A03-R04", waypointIndex: 0, phase: AUTOPILOT_PHASE.RUNNING } });
+  let state = inA03(NEAR_LEVER, { ...FOUND, autopilot: { stepIndex: 6, routeId: "CH01-A03-R04", waypointIndex: 0, phase: AUTOPILOT_PHASE.RUNNING } });
   for (let i = 0; state.autopilot.phase !== AUTOPILOT_PHASE.STUCK; i += 1) {
     assert.ok(i < 60 * 20, "never reported stuck");
     state = tick(state).state;
@@ -303,7 +309,7 @@ test("the CH01-CP04 save holds the state of 0035 section 4 item 6, round-trips a
   assert.equal(controller.getSnapshot().state.progress.stage, "forest_exit_reached");
 });
 
-test("CP04 and the end of A03 plan step 0 lie west of the reserved encounter space; CP04 is the only A03 checkpoint", () => {
+test("CP04 and the end of A03 plan step 0 lie west of the reserved encounter space; CP05 (0036) lies after it", () => {
   const [space] = A03.reservedSpaces;
   const cp04 = data.checkpoints["CH01-CP04"];
   assert.ok(cp04.position.x + HALF < space.x);
@@ -311,7 +317,9 @@ test("CP04 and the end of A03 plan step 0 lie west of the reserved encounter spa
   const step0 = data.autopilotPlans["CH01-A03-PLAN"].steps[0];
   assert.equal(cp04.planStepIndex, 0);
   assert.ok(data.autopilotRoutes[step0.routeId].waypoints.every((w) => w.x + HALF < space.x));
-  assert.deepEqual(Object.values(data.checkpoints).filter((c) => c.areaId === "CH01-A03").map((c) => c.id), ["CH01-CP04"]);
+  assert.deepEqual(Object.values(data.checkpoints).filter((c) => c.areaId === "CH01-A03").map((c) => c.id), ["CH01-CP04", "CH01-CP05"]);
+  const cp05 = data.checkpoints["CH01-CP05"];
+  assert.ok(cp05.trigger.x >= space.x + space.w, "CP05 lies east of the encounter space");
 });
 
 test("A03 saves are rejected when a forest flag or quest has no source", () => {
@@ -336,7 +344,7 @@ test("data checks find bad conditional obstacles, routes through a closed gate, 
   const cases = [
     [(c) => { c.areas["CH01-A03"].obstacles[0].openWhenFlag = "no_such_flag"; }, "flag no_such_flag is missing"],
     [(c) => { c.flags.test_flag = { id: "test_flag", label: "test" }; c.areas["CH01-A03"].obstacles[0].openWhenFlag = "test_flag"; }, "no event sets flag test_flag"],
-    [(c) => { c.autopilotPlans["CH01-A03-PLAN"].steps.splice(4, 1); }, "route CH01-A03-R04 crosses CH01-A03-GATE before ch01_forest_gate_open is set"],
+    [(c) => { c.autopilotPlans["CH01-A03-PLAN"].steps.splice(5, 1); }, "route CH01-A03-R04 crosses CH01-A03-GATE before ch01_forest_gate_open is set"],
     [(c) => { c.events["CH01-E005"].dialogueId = "CH01-CLUE-002"; }, "an operate event has no dialogue"],
     [(c) => { c.interactables["CH01-MECH-FOREST-GATE"].kind = "observable"; }, "an operate event needs a mechanism target"],
     [(c) => { c.events["CH01-E005"].onComplete.startQuests = ["CH01-Q003"]; }, "quest CH01-Q003: started by more than one source"],

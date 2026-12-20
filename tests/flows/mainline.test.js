@@ -8,10 +8,11 @@ import { isObstacleOpen } from "../../game/rules/movement.js";
 import { createFakeStorage, createRecordingLogger, loadGameData } from "../fixtures/game-data.js";
 
 const data = loadGameData();
-const MAX_STEPS = 60 * 150; // 150 seconds of logic; the run from A01 to the A03 exit takes about 53 seconds
+const MAX_STEPS = 60 * 150; // 150 seconds of logic; the run from A01 to the A03 exit takes about 51 seconds
 const FIXTURE_V1 = readFileSync(new URL("../fixtures/saves/v1-ch01-cp02.json", import.meta.url), "utf8");
 const FIXTURE_V2 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp02.json", import.meta.url), "utf8");
 const FIXTURE_CP03 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp03.json", import.meta.url), "utf8");
+const FIXTURE_CP04 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp04.json", import.meta.url), "utf8");
 
 function newController(storage = createFakeStorage()) {
   const logger = createRecordingLogger();
@@ -51,6 +52,8 @@ const STORY_EVENTS = new Set([
   "area.exited",
   "area.entered",
   "save.created",
+  "encounter.started",
+  "encounter.completed",
 ]);
 const storyLog = (logger) =>
   logger.entries
@@ -62,7 +65,7 @@ const storyLog = (logger) =>
       return `${e.event}:${id}${e.event === "dialogue.advanced" ? `#${e.context.lineIndex}` : ""}`;
     });
 
-test("a new game runs: village, Eve, A02 with CP03 and the water trace, A03 with CP04, barrier, mechanism, A03 exit", () => {
+test("a new game runs: village, Eve, A02 with CP03 and the water trace, A03 with CP04, encounter, CP05, barrier, mechanism, A03 exit", () => {
   const { controller, logger } = newController();
   controller.start();
   runToEnd(controller);
@@ -71,6 +74,7 @@ test("a new game runs: village, Eve, A02 with CP03 and the water trace, A03 with
     ch01_intro_talk_done: true,
     ch01_investigation_started: true,
     ch01_creek_trace_observed: true,
+    ch01_forest_encounter_done: true,
     ch01_forest_barrier_found: true,
     ch01_forest_gate_open: true,
   });
@@ -78,16 +82,18 @@ test("a new game runs: village, Eve, A02 with CP03 and the water trace, A03 with
     "CH01-E001": { status: "completed" },
     "CH01-E002": { status: "completed" },
     "CH01-E011": { status: "completed" },
+    "CH01-E004": { status: "completed" },
     "CH01-E012": { status: "completed" },
     "CH01-E005": { status: "completed" },
   });
+  assert.deepEqual(state.world, {});
   // 0035 decision 4: three completed quests, none active, and the end text as the objective.
   assert.deepEqual(state.progress.quests, { "CH01-Q001": "completed", "CH01-Q002": "completed", "CH01-Q003": "completed" });
   assert.equal(state.progress.areaId, "CH01-A03");
-  assert.equal(state.progress.checkpointId, "CH01-CP04");
+  assert.equal(state.progress.checkpointId, "CH01-CP05");
   assert.equal(state.progress.stage, "forest_exit_reached");
   assert.equal(state.progress.objectiveId, "CH01-OBJ-A03-DONE");
-  assert.equal(data.objectives[state.progress.objectiveId].label, "已到达旧水道入口：森林遭遇与 A04 尚未实现");
+  assert.equal(data.objectives[state.progress.objectiveId].label, "已到达旧水道入口：A04 尚未实现");
   assert.equal(state.autopilot.planId, "CH01-A03-PLAN");
   const exit = data.areas["CH01-A03"].exits[0].trigger;
   assert.ok(state.player.x >= exit.x && state.player.y >= exit.y && state.player.y < exit.y + exit.h);
@@ -114,6 +120,11 @@ test("a new game runs: village, Eve, A02 with CP03 and the water trace, A03 with
     "area.exited:CH01-A02",
     "area.entered:CH01-A03",
     "save.created:CH01-CP04",
+    "event.started:CH01-E004",
+    "encounter.started:CH01-E004",
+    "encounter.completed:CH01-E004",
+    "event.completed:CH01-E004",
+    "save.created:CH01-CP05",
     "event.started:CH01-E012",
     "dialogue.advanced:CH01-E012#0",
     "event.completed:CH01-E012",
@@ -153,22 +164,32 @@ test("the move into A02 happens in one step: area, position, quest and objective
   assert.equal(controller.getSnapshot().state.progress.checkpointId, "CH01-CP02");
 });
 
-test("saves are made only at CH01-CP02, CH01-CP03 and CH01-CP04, never during a dialogue or an observation", () => {
+test("saves are made only at CH01-CP02 to CH01-CP05, never during a dialogue, an observation or the encounter", () => {
   const { controller, storage, logger } = newController();
   controller.start();
   runToEnd(controller);
-  assert.equal(storage.writes, 3);
+  assert.equal(storage.writes, 4);
   assert.deepEqual(
     logger.entries.filter((e) => e.event === "save.created").map((e) => e.context.checkpointId),
-    ["CH01-CP02", "CH01-CP03", "CH01-CP04"],
+    ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05"],
   );
+  // 0036 decision 6: the CP05 save holds the won encounter, CH01-Q002 still active and no 0035 A03 flag.
   const saved = JSON.parse(storage.items.get("silent-realm.save"));
-  assert.equal(saved.checkpointId, "CH01-CP04");
+  assert.equal(saved.checkpointId, "CH01-CP05");
   assert.deepEqual(saved.state.events, {
     "CH01-E001": { status: "completed" },
     "CH01-E002": { status: "completed" },
     "CH01-E011": { status: "completed" },
+    "CH01-E004": { status: "completed" },
   });
+  assert.deepEqual(saved.state.flags, {
+    ch01_intro_talk_done: true,
+    ch01_investigation_started: true,
+    ch01_creek_trace_observed: true,
+    ch01_forest_encounter_done: true,
+  });
+  assert.equal(saved.state.progress.quests["CH01-Q002"], "active");
+  assert.deepEqual(saved.state.world, {});
   let open = false;
   for (const entry of logger.entries) {
     if (entry.event === "event.started") open = true;
@@ -177,7 +198,7 @@ test("saves are made only at CH01-CP02, CH01-CP03 and CH01-CP04, never during a 
   }
 });
 
-test("restoring the plaza, creek or forest save finishes exactly like an uninterrupted run", () => {
+test("restoring the plaza, creek, forest or road mechanism save finishes exactly like an uninterrupted run", () => {
   const { controller, storage } = newController();
   controller.start();
   let steps = 0;
@@ -192,7 +213,8 @@ test("restoring the plaza, creek or forest save finishes exactly like an uninter
   const total = steps + 30;
   const uninterrupted = controller.getSnapshot().state;
 
-  for (const checkpointId of ["CH01-CP02", "CH01-CP03", "CH01-CP04"]) {
+  assert.deepEqual(Object.keys(savesAt), ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05"]);
+  for (const checkpointId of ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05"]) {
     const restored = newController().controller;
     assert.deepEqual(restored.importSave(savesAt[checkpointId].text), { ok: true, persisted: true });
     for (let i = 0; i < total - savesAt[checkpointId].steps; i += 1) restored.advance(STEP_MS);
@@ -200,14 +222,19 @@ test("restoring the plaza, creek or forest save finishes exactly like an uninter
   }
 });
 
-test("saves from 0030 (schema 1) and 0031 (schema 2) still import and run to the A03 exit", () => {
-  for (const text of [FIXTURE_V1, FIXTURE_V2]) {
+test("saves from 0030 (schema 1), 0031, 0032 and 0035 import and run through the encounter to the A03 exit", () => {
+  for (const text of [FIXTURE_V1, FIXTURE_V2, FIXTURE_CP03, FIXTURE_CP04]) {
     const { controller, logger } = newController();
     assert.deepEqual(controller.importSave(text), { ok: true, persisted: true });
     runToEnd(controller);
     const { state } = controller.getSnapshot();
     assert.equal(state.progress.stage, "forest_exit_reached");
     assert.deepEqual(state.events["CH01-E001"], { status: "completed" });
+    // These versions had no encounter: it is fought under the new rules, then saved at CP05.
+    assert.deepEqual(state.events["CH01-E004"], { status: "completed" });
+    assert.equal(state.flags.ch01_forest_encounter_done, true);
+    assert.deepEqual(state.world, {});
+    assert.equal(controller.getSnapshot().save.checkpointId, "CH01-CP05");
     // The opening event is not run again after restoring.
     assert.ok(!logger.entries.some((e) => e.event === "event.completed" && e.context.eventId === "CH01-E001"));
   }
@@ -233,7 +260,7 @@ test("two identical new games end in exactly the same state", () => {
   assert.equal(run(), run());
 });
 
-test("the whole run never jumps (except the area moves) and never overlaps an obstacle that blocks at that time", () => {
+test("the whole run never jumps (except the area moves); neither player nor enemy overlaps an obstacle that blocks at that time", () => {
   const { controller } = newController();
   controller.start();
   const half = data.config.playerHalfSize;
@@ -246,11 +273,18 @@ test("the whole run never jumps (except the area moves) and never overlaps an ob
       const moved = Math.hypot(state.player.x - previous.player.x, state.player.y - previous.player.y);
       assert.ok(moved <= data.config.playerSpeed / 60 + 1e-9, `jumped ${moved}`);
     }
+    const enemy = state.world.encounter?.enemy;
+    const before = previous.world.encounter?.enemy;
+    const enemyType = enemy ? data.enemyTypes[enemy.typeId] : null;
+    if (enemy && before) {
+      const moved = Math.hypot(enemy.x - before.x, enemy.y - before.y);
+      assert.ok(moved <= enemyType.speed / 60 + 1e-9, `enemy jumped ${moved}`);
+    }
     for (const o of data.areas[state.progress.areaId].obstacles) {
       if (isObstacleOpen(o, state.flags)) continue;
-      const overlaps = state.player.x + half > o.x && state.player.x - half < o.x + o.w
-        && state.player.y + half > o.y && state.player.y - half < o.y + o.h;
-      assert.equal(overlaps, false, `overlaps ${o.id}`);
+      const overlaps = (x, y, h) => x + h > o.x && x - h < o.x + o.w && y + h > o.y && y - h < o.y + o.h;
+      assert.equal(overlaps(state.player.x, state.player.y, half), false, `overlaps ${o.id}`);
+      if (enemy) assert.equal(overlaps(enemy.x, enemy.y, enemyType.halfSize), false, `enemy overlaps ${o.id}`);
     }
     previous = state;
   }

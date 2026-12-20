@@ -16,6 +16,7 @@ import {
   getAutopilot,
   getAutopilotStep,
   getCurrentTarget,
+  getEncounterView,
   getObjective,
   getPlayer,
   getQuestList,
@@ -28,6 +29,7 @@ const ROWS = [
   "target",
   "autoMode",
   "quest",
+  "encounter",
   "save",
   "system",
   "lastIssue",
@@ -92,6 +94,8 @@ export function createDebugPanel(host, { getSnapshot, getRecentLogs, data, onErr
       quests.length > 0
         ? quests.map((q) => `${q.name}（${q.id}）${text.questStatus[q.status] ?? q.status}`).join("；")
         : text.panel.none;
+    values.encounter.textContent = describeEncounter(getEncounterView(state, data));
+    values.encounter.classList.toggle("debug-warn", snapshot.restartPending === true);
     values.save.textContent = describeSave(snapshot.save);
     values.save.classList.toggle("debug-warn", snapshot.save?.persisted === false);
     values.system.textContent = `${text.panel.version} ${GAME_VERSION} · ${text.versionStatus[versionStatus.status]}`;
@@ -115,6 +119,19 @@ export function createDebugPanel(host, { getSnapshot, getRecentLogs, data, onErr
     if (target.arrived) return `${label}${text.panel.arrivedSuffix} ${point}`;
     if (target.isFinal) return `${label} ${point}`;
     return `${text.panel.waypoint} ${target.index + 1}/${target.count} ${point}`;
+  }
+
+  function describeEncounter(view) {
+    if (!view) return text.panel.none;
+    const parts = [text.combat.encounterStatus[view.status] ?? view.status];
+    if (view.enemy && view.status !== "idle") {
+      parts.push(`${text.panel.enemy} ${text.combat.enemyPhase[view.enemy.phase] ?? view.enemy.phase} ${view.enemy.hp}/${view.enemy.maxHp}`);
+    }
+    if (view.player) {
+      const attack = text.combat.attackPhase[view.player.attackPhase];
+      parts.push(`${text.panel.playerHp} ${view.player.hp}/${view.player.maxHp}${attack ? ` · ${attack}` : ""}`);
+    }
+    return parts.join(" · ");
   }
 
   function describeSave(save) {

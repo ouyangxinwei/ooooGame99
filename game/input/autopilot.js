@@ -3,19 +3,21 @@
  * Responsibility: follow the current autopilot plan step by step and produce the intents of one logic step.
  * Owns state: none (pure function; its state lives in GameState.autopilot, standard 5.3).
  * Public API: planAutopilot(snapshot, data) -> { intents, autopilot }
- * Depends on: rules/constants, rules/intents, rules/story
+ * Depends on: rules/combat, rules/constants, rules/intents, rules/story
  *
  * The autopilot never changes coordinates, flags, events or quests: it only returns intents and its own
  * next state, which rules/step writes into GameState.autopilot. Every step is judged done from the real
  * state in the snapshot, never from "the intent was sent" (0031 section 4.4):
  * - walk: all waypoints reached, or rules have set progress.stage to untilStage;
- * - interact: the event is completed (it was started by rules after one interact intent).
+ * - interact: the event is completed (it was started by rules after one interact intent);
+ * - combat (0036): the encounter's event is completed (rules completed it when the enemy fell).
  * When the last step is done and the plan names a next plan, the autopilot moves on to it only once
  * rules have put the player in that plan's area (0032); otherwise the run is completed.
  * No pathfinding and no re-planning: being stuck ends the run until a restart.
  */
+import { ENCOUNTER_STATUS, ENEMY_PHASE, getActiveEncounter, isBodyInTelegraph, isEnemyInAttackRange, isPlayerAttacking } from "../rules/combat.js";
 import { AUTOPILOT_PHASE, EVENT_STATUS, STUCK_REASON } from "../rules/constants.js";
-import { createAdvanceDialogueIntent, createInteractIntent, createMoveIntent } from "../rules/intents.js";
+import { createAdvanceDialogueIntent, createAttackIntent, createInteractIntent, createMoveIntent } from "../rules/intents.js";
 import { explainExit, explainInteraction } from "../rules/story.js";
 
 /**
@@ -35,7 +37,51 @@ export function planAutopilot(snapshot, data) {
   const plan = data.autopilotPlans[autopilot.planId];
   const step = plan.steps[autopilot.stepIndex];
   if (step.kind === "walk") return walkStep(snapshot, autopilot, plan, step, data);
+  if (step.kind === "combat") return combatStep(snapshot, autopilot, plan, step, data);
   return interactStep(snapshot, autopilot, plan, step, data);
+}
+
+/**
+ * The fixed fight of 0036 decision 5, decided only from the current snapshot (no look-ahead, no random):
+ * - before the encounter: walk towards the enemy, which starts it when the player enters its trigger;
+ * - enemy winding up or striking with the player in its telegraphed area: step straight out of it;
+ * - enemy recovering: attack when an attack would hit now, otherwise close in;
+ * - otherwise: close in to config.autopilot.keepDistance and wait there.
+ * stallSteps counts the steps spent on this step; past encounterStuckSteps the run is "stuck".
+ */
+function combatStep(snapshot, autopilot, plan, step, data) {
+  if (snapshot.events[step.eventId]?.status === EVENT_STATUS.COMPLETED) return nextStep(snapshot, autopilot, plan, data);
+  const { encounterStuckSteps, dodgeMargin, keepDistance } = data.config.autopilot;
+  const next = { ...autopilot, phase: AUTOPILOT_PHASE.RUNNING, stallSteps: autopilot.stallSteps + 1 };
+  if (next.stallSteps > encounterStuckSteps) return stuck(next, {}, STUCK_REASON.ENCOUNTER_NOT_FINISHED);
+  const player = snapshot.player;
+  const running = getActiveEncounter(snapshot.world);
+  if (!running) return { intents: [moveTowards(player, data.encounters[step.encounterId].enemy)], autopilot: next };
+  // After a failure app/ restarts from the save; during an attack moves are ignored anyway.
+  if (running.status === ENCOUNTER_STATUS.FAILED || isPlayerAttacking(snapshot.world)) return { intents: [], autopilot: next };
+  const enemy = running.enemy;
+  const threatened = enemy.phase === ENEMY_PHASE.WINDUP || enemy.phase === ENEMY_PHASE.STRIKE;
+  if (threatened && isBodyInTelegraph(player, data.config.playerHalfSize, enemy.telegraph, dodgeMargin)) {
+    return { intents: [moveAway(player, enemy.telegraph, enemy)], autopilot: next };
+  }
+  if (enemy.phase === ENEMY_PHASE.RECOVERY) {
+    if (isEnemyInAttackRange(player, enemy, data)) return { intents: [createAttackIntent()], autopilot: next };
+    return { intents: [moveTowards(player, enemy)], autopilot: next };
+  }
+  if (!threatened && distance(player, enemy) > keepDistance) return { intents: [moveTowards(player, enemy)], autopilot: next };
+  return { intents: [], autopilot: next };
+}
+
+function moveTowards(from, to) {
+  const length = distance(from, to);
+  return length > 0 ? createMoveIntent((to.x - from.x) / length, (to.y - from.y) / length) : createMoveIntent(0, 0);
+}
+
+/** Away from the telegraph's centre; from the enemy when standing exactly on that centre. */
+function moveAway(player, telegraph, enemy) {
+  const from = distance(player, telegraph) > 0 ? telegraph : enemy;
+  const length = distance(player, from);
+  return length > 0 ? createMoveIntent((player.x - from.x) / length, (player.y - from.y) / length) : createMoveIntent(-1, 0);
 }
 
 function walkStep(snapshot, autopilot, plan, step, data) {

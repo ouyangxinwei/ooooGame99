@@ -1,12 +1,14 @@
 /**
  * @module render/canvas-renderer
- * Responsibility: draw the greybox area, markers, autopilot target and player on a Canvas 2D context.
+ * Responsibility: draw the greybox area, markers, autopilot target, player and (0036) the encounter on a
+ *   Canvas 2D context.
  * Owns state: canvas size and scale (presentation only, never saved).
  * Public API: createCanvasRenderer(canvas, data) -> { resize(cssWidth, cssHeight, pixelRatio), draw(snapshot) }
- * Depends on: rules/queries, rules/movement
+ * Depends on: rules/queries, rules/movement, render/combat-layer
  */
 import { isObstacleOpen } from "../rules/movement.js";
-import { getArea, getCurrentTarget, getObservedMarkerIds, getPlayer } from "../rules/queries.js";
+import { getArea, getCurrentTarget, getEncounterView, getObservedMarkerIds, getPlayer } from "../rules/queries.js";
+import { drawEncounterBodies, drawEncounterGround } from "./combat-layer.js";
 
 // Labels never render smaller than this many CSS pixels, so they stay readable on small phone views.
 const MIN_LABEL_CSS_PX = 11;
@@ -96,8 +98,12 @@ export function createCanvasRenderer(canvas, data) {
     for (const obstacle of area.obstacles) drawObstacle(obstacle, isObstacleOpen(obstacle, state.flags));
     const observed = getObservedMarkerIds(state, data);
     for (const marker of area.markers) drawMarker(marker, observed.has(marker.id));
+    const encounter = getEncounterView(state, data);
+    drawEncounterGround(context, encounter);
     drawTarget(getCurrentTarget(state, data));
-    drawPlayer(getPlayer(state));
+    const player = getPlayer(state);
+    drawPlayer(player);
+    drawEncounterBodies(context, encounter, player, { playerHalfSize, labelUnits, area, text: data.text.combat });
   }
 
   function drawDecor(item) {

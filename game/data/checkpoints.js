@@ -6,6 +6,7 @@
  * Depends on: none
  *
  * The current checkpoint of a run lives in GameState.progress, not here (standard 6.2).
+ * `requiresFlags` (optional, 0036): flags every save at this checkpoint must hold.
  * `trigger` (optional) is the rect that makes the checkpoint current when the player's centre is inside
  * it at the end of a logic step. `position` is descriptive for triggered checkpoints: restoring a save
  * always uses the saved GameState, never this position.
@@ -62,6 +63,21 @@ export const CHECKPOINTS = [
     planId: "CH01-A03-PLAN",
     planStepIndex: 0,
     trigger: { x: 100, y: 284, w: 12, h: 32 },
+    saveable: true,
+  },
+  {
+    // 0036 decision 6: before the road mechanism, on the main path turning north after the encounter
+    // space; bound to the walk step after the combat step. A save here always has the encounter done.
+    id: "CH01-CP05",
+    name: "道路机关前",
+    chapterId: "CH01",
+    areaId: "CH01-A03",
+    position: { x: 520, y: 226 },
+    facing: "north",
+    planId: "CH01-A03-PLAN",
+    planStepIndex: 2,
+    trigger: { x: 504, y: 220, w: 32, h: 12 },
+    requiresFlags: ["ch01_forest_encounter_done"],
     saveable: true,
   },
 ];

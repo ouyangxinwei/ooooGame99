@@ -9,7 +9,7 @@
  *
  * IDs and flag keys follow design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md.
  * 0032 (producer ruling 2026-12-20): A02 only observes; perception (CH01-E003) stays in the ruins.
- * 0035: A03 road mechanism. The forest encounter (CH01-E004) is a later task.
+ * 0035: A03 road mechanism. 0036: the forest encounter CH01-E004 (data/ch01-encounters).
  * Conditions and results are plain fields, never an expression language (standard 6.4).
  */
 
@@ -64,6 +64,7 @@ export const FLAGS = [
   { id: "ch01_intro_talk_done", label: "伊芙开场对话完成" },
   { id: "ch01_investigation_started", label: "调查目标已建立" },
   { id: "ch01_creek_trace_observed", label: "已观察枯溪水痕" },
+  { id: "ch01_forest_encounter_done", label: "森林遭遇已处理" },
   { id: "ch01_forest_barrier_found", label: "已发现堵住的维护入口" },
   { id: "ch01_forest_gate_open", label: "维护入口已打开" },
 ];
@@ -83,7 +84,7 @@ export const OBJECTIVES = [
   { id: "CH01-OBJ-FOLLOW-CREEK", label: "沿枯溪寻找异常" },
   { id: "CH01-OBJ-OPEN-GATE", label: "找到操作点打开道路" },
   { id: "CH01-OBJ-ENTER-RUINS", label: "进入旧水道入口" },
-  { id: "CH01-OBJ-A03-DONE", label: "已到达旧水道入口：森林遭遇与 A04 尚未实现" },
+  { id: "CH01-OBJ-A03-DONE", label: "已到达旧水道入口：A04 尚未实现" },
 ];
 
 /**
@@ -107,6 +108,8 @@ export const STAGES = [
  *   plays dialogueId (a dialogue or a clue); completed after the last line is advanced.
  * - kind "operate" (0035): started by an interact intent on a mechanism; no dialogue; completed in the
  *   same logic step.
+ * - kind "encounter" (0036): started when the player enters the trigger of encounterId; completed when
+ *   its enemy is defeated. While it runs its entry is { status: "in_progress" } with no dialogue.
  * requires: quest statuses that must hold, flags that must be true, flags that must not be true.
  * onComplete: flags set to true, quests completed, quests started, new objective (applied in that order).
  */
@@ -143,6 +146,18 @@ export const EVENTS = [
     },
     onComplete: {
       setFlags: ["ch01_creek_trace_observed"],
+    },
+  },
+  {
+    // 0036: the forest encounter. Only defeating the enemy completes it (decision 4); it changes no
+    // quest or objective (CH01-Q002 stays active).
+    id: "CH01-E004",
+    name: "森林遭遇",
+    kind: "encounter",
+    areaId: "CH01-A03",
+    encounterId: "CH01-ENC-FOREST",
+    onComplete: {
+      setFlags: ["ch01_forest_encounter_done"],
     },
   },
   {

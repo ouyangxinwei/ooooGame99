@@ -3,7 +3,8 @@
  * Responsibility: own the current GameState and run status; run fixed logic steps; execute the
  *   start / pause / resume / restart / save commands (standard 4.3, 4.4, 5.4, 7).
  * Owns state: current GameState (deep-frozen), run status, version check result, step scheduler,
- *   the session save (latest valid save object and whether it reached local storage), last notice.
+ *   the session save (latest valid save object and whether it reached local storage), last notice,
+ *   and the "restart pending" mark of a failed encounter (run control, never in GameState or saves).
  * Public API: createController({ data, checkpointId, seed, logger, saveStore?, now? }) ->
  *   { start, pause, resume, restart, restoreFromSave, importSave(text), exportSave(),
  *     advance(elapsedMs), getSnapshot(), setVersionStatus(result) }
@@ -15,6 +16,12 @@
  * Save priority (0030 section 4.4): "restart from save" and "export" always use the session save.
  * It is loaded from local storage at creation, and replaced by each checkpoint save or valid import.
  * When the local write fails, the session save is kept and marked persisted: false (session only).
+ *
+ * Encounter failure (0036 decision 3): the step that reports encounter.failed marks a restart as pending;
+ * before the next logic step runs (so after "resume" when paused meanwhile) the controller restores the
+ * session save, or the opening state without one, exactly like "restart from save", and the run is
+ * running again. Every other state replacement (restore, restart, import) clears the mark, so one failure
+ * restarts once. An encounter failure is gameplay, not an error: the run status never becomes "failed".
  */
 import { RecoverableError } from "../core/errors.js";
 import { deepFreeze } from "../core/freeze.js";
@@ -44,6 +51,8 @@ export const NOTICE = Object.freeze({
   IMPORT_OK: "import_ok",
   IMPORT_OK_SESSION_ONLY: "import_ok_session_only",
   IMPORT_REJECTED: "import_rejected",
+  // 0036: shown after the automatic restart that follows a failed encounter.
+  ENCOUNTER_RESTARTED: "encounter_restarted",
 });
 
 /**
@@ -70,6 +79,7 @@ export function createController({
   let currentSave = null;
   let notice = null;
   let noticeId = 0;
+  let restartPending = false;
   loadLocalSave();
 
   function openingState() {
@@ -114,10 +124,27 @@ export function createController({
   function restart() {
     if (runStatus !== RUN_STATUS.RUNNING && runStatus !== RUN_STATUS.PAUSED) return false;
     state = openingState();
+    restartPending = false;
     scheduler.reset();
     runStatus = RUN_STATUS.RUNNING;
     logger.info("game.restarted", { checkpointId, mode: "from_opening" });
     return true;
+  }
+
+  /**
+   * The automatic restart after a failed encounter: the nearest save actually held (the session save),
+   * or the opening when there is none (only possible in tests). Runs once per failure.
+   */
+  function restartAfterFailure() {
+    restartPending = false;
+    if (currentSave) {
+      replaceRunningState(deepFreeze(deserializeSave(currentSave.save, data)));
+      logger.info("save.restored", { source: "encounter_failed", ...summarizeSave(currentSave.save) });
+    } else {
+      replaceRunningState(openingState());
+      logger.info("game.restarted", { checkpointId, mode: "from_opening", cause: "encounter_failed" });
+    }
+    setNotice(NOTICE.ENCOUNTER_RESTARTED);
   }
 
   function setNotice(kind, code = null) {
@@ -194,6 +221,7 @@ export function createController({
 
   function replaceRunningState(nextState) {
     state = nextState;
+    restartPending = false;
     failure = null;
     scheduler.reset();
     runStatus = RUN_STATUS.RUNNING;
@@ -274,6 +302,8 @@ export function createController({
     }
     dropping = dropped;
     for (let i = 0; i < steps; i += 1) {
+      // A failure in an earlier step (of this or a previous frame) restarts before this step runs.
+      if (restartPending) restartAfterFailure();
       if (!stepOnce()) return i;
     }
     return steps;
@@ -288,6 +318,8 @@ export function createController({
       for (const event of result.events) {
         logEvent(event);
         if (event.type === RULE_EVENT.CHECKPOINT_REACHED && event.context.saveable) saveDue = true;
+        // Rules report a failure once; it is acted on before the next logic step.
+        if (event.type === RULE_EVENT.ENCOUNTER_FAILED) restartPending = true;
       }
       // Save the state of exactly this step, before the next step of the same frame runs.
       if (saveDue) saveAtCheckpoint();
@@ -310,14 +342,14 @@ export function createController({
   /**
    * @returns {{ state: object, runStatus: string, versionStatus: object, failure: object|null,
    *   save: { checkpointId: string, createdAt: string, schemaVersion: number, persisted: boolean }|null,
-   *   notice: { id: number, kind: string, code: string|null }|null }}
+   *   notice: { id: number, kind: string, code: string|null }|null, restartPending: boolean }}
    *   Frozen; state is the deep-frozen current GameState.
    */
   function getSnapshot() {
     const save = currentSave
       ? Object.freeze({ ...summarizeSave(currentSave.save), persisted: currentSave.persisted })
       : null;
-    return Object.freeze({ state, runStatus, versionStatus, failure, save, notice });
+    return Object.freeze({ state, runStatus, versionStatus, failure, save, notice, restartPending });
   }
 
   /** @param {{ status: "ok"|"mismatch"|"unknown", serverVersion: string|null }} result */

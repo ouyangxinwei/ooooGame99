@@ -2,7 +2,7 @@
  * @module save/save-validation-story
  * Responsibility: validate the story parts of a schema 2 save: flags, events, quests, objective and
  *   stage, areas visited and started quests, and that they agree with each other (0031 section 4.5,
- *   0032 section 4.7, 0035 section 4 item 9).
+ *   0032 section 4.7, 0035 section 4 item 9, 0036 section 4 item 9).
  * Owns state: none.
  * Public API: validateStory(state, data, reject) -> void
  * Depends on: save/save-errors
@@ -110,6 +110,13 @@ export function validateStory(state, data, reject) {
     }
   }
   if (progress.objectiveId !== expectedObjective) inconsistent("objective", progress.objectiveId);
+
+  // 0036 decision 6: a checkpoint may require flags (CH01-CP05: the forest encounter is done). Only these
+  // are required; any other progress is accepted as long as it agrees with the rules above.
+  const checkpoint = Object.hasOwn(data.checkpoints, progress.checkpointId) ? data.checkpoints[progress.checkpointId] : null;
+  for (const flagId of checkpoint?.requiresFlags ?? []) {
+    if (flags[flagId] !== true) inconsistent("checkpoint_flags", flagId);
+  }
 }
 
 function findExitForStage(data, stageId) {

@@ -4,7 +4,8 @@
  *   quests, flags and exits, including the move into another area (pure state transitions).
  * Owns state: none (pure functions over plain state parts).
  * Public API: findNearestInteractable, explainInteraction, startInteraction, advanceDialogue,
- *   completeAreaEnterEvents, hasEventInProgress, getDialogueInProgress, checkExit, explainExit
+ *   completeAreaEnterEvents, completeEvent, hasEventInProgress, hasDialogueInProgress,
+ *   getDialogueInProgress, checkExit, explainExit
  * Depends on: rules/constants, rules/checkpoints
  *
  * Every function takes a "story" object { progress, flags, events } and returns a new one plus the
@@ -29,12 +30,25 @@ export function findNearestInteractable(areaId, player, data) {
   return best;
 }
 
-/** @returns {{ eventId: string, entry: object } | null} The event in progress, if any. */
+/**
+ * @returns {{ eventId: string, entry: object } | null} The event in progress, if any: a dialogue or clue
+ *   being read, or (0036) an encounter being fought, whose entry has no dialogueId.
+ */
 export function hasEventInProgress(events) {
   for (const [eventId, entry] of Object.entries(events)) {
     if (entry.status === EVENT_STATUS.IN_PROGRESS) return { eventId, entry };
   }
   return null;
+}
+
+/**
+ * Only a dialogue or clue being read stops the player and takes advance_dialogue intents; an encounter in
+ * progress does neither (0036).
+ * @returns {{ eventId: string, entry: object } | null}
+ */
+export function hasDialogueInProgress(events) {
+  const current = hasEventInProgress(events);
+  return current && current.entry.dialogueId !== undefined ? current : null;
 }
 
 /**
@@ -112,7 +126,7 @@ export function startInteraction(story, player, data) {
  * @returns {{ story: object, events: object[] }}
  */
 export function advanceDialogue(story, data) {
-  const current = hasEventInProgress(story.events);
+  const current = hasDialogueInProgress(story.events);
   if (!current) return { story, events: [] };
   const areaId = story.progress.areaId;
   const { eventId, entry } = current;
@@ -142,7 +156,16 @@ export function completeAreaEnterEvents(story, enteredAreaId, data) {
   return result;
 }
 
-function completeEvent(story, event, data, cause) {
+/**
+ * Complete an event and apply its onComplete results (flags, completed quests, started quests, objective,
+ * in that order). Used by the interaction rules here and by rules/combat when an encounter is won.
+ * @param {{ progress: object, flags: object, events: object }} story
+ * @param {object} event Event definition from data.events.
+ * @param {object} data Frozen game data.
+ * @param {string} cause Logged reason, e.g. "dialogue_finished", "enemy_defeated".
+ * @returns {{ story: object, events: object[] }}
+ */
+export function completeEvent(story, event, data, cause) {
   const areaId = story.progress.areaId;
   const before = story.events[event.id]?.status ?? "not_started";
   // Events started from an object name it and its kind, like event.started (0035 section 4 interfaces).
@@ -186,7 +209,7 @@ function completeEvent(story, event, data, cause) {
 
 /** @returns {{ eventId, dialogueId, style, lineIndex, lineCount, speaker, text } | null} */
 export function getDialogueInProgress(events, data) {
-  const current = hasEventInProgress(events);
+  const current = hasDialogueInProgress(events);
   if (!current) return null;
   const dialogue = data.dialogues[current.entry.dialogueId];
   const line = dialogue.lines[current.entry.lineIndex];

@@ -2,7 +2,8 @@
  * @module rules/intents
  * Responsibility: the complete list of input intent types and their constructors (standard 5.2).
  * Owns state: none.
- * Public API: INTENT_TYPE, createMoveIntent(dx, dy), createInteractIntent(), createAdvanceDialogueIntent()
+ * Public API: INTENT_TYPE, createMoveIntent(dx, dy), createInteractIntent(), createAdvanceDialogueIntent(),
+ *   createAttackIntent()
  * Depends on: none
  *
  * Every input source (autopilot now, keyboard/touch later) must produce only these objects.
@@ -14,7 +15,15 @@ export const INTENT_TYPE = Object.freeze({
   INTERACT: "interact",
   // Show the next line of the dialogue in progress; on the last line, finish it.
   ADVANCE_DIALOGUE: "advance_dialogue",
+  // 0036: start a normal attack in the facing direction. Ignored outside a running encounter and while
+  // an attack is already in progress; during the attack's windup and recovery move intents are ignored.
+  ATTACK: "attack",
 });
+
+/** @returns {{ type: "attack" }} */
+export function createAttackIntent() {
+  return { type: INTENT_TYPE.ATTACK };
+}
 
 /** @returns {{ type: "interact" }} */
 export function createInteractIntent() {

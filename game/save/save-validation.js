@@ -34,7 +34,8 @@ const KEYS = {
   ],
   rng: ["seed", "state"],
 };
-// Nothing changes the world before A03; until a schema version defines it, it stays empty.
+// Until a schema version defines world, a save holds it empty. 0036 keeps the running encounter in world
+// but never saves it (decision 8): checkpoints are not saveable during an encounter; this is the second guard.
 const EMPTY_PARTITIONS = ["world"];
 const FACINGS = new Set(["east", "west", "north", "south"]);
 // A save is always on a checkpoint's walk step, so a saved plan can be idle, running or stuck, never completed.

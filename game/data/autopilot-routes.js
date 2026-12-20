@@ -79,7 +79,8 @@ export const AUTOPILOT_ROUTES = [
     targetLabel: "堵住的维护入口",
     targetMarkerId: "CH01-A03-BARRIER",
     waypoints: [
-      // Across the reserved space, north up the path, then east into the corridor before the barrier.
+      // From the encounter space east, north up the path through CH01-CP05, then east into the corridor
+      // before the barrier.
       { x: 520, y: 300, tolerance: 6 },
       { x: 520, y: 140, tolerance: 6 },
       { x: 724, y: 140, tolerance: 6 },
@@ -114,6 +115,8 @@ export const AUTOPILOT_ROUTES = [
  *   set progress.stage to that value.
  * - interact: send one interact intent at targetId (an NPC or an observable thing); done when eventId
  *   is completed.
+ * - combat (0036): fight encounterId with move and attack intents under the same rules as a player;
+ *   done when eventId (the encounter's event) is completed.
  * next: the plan that follows once this one is done; the autopilot switches to it only after rules have
  *   moved the player into that plan's area.
  */
@@ -139,12 +142,13 @@ export const AUTOPILOT_PLANS = [
     next: "CH01-A03-PLAN",
   },
   {
-    // 0035 decision 3: step 0 ends west of the reserved encounter space and is the step of CH01-CP04,
-    // so the encounter task can insert its steps after step 0 without changing it or that checkpoint.
+    // 0035 decision 3: step 0 ends west of the reserved encounter space and is the step of CH01-CP04;
+    // 0036 inserts the combat step after it, and step 2 is the step of CH01-CP05.
     id: "CH01-A03-PLAN",
     areaId: "CH01-A03",
     steps: [
       { kind: "walk", routeId: "CH01-A03-R01" },
+      { kind: "combat", encounterId: "CH01-ENC-FOREST", eventId: "CH01-E004" },
       { kind: "walk", routeId: "CH01-A03-R02" },
       { kind: "interact", targetId: "CH01-OBS-FOREST-BARRIER", eventId: "CH01-E012" },
       { kind: "walk", routeId: "CH01-A03-R03" },

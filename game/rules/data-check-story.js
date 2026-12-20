@@ -39,6 +39,9 @@ export function checkStoryData(data, routeCrosses, growByBody) {
   for (const event of Object.values(data.events ?? {})) {
     if (event.kind === "area_enter") {
       if (!data.areas?.[event.areaId]) problems.push(`event ${event.id}: area ${event.areaId} is missing`);
+    } else if (event.kind === "encounter") {
+      // Linked to its encounter in rules/data-check-combat (0036); it happens in its own area.
+      if (!data.areas?.[event.areaId]) problems.push(`event ${event.id}: area ${event.areaId} is missing`);
     } else if (event.kind === "npc_dialogue" || event.kind === "observe" || event.kind === "operate") {
       const target = has("interactables", event.targetId) ? data.interactables[event.targetId] : null;
       if (!target || target.eventId !== event.id) problems.push(`event ${event.id}: target ${event.targetId} is missing or not linked to it`);
@@ -158,7 +161,8 @@ export function checkStoryData(data, routeCrosses, growByBody) {
         } else if (Math.hypot(marker.x - end.x, marker.y - end.y) + end.tolerance > npc.interactRadius) {
           problems.push(`${where}: route ${route.id} ends outside the interaction radius of ${npc.id}`);
         }
-      } else {
+      } else if (step.kind !== "combat") {
+        // combat steps (0036) are checked in rules/data-check-combat.
         problems.push(`${where}: unknown kind ${step.kind}`);
       }
     });

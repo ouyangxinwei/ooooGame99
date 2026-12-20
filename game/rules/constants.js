@@ -41,6 +41,8 @@ export const STUCK_REASON = Object.freeze({
   EXIT_BLOCKED: "exit_blocked",
   // A finished plan has a next plan, but rules have not moved the player into its area.
   PLAN_AREA_MISMATCH: "plan_area_mismatch",
+  // 0036: a combat step ran longer than config.autopilot.encounterStuckSteps.
+  ENCOUNTER_NOT_FINISHED: "encounter_not_finished",
 });
 
 /** Event types returned by rules/step; the debug panel's "recent events" shows only these. */
@@ -62,4 +64,10 @@ export const RULE_EVENT = Object.freeze({
   OBJECTIVE_CHANGED: "objective.changed",
   EXIT_REACHED: "exit.reached",
   EXIT_BLOCKED: "exit.blocked",
+  // 0036 combat. Enemy phase changes are DEBUG; the others INFO.
+  ENCOUNTER_STARTED: "encounter.started",
+  ENCOUNTER_COMPLETED: "encounter.completed",
+  ENCOUNTER_FAILED: "encounter.failed",
+  COMBAT_HIT: "combat.hit",
+  ENEMY_PHASE_CHANGED: "combat.enemy.phase.changed",
 });

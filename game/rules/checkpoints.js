@@ -21,9 +21,11 @@ export function isInsideRect(x, y, rect) {
 }
 
 /**
- * The first checkpoint (in data order) of the current area whose trigger contains the player's centre
- * and which is not already the current checkpoint.
- * @param {object} state GameState before this step's progress changes.
+ * The first checkpoint (in data order) of the current area whose trigger contains the player's centre,
+ * which is not already the current checkpoint and whose requiresFlags (0036) are all set. A checkpoint
+ * whose flags are missing is not reached at all, so it is reached (and saved) later, once they are set:
+ * e.g. CH01-CP05 touched before the forest encounter is won.
+ * @param {{ progress: object, flags?: object }} state GameState before this step's progress changes.
  * @param {{ x: number, y: number }} player Player position at the end of this logic step.
  * @param {object} data Frozen game data.
  * @returns {object|null}
@@ -35,6 +37,7 @@ export function findReachedCheckpoint(state, player, data) {
       checkpoint.trigger &&
       checkpoint.areaId === areaId &&
       checkpoint.id !== checkpointId &&
+      (checkpoint.requiresFlags ?? []).every((flagId) => state.flags?.[flagId] === true) &&
       isInsideRect(player.x, player.y, checkpoint.trigger)
     ) {
       return checkpoint;

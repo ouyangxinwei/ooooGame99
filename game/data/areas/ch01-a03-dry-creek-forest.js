@@ -10,7 +10,7 @@
  * entrance parts of design/04-visual-art/chapter1-scene-and-map-overall-design-v0.1.md (section 3) and
  * work order 0035. Same units as A01/A02 (960x540, one screen). Coordinates are greybox values.
  * Layout: entry on the west edge (from the A02 exit); the main path runs east through an open clearing
- * kept free for the forest encounter of a later task, turns north and east into a rock corridor; a
+ * kept free for the forest encounter (0036, data/ch01-encounters), turns north and east into a rock corridor; a
  * fallen barrier closes the corridor (the maintenance entrance); its lever stands just south-west of the
  * corridor, in sight of the barrier and linked to it by a drawn cable; past the barrier the path reaches
  * the exit to the old waterway on the east edge. A short side path leads south to animal tracks
@@ -65,7 +65,7 @@ export const AREA_CH01_A03 = {
     { id: "CH01-A03-TRACKS", kind: "clue", x: 380, y: 420, label: "动物痕迹" },
     { id: "CH01-A03-EXIT-RUINS", kind: "exit", x: 944, y: 140, label: "通往旧水道" },
   ],
-  // Space kept free for the forest encounter of a later task (0035 decision 3): nothing solid, no
+  // Space kept free for the forest encounter (0035 decision 3, used by 0036): nothing solid, no
   // checkpoint and no marker may be placed in it; CH01-CP04 and the first plan step end west of it.
   reservedSpaces: [{ id: "CH01-A03-ENCOUNTER-SPACE", x: 260, y: 220, w: 220, h: 160 }],
   exits: [
@@ -73,8 +73,8 @@ export const AREA_CH01_A03 = {
       id: "CH01-A03-EXIT-RUINS",
       markerId: "CH01-A03-EXIT-RUINS",
       trigger: { x: 928, y: 120, w: 32, h: 40 },
-      // 0035 decision 4: the end of this build. The forest encounter task adds its own flag here.
-      requiresFlags: ["ch01_forest_gate_open"],
+      // 0035 decision 4: the end of this build; 0036 also requires the forest encounter to be done.
+      requiresFlags: ["ch01_forest_encounter_done", "ch01_forest_gate_open"],
       onReach: { stage: "forest_exit_reached", objectiveId: "CH01-OBJ-A03-DONE" },
     },
   ],

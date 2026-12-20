@@ -3,9 +3,10 @@
  * Responsibility: read-only accessors over GameState for input/, render/ and ui/ (standard 4.2.3).
  * Owns state: none.
  * Public API: getArea, getPlayer, getAutopilot, getCurrentTarget, getAutopilotStep, getQuestList,
- *   getObjective, getActiveDialogue, getStage, isResultStage, getObservedMarkerIds
- * Depends on: rules/constants, rules/story
+ *   getObjective, getActiveDialogue, getStage, isResultStage, getObservedMarkerIds, getEncounterView
+ * Depends on: rules/combat, rules/constants, rules/story
  */
+import { ENEMY_PHASE, PLAYER_ATTACK_PHASE, playerAttackRect } from "./combat.js";
 import { AUTOPILOT_PHASE, EVENT_STATUS } from "./constants.js";
 import { getDialogueInProgress } from "./story.js";
 
@@ -55,6 +56,11 @@ export function getCurrentTarget(state, data) {
     return { x: marker.x, y: marker.y, index: 0, count: 1, isFinal: true, arrived: true, label: route.targetLabel, kind: "destination" };
   }
   const step = plan.steps[autopilot.stepIndex];
+  if (step?.kind === "combat") {
+    const view = getEncounterView(state, data);
+    if (!view?.enemy) return null;
+    return { x: round(view.enemy.x), y: round(view.enemy.y), index: 0, count: 1, isFinal: true, arrived: false, label: view.enemy.name, kind: "enemy" };
+  }
   if (step?.kind === "interact") {
     const target = data.interactables[step.targetId];
     const marker = area?.markers.find((m) => m.id === target?.markerId);
@@ -115,4 +121,66 @@ export function getObservedMarkerIds(state, data) {
     if (state.events[target.eventId]?.status === EVENT_STATUS.COMPLETED) ids.add(target.markerId);
   }
   return ids;
+}
+
+/**
+ * What the encounter of the current area looks like now, for drawing and the debug panel (0036).
+ * status: "idle" (enemy waiting, not started), "active", "failed" or "completed"; null when the area has
+ * no encounter. enemy is null once the encounter is completed (world is cleared). The player part
+ * exists only while the encounter runs.
+ * @returns {null | { id: string, status: string, enemy: object|null, player: object|null }}
+ */
+export function getEncounterView(state, data) {
+  const running = state.world.encounter ?? null;
+  const encounter = running
+    ? data.encounters[running.id]
+    : Object.values(data.encounters).find((e) => e.areaId === state.progress.areaId) ?? null;
+  if (!encounter) return null;
+  if (!running) {
+    if (state.events[encounter.eventId]?.status === EVENT_STATUS.COMPLETED) return { id: encounter.id, status: "completed", enemy: null, player: null };
+    const type = data.enemyTypes[encounter.enemy.typeId];
+    return {
+      id: encounter.id,
+      status: "idle",
+      enemy: { ...enemyStatic(type), x: encounter.enemy.x, y: encounter.enemy.y, facing: encounter.enemy.facing, hp: type.hp, phase: ENEMY_PHASE.IDLE, telegraph: null, windupProgress: 0, flashing: false },
+      player: null,
+    };
+  }
+  const type = data.enemyTypes[running.enemy.typeId];
+  const enemy = running.enemy;
+  const combat = data.config.combat;
+  const fighter = running.player;
+  return {
+    id: running.id,
+    status: running.status,
+    enemy: {
+      ...enemyStatic(type),
+      x: enemy.x,
+      y: enemy.y,
+      facing: enemy.facing,
+      hp: enemy.hp,
+      phase: enemy.phase,
+      telegraph: enemy.telegraph,
+      // 0..1 through the windup; 1 while striking (the area is drawn solid).
+      windupProgress: enemy.phase === ENEMY_PHASE.WINDUP ? enemy.phaseSteps / type.windupSteps : enemy.phase === ENEMY_PHASE.STRIKE ? 1 : 0,
+      flashing: enemy.flashSteps > 0,
+    },
+    player: {
+      hp: fighter.hp,
+      maxHp: combat.playerHp,
+      attackPhase: fighter.attackPhase,
+      // The attack area while attacking; "striking" on the steps right after the hit step.
+      attackRect: fighter.attackPhase === PLAYER_ATTACK_PHASE.NONE ? null : playerAttackRect(state.player, combat),
+      striking: fighter.attackPhase === PLAYER_ATTACK_PHASE.RECOVERY && fighter.attackSteps < combat.hitFlashSteps,
+      flashing: fighter.flashSteps > 0,
+    },
+  };
+}
+
+function enemyStatic(type) {
+  return { typeId: type.id, name: type.name, halfSize: type.halfSize, maxHp: type.hp };
+}
+
+function round(value) {
+  return Math.round(value * 10) / 10;
 }

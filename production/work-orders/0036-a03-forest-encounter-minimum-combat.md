@@ -215,25 +215,59 @@
 - [ ] 测试已按规定方式实际运行，并附输出摘要。
 
 ## 6. 执行记录（由执行者填写）
-- 执行者/角色：
-- 开始与结束日期：
-- 结果：完成 / 部分完成 / 阻塞 / 暂缓
-- 实际完成内容：
-- 未完成内容与原因：
+- 执行者/角色：Claude Code（Opus 5.5），由 0036 主会话派出的执行会话；工程规范 V0.1。
+- 开始与结束日期：2026-12-20 — 2026-12-20（代码与文档；制作人验收未进行）。
+- 结果：部分完成——开发、自动化测试、本地浏览器检查和登记回写已完成；部署与线上检查见下方提交记录；真机、战斗可读性与制作人验收待进行。
+- 实际完成内容：第 4 节具体工作 1–12 全部实现：战斗规则模块、攻击意图、基础近战敌人、`CH01-E004` 遭遇事件、A03 出口新条件、失败自动重来、`CH01-CP05`、自动驾驶战斗步骤、数据检查与存档校验扩展、CP05 样例（真实运行导出）、绘制与面板、新测试、登记表/区域文件/系统索引/战斗设计 §9 证据回写。
+- 未完成内容与原因：真机检查、战斗可读性与手感、制作人验收（需人工）；遭遇“解除”方式（设计未定义，决定 4 只做击倒）。
 - 修改文件：
-- 复用检查结论：
-- 关键实现/设计决定（含接口表、最终占位数值）：
+  - 新增：`game/rules/combat.js`、`game/rules/data-check-combat.js`、`game/data/ch01-encounters.js`、`game/render/combat-layer.js`、`tests/rules/combat.test.js`、`tests/input/autopilot-combat.test.js`、`tests/flows/encounter-failure.test.js`、`tests/data/combat-data.test.js`、`tests/fixtures/saves/v2-ch01-cp05.json`。
+  - 修改：`game/app/controller.js`、`game/app/game-data.js`、`game/core/version.js`、`game/data/`（A03 区域、`ch01-story.js`、`checkpoints.js`、`autopilot-routes.js`、`game-config.js`、`ui-text.js`）、`game/rules/`（`checkpoints.js`、`constants.js`、`intents.js`、`step.js`、`story.js`、`queries.js`、`data-check.js`、`data-check-story.js`）、`game/input/autopilot.js`、`game/save/save-validation.js`（仅注释）、`game/save/save-validation-story.js`、`game/render/canvas-renderer.js`、`game/ui/debug-panel.js`、`tests/flows/mainline.test.js`、`tests/rules/area-a03.test.js`；事件登记表、A03 区域文件、系统能力索引、战斗设计文档。
+  - 未改：旧存档样例、存档结构（schema 仍为 2）、`prototype/`、部署 workflow、`tools/claude-workload-tracker/`。
+- 复用检查结论：按第 4 节表格复用。移动碰撞（敌人用 `applyMove` 同一碰撞规则）、事件完成（`completeEvent` 改为导出后由战斗规则调用）、检查点可存档判断、自动驾驶计划/卡住机制（战斗步骤复用 `stallSteps` 计时）、“从存档点重开”（失败重来复用 `restoreFromSave` 的同一恢复路径）、提示条（新增提示种类，无代码改动）、数据检查框架。新增代码只有战斗规则、战斗数据检查和遭遇绘制三个模块。
+- 决定 3 运行链路（工程规范 13.2）改动的模块：`rules/combat.js` 产生 `encounter.failed`；`app/controller.js` 新增“待重开”标记、`restartAfterFailure()`，在 `advance` 的每个逻辑步前检查；`replaceRunningState`/`restart` 清除标记；快照新增 `restartPending`（面板显示用）。
+- 关键实现/设计决定：
+  - 逻辑步顺序（`rules/step.js`）：意图（移动/交互/推进对话/攻击）→ 区域进入事件 → 正在进行的遭遇（主角攻击 → 敌人行为 → 命中 → 结果）→ 遭遇开始 → 检查点 → 出口 → 自动驾驶。击倒那一步：命中 → 事件完成与旗标 → 清空 `world` → 之后才检查检查点。
+  - 检查点的 `requiresFlags` 未满足时，该检查点根本不算到达（`rules/checkpoints.js`），以后满足时经过才到达并存档。来源：独立审查发现 1——玩家先绕过遭遇走到 CP05、再回头打赢时，原实现会让 CP05 提前成为当前检查点，之后再经过也不会存档。
+  - 进行中的事件分两种：对话/观察（有 `dialogueId`，主角停住）与遭遇（无 `dialogueId`，可移动）。新增 `hasDialogueInProgress`；两者都使检查点不可存档，此外 `world.encounter` 存在（含已失败）时也不可存档。
+  - 接口表：
+
+| 名称 | 含义 | 谁读 | 数据检查 |
+|---|---|---|---|
+| 意图 `{ type: "attack" }`（`createAttackIntent`） | 按朝向普通攻击；遭遇外或攻击进行中忽略；起手和收招期间移动意图被忽略 | `rules/step.js` → `rules/combat.js`；产生者：自动驾驶，未来真人输入 | — |
+| 事件类型 `kind: "encounter"`（`encounterId`、`areaId`、`onComplete`） | 走进触发区开始，击倒完成；进行中条目为 `{ status: "in_progress" }`，无 `dialogueId` | `rules/combat.js`、`rules/story.js` | 区域存在；与遭遇双向一致；必须设置旗标 |
+| 遭遇 `ENCOUNTERS[]`：`id`、`areaId`、`eventId`、`trigger{x,y,w,h}`、`enemy{typeId,x,y,facing}` | 遭遇布局 | `rules/combat.js`、`rules/queries.js`、自动驾驶 | 触发区与敌人起点在预留空间内；起点不被挡；朝向合法；触发区内无检查点；事件与类型存在 |
+| 敌人类型 `ENEMY_TYPES[]`：`id`、`name`、`hp`、`speed`、`halfSize`、`attackStartDistance`、`telegraphOffset`、`telegraphRadius`、`windupSteps`、`strikeSteps`、`recoverySteps`、`cooldownSteps`、`damage`、`invulnSteps` | 敌人数值（步数为逻辑步） | `rules/combat.js`、绘制 | 正数/正整数；可赢性（见下） |
+| `config.combat`：`playerHp`、`attackReach`、`attackWidth`、`attackWindupSteps`、`attackRecoverySteps`、`attackDamage`、`playerInvulnSteps`、`hitFlashSteps` | 主角战斗数值 | `rules/combat.js`、`rules/queries.js` | 正数/正整数 |
+| `config.autopilot`：`encounterStuckSteps`、`dodgeMargin`、`keepDistance` | 战斗步骤超时、躲避余量、等待距离 | `input/autopilot.js` | 正整数 / 数值 |
+| 计划步骤 `{ kind: "combat", encounterId, eventId }` | 自动驾驶战斗步骤，`eventId` 完成即结束 | `input/autopilot.js` | 遭遇存在且 `eventId` 是其事件 |
+| 检查点 `requiresFlags` | 该检查点的存档必须含这些旗标（CP05：`ch01_forest_encounter_done`） | `save/save-validation-story.js` | 旗标存在 |
+| `world.encounter`（游戏状态，不存档） | `{ id, status: active/failed, player{hp,attackPhase,attackSteps,invulnSteps,flashSteps}, enemy{typeId,x,y,facing,hp,phase,phaseSteps,cooldownSteps,invulnSteps,flashSteps,telegraph} }` | 规则层写；绘制/面板经 `getEncounterView` 读 | 存档校验要求存档中 `world` 为空 |
+| 规则事件 `encounter.started/completed/failed`、`combat.hit`（INFO）、`combat.enemy.phase.changed`（DEBUG，只在阶段变化时） | 日志 | `app/controller.js`（`encounter.failed` 触发重来）、面板 | — |
+| 卡住原因 `encounter_not_finished`、提示 `encounter_restarted` | 自动驾驶超时、失败重来后的提示 | 面板、提示条 | — |
+
+  - 可赢性数据检查：预警期间主角能走出的距离 ≥ 预警圆心距 + 半径 + 主角半宽 + 躲避余量；敌人冷却 > 主角整次攻击步数；敌人收招 > 主角起手步数。
+  - 最终占位数值（未调整，首轮即满足“打赢且不受伤”）：主角生命 3、攻击距离 28、宽 24、起手 6、收招 14、伤害 1、受击无敌 45、闪烁 8；敌人生命 3、速度 60、半宽 10、开始攻击距离 34、预警圆心距 22、半径 22、预警 40、出招 8、收招 45、冷却 30、伤害 1、受击无敌 10；自动驾驶超时 1800、躲避余量 4、等待距离 40。新游戏完整流程：主角命中 3 次、受击 0 次。
 - 实际执行的检查及结果：
-- 未执行的测试（明确写明）：
+  - `npm test`：224 项通过、0 失败（原 192 项 + 新增 32 项）。
+  - 反向验证（临时改代码后跑全套，随后恢复）：A 出招每一步都判定 → 1 项失败（“the strike is judged only on its first step…”）；B 去掉主角受击无敌 → 1 项失败；C 自动驾驶不躲避 → 1 项失败（“…wins the encounter…unhurt”）。D 去掉“遭遇中不可存档”的额外判断 → 0 项失败：遭遇进行中 `CH01-E004` 本身为进行中，已有的“事件进行中不可存档”先拦住，这一条是第二道保护，单独去掉不改变行为。A 首次运行时未失败，补强了该测试（让主角在出招后走进范围）后才失败。E 去掉检查点 `requiresFlags` 判断（审查修复后）→ 2 项失败。
+  - 本地浏览器（内置浏览器，`python -m http.server`）：导入真实 CP04 样例后“从存档点重开”：看到敌人待机、预警红圈、双方生命条、命中（敌人 2/3）、击倒后敌人消失、CP05 自动存档、跑到 A03 出口；控制台无错误；版本显示 0.1.6。失败：临时把主角生命改为 1 并关闭躲避（检查后已恢复，`npm test` 223 通过），看到失败后自动回到 CP04、敌人复原待机、提示“战斗失败，已回到最近的存档点重来。”、运行中。手机横屏 844×390：游戏视口居中，敌人与预警可见。截图为小尺寸，未存入仓库。
+  - 独立只读审查：见第 7 节；修复后 `npm test` 224 项通过。
+  - 工程检查：新文件都低于 400 行；无 TODO、无空 catch；规则层不访问 DOM；无每帧日志（敌人阶段日志只在变化时）。
+- 未执行的测试（明确写明）：真机测试；制作人观看自动战斗的可读性验收；真人输入手感（本任务无真人输入）；Canvas 绘制无自动化测试（与现有绘制一致）。
 - 已知问题、风险和假设：
+  - 画面上的“战斗失败”文字只在失败那一个逻辑步存在（下一步前即按决定 3 重开），实际几乎看不到；玩家看到的失败反馈是重开后 5 秒的提示条。若制作人希望失败画面停留一段时间再重开，需要改决定 3 的时序。
+  - 自动驾驶打法只适用于单个近战敌人。
+  - 失败重来使用会话中的当前存档（审查发现 3）：正常流程在遭遇前已有 CP04 存档，没问题；若本次运行在遭遇前没有产生任何存档（如 CP04 存档被校验拒绝），会回到本地存储里上一次运行的存档。未修改，留作记录。
+  - 数值全部是占位值。
 - 资源来源/许可证证据（如适用）：不使用外部资源。
-- Commit SHA / PR / GitHub 链接：
-- 执行者自检结论：
+- Commit SHA / PR / GitHub 链接：（提交后补）
+- 执行者自检结论：第 4 节要求均已实现并有测试；DoD 中“部署成功、线上 0.1.6 跑通”待推送后确认；真机与制作人验收待人工。
 
 ## 7. 审查、测试与验收记录
 - 参谋初审：
 - 设计审核（战斗可读性与遭遇布局）：
-- 独立审查：
+- 独立审查：2026-12-20，只读子代理（未看执行者结论，只给代码和检查点）。结论：分层、失败重开（不软锁、不重复、暂停与手动重开/导入一致、运行状态不变为错误）、战斗状态不进存档、旧样例与 CP04 升级路径、确定性、与任务单决定一致性均无问题。发现 1（中）：玩家先到 CP05 再打赢时 CP05 不再存档——已修复并加测试；发现 2（低，体验）：画面“战斗失败”文字几乎看不到——记入已知问题，提交制作人判断；发现 3（低，边缘）：无本次存档时会用本地旧存档重开——记入已知问题。
 - QA测试：
 - 制作人实际验收：
 - 最终状态：
