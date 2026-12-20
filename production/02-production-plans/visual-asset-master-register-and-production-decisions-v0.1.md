@@ -9,8 +9,7 @@
   - [主角动画候选横向评估 V0.1](../../design/04-visual-art/protagonist-animation-candidate-comparison-v0.1.md)
   - [第一章场景资产候选研究 V0.1](../../design/04-visual-art/chapter1-scene-asset-candidate-research-v0.1.md)
   - [UI、特效与道具资产候选研究 V0.1](../../design/04-visual-art/ui-vfx-props-asset-candidate-research-v0.1.md)
-  - [整体制作方向 V0.1](../../design/00-overview/overall-production-direction-v0.1.md)
-  - [第一章场景视觉设计阶段记录 V0.1](../../design/04-visual-art/chapter1-environment-visual-design-progress-v0.1.md)
+  - [游戏视觉风格规范 V0.1](../../design/04-visual-art/game-visual-style-standard-v0.1.md)
 - 本文边界：统一记录需求、候选、许可线索、生产方式与验证门槛；不替代原始研究文档，不锁定尚未验证的技术规格，不构成素材采用或游戏内验收。
 
 ## 1. 决策摘要

@@ -7,8 +7,8 @@
 - 本轮边界：只做候选研究和记录；不下载或导入正式游戏资产，不修改游戏代码，不锁定帧尺寸、帧率、方向布局、图集格式或动画运行接口。
 - 关联资料：
   - [GitHub 资源优先复用与视觉资产制作任务 V0.1](../../production/02-production-plans/github-first-asset-reuse-and-visual-production-task-v0.1.md)
-  - [统一视觉规范 V0.1（工作分支）](https://github.com/ouyangxinwei/ooooGame99/blob/docs/game-visual-style-standard-v0.1/design/04-visual-art/game-visual-style-standard-v0.1.md)
-  - [第一章灰盒实际画面核对清单 V0.1（工作分支）](https://github.com/ouyangxinwei/ooooGame99/blob/docs/chapter1-graybox-visual-review/design/04-visual-art/chapter1-graybox-visual-review-checklist-v0.1.md)
+  - [统一视觉规范 V0.1（工作分支）](https://github.com/ouyangxinwei/ooooGame99/blob/main/design/04-visual-art/game-visual-style-standard-v0.1.md)
+  - [第一章灰盒实际画面核对清单 V0.1（工作分支）](https://github.com/ouyangxinwei/ooooGame99/blob/main/design/04-visual-art/chapter1-graybox-visual-review-checklist-v0.1.md)
 
 ## 1. 本轮目标
 
