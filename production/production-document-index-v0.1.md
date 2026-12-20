@@ -38,6 +38,8 @@
 | 首个组件验证 | [Developer A 组件验证任务](02-production-plans/developer-a-first-component-validation-task-v0.1.md) | 具体组件任务说明。 |
 | 素材来源与自主制作准备 | [素材来源与自制计划](02-production-plans/asset-sourcing-and-self-production-plan-v0.1.md) | 素材策略，不代替资产许可登记。 |
 | 角色、敌人、Boss 制作准备 | [角色敌人 Boss 准备](02-production-plans/character-enemy-boss-design-preparation-v0.1.md) | 制作准备，不取代 design/ 中的设定与战斗规则。 |
+| 美术资产准备路线与候选生产决策 | [美术资产准备路线](02-production-plans/visual-asset-preparation-roadmap-v0.1.md)、[美术资产总表](02-production-plans/visual-asset-master-register-and-production-decisions-v0.1.md) | 维护资产准备阶段、候选来源、许可线索、验证门槛和生产方式；候选未实物核验前不得标记为已采用。 |
+| 四位主要角色美术制作任务 | [四位主角美术制作任务书](02-production-plans/four-protagonists-character-art-production-brief-v0.1.md) | 将已批准人物基线转化为角色动作任务、复用边界和验收要求；不替代角色叙事/概念权威文档。 |
 
 ## 5. 进度与决策记录
 
