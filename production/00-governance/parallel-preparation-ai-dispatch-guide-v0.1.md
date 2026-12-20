@@ -5,14 +5,14 @@
 - 适用对象：承担 PREP 工作包的 AI 研究者、工具开发者、美术技术开发者和音频开发者。
 - **PREP 工作包、批次、优先级、依赖和当前状态的唯一来源：** [可并行提前准备工作包](parallel-preparation-work-packages-v0.1.md)。
 - **A/B 两线关系：** [双轨推进机制](two-track-progress-and-advance-preparation-v0.1.md)。
-- **A 线当前阶段：** [总开发路线图](../../01-roadmap/master-development-roadmap-v0.1.md)。
+- **A 线当前阶段：** [总开发路线图](../01-roadmap/master-development-roadmap-v0.1.md)。
 - **正式任务编号与交接：** [Work Orders 任务中心](../work-orders/README.md)。
 
 ## 1. 派发前
 
 1. 从 PREP 工作包权威文件确认目标工作包当前允许执行，检查其状态、依赖和暂停条件。
 2. 阅读与任务直接相关的已批准设计专项文档；不要使用旧同步记录覆盖当前设计基线。
-3. 阅读[工具与素材制作流程](../../05-assets-and-tools/toolchain-and-asset-production-workflow-v0.1.md)及适用的来源/许可要求。
+3. 阅读[工具与素材制作流程](../05-assets-and-tools/toolchain-and-asset-production-workflow-v0.1.md)及适用的来源/许可要求。
 4. 在正式派发前，为可独立追踪的工作分配 Work Order 全局编号；PREP-01～PREP-10 是业务标识，不替代全局任务编号。
 
 ## 2. 执行要求
