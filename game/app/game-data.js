@@ -10,32 +10,34 @@
 import { FatalError } from "../core/errors.js";
 import { deepFreeze } from "../core/freeze.js";
 import { AREA_CH01_A01 } from "../data/areas/ch01-a01-border-village.js";
+import { AREA_CH01_A02 } from "../data/areas/ch01-a02-dry-creek-trail.js";
 import { AUTOPILOT_PLANS, AUTOPILOT_ROUTES } from "../data/autopilot-routes.js";
-import { DIALOGUES, EVENTS, FLAGS, NPCS, OBJECTIVES, QUESTS, STAGES } from "../data/ch01-story.js";
+import { DIALOGUES, EVENTS, FLAGS, INTERACTABLES, OBJECTIVES, QUESTS, STAGES } from "../data/ch01-story.js";
 import { CHECKPOINTS } from "../data/checkpoints.js";
 import { GAME_CONFIG } from "../data/game-config.js";
 import { UI_TEXT } from "../data/ui-text.js";
 
 /**
- * @returns {{ areas, checkpoints, autopilotRoutes, autopilotPlans, npcs, flags, quests, objectives, events,
- *   dialogues: object, stages: string[], config: object, text: object }}
- *   Deep-frozen; every collection except stages is keyed by id. Object key order is data order, which
+ * @returns {{ areas, checkpoints, autopilotRoutes, autopilotPlans, interactables, flags, quests, objectives,
+ *   events, dialogues: object, stages: string[], stageInfo: object, config: object, text: object }}
+ *   Deep-frozen; every collection except stages (stage ids in run order) is keyed by id. Object key order is data order, which
  *   rules rely on for "definition order" (standard 5.5.4).
  * @throws {FatalError} On a duplicate id.
  */
 export function buildGameData() {
   return deepFreeze({
-    areas: indexById([AREA_CH01_A01]),
+    areas: indexById([AREA_CH01_A01, AREA_CH01_A02]),
     checkpoints: indexById(CHECKPOINTS),
     autopilotRoutes: indexById(AUTOPILOT_ROUTES),
     autopilotPlans: indexById(AUTOPILOT_PLANS),
-    npcs: indexById(NPCS),
+    interactables: indexById(INTERACTABLES),
     flags: indexById(FLAGS),
     quests: indexById(QUESTS),
     objectives: indexById(OBJECTIVES),
     events: indexById(EVENTS),
     dialogues: indexById(DIALOGUES),
-    stages: STAGES,
+    stages: STAGES.map((stage) => stage.id),
+    stageInfo: indexById(STAGES),
     config: GAME_CONFIG,
     text: UI_TEXT,
   });

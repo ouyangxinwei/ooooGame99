@@ -42,6 +42,8 @@ function runSteps(controller, count) {
 
 const hasSave = (s) => s.save !== null;
 const arrived = (s) => s.state.autopilot.phase === AUTOPILOT_PHASE.COMPLETED;
+// Next to Eve, on the interact step: past CH01-CP02 and before the next checkpoint (CH01-CP03, 0032).
+const atEve = (s) => s.state.autopilot.planId === "CH01-A01-PLAN" && s.state.autopilot.stepIndex === 1;
 const savedState = (storage) => JSON.parse(storage.items.get(KEY)).state;
 const withoutCreatedAt = (text) => {
   const { createdAt, ...rest } = JSON.parse(text);
@@ -62,7 +64,7 @@ test("passing CH01-CP02 creates exactly one save holding the state of the trigge
   assert.ok(stateAtTrigger, "CH01-CP02 was never reached");
   assert.deepEqual(savedState(storage), stateAtTrigger);
   assert.equal(stateAtTrigger.autopilot.waypointIndex, 1);
-  runUntil(controller, arrived);
+  runUntil(controller, atEve);
   assert.equal(storage.writes, 1, "one checkpoint, one save");
   assert.equal(logger.entries.filter((e) => e.event === "save.created").length, 1);
   assert.deepEqual(controller.getSnapshot().save, {
@@ -112,7 +114,7 @@ test("restart from save works again after continuing, and restart from opening k
   controller.start();
   runUntil(controller, hasSave);
   const save = savedState(storage);
-  runUntil(controller, arrived);
+  runUntil(controller, atEve);
   assert.ok(controller.restoreFromSave());
   assert.deepEqual(controller.getSnapshot().state, save);
   controller.restart();

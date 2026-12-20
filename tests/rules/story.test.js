@@ -107,10 +107,16 @@ test("the exit is blocked before the investigation goal, reported once, and reac
     events: { "CH01-E002": { status: "completed" } },
   });
   const reached = step(open, []);
-  assert.equal(reached.state.progress.stage, "exit_reached");
-  assert.equal(reached.state.progress.objectiveId, "CH01-OBJ-A01-DONE");
-  assert.deepEqual(types(reached.events), [RULE_EVENT.EXIT_REACHED, RULE_EVENT.OBJECTIVE_CHANGED]);
-  assert.deepEqual(types(step(reached.state, []).events), [], "reaching is not repeated");
+  assert.equal(reached.state.progress.stage, "creek_trail");
+  assert.equal(reached.state.progress.areaId, "CH01-A02");
+  assert.deepEqual(types(reached.events), [
+    RULE_EVENT.EXIT_REACHED,
+    RULE_EVENT.QUEST_STARTED,
+    RULE_EVENT.OBJECTIVE_CHANGED,
+    RULE_EVENT.AREA_EXITED,
+    RULE_EVENT.AREA_ENTERED,
+  ]);
+  assert.deepEqual(types(step(reached.state, []).events), [], "reaching and entering are not repeated");
 });
 
 // A data variant with Eve standing on the plaza checkpoint, to test checkpoints during a dialogue.
@@ -141,5 +147,6 @@ test("on the step a dialogue ends, a checkpoint sees the completed state and is 
 test("a rejected interaction names the event it would have started", () => {
   const { events } = step(stateAt({ x: 440, y: 315 }), [createInteractIntent()]);
   assert.equal(events[0].context.eventId, "CH01-E002");
-  assert.equal(events[0].context.npcId, "CH01-NPC-EVE");
+  assert.equal(events[0].context.targetId, "CH01-NPC-EVE");
+  assert.equal(events[0].context.targetKind, "npc");
 });

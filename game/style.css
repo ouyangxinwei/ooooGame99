@@ -103,6 +103,16 @@ body {
   font-size: 13px;
 }
 
+.story-observation {
+  border-color: #7fb7c9;
+  border-style: dashed;
+  background: rgba(14, 26, 30, 0.9);
+}
+
+.story-observation .story-speaker {
+  color: #9fd4e3;
+}
+
 .story-result {
   text-align: center;
   color: #bfe3a5;

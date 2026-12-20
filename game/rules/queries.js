@@ -3,10 +3,10 @@
  * Responsibility: read-only accessors over GameState for input/, render/ and ui/ (standard 4.2.3).
  * Owns state: none.
  * Public API: getArea, getPlayer, getAutopilot, getCurrentTarget, getAutopilotStep, getQuestList,
- *   getObjective, getActiveDialogue, getStage
+ *   getObjective, getActiveDialogue, getStage, isResultStage, getObservedMarkerIds
  * Depends on: rules/constants, rules/story
  */
-import { AUTOPILOT_PHASE } from "./constants.js";
+import { AUTOPILOT_PHASE, EVENT_STATUS } from "./constants.js";
 import { getDialogueInProgress } from "./story.js";
 
 /** @returns {object|null} Static data of the current area. */
@@ -37,10 +37,10 @@ export function getAutopilotStep(state, data) {
 }
 
 /**
- * Where the autopilot is heading now: the current waypoint of a walk step, the NPC of an interact step,
- * or, once the plan is completed, the final route's destination marker.
+ * Where the autopilot is heading now: the current waypoint of a walk step, the NPC or observable thing of
+ * an interact step, or, once the plan is completed, the final route's destination marker.
  * @returns {{ x: number, y: number, index: number, count: number, isFinal: boolean, arrived: boolean,
- *   label: string, kind: "waypoint"|"npc"|"destination" } | null}
+ *   label: string, kind: "waypoint"|"npc"|"observable"|"destination" } | null}
  */
 export function getCurrentTarget(state, data) {
   const autopilot = state.autopilot;
@@ -56,10 +56,10 @@ export function getCurrentTarget(state, data) {
   }
   const step = plan.steps[autopilot.stepIndex];
   if (step?.kind === "interact") {
-    const npc = data.npcs[step.npcId];
-    const marker = area?.markers.find((m) => m.id === npc?.markerId);
+    const target = data.interactables[step.targetId];
+    const marker = area?.markers.find((m) => m.id === target?.markerId);
     if (!marker) return null;
-    return { x: marker.x, y: marker.y, index: 0, count: 1, isFinal: true, arrived: false, label: npc.name, kind: "npc" };
+    return { x: marker.x, y: marker.y, index: 0, count: 1, isFinal: true, arrived: false, label: target.name, kind: target.kind };
   }
   const route = step ? data.autopilotRoutes[step.routeId] : null;
   if (!route) return null;
@@ -89,7 +89,7 @@ export function getObjective(state, data) {
   return objective ? { id: objective.id, label: objective.label } : null;
 }
 
-/** @returns {{ eventId, dialogueId, lineIndex, lineCount, speaker, text } | null} */
+/** @returns {{ eventId, dialogueId, style, lineIndex, lineCount, speaker, text } | null} */
 export function getActiveDialogue(state, data) {
   return getDialogueInProgress(state.events, data);
 }
@@ -99,3 +99,16 @@ export function getStage(state) {
   return state.progress.stage;
 }
 
+/** @returns {boolean} Whether the current stage ends this build's flow (its objective is the result text). */
+export function isResultStage(state, data) {
+  return data.stageInfo[state.progress.stage]?.result === true;
+}
+
+/** @returns {Set<string>} Markers of observable things whose observation event is completed. */
+export function getObservedMarkerIds(state, data) {
+  const ids = new Set();
+  for (const target of Object.values(data.interactables)) {
+    if (target.kind === "observable" && state.events[target.eventId]?.status === EVENT_STATUS.COMPLETED) ids.add(target.markerId);
+  }
+  return ids;
+}

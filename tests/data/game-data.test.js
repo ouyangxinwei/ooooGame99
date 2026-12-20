@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { FatalError } from "../../game/core/errors.js";
 import { validateGameData } from "../../game/rules/data-check.js";
 import { isBodyBlocked } from "../../game/rules/movement.js";
-import { loadGameData, withChanges } from "../fixtures/game-data.js";
+import { loadGameData, withChanges, withExtraObstacles } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 
@@ -69,7 +69,7 @@ test("validation finds story and plan problems: route end outside the exit, unkn
     copy.autopilotRoutes["CH01-A01-R02"].waypoints.at(-1).x = 860;
     copy.checkpoints["CH01-CP01"].planStepIndex = 9;
     copy.events["CH01-E002"].onComplete.setFlags.push("missing_flag");
-    copy.npcs["CH01-NPC-EVE"].interactRadius = 10;
+    copy.interactables["CH01-NPC-EVE"].interactRadius = 10;
   });
   assert.throws(() => validateGameData(broken), (error) => {
     assert.match(error.message, /must end inside exit CH01-A01-EXIT-FOREST/);
@@ -91,4 +91,38 @@ test("validation finds a route segment that cuts through an obstacle", () => {
     copy.autopilotRoutes["CH01-A01-R01"].waypoints[1] = { x: 440, y: 265, tolerance: 6 };
   });
   assert.throws(() => validateGameData(broken), /path crosses an obstacle/);
+});
+
+test("validation finds A02 transition and plan problems (0032)", () => {
+  const broken = withChanges((copy) => {
+    const transition = copy.areas["CH01-A01"].exits[0].onReach.transition;
+    transition.position = { x: 432, y: 130 }; // inside the fallen log
+    copy.autopilotPlans["CH01-A01-PLAN"].next = "CH01-A09-PLAN";
+    copy.autopilotRoutes["CH01-A02-R01"].waypoints.at(-1).y = 140;
+  });
+  assert.throws(() => validateGameData(broken), (error) => {
+    assert.match(error.message, /transition position is blocked/);
+    assert.match(error.message, /next plan CH01-A09-PLAN is missing/);
+    assert.match(error.message, /CH01-A02-R01 ends outside the interaction radius of CH01-OBS-CREEK-TRACE/);
+    return true;
+  });
+  const onCheckpoint = withChanges((copy) => {
+    copy.areas["CH01-A01"].exits[0].onReach.transition.position = { x: 106, y: 130 };
+  });
+  assert.throws(() => validateGameData(onCheckpoint), /transition position is inside checkpoint CH01-CP03/);
+  const twoProducers = withChanges((copy) => {
+    copy.areas["CH01-A02"].exits[0].onReach.stage = "creek_trail";
+  });
+  assert.throws(() => validateGameData(twoProducers), /stage creek_trail: must be set by exactly one exit/);
+});
+
+test("validation checks the moves between routes and checkpoint triggers inside a moving exit (0032)", () => {
+  const blockedJoin = withExtraObstacles("CH01-A02", [{ id: "TEST-ROCK", kind: "rock", x: 330, y: 180, w: 20, h: 30, solid: true }]);
+  assert.throws(() => validateGameData(blockedJoin), /plan CH01-A02-PLAN: the move into route CH01-A02-R02 crosses an obstacle/);
+  const blockedSpawn = withExtraObstacles("CH01-A02", [{ id: "TEST-ROCK", kind: "rock", x: 48, y: 110, w: 12, h: 12, solid: true }]);
+  assert.throws(() => validateGameData(blockedSpawn), /the move from the CH01-A01-EXIT-FOREST spawn to route CH01-A02-R01 crosses an obstacle/);
+  const overlap = withChanges((copy) => {
+    copy.checkpoints["CH01-CP02"].trigger = { ...copy.areas["CH01-A01"].exits[0].trigger };
+  });
+  assert.throws(() => validateGameData(overlap), /exit CH01-A01-EXIT-FOREST: trigger overlaps checkpoint CH01-CP02/);
 });

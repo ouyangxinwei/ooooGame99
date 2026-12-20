@@ -36,13 +36,42 @@ export const AUTOPILOT_ROUTES = [
       { x: 912, y: 122, tolerance: 6 },
     ],
   },
+  {
+    id: "CH01-A02-R01",
+    areaId: "CH01-A02",
+    targetLabel: "异常水痕",
+    targetMarkerId: "CH01-A02-TRACE",
+    waypoints: [
+      // East along the trail through CH01-CP03 (x 100..112), then down the spur to stand beside the trace.
+      { x: 70, y: 130, tolerance: 6 },
+      { x: 150, y: 130, tolerance: 6 },
+      { x: 302, y: 130, tolerance: 6 },
+      { x: 302, y: 190, tolerance: 6 },
+    ],
+  },
+  {
+    id: "CH01-A02-R02",
+    areaId: "CH01-A02",
+    targetLabel: "A02 出口",
+    targetMarkerId: "CH01-A02-EXIT-DEEP-FOREST",
+    waypoints: [
+      // Around the fallen log on the bend, back up to the trail, then east to the exit trigger.
+      { x: 392, y: 195, tolerance: 6 },
+      { x: 508, y: 195, tolerance: 6 },
+      { x: 508, y: 130, tolerance: 6 },
+      { x: 944, y: 130, tolerance: 6 },
+    ],
+  },
 ];
 
 /**
  * Ordered autopilot plans. Step kinds:
  * - walk: follow routeId; done when every waypoint is reached, or, with untilStage, when rules have
  *   set progress.stage to that value.
- * - interact: send one interact intent at npcId; done when eventId is completed.
+ * - interact: send one interact intent at targetId (an NPC or an observable thing); done when eventId
+ *   is completed.
+ * next: the plan that follows once this one is done; the autopilot switches to it only after rules have
+ *   moved the player into that plan's area.
  */
 export const AUTOPILOT_PLANS = [
   {
@@ -50,8 +79,18 @@ export const AUTOPILOT_PLANS = [
     areaId: "CH01-A01",
     steps: [
       { kind: "walk", routeId: "CH01-A01-R01" },
-      { kind: "interact", npcId: "CH01-NPC-EVE", eventId: "CH01-E002" },
-      { kind: "walk", routeId: "CH01-A01-R02", untilStage: "exit_reached" },
+      { kind: "interact", targetId: "CH01-NPC-EVE", eventId: "CH01-E002" },
+      { kind: "walk", routeId: "CH01-A01-R02", untilStage: "creek_trail" },
+    ],
+    next: "CH01-A02-PLAN",
+  },
+  {
+    id: "CH01-A02-PLAN",
+    areaId: "CH01-A02",
+    steps: [
+      { kind: "walk", routeId: "CH01-A02-R01" },
+      { kind: "interact", targetId: "CH01-OBS-CREEK-TRACE", eventId: "CH01-E011" },
+      { kind: "walk", routeId: "CH01-A02-R02", untilStage: "creek_exit_reached" },
     ],
   },
 ];

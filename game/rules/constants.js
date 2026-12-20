@@ -39,11 +39,14 @@ export const STUCK_REASON = Object.freeze({
   INTERACTION_REJECTED: "interaction_rejected",
   DIALOGUE_NOT_ADVANCING: "dialogue_not_advancing",
   EXIT_BLOCKED: "exit_blocked",
+  // A finished plan has a next plan, but rules have not moved the player into its area.
+  PLAN_AREA_MISMATCH: "plan_area_mismatch",
 });
 
 /** Event types returned by rules/step; the debug panel's "recent events" shows only these. */
 export const RULE_EVENT = Object.freeze({
   AREA_ENTERED: "area.entered",
+  AREA_EXITED: "area.exited",
   CHECKPOINT_REACHED: "checkpoint.reached",
   AUTOPILOT_PHASE_CHANGED: "autopilot.phase.changed",
   AUTOPILOT_STUCK: "autopilot.stuck",
@@ -54,6 +57,7 @@ export const RULE_EVENT = Object.freeze({
   EVENT_COMPLETED: "event.completed",
   DIALOGUE_ADVANCED: "dialogue.advanced",
   FLAG_SET: "flag.set",
+  QUEST_STARTED: "quest.started",
   QUEST_COMPLETED: "quest.completed",
   OBJECTIVE_CHANGED: "objective.changed",
   EXIT_REACHED: "exit.reached",

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "createdAt": "2026-12-20T00:00:00.000Z",
+  "gameVersion": "0.1.3",
+  "checkpointId": "CH01-CP03",
+  "state": {
+    "progress": {
+      "chapterId": "CH01",
+      "areaId": "CH01-A02",
+      "enteredAreaId": "CH01-A02",
+      "checkpointId": "CH01-CP03",
+      "quests": {
+        "CH01-Q001": "completed",
+        "CH01-Q002": "active"
+      },
+      "objectiveId": "CH01-OBJ-FOLLOW-CREEK",
+      "stage": "creek_trail"
+    },
+    "player": {
+      "x": 100.5,
+      "y": 130,
+      "facing": "east",
+      "moving": true
+    },
+    "flags": {
+      "ch01_intro_talk_done": true,
+      "ch01_investigation_started": true
+    },
+    "events": {
+      "CH01-E001": {
+        "status": "completed"
+      },
+      "CH01-E002": {
+        "status": "completed"
+      }
+    },
+    "world": {},
+    "autopilot": {
+      "planId": "CH01-A02-PLAN",
+      "stepIndex": 0,
+      "phase": "running",
+      "routeId": "CH01-A02-R01",
+      "waypointIndex": 1,
+      "bestDistance": 51,
+      "stallSteps": 0,
+      "stuckReason": null,
+      "actionSent": false,
+      "waitSteps": 0,
+      "seenLineIndex": null
+    },
+    "rng": {
+      "seed": 20261220,
+      "state": 20261220
+    }
+  }
+}

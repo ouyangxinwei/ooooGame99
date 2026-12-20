@@ -94,6 +94,7 @@ export const UI_TEXT = {
     interaction_rejected: "交互被拒绝",
     dialogue_not_advancing: "对话未推进",
     exit_blocked: "出口未开放",
+    plan_area_mismatch: "下一段计划与当前区域不符",
   },
   versionStatus: {
     ok: "资源已是最新",

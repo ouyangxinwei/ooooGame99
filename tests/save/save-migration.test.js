@@ -14,10 +14,11 @@ const FIXTURE_V2 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp02.json", i
 const v1 = () => JSON.parse(FIXTURE_V1);
 const v2 = () => JSON.parse(FIXTURE_V2);
 
-function assertRejected(save, code) {
+function assertRejected(save, code, what) {
   assert.throws(() => validateSave(save, data), (error) => {
     assert.ok(error instanceof RecoverableError);
     assert.equal(error.code, code);
+    if (what !== undefined) assert.equal(error.context.what, what);
     return true;
   });
 }
@@ -109,11 +110,11 @@ test("schema 2 rejects a dialogue in progress, pending autopilot dialogue state 
   assertRejected(questDoneAlone, SAVE_ERROR.STORY_INCONSISTENT);
 
   const wrongObjective = v2();
-  wrongObjective.state.progress.objectiveId = "CH01-OBJ-A01-DONE";
+  wrongObjective.state.progress.objectiveId = "CH01-OBJ-A02-DONE";
   assertRejected(wrongObjective, SAVE_ERROR.STORY_INCONSISTENT);
 
   const stageWithoutGoal = v2();
-  stageWithoutGoal.state.progress.stage = "exit_reached";
+  stageWithoutGoal.state.progress.stage = "creek_trail";
   assertRejected(stageWithoutGoal, SAVE_ERROR.STORY_INCONSISTENT);
 
   const openingClaimed = v2();
@@ -148,4 +149,84 @@ test("schema 2 rejects a completed plan and a stuck phase without a reason, whic
   const reasonWhileRunning = v2();
   reasonWhileRunning.state.autopilot.stuckReason = "no_progress";
   assertRejected(reasonWhileRunning, SAVE_ERROR.AUTOPILOT_INVALID);
+});
+
+const FIXTURE_CP03 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp03.json", import.meta.url), "utf8");
+const cp03 = () => JSON.parse(FIXTURE_CP03);
+
+test("the CH01-CP03 save (A02, same schema 2) validates and round-trips", () => {
+  const { save, migratedFrom } = readSaveText(FIXTURE_CP03, data);
+  assert.equal(migratedFrom, null);
+  assert.equal(save.state.progress.areaId, "CH01-A02");
+  assert.deepEqual(readSaveText(saveToText(save), data).save, save);
+});
+
+test("schema 2 rejects A02 story contradictions (0032)", () => {
+  const questWithoutSource = v2();
+  questWithoutSource.state.progress.quests["CH01-Q002"] = "active";
+  assertRejected(questWithoutSource, SAVE_ERROR.STORY_INCONSISTENT, "quest_source");
+
+  const creekWithoutQuest = cp03();
+  delete creekWithoutQuest.state.progress.quests["CH01-Q002"];
+  assertRejected(creekWithoutQuest, SAVE_ERROR.STORY_INCONSISTENT, "quest_source");
+
+  const creekQuestDone = cp03();
+  creekQuestDone.state.progress.quests["CH01-Q002"] = "completed";
+  assertRejected(creekQuestDone, SAVE_ERROR.STORY_INCONSISTENT, "quest_without_event");
+
+  const flagWithoutObservation = cp03();
+  flagWithoutObservation.state.flags.ch01_creek_trace_observed = true;
+  assertRejected(flagWithoutObservation, SAVE_ERROR.STORY_INCONSISTENT, "flag_without_event");
+
+  const observationWithoutFlag = cp03();
+  observationWithoutFlag.state.events["CH01-E011"] = { status: "completed" };
+  assertRejected(observationWithoutFlag, SAVE_ERROR.STORY_INCONSISTENT, "event_flags");
+
+  const observedBeforeA02 = v2();
+  observedBeforeA02.state.events["CH01-E011"] = { status: "completed" };
+  observedBeforeA02.state.flags.ch01_creek_trace_observed = true;
+  assertRejected(observedBeforeA02, SAVE_ERROR.STORY_INCONSISTENT, "event_area_not_visited");
+
+  const stageInWrongArea = cp03();
+  stageInWrongArea.state.progress.stage = "village";
+  assertRejected(stageInWrongArea, SAVE_ERROR.STORY_INCONSISTENT, "stage_area");
+
+  const notEntered = cp03();
+  notEntered.state.progress.enteredAreaId = null;
+  assertRejected(notEntered, SAVE_ERROR.STORY_INCONSISTENT, "entered_area");
+
+  const exitWithoutDoneObjective = cp03();
+  exitWithoutDoneObjective.state.progress.stage = "creek_exit_reached";
+  assertRejected(exitWithoutDoneObjective, SAVE_ERROR.STORY_INCONSISTENT, "objective");
+
+  const observing = cp03();
+  observing.state.events["CH01-E011"] = { status: "in_progress", dialogueId: "CH01-CLUE-001", lineIndex: 0 };
+  assertRejected(observing, SAVE_ERROR.EVENT_IN_PROGRESS);
+});
+
+test("schema 2 rejects an area that does not match the checkpoint", () => {
+  const save = cp03();
+  save.state.progress.areaId = "CH01-A01";
+  save.state.progress.enteredAreaId = "CH01-A01";
+  assertRejected(save, SAVE_ERROR.CHECKPOINT_MISMATCH);
+  const wrongCheckpoint = cp03();
+  wrongCheckpoint.checkpointId = "CH01-CP02";
+  wrongCheckpoint.state.progress.checkpointId = "CH01-CP02";
+  assertRejected(wrongCheckpoint, SAVE_ERROR.CHECKPOINT_MISMATCH);
+});
+
+test("schema 2 accepts the A02 states a run can reach: observed, exit reached, or both", () => {
+  const observed = (save) => {
+    save.state.events["CH01-E011"] = { status: "completed" };
+    save.state.flags.ch01_creek_trace_observed = true;
+  };
+  const atExit = (save) => {
+    save.state.progress.stage = "creek_exit_reached";
+    save.state.progress.objectiveId = "CH01-OBJ-A02-DONE";
+  };
+  for (const changes of [[observed], [atExit], [observed, atExit], [atExit, observed]]) {
+    const save = cp03();
+    for (const change of changes) change(save);
+    assert.doesNotThrow(() => validateSave(save, data));
+  }
 });

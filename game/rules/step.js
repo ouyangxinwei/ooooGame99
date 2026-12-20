@@ -10,9 +10,11 @@
  *   1. intents in production order (move, interact, advance_dialogue);
  *   2. events, dialogue, quests and flags (area-enter events);
  *   3. checkpoints;
- *   4. exits;
+ *   4. exits, and the move into another area (0032: area, enteredAreaId, position and facing change
+ *      together in this same step, then that area's entry events run);
  *   5. autopilot events.
- * So a checkpoint touched on the step a dialogue ends sees the completed, saveable state.
+ * So a checkpoint touched on the step a dialogue ends sees the completed, saveable state. The move into
+ * another area never creates a save: progress.checkpointId keeps the last checkpoint passed.
  */
 import { FatalError } from "../core/errors.js";
 import { findReachedCheckpoint } from "./checkpoints.js";
@@ -98,8 +100,25 @@ export function stepGame(state, input, data) {
     });
   }
 
-  // 4. Exits.
-  ({ story } = collect(checkExit(story, state.player, player, data), events));
+  // 4. Exits. A move into another area takes effect in this step, with its own entry report and events.
+  const exitResult = collect(checkExit(story, state.player, player, data), events);
+  story = exitResult.story;
+  const transition = exitResult.transition;
+  if (transition) {
+    player = transition.player;
+    story = { ...story, progress: { ...story.progress, areaId: transition.areaId, enteredAreaId: transition.areaId } };
+    events.push({
+      type: RULE_EVENT.AREA_EXITED,
+      level: "INFO",
+      context: { areaId: transition.fromAreaId, toAreaId: transition.areaId, exitId: transition.exitId },
+    });
+    events.push({
+      type: RULE_EVENT.AREA_ENTERED,
+      level: "INFO",
+      context: { areaId: transition.areaId, fromAreaId: transition.fromAreaId, exitId: transition.exitId },
+    });
+    ({ story } = collect(completeAreaEnterEvents(story, transition.areaId, data), events));
+  }
 
   // 5. Autopilot.
   events.push(...autopilotEvents(state.autopilot, nextAutopilot, areaId, data));
@@ -140,12 +159,19 @@ function applyMove(player, intent, area, data) {
 
 function autopilotEvents(previous, next, areaId, data) {
   const events = [];
-  if (next.stepIndex !== previous.stepIndex) {
+  if (next.stepIndex !== previous.stepIndex || next.planId !== previous.planId) {
     const step = data.autopilotPlans[next.planId]?.steps[next.stepIndex];
     events.push({
       type: RULE_EVENT.AUTOPILOT_STEP_CHANGED,
       level: "INFO",
-      context: { areaId, planId: next.planId, from: previous.stepIndex, to: next.stepIndex, kind: step?.kind ?? null },
+      context: {
+        areaId,
+        planId: next.planId,
+        fromPlanId: previous.planId,
+        from: previous.stepIndex,
+        to: next.stepIndex,
+        kind: step?.kind ?? null,
+      },
     });
   }
   if (next.waypointIndex !== previous.waypointIndex && next.routeId === previous.routeId) {

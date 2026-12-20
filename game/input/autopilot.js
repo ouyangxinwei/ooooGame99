@@ -10,6 +10,8 @@
  * state in the snapshot, never from "the intent was sent" (0031 section 4.4):
  * - walk: all waypoints reached, or rules have set progress.stage to untilStage;
  * - interact: the event is completed (it was started by rules after one interact intent).
+ * When the last step is done and the plan names a next plan, the autopilot moves on to it only once
+ * rules have put the player in that plan's area (0032); otherwise the run is completed.
  * No pathfinding and no re-planning: being stuck ends the run until a restart.
  */
 import { AUTOPILOT_PHASE, EVENT_STATUS, STUCK_REASON } from "../rules/constants.js";
@@ -37,7 +39,7 @@ export function planAutopilot(snapshot, data) {
 }
 
 function walkStep(snapshot, autopilot, plan, step, data) {
-  if (step.untilStage && snapshot.progress.stage === step.untilStage) return nextStep(autopilot, plan);
+  if (step.untilStage && snapshot.progress.stage === step.untilStage) return nextStep(snapshot, autopilot, plan, data);
   const route = data.autopilotRoutes[step.routeId];
   const player = snapshot.player;
   const { stallStepLimit, progressEpsilon } = data.config.autopilot;
@@ -56,7 +58,7 @@ function walkStep(snapshot, autopilot, plan, step, data) {
   }
 
   if (index >= route.waypoints.length) {
-    if (!step.untilStage) return nextStep(autopilot, plan);
+    if (!step.untilStage) return nextStep(snapshot, autopilot, plan, data);
     // At the route's end but rules have not confirmed the stage (e.g. the exit is not open): wait,
     // then report why.
     const last = route.waypoints.length - 1;
@@ -89,7 +91,7 @@ function walkStep(snapshot, autopilot, plan, step, data) {
 
 function interactStep(snapshot, autopilot, plan, step, data) {
   const entry = snapshot.events[step.eventId];
-  if (entry?.status === EVENT_STATUS.COMPLETED) return nextStep(autopilot, plan);
+  if (entry?.status === EVENT_STATUS.COMPLETED) return nextStep(snapshot, autopilot, plan, data);
   if (entry?.status === EVENT_STATUS.IN_PROGRESS) {
     const { dialogueReadSteps, dialogueStuckSteps } = data.config.autopilot;
     // Count the steps the current line has been on screen; a new line starts the count again.
@@ -108,20 +110,29 @@ function interactStep(snapshot, autopilot, plan, step, data) {
     };
   }
   // One interact was sent and the event still has not started: rules rejected it. Never retry.
-  const problem = explainInteraction(snapshot, snapshot.player, step.npcId, data);
+  const problem = explainInteraction(snapshot, snapshot.player, step.targetId, data);
   const detail = problem ? `${problem.code}${problem.detail ? ` ${problem.detail}` : ""}` : "unknown";
   return stuck(autopilot, {}, `${STUCK_REASON.INTERACTION_REJECTED}:${detail}`);
 }
 
-function nextStep(autopilot, plan) {
-  const stepIndex = autopilot.stepIndex + 1;
+function nextStep(snapshot, autopilot, plan, data) {
+  let planId = autopilot.planId;
+  let stepIndex = autopilot.stepIndex + 1;
   if (stepIndex >= plan.steps.length) {
-    return { intents: [], autopilot: { ...autopilot, phase: AUTOPILOT_PHASE.COMPLETED } };
+    if (!plan.next) return { intents: [], autopilot: { ...autopilot, phase: AUTOPILOT_PHASE.COMPLETED } };
+    const nextPlan = data.autopilotPlans[plan.next];
+    if (snapshot.progress.areaId !== nextPlan.areaId) {
+      return stuck(autopilot, {}, `${STUCK_REASON.PLAN_AREA_MISMATCH}:${snapshot.progress.areaId} != ${nextPlan.areaId}`);
+    }
+    plan = nextPlan;
+    planId = nextPlan.id;
+    stepIndex = 0;
   }
   return {
     intents: [],
     autopilot: {
       ...autopilot,
+      planId,
       stepIndex,
       phase: AUTOPILOT_PHASE.RUNNING,
       routeId: plan.steps[stepIndex].routeId ?? null,

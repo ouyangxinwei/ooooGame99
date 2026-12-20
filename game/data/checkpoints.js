@@ -37,4 +37,17 @@ export const CHECKPOINTS = [
     trigger: { x: 380, y: 299, w: 12, h: 32 },
     saveable: true,
   },
+  {
+    // 0032 decision 3: A02 entrance on the main trail, after the entry point and before the water trace.
+    id: "CH01-CP03",
+    name: "枯溪入口",
+    chapterId: "CH01",
+    areaId: "CH01-A02",
+    position: { x: 106, y: 130 },
+    facing: "east",
+    planId: "CH01-A02-PLAN",
+    planStepIndex: 0,
+    trigger: { x: 100, y: 114, w: 12, h: 32 },
+    saveable: true,
+  },
 ];

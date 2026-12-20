@@ -87,6 +87,7 @@ export function validateGameData(data) {
     });
   }
 
+  problems.push(...checkRouteJoins(data, half));
   problems.push(...checkStoryData(data, (route, rect) => routeCrosses(route, rect)));
 
   if (problems.length > 0) {
@@ -119,6 +120,42 @@ function checkTrigger(checkpoint, area, plan, data) {
       problems.push(`checkpoint ${checkpoint.id}: plan step ${index} (${other.id}) also crosses its trigger`);
     }
   });
+  return problems;
+}
+
+/**
+ * The straight moves between routes are walked too: from a checkpoint to its route, from one walk step's
+ * end to the next one's start, and from an area transition's spawn to the next plan's first route (0032).
+ */
+function checkRouteJoins(data, half) {
+  const problems = [];
+  const crosses = (from, to, areaId) =>
+    from && to && (data.areas?.[areaId]?.obstacles ?? []).some((o) => segmentIntersectsRect(from, to, grow(o, half)));
+  const firstWalk = (plan, fromIndex) => (plan?.steps ?? []).slice(fromIndex).find((step) => step.kind === "walk");
+  const routeOf = (step) => data.autopilotRoutes?.[step?.routeId];
+  for (const checkpoint of Object.values(data.checkpoints ?? {})) {
+    const route = routeOf(firstWalk(data.autopilotPlans?.[checkpoint.planId], checkpoint.planStepIndex));
+    if (route && crosses(checkpoint.position, route.waypoints?.[0], checkpoint.areaId)) {
+      problems.push(`checkpoint ${checkpoint.id}: the move to route ${route.id} crosses an obstacle`);
+    }
+  }
+  for (const plan of Object.values(data.autopilotPlans ?? {})) {
+    let end = null;
+    for (const step of plan.steps ?? []) {
+      const route = step.kind === "walk" ? routeOf(step) : null;
+      if (!route?.waypoints?.length) continue;
+      if (crosses(end, route.waypoints[0], plan.areaId)) problems.push(`plan ${plan.id}: the move into route ${route.id} crosses an obstacle`);
+      end = route.waypoints.at(-1);
+    }
+    const next = data.autopilotPlans?.[plan.next];
+    const lastStep = plan.steps?.at(-1);
+    const exit = Object.values(data.areas ?? {}).flatMap((a) => a.exits ?? []).find((e) => e.onReach?.stage === lastStep?.untilStage);
+    const transition = exit?.onReach?.transition;
+    const nextRoute = routeOf(firstWalk(next, 0));
+    if (transition && nextRoute && crosses(transition.position, nextRoute.waypoints?.[0], transition.areaId)) {
+      problems.push(`plan ${next.id}: the move from the ${exit.id} spawn to route ${nextRoute.id} crosses an obstacle`);
+    }
+  }
   return problems;
 }
 

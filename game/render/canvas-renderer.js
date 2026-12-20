@@ -5,7 +5,7 @@
  * Public API: createCanvasRenderer(canvas, data) -> { resize(cssWidth, cssHeight, pixelRatio), draw(snapshot) }
  * Depends on: rules/queries
  */
-import { getArea, getCurrentTarget, getPlayer } from "../rules/queries.js";
+import { getArea, getCurrentTarget, getObservedMarkerIds, getPlayer } from "../rules/queries.js";
 
 // Labels never render smaller than this many CSS pixels, so they stay readable on small phone views.
 const MIN_LABEL_CSS_PX = 11;
@@ -24,6 +24,18 @@ const COLORS = Object.freeze({
   well: "#5c5c5c",
   canal: "#a3906a",
   canalEdge: "#5a4c36",
+  forestGround: "#4f5e40",
+  creek: "#8b7a5c",
+  creekBank: "#5b4a33",
+  creekCrack: "#6a5a40",
+  trail: "#9c8a63",
+  sidepath: "#8a7b58",
+  wetstone: "#5f7f86",
+  log: "#5a3e26",
+  rock: "#77746b",
+  trace: "#7fb7c9",
+  traceObserved: "#d8f1f7",
+  facility: "#b9b2a0",
   npc: "#d9a441",
   exit: "#3f6f9f",
   clue: "#cfc3a0",
@@ -68,11 +80,13 @@ export function createCanvasRenderer(canvas, data) {
     if (!area) return;
     context.setTransform(scale, 0, 0, scale, 0, 0);
 
-    context.fillStyle = COLORS.ground;
+    // Each area gets its own ground tone so the forest reads apart from the village (graybox FOR-01).
+    context.fillStyle = area.id === "CH01-A01" ? COLORS.ground : COLORS.forestGround;
     context.fillRect(0, 0, area.width, area.height);
     for (const item of area.decor) drawDecor(item);
     for (const obstacle of area.obstacles) drawObstacle(obstacle);
-    for (const marker of area.markers) drawMarker(marker);
+    const observed = getObservedMarkerIds(state, data);
+    for (const marker of area.markers) drawMarker(marker, observed.has(marker.id));
     drawTarget(getCurrentTarget(state, data));
     drawPlayer(getPlayer(state));
   }
@@ -80,6 +94,7 @@ export function createCanvasRenderer(canvas, data) {
   function drawDecor(item) {
     context.fillStyle = COLORS[item.kind] ?? COLORS.yard;
     context.fillRect(item.x, item.y, item.w, item.h);
+    if (item.kind === "creek") drawCreekDetail(item);
     if (item.label) {
       drawLabel(item.label, item.x + item.w / 2, item.y + 14, COLORS.label);
     }
@@ -102,7 +117,28 @@ export function createCanvasRenderer(canvas, data) {
     }
   }
 
-  function drawMarker(marker) {
+  // A dry creek reads as a former waterway (graybox FOR-02): dark banks and cracks, never a plain road.
+  function drawCreekDetail(item) {
+    context.fillStyle = COLORS.creekBank;
+    context.fillRect(item.x, item.y, item.w, 3);
+    context.fillRect(item.x, item.y + item.h - 3, item.w, 3);
+    context.strokeStyle = COLORS.creekCrack;
+    context.lineWidth = 1;
+    context.beginPath();
+    for (let x = item.x + 12; x < item.x + item.w - 8; x += 28) {
+      const mid = item.y + item.h / 2;
+      context.moveTo(x, mid - 8);
+      context.lineTo(x + 6, mid);
+      context.lineTo(x + 2, mid + 8);
+    }
+    context.stroke();
+  }
+
+  function drawMarker(marker, observed) {
+    if (marker.kind === "trace") {
+      drawTrace(marker, observed);
+      return;
+    }
     context.fillStyle = COLORS[marker.kind] ?? COLORS.clue;
     context.beginPath();
     if (marker.kind === "exit") {
@@ -115,6 +151,23 @@ export function createCanvasRenderer(canvas, data) {
     }
     context.fill();
     drawLabel(marker.label, marker.x, marker.y - 14, COLORS.labelLight);
+  }
+
+  // The water trace: a faint mark before it is observed, a clear streak pointing upstream afterwards.
+  function drawTrace(marker, observed) {
+    context.strokeStyle = observed ? COLORS.traceObserved : COLORS.trace;
+    context.lineWidth = observed ? 3 : 2;
+    context.beginPath();
+    context.moveTo(marker.x - 12, marker.y + 4);
+    context.lineTo(marker.x + 4, marker.y);
+    if (observed) {
+      context.lineTo(marker.x + 14, marker.y - 4);
+      context.moveTo(marker.x + 8, marker.y - 9);
+      context.lineTo(marker.x + 14, marker.y - 4);
+      context.lineTo(marker.x + 8, marker.y + 1);
+    }
+    context.stroke();
+    drawLabel(observed ? `${marker.label}（已观察）` : marker.label, marker.x, marker.y - 16, COLORS.labelLight);
   }
 
   function drawTarget(target) {

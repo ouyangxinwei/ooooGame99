@@ -1,7 +1,8 @@
 /**
  * @module save/save-validation-story
  * Responsibility: validate the story parts of a schema 2 save: flags, events, quests, objective and
- *   stage, and that they agree with each other (0031 section 4.5).
+ *   stage, areas visited and started quests, and that they agree with each other (0031 section 4.5,
+ *   0032 section 4.7).
  * Owns state: none.
  * Public API: validateStory(state, data, reject) -> void
  * Depends on: save/save-errors
@@ -40,14 +41,29 @@ export function validateStory(state, data, reject) {
   if (typeof progress.objectiveId !== "string" || !Object.hasOwn(data.objectives, progress.objectiveId)) invalid("progress.objectiveId");
   if (!data.stages.includes(progress.stage)) invalid("progress.stage");
 
+  // Stage, area and visited areas. Stages are passed in order; each later stage was set by one exit.
+  const stageIndex = data.stages.indexOf(progress.stage);
+  if (data.stageInfo[progress.stage].areaId !== progress.areaId) inconsistent("stage_area", progress.stage);
+  // After the first move between areas the player has entered the current area (it was entered on arrival).
+  if (stageIndex > 0 && progress.enteredAreaId !== progress.areaId) inconsistent("entered_area", progress.enteredAreaId);
+  const reachedExits = [];
+  for (let index = 1; index <= stageIndex; index += 1) {
+    const exit = findExitForStage(data, data.stages[index]);
+    if (!exit) inconsistent("stage", data.stages[index]);
+    reachedExits.push(exit);
+  }
+  const visited = new Set(data.stages.slice(0, stageIndex).map((stageId) => data.stageInfo[stageId].areaId));
+  if (progress.enteredAreaId !== null) visited.add(progress.enteredAreaId);
+
   // Every event result must be present, and every flag/quest result must come from a completed event.
   const completed = Object.values(data.events).filter((event) => events[event.id]?.status === "completed");
   for (const event of Object.values(data.events)) {
-    if (event.kind === "area_enter" && (events[event.id] !== undefined) !== (progress.enteredAreaId === event.areaId)) {
+    if (event.kind === "area_enter" && (events[event.id] !== undefined) !== visited.has(event.areaId)) {
       inconsistent("area_enter_event", event.id);
     }
   }
   for (const event of completed) {
+    if (!visited.has(eventAreaId(event, data))) inconsistent("event_area_not_visited", event.id);
     if ((event.onComplete?.setFlags ?? []).some((flagId) => flags[flagId] !== true)) inconsistent("event_flags", event.id);
     if ((event.onComplete?.completeQuests ?? []).some((questId) => progress.quests[questId] !== "completed")) {
       inconsistent("event_quests", event.id);
@@ -61,16 +77,46 @@ export function validateStory(state, data, reject) {
       inconsistent("quest_without_event", questId);
     }
   }
-
-  // The stage and objective must be exactly what the completed events and reached exit produce.
-  let expectedObjective = data.config.startObjectiveId;
-  for (const event of completed) {
-    if (event.onComplete?.objectiveId) expectedObjective = event.onComplete.objectiveId;
+  // Quests not active in a new game exist exactly when a reached exit started them (0032).
+  const started = new Set(reachedExits.flatMap((exit) => exit.onReach.startQuests ?? []));
+  for (const quest of Object.values(data.quests)) {
+    if (quest.initialStatus === "active") continue;
+    if (Object.hasOwn(progress.quests, quest.id) !== started.has(quest.id)) inconsistent("quest_source", quest.id);
   }
-  if (progress.stage !== data.stages[0]) {
-    const exit = (data.areas[progress.areaId]?.exits ?? []).find((e) => e.onReach.stage === progress.stage);
-    if (!exit || (exit.requiresFlags ?? []).some((flagId) => flags[flagId] !== true)) inconsistent("stage", progress.stage);
-    expectedObjective = exit.onReach.objectiveId;
+  // Every reached exit's requirements still hold (flags stay true; required quests are at least that far).
+  for (const exit of reachedExits) {
+    if ((exit.requiresFlags ?? []).some((flagId) => flags[flagId] !== true)) inconsistent("stage", exit.onReach.stage);
+    for (const [questId, status] of Object.entries(exit.requiresQuests ?? {})) {
+      const now = progress.quests[questId];
+      if (!(now === status || (status === "active" && now === "completed"))) inconsistent("stage", exit.onReach.stage);
+    }
+  }
+
+  // The objective is what the run produced, in order: for each stage passed, the exit that set it, then
+  // the completed events of an area entered for the first time in that stage (data order).
+  let expectedObjective = data.config.startObjectiveId;
+  const seenAreas = new Set();
+  for (let index = 0; index <= stageIndex; index += 1) {
+    const stageArea = data.stageInfo[data.stages[index]].areaId;
+    if (index > 0) expectedObjective = reachedExits[index - 1].onReach.objectiveId;
+    if (seenAreas.has(stageArea)) continue;
+    seenAreas.add(stageArea);
+    for (const event of completed) {
+      if (eventAreaId(event, data) === stageArea && event.onComplete?.objectiveId) expectedObjective = event.onComplete.objectiveId;
+    }
   }
   if (progress.objectiveId !== expectedObjective) inconsistent("objective", progress.objectiveId);
+}
+
+function findExitForStage(data, stageId) {
+  for (const area of Object.values(data.areas)) {
+    const exit = (area.exits ?? []).find((e) => e.onReach.stage === stageId);
+    if (exit) return exit;
+  }
+  return null;
+}
+
+/** The area an event happens in: its own areaId, or the area of the object it is started from. */
+function eventAreaId(event, data) {
+  return event.areaId ?? data.interactables[event.targetId]?.areaId ?? null;
 }

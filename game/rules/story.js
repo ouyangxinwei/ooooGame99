@@ -1,9 +1,10 @@
 /**
  * @module rules/story
- * Responsibility: interaction, events, dialogue, quests, flags and exits (pure state transitions).
+ * Responsibility: interaction (NPCs and observable things), events, dialogue and clues, quests, flags and
+ *   exits, including the move into another area (pure state transitions).
  * Owns state: none (pure functions over plain state parts).
- * Public API: findNearestNpc, explainInteraction, startInteraction, advanceDialogue, completeAreaEnterEvents,
- *   hasEventInProgress, getDialogueInProgress, checkExit, explainExit
+ * Public API: findNearestInteractable, explainInteraction, startInteraction, advanceDialogue,
+ *   completeAreaEnterEvents, hasEventInProgress, getDialogueInProgress, checkExit, explainExit
  * Depends on: rules/constants, rules/checkpoints
  *
  * Every function takes a "story" object { progress, flags, events } and returns a new one plus the
@@ -12,15 +13,18 @@
 import { EVENT_STATUS, QUEST_STATUS, RULE_EVENT } from "./constants.js";
 import { isInsideRect } from "./checkpoints.js";
 
-/** @returns {{ npc: object, marker: object, distance: number } | null} Nearest NPC of the area. */
-export function findNearestNpc(areaId, player, data) {
+/**
+ * Nearest interactable object (NPC or observable thing) of the area; ties keep data order.
+ * @returns {{ target: object, marker: object, distance: number } | null}
+ */
+export function findNearestInteractable(areaId, player, data) {
   const area = data.areas[areaId];
   let best = null;
-  for (const npc of Object.values(data.npcs)) {
-    if (npc.areaId !== areaId) continue;
-    const marker = area.markers.find((m) => m.id === npc.markerId);
+  for (const target of Object.values(data.interactables)) {
+    if (target.areaId !== areaId) continue;
+    const marker = area.markers.find((m) => m.id === target.markerId);
     const distance = Math.hypot(marker.x - player.x, marker.y - player.y);
-    if (!best || distance < best.distance) best = { npc, marker, distance };
+    if (!best || distance < best.distance) best = { target, marker, distance };
   }
   return best;
 }
@@ -34,20 +38,20 @@ export function hasEventInProgress(events) {
 }
 
 /**
- * Why interacting with the NPC would fail right now, or null when it would start its event.
+ * Why interacting with the target would fail right now, or null when it would start its event.
  * Shared by the interact rule, the autopilot's stuck reason and the debug panel.
- * @returns {null | { code: "too_far"|"busy"|"already_completed"|"precondition"|"no_npc", detail: string }}
+ * @returns {null | { code: "too_far"|"busy"|"already_completed"|"precondition"|"no_target", detail: string }}
  */
-export function explainInteraction(story, player, npcId, data) {
-  const npc = data.npcs[npcId];
-  if (!npc || npc.areaId !== story.progress.areaId) return { code: "no_npc", detail: String(npcId) };
-  const marker = data.areas[npc.areaId].markers.find((m) => m.id === npc.markerId);
+export function explainInteraction(story, player, targetId, data) {
+  const target = Object.hasOwn(data.interactables, targetId) ? data.interactables[targetId] : null;
+  if (!target || target.areaId !== story.progress.areaId) return { code: "no_target", detail: String(targetId) };
+  const marker = data.areas[target.areaId].markers.find((m) => m.id === target.markerId);
   const distance = Math.hypot(marker.x - player.x, marker.y - player.y);
-  if (distance > npc.interactRadius) {
-    return { code: "too_far", detail: `${round(distance)} > ${npc.interactRadius}` };
+  if (distance > target.interactRadius) {
+    return { code: "too_far", detail: `${round(distance)} > ${target.interactRadius}` };
   }
   if (hasEventInProgress(story.events)) return { code: "busy", detail: "" };
-  const event = data.events[npc.eventId];
+  const event = data.events[target.eventId];
   if (story.events[event.id]?.status === EVENT_STATUS.COMPLETED) {
     return { code: "already_completed", detail: event.id };
   }
@@ -56,31 +60,40 @@ export function explainInteraction(story, player, npcId, data) {
 }
 
 /**
- * Apply an interact intent: start the nearest NPC's dialogue event, or report why not.
+ * Apply an interact intent: start the event of the nearest NPC or observable thing (its dialogue or clue),
+ * or report why not.
  * @returns {{ story: object, events: object[] }}
  */
 export function startInteraction(story, player, data) {
   const areaId = story.progress.areaId;
-  const nearest = findNearestNpc(areaId, player, data);
-  const npcId = nearest?.npc.id ?? null;
-  const problem = npcId ? explainInteraction(story, player, npcId, data) : { code: "no_npc", detail: "" };
+  const nearest = findNearestInteractable(areaId, player, data);
+  const targetId = nearest?.target.id ?? null;
+  const targetKind = nearest?.target.kind ?? null;
+  const problem = targetId ? explainInteraction(story, player, targetId, data) : { code: "no_target", detail: "" };
   if (problem) {
-    const eventId = nearest?.npc.eventId ?? null;
+    const eventId = nearest?.target.eventId ?? null;
     return {
       story,
       events: [
-        ruleEvent(RULE_EVENT.INTERACTION_REJECTED, "INFO", { areaId, npcId, eventId, reason: problem.code, detail: problem.detail }),
+        ruleEvent(RULE_EVENT.INTERACTION_REJECTED, "INFO", {
+          areaId,
+          targetId,
+          targetKind,
+          eventId,
+          reason: problem.code,
+          detail: problem.detail,
+        }),
       ],
     };
   }
-  const event = data.events[nearest.npc.eventId];
+  const event = data.events[nearest.target.eventId];
   return {
     story: {
       ...story,
       events: { ...story.events, [event.id]: { status: EVENT_STATUS.IN_PROGRESS, dialogueId: event.dialogueId, lineIndex: 0 } },
     },
     events: [
-      ruleEvent(RULE_EVENT.EVENT_STARTED, "INFO", { areaId, eventId: event.id, npcId, from: "not_started", to: EVENT_STATUS.IN_PROGRESS, cause: "interact" }),
+      ruleEvent(RULE_EVENT.EVENT_STARTED, "INFO", { areaId, eventId: event.id, targetId, targetKind, from: "not_started", to: EVENT_STATUS.IN_PROGRESS, cause: "interact" }),
       ruleEvent(RULE_EVENT.DIALOGUE_ADVANCED, "DEBUG", { areaId, eventId: event.id, dialogueId: event.dialogueId, lineIndex: 0 }),
     ],
   };
@@ -155,7 +168,7 @@ function completeEvent(story, event, data, cause) {
   };
 }
 
-/** @returns {{ eventId, dialogueId, lineIndex, lineCount, speaker, text } | null} */
+/** @returns {{ eventId, dialogueId, style, lineIndex, lineCount, speaker, text } | null} */
 export function getDialogueInProgress(events, data) {
   const current = hasEventInProgress(events);
   if (!current) return null;
@@ -164,6 +177,7 @@ export function getDialogueInProgress(events, data) {
   return {
     eventId: current.eventId,
     dialogueId: dialogue.id,
+    style: dialogue.style ?? "dialogue",
     lineIndex: current.entry.lineIndex,
     lineCount: dialogue.lines.length,
     speaker: line.speaker,
@@ -171,20 +185,26 @@ export function getDialogueInProgress(events, data) {
   };
 }
 
-/** @returns {null | { code: "flag_missing", detail: string }} Why the exit is not open, or null. */
+/** @returns {null | { code: "flag_missing"|"quest_missing", detail: string }} Why the exit is not open, or null. */
 export function explainExit(story, exit) {
   const missing = (exit.requiresFlags ?? []).find((flagId) => story.flags[flagId] !== true);
-  return missing ? { code: "flag_missing", detail: missing } : null;
+  if (missing) return { code: "flag_missing", detail: missing };
+  for (const [questId, status] of Object.entries(exit.requiresQuests ?? {})) {
+    if ((story.progress.quests[questId] ?? "inactive") !== status) return { code: "quest_missing", detail: `${questId} ${status}` };
+  }
+  return null;
 }
 
 /**
  * Exit check at the end of a logic step. Reaching (inside, open, not yet at the exit's stage) is
  * state-based and therefore idempotent; "blocked" is reported only on the step that enters the trigger.
- * @returns {{ story: object, events: object[] }}
+ * onReach sets the stage and objective and starts quests; with a transition it also returns where the
+ * player now stands, so rules/step moves player and area in this same step (0032 section 4.1).
+ * @returns {{ story: object, events: object[], transition: null | { exitId, fromAreaId, areaId, player } }}
  */
 export function checkExit(story, previousPlayer, player, data) {
   const area = data.areas[story.progress.areaId];
-  let result = { story, events: [] };
+  let result = { story, events: [], transition: null };
   for (const exit of area.exits ?? []) {
     const inside = isInsideRect(player.x, player.y, exit.trigger);
     if (!inside || result.story.progress.stage === exit.onReach.stage) continue;
@@ -196,14 +216,32 @@ export function checkExit(story, previousPlayer, player, data) {
       continue;
     }
     const progress = result.story.progress;
-    const events = [ruleEvent(RULE_EVENT.EXIT_REACHED, "INFO", { areaId: area.id, exitId: exit.id, from: progress.stage, to: exit.onReach.stage })];
-    if (exit.onReach.objectiveId !== progress.objectiveId) {
-      events.push(ruleEvent(RULE_EVENT.OBJECTIVE_CHANGED, "INFO", { areaId: area.id, from: progress.objectiveId, to: exit.onReach.objectiveId, exitId: exit.id }));
+    const onReach = exit.onReach;
+    const events = [ruleEvent(RULE_EVENT.EXIT_REACHED, "INFO", { areaId: area.id, exitId: exit.id, from: progress.stage, to: onReach.stage })];
+    const quests = { ...progress.quests };
+    for (const questId of onReach.startQuests ?? []) {
+      if (Object.hasOwn(quests, questId)) continue;
+      quests[questId] = QUEST_STATUS.ACTIVE;
+      events.push(ruleEvent(RULE_EVENT.QUEST_STARTED, "INFO", { areaId: area.id, questId, from: "inactive", to: QUEST_STATUS.ACTIVE, exitId: exit.id }));
     }
+    if (onReach.objectiveId !== progress.objectiveId) {
+      events.push(ruleEvent(RULE_EVENT.OBJECTIVE_CHANGED, "INFO", { areaId: area.id, from: progress.objectiveId, to: onReach.objectiveId, exitId: exit.id }));
+    }
+    const transition = onReach.transition
+      ? {
+          exitId: exit.id,
+          fromAreaId: area.id,
+          areaId: onReach.transition.areaId,
+          player: { x: onReach.transition.position.x, y: onReach.transition.position.y, facing: onReach.transition.facing, moving: false },
+        }
+      : null;
     result = {
-      story: { ...result.story, progress: { ...progress, stage: exit.onReach.stage, objectiveId: exit.onReach.objectiveId } },
+      story: { ...result.story, progress: { ...progress, quests, stage: onReach.stage, objectiveId: onReach.objectiveId } },
       events: [...result.events, ...events],
+      transition,
     };
+    // After a move into another area the remaining exits of this area no longer apply.
+    if (transition) break;
   }
   return result;
 }
