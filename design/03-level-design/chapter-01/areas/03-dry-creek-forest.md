@@ -38,4 +38,4 @@
 - **出口：** A03 出口同时要求 `ch01_forest_encounter_done` 与 `ch01_forest_gate_open`。本版本终点文字改为“已到达旧水道入口：A04 尚未实现”。
 - **占位数值（待试玩调整，`game/data/game-config.js` 与 `game/data/ch01-encounters.js`）：** 主角生命 3、攻击距离 28、宽 24、起手 6 步、收招 14 步、伤害 1、受击无敌 45 步；敌人生命 3、速度 60、预警 40 步、出招 8 步、收招 45 步、冷却 30 步、伤害 1、预警圆心距 22、半径 22。
 - **未实现：** 遭遇“解除”方式；真人键盘/触屏输入（含攻击）；声音；第二种敌人与 Boss；进入 A04。
-- **验证维度：** 自动化测试：有（`tests/rules/combat.test.js`、`tests/input/autopilot-combat.test.js`、`tests/flows/encounter-failure.test.js`、`tests/data/combat-data.test.js` 等，0036 交付时 224 项通过）；本地浏览器：有（CP04 重开后看到敌人待机、预警、命中、击倒、CP05 存档、到达出口；用临时改动的数据验证了失败自动重来；含手机横屏尺寸）；线上运行：待部署后补记；真机、战斗可读性与手感：待人工验收。
+- **验证维度：** 自动化测试：有（`tests/rules/combat.test.js`、`tests/input/autopilot-combat.test.js`、`tests/flows/encounter-failure.test.js`、`tests/data/combat-data.test.js` 等，0036 交付时 224 项通过）；本地浏览器：有（CP04 重开后看到敌人待机、预警、命中、击倒、CP05 存档、到达出口；用临时改动的数据验证了失败自动重来；含手机横屏尺寸）；线上运行：有（0.1.6 部署后新游戏打赢遭遇、CP05 存档、跑到终点）；真机、战斗可读性与手感：待人工验收。

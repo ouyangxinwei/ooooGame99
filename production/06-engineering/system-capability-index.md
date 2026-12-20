@@ -180,7 +180,7 @@
 - **权威依据：** [战斗与敌人表现设计 V0.1](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md)、[0036](../work-orders/0036-a03-forest-encounter-minimum-combat.md) 决定 1–8。
 - **代码入口：** `game/rules/combat.js`、`game/rules/step.js`、`game/rules/intents.js`、`game/data/ch01-encounters.js`（遭遇与敌人类型）、`game/data/game-config.js`（`combat`、`autopilot` 战斗参数）、`game/rules/queries.js`（`getEncounterView`）。
 - **测试入口：** 直接：`tests/rules/combat.test.js`、`tests/input/autopilot-combat.test.js`、`tests/data/combat-data.test.js`；流程：`tests/flows/encounter-failure.test.js`、`tests/flows/mainline.test.js`。
-- **验证证据：** 自动化：有（0036 交付时全套 224 项通过；反向验证：去掉“只在出招那一步判定”、去掉受击无敌、让自动驾驶不躲避，各有测试失败）；本地浏览器：有（敌人待机、预警、命中、击倒、失败自动重来、手机横屏）；线上：见 0036 执行记录；真机与战斗手感：待人工验收（没有真人输入）。
+- **验证证据：** 自动化：有（0036 交付时全套 224 项通过；反向验证：去掉“只在出招那一步判定”、去掉受击无敌、让自动驾驶不躲避，各有测试失败）；本地浏览器：有（敌人待机、预警、命中、击倒、失败自动重来、手机横屏）；线上：有（0.1.6 部署后新游戏跑到终点）；真机与战斗手感：待人工验收（没有真人输入）。
 - **适用范围与限制：** 只有一种敌人、一个遭遇、一次只一个遭遇；没有“解除”方式、连招、技能、击退、远程攻击、声音；主角生命值只在遭遇中存在，不带出战斗、不进存档。所有数值是占位值，待试玩调整。
 - **最近变更：** 0036，提交见 [0036 执行记录](../work-orders/0036-a03-forest-encounter-minimum-combat.md)（新增）。
 
