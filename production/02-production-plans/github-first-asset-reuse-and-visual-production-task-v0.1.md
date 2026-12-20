@@ -149,10 +149,10 @@
 
 | ID | 工作项 | 优先级 | 状态 | 交付/备注 |
 |---|---|---:|---|---|
-| ART-REUSE-01 | 盘点仓库现有角色、敌人、场景、动画和特效资产 | P0 | 待执行 | 列出路径、用途、格式和当前状态 |
-| ART-REUSE-02 | 盘点现有外部资源链接及许可证登记 | P0 | 待执行 | 避免重复下载和重复核验 |
-| ART-REUSE-03 | 调查 Tiddybub 2d-assets 与 Kenney 资源 | P0 | 候选已发现 | 按视角和角色/环境/特效类别筛选 |
-| ART-REUSE-04 | 调查 OpenGameArt 相关角色/动作资源 | P1 | 待执行 | 每项资源单独记录许可 |
+| ART-REUSE-01 | 盘点仓库现有角色、敌人、场景、动画和特效资产 | P0 | 首轮完成 | 208 个文件/目录条目；未发现图片/动画二进制资产；已有设计文档，详见第 11 节 |
+| ART-REUSE-02 | 盘点现有外部资源链接及许可证登记 | P0 | 首轮完成 | 资产与许可证台账确认尚无正式纳入发行构建的第三方资产登记项；无现成外部素材清单 |
+| ART-REUSE-03 | 调查 Tiddybub 2d-assets 与 Kenney 资源 | P0 | 首轮调查完成，待素材实看 | 已找到俯视角、角色组件、怪物组件、环境和 1-bit/3-4 视角候选；详见第 11 节 |
+| ART-REUSE-04 | 调查 OpenGameArt 相关角色/动作资源 | P1 | 首轮调查完成，待素材实看 | 找到 3 个俯视角角色/动作候选及 1 个许可冲突案例；详见第 11 节 |
 | ART-REUSE-05 | 对比 Pixelorama 与 LibreSprite 的逐帧编辑能力 | P1 | 候选已知，待实测 | 用同一份测试帧完成编辑与导出 |
 | ART-REUSE-06 | 研究 SpriteKiln 在 Apple Silicon/M2 上的适配性 | P1 | 待调查 | 先核实模型大小、MPS 支持、内存和依赖 |
 | ART-REUSE-07 | 研究 Sprute 的工作流与 CUDA 硬件门槛 | P2 | 已知有 CUDA 门槛 | 记录为非 M2 直接方案，研究其一致性方法 |
@@ -185,3 +185,91 @@
 - 建立资源库、绘图/动画工具、AI 辅助工作流和许可入口候选清单。
 - 首轮重点是盘点本仓库已有资源和外部资源记录，再开展 GitHub 资源调查；AI 模型部署不作为第一步。
 - 当前未声称任何候选资源已导入游戏或已在本地实测。
+
+
+## 11. 首轮资源调查结果（2026-12-20）
+
+本节记录首轮只读调查结果。此轮未下载、导入或修改任何美术资产；未声称候选已通过游戏内适配。资源预览、实际画风、帧序和原始许可证仍需进入下一轮逐项核验。
+
+### 11.1 项目仓库现状
+
+检查对象：`ouyangxinwei/ooooGame99` 的 `main` 分支完整 Git tree。
+
+- 检查时 HEAD：`55ed6bddac656626aa8f5bc93e51b67832c87952`。
+- Git tree 返回 208 个路径条目（文件与目录合计），未发现 PNG/JPG/JPEG/WebP/GIF/Aseprite/PSD/SVG 等美术媒体文件。
+- 目前已有视觉设计资料：
+  - `design/04-visual-art/character-art-and-animation-requirements-v0.1.md`：岚、伊芙、维恩、瑟恩的游戏内表现需求；角色重点制作、NPC适度制作；核心动作优先。
+  - `design/04-visual-art/character-enemy-boss-concept-brief-v0.1.md`：四位主要角色概念方向、五类敌人行为框架、四章 Boss 主题。
+  - `design/04-visual-art/chapter1-environment-art-and-asset-requirements-v0.1.md`：村庄、枯溪森林、旧水道遗迹；精致高清像素风；模块化环境资源。
+  - `design/04-visual-art/chapter1-scene-and-map-overall-design-v0.1.md`：第一章场景与地图基线。
+  - `production/05-assets-and-tools/asset-and-license-register.md`：确认当前尚无正式纳入发行构建的第三方资产登记项。
+- `prototype/index.html` 是单文件 Canvas 灰盒原型，未引用外部图片文件；它不能作为现有正式美术资源库。
+- 结论：当前仓库已有较充分的美术需求和方向文件，但尚未形成可直接复用的图片/动画资产集合。
+
+### 11.2 Tiddybub 2d-assets 首轮筛选
+
+资源入口：[Tiddybub/2d-assets](https://github.com/Tiddybub/2d-assets)。
+
+该仓库 README 自述整理 1101 个 CC0 资源包，并按角色、特效、奇幻、自然、地形、UI 等类别组织；每个素材包附有 `SOURCE.md`，列出原始来源和许可。它适合作为大规模索引，不代表所有内容都适合本项目。具体素材仍需检查原始作者页面和文件内许可。
+
+| 候选 | 直接查看 | 目前已知内容 | 对本项目的初步判断 |
+|---|---|---|---|
+| Kenney Sokoban | [素材目录](https://github.com/Tiddybub/2d-assets/tree/main/characters/sokoban) · [来源与许可](https://github.com/Tiddybub/2d-assets/blob/main/characters/sokoban/SOURCE.md) | CC0-1.0；目录含 Player、Ground、Environment、Crates、Sprite Sheet/XML；来源文件称 216 个文件 | P1 环境/道具与小角色参考。它偏解谜素材，不能把玩家图误当成完整战斗角色动画 |
+| Kenney Monster Builder Pack | [素材目录](https://github.com/Tiddybub/2d-assets/tree/main/characters/monster-builder-pack) · [来源与许可](https://github.com/Tiddybub/2d-assets/blob/main/characters/monster-builder-pack/SOURCE.md) | CC0；提供 PNG 零件和 Sprite Sheet/XML；来源文件称 365 个文件 | P1 怪物轮廓/模块化组合研究。尚未证明其视角、风格和动画适合正式敌人 |
+| OpenGameArt 16x16 Tiles | [素材目录](https://github.com/Tiddybub/2d-assets/tree/main/fantasy/oga-16x16-tiles) · [来源与许可](https://github.com/Tiddybub/2d-assets/blob/main/fantasy/oga-16x16-tiles/SOURCE.md) | SOURCE 标注 CC0，标签含 top-down、16x16、RPG、tileset | P1 地面/墙体/地形小样候选；需检查像素密度和具体投影 |
+| OpenGameArt 2D Overhead Crate Textures | [素材目录](https://github.com/Tiddybub/2d-assets/tree/main/fantasy/oga-2d-overhead-crate-textures) · [来源与许可](https://github.com/Tiddybub/2d-assets/blob/main/fantasy/oga-2d-overhead-crate-textures/SOURCE.md) | SOURCE 标注 CC0，标签含 Top-down；含 4 个箱子图像 | P2 道具参考；需检查它是否属于像素风以及与游戏光照/轮廓是否一致 |
+| OpenGameArt 2D RPG Character Walk Spritesheet | [素材目录](https://github.com/Tiddybub/2d-assets/tree/main/fantasy/oga-2d-rpg-character-walk-spritesheet) · [来源与许可](https://github.com/Tiddybub/2d-assets/blob/main/fantasy/oga-2d-rpg-character-walk-spritesheet/SOURCE.md) | SOURCE 标注 CC0，但标签含 Isometric；有 PNG 与 GIF | 暂不作为主角候选。等距视角标签与当前俯视角基线可能冲突，只能先看动作/帧组织方法 |
+
+补充排除判断：
+- `characters/oga-game-character` 虽有角色图和动画相关文件，但 SOURCE 标签偏 vector/action/kids，尚无证据证明它符合精致高清像素风俯视角，暂列 Research-Only。
+- 不应把 Tiddybub 的 1101 个包整体导入项目；按具体类别和来源逐包筛选。
+
+### 11.3 Kenney 官方素材首轮筛选
+
+入口：[Kenney Assets](https://kenney.nl/assets)。以下具体资源页来自 Kenney 官方站；视角/数量等补充说明参考公开资源目录，正式采用前仍应以下载包内 LICENSE/README 和官方页面为准。
+
+| 资源包 | 官方链接 | 视角/内容线索 | 初步判断 |
+|---|---|---|---|
+| Micro Roguelike | https://kenney.nl/assets/micro-roguelike | 8x8、1-bit、正交俯视；地牢/地表/生物/物品/UI | P1 适合测试正交俯视资源组织；8x8 单色与项目精致高清像素风差异较大，不建议直接作为正式主视觉 |
+| 1-Bit Pack | https://kenney.nl/assets/1-bit-pack | 1000+ 单色素材，包含地块、角色、物件和 UI | P2 适合参考分类、占位或少量构图；整体单色风格不匹配正式主视觉 |
+| Roguelike/RPG Pack | https://kenney.nl/assets/roguelike-rpg-pack | 16x16、约 1700 个素材；公开目录标记为 3/4 视角，覆盖地形、城镇、室内、家具、物品和 UI | P1 环境模块/道具参考；若项目实际镜头是严格正交俯视，不应直接混用 |
+| Roguelike Characters | https://kenney.nl/assets/roguelike-characters | 约 450 个角色相关图块/组件；公开目录指出以正面角色组件为主，没有完整行走循环和多方向动作 | P2 适合 NPC 外观组件、装备和组合方式研究，不适合作为主角动画整套方案 |
+| Tiny Town | https://kenney.nl/assets/tiny-town | 16x16 城镇建筑、屋顶、围栏、树木、道路等；公开目录标记 3/4 视角 | P1 村庄环境构图参考；先确认项目镜头投影，避免不同视角混搭 |
+
+### 11.4 OpenGameArt 俯视角角色与动作候选
+
+OpenGameArt 原站部分页面在当前检索环境中无法直接读取，因此下列候选的动作描述和 CC0 信息先由公开索引页面交叉检索；原站页面、下载包内许可证和作者说明仍需在正式采用前复核。
+
+| 候选 | 原始页面/索引 | 动作内容 | 初步判断 |
+|---|---|---|---|
+| Simple animated character — daniloMattos | [OpenGameArt 原始条目](https://opengameart.org/content/simple-animated-character) · [公开索引详情](https://getassetpack.com/asset/oga-simple-animated-character) | CC0；俯视角像素角色；每方向 Idle 6 帧、Run 4 帧、Melee Attack 5 帧、Ranged Attack 5 帧（远程攻击仅左右） | **P0 动作样片参考候选**：目前最值得优先下载检查的一套，因其包含待机、移动和攻击；不代表最终主角可直接采用 |
+| Hero character sprite sheet — Fry | [OpenGameArt 原始条目](https://opengameart.org/content/hero-character-sprite-sheet) · [公开索引详情](https://getassetpack.com/asset/oga-hero-character-sprite-sheet) | CC0；40x64 俯视角角色；四方向 Idle 与 Walk；无攻击动作 | **P0 移动动画参考候选**：可用来研究方向、步态、帧间节奏；攻击动作需另找或制作 |
+| Top down player sprite sheet (Julia) — ArlanTR | [OpenGameArt 原始条目](https://opengameart.org/content/top-down-player-sprite-sheet-julia) · [公开索引详情](https://getassetpack.com/asset/oga-top-down-player-sprite-sheet-julia) | 公开索引标记 CC0、4 方向像素角色；具体动作和帧数尚待下载核实 | P1 对照候选；先核验原始条目许可证和资源包内容 |
+| Top Down Adventure Assets — ansimuz | [作者 itch.io 原始页面](https://ansimuz.itch.io/top-down-adventure-assets) | 四方向玩家、10 个 NPC、2 套 Tileset 和音乐；作者页面明确允许个人/商业项目使用和修改，但明确禁止重新分发文件 | **Pending-License / 暂不采用**：公开聚合索引出现 CC0 标记，与作者原始页面的“禁止再分发”条款冲突。未解决前不得作为游戏发行素材使用 |
+
+OpenGameArt 首轮结论：优先研究 daniloMattos 与 Fry 两套动作素材，重点是动作结构和方向/帧组织；不要因 CC0 标签就跳过下载包核验。ansimuz 资源虽然内容丰富，但许可冲突必须先解决。
+
+### 11.5 首轮优先级结论
+
+1. **优先检查 daniloMattos 的 Simple animated character**：最接近“同一个角色拥有待机、跑步和攻击动作”的样片需求。
+2. **同时检查 Fry 的 Hero character sprite sheet**：作为四方向待机/行走动画的对照基准。
+3. **环境方面先检查 Kenney Sokoban、16x16 Tiles 和 overhead crate**：它们能帮助测试俯视角环境素材的拆分、图层和道具组织；不代表最终美术风格已经确定。
+4. **怪物方面检查 Kenney Monster Builder Pack**：用于评估零件组合能否降低普通敌人候选制作成本；不要预设它可直接做 Boss。
+5. **Kenney 的 3/4 视角 Roguelike/RPG、Tiny Town 与正交俯视 Micro Roguelike 必须分开评估**，不把不同投影混在同一张地图。
+6. **暂不下载/采用 ansimuz Top Down Adventure Assets**，直到许可冲突澄清。
+7. **不启动 AI 模型部署**。先把现成资源的视觉和动作质量看清楚，再决定哪些缺口值得补。
+
+### 11.6 下一轮具体动作
+
+- 下载并查看 daniloMattos、Fry 两套候选，记录实际尺寸、方向、帧数、帧序、透明通道和许可文件。
+- 查看 Kenney Sokoban 与 Monster Builder Pack 的 Preview/Sprite Sheet，评估风格、投影、组件可编辑性。
+- 从 Kenney 官方页下载 Micro Roguelike、Roguelike/RPG Pack、Roguelike Characters 的预览或资源包，只做对比，不立即导入。
+- 为第一章村庄、枯溪森林、旧水道遗迹分别建立“可复用/可改造/缺失”资源表。
+- 与现有游戏画面/镜头对照后，才确定第一份素材改造小样。
+
+### 2026-12-20 — 首轮仓库与资源调查
+- 完成项目仓库文件树和现有资产台账检查：未发现正式图片/动画资产。
+- 完成 Tiddybub 2d-assets、Kenney 和 OpenGameArt 的第一轮检索与分类。
+- 已形成俯视角角色动作、环境道具、怪物组件候选清单。
+- 发现 ansimuz Top Down Adventure Assets 的许可信息冲突，已标记暂缓。
+- 本轮为只读研究，没有下载、导入或修改美术资产；下一步是实际查看候选 PNG/Sprite Sheet 和包内许可证。
