@@ -48,4 +48,14 @@ export const AREA_CH01_A01 = {
     { id: "CH01-A01-EXIT-FOREST", kind: "exit", x: 912, y: 122, label: "通往枯溪" },
     { id: "CH01-A01-CANAL-MARK", kind: "clue", x: 640, y: 380, label: "停用水渠" },
   ],
+  // Exits: entering trigger with every required flag true reaches the exit (0031: no area change yet).
+  exits: [
+    {
+      id: "CH01-A01-EXIT-FOREST",
+      markerId: "CH01-A01-EXIT-FOREST",
+      trigger: { x: 896, y: 106, w: 32, h: 32 },
+      requiresFlags: ["ch01_investigation_started"],
+      onReach: { stage: "exit_reached", objectiveId: "CH01-OBJ-A01-DONE" },
+    },
+  ],
 };

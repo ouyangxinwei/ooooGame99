@@ -18,7 +18,9 @@ export const CHECKPOINTS = [
     areaId: "CH01-A01",
     position: { x: 30, y: 315 },
     facing: "east",
-    autopilotRouteId: "CH01-A01-R01",
+    // The autopilot plan step a run at this checkpoint is in; saves must match it.
+    planId: "CH01-A01-PLAN",
+    planStepIndex: 0,
     saveable: true,
   },
   {
@@ -29,7 +31,8 @@ export const CHECKPOINTS = [
     areaId: "CH01-A01",
     position: { x: 386, y: 315 },
     facing: "east",
-    autopilotRouteId: "CH01-A01-R01",
+    planId: "CH01-A01-PLAN",
+    planStepIndex: 0,
     // 12 units wide: one logic step moves 1.5 units, so a passing body always lands inside once.
     trigger: { x: 380, y: 299, w: 12, h: 32 },
     saveable: true,

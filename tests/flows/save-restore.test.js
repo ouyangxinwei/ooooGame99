@@ -10,6 +10,7 @@ import { createRecordingLogger, createFakeStorage, loadGameData } from "../fixtu
 const data = loadGameData();
 const KEY = "silent-realm.save";
 const FIXTURE_V1 = readFileSync(new URL("../fixtures/saves/v1-ch01-cp02.json", import.meta.url), "utf8");
+const FIXTURE_V2 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp02.json", import.meta.url), "utf8");
 const MAX_STEPS = 60 * 60;
 
 function newController({ storage = createFakeStorage(), logger = createRecordingLogger() } = {}) {
@@ -40,7 +41,7 @@ function runSteps(controller, count) {
 }
 
 const hasSave = (s) => s.save !== null;
-const arrived = (s) => s.state.autopilot.phase === AUTOPILOT_PHASE.ARRIVED;
+const arrived = (s) => s.state.autopilot.phase === AUTOPILOT_PHASE.COMPLETED;
 const savedState = (storage) => JSON.parse(storage.items.get(KEY)).state;
 const withoutCreatedAt = (text) => {
   const { createdAt, ...rest } = JSON.parse(text);
@@ -67,7 +68,7 @@ test("passing CH01-CP02 creates exactly one save holding the state of the trigge
   assert.deepEqual(controller.getSnapshot().save, {
     checkpointId: "CH01-CP02",
     createdAt: "2026-12-20T00:00:00.000Z",
-    schemaVersion: 1,
+    schemaVersion: 2,
     persisted: true,
   });
 });
@@ -141,11 +142,11 @@ test("importing a valid save replaces the whole state, writes it locally and run
   const { controller, storage } = newController();
   controller.start();
   runSteps(controller, 10);
-  const result = controller.importSave(FIXTURE_V1);
+  const result = controller.importSave(FIXTURE_V2);
   assert.deepEqual(result, { ok: true, persisted: true });
-  assert.deepEqual(controller.getSnapshot().state, JSON.parse(FIXTURE_V1).state);
+  assert.deepEqual(controller.getSnapshot().state, JSON.parse(FIXTURE_V2).state);
   assert.equal(controller.getSnapshot().runStatus, RUN_STATUS.RUNNING);
-  assert.equal(storage.items.get(KEY), JSON.stringify(JSON.parse(FIXTURE_V1), null, 2));
+  assert.equal(storage.items.get(KEY), JSON.stringify(JSON.parse(FIXTURE_V2), null, 2));
   assert.equal(controller.getSnapshot().notice.kind, "import_ok");
 });
 

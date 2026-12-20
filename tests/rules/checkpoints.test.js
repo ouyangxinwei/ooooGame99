@@ -26,7 +26,7 @@ test("entering the plaza trigger makes CH01-CP02 current and returns a saveable 
   const { state, events } = stepEast(stateAt(379, 315));
   assert.equal(state.progress.checkpointId, "CH01-CP02");
   const reached = events.filter((e) => e.type === RULE_EVENT.CHECKPOINT_REACHED);
-  assert.deepEqual(reached.map((e) => e.context), [{ checkpointId: "CH01-CP02", areaId: "CH01-A01", saveable: true }]);
+  assert.deepEqual(reached.map((e) => e.context), [{ checkpointId: "CH01-CP02", areaId: "CH01-A01", saveable: true, checkpointSaveable: true }]);
 });
 
 test("a step that ends outside the trigger changes nothing", () => {

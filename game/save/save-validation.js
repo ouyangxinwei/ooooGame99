@@ -3,7 +3,7 @@
  * Responsibility: complete structural and semantic validation of a current-version save.
  * Owns state: none.
  * Public API: validateSave(saveObject, data) -> void
- * Depends on: rules/constants, rules/movement, save/save-errors, save/save-migrations
+ * Depends on: rules/constants, rules/movement, save/save-errors, save/save-migrations, save/save-validation-story
  *
  * Called on every external save (import, localStorage) before any state is replaced (standard 9.2).
  */
@@ -11,20 +11,34 @@ import { AUTOPILOT_PHASE } from "../rules/constants.js";
 import { isBodyBlocked } from "../rules/movement.js";
 import { SAVE_ERROR, rejectSave } from "./save-errors.js";
 import { SAVE_SCHEMA_VERSION } from "./save-migrations.js";
+import { validateStory } from "./save-validation-story.js";
 
 const PARTITIONS = ["progress", "player", "flags", "events", "world", "autopilot", "rng"];
-// Schema version 1 is closed: every object accepts exactly these keys (0030: "v1 is fixed at delivery").
+// Schema version 2 is closed: every object accepts exactly these keys.
 const TOP_KEYS = ["schemaVersion", "createdAt", "gameVersion", "checkpointId", "state"];
 const KEYS = {
-  progress: ["chapterId", "areaId", "enteredAreaId", "checkpointId"],
+  progress: ["chapterId", "areaId", "enteredAreaId", "checkpointId", "quests", "objectiveId", "stage"],
   player: ["x", "y", "facing", "moving"],
-  autopilot: ["phase", "routeId", "waypointIndex", "bestDistance", "stallSteps", "stuckReason"],
+  autopilot: [
+    "planId",
+    "stepIndex",
+    "phase",
+    "routeId",
+    "waypointIndex",
+    "bestDistance",
+    "stallSteps",
+    "stuckReason",
+    "actionSent",
+    "waitSteps",
+    "seenLineIndex",
+  ],
   rng: ["seed", "state"],
 };
-// Nothing writes flags, events or world before 0031; until a schema version defines them they stay empty.
-const EMPTY_PARTITIONS = ["flags", "events", "world"];
+// Nothing changes the world before A03; until a schema version defines it, it stays empty.
+const EMPTY_PARTITIONS = ["world"];
 const FACINGS = new Set(["east", "west", "north", "south"]);
-const PHASES = new Set(Object.values(AUTOPILOT_PHASE));
+// A save is always on a checkpoint's walk step, so a saved plan can be idle, running or stuck, never completed.
+const PHASES = new Set([AUTOPILOT_PHASE.IDLE, AUTOPILOT_PHASE.RUNNING, AUTOPILOT_PHASE.STUCK]);
 const UINT32_MAX = 0xffffffff;
 
 /**
@@ -104,18 +118,32 @@ export function validateSave(saveObject, data) {
   if (isBodyBlocked(player.x, player.y, data.config.playerHalfSize, area)) {
     rejectSave(SAVE_ERROR.POSITION_BLOCKED, "Saved position is blocked", { areaId: area.id });
   }
-  validateAutopilot(autopilot, data, area.id);
-  if (autopilot.routeId !== checkpoint.autopilotRouteId) {
-    rejectSave(SAVE_ERROR.CHECKPOINT_MISMATCH, "Saved route does not belong to the checkpoint", {
+  validateStory(state, data, rejectSave);
+  validateAutopilot(autopilot, data, area.id, checkpoint);
+}
+
+function validateAutopilot(autopilot, data, areaId, checkpoint) {
+  if (!PHASES.has(autopilot.phase)) {
+    rejectSave(SAVE_ERROR.AUTOPILOT_INVALID, `Unknown autopilot phase ${autopilot.phase}`, {});
+  }
+  // A save is taken only at a checkpoint, on the walk step it is bound to (0031 section 4.1).
+  if (autopilot.planId !== checkpoint.planId || autopilot.stepIndex !== checkpoint.planStepIndex) {
+    rejectSave(SAVE_ERROR.CHECKPOINT_MISMATCH, "Saved autopilot plan step does not belong to the checkpoint", {
+      checkpointId: checkpoint.id,
+      planId: autopilot.planId,
+      stepIndex: autopilot.stepIndex,
+    });
+  }
+  const step = ownValue(data.autopilotPlans, checkpoint.planId).steps[checkpoint.planStepIndex];
+  if (autopilot.routeId !== step.routeId) {
+    rejectSave(SAVE_ERROR.CHECKPOINT_MISMATCH, "Saved route does not belong to the checkpoint's plan step", {
       checkpointId: checkpoint.id,
       routeId: autopilot.routeId,
     });
   }
-}
-
-function validateAutopilot(autopilot, data, areaId) {
-  if (!PHASES.has(autopilot.phase)) {
-    rejectSave(SAVE_ERROR.AUTOPILOT_INVALID, `Unknown autopilot phase ${autopilot.phase}`, {});
+  // Nothing of an interaction or dialogue may be pending in a save.
+  if (autopilot.actionSent !== false || autopilot.waitSteps !== 0 || autopilot.seenLineIndex !== null) {
+    rejectSave(SAVE_ERROR.AUTOPILOT_INVALID, "Saved autopilot has a pending interaction or dialogue", {});
   }
   const route = ownValue(data.autopilotRoutes, autopilot.routeId);
   if (!route || route.areaId !== areaId) {
@@ -133,7 +161,7 @@ function validateAutopilot(autopilot, data, areaId) {
   if (
     !(best === null || (Number.isFinite(best) && best >= 0)) ||
     !(Number.isInteger(stall) && stall >= 0) ||
-    !(reason === null || typeof reason === "string")
+    !(autopilot.phase === AUTOPILOT_PHASE.STUCK ? typeof reason === "string" && reason !== "" : reason === null)
   ) {
     rejectSave(SAVE_ERROR.AUTOPILOT_INVALID, "Autopilot progress fields are invalid", { routeId: route.id });
   }

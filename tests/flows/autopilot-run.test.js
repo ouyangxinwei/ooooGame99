@@ -29,7 +29,7 @@ function runUntil(controller, predicate) {
   return null;
 }
 
-test("autopilot walks the real map from the opening checkpoint to Eve and stops", () => {
+test("autopilot walks the real map from the opening checkpoint to Eve, then moves on to the interact step", () => {
   const data = loadGameData();
   const controller = startController(data);
   const route = data.autopilotRoutes["CH01-A01-R01"];
@@ -46,9 +46,9 @@ test("autopilot walks the real map from the opening checkpoint to Eve and stops"
       assert.equal(overlaps, false, `overlaps ${o.id}`);
     }
     previous = state.player;
-    return state.autopilot.phase === AUTOPILOT_PHASE.ARRIVED;
+    return state.autopilot.stepIndex === 1;
   });
-  assert.notEqual(frames, null, "did not arrive within the step limit");
+  assert.notEqual(frames, null, "did not reach Eve within the step limit");
 
   const state = controller.getSnapshot().state;
   const last = route.waypoints.at(-1);
@@ -56,16 +56,16 @@ test("autopilot walks the real map from the opening checkpoint to Eve and stops"
 
   const target = getCurrentTarget(state, data);
   const eve = area.markers.find((m) => m.id === "CH01-A01-NPC-EVE");
-  assert.equal(target.arrived, true);
-  assert.deepEqual({ x: target.x, y: target.y }, { x: eve.x, y: eve.y }, "after arrival the target is Eve");
+  assert.equal(target.kind, "npc");
+  assert.deepEqual({ x: target.x, y: target.y }, { x: eve.x, y: eve.y }, "after the walk the target is Eve");
 
   const phases = getRecentLogs(500)
     .filter((e) => e.event === "autopilot.phase.changed")
     .map((e) => `${e.context.from}->${e.context.to}`);
-  assert.deepEqual(phases, ["idle->running", "running->arrived"]);
+  assert.deepEqual(phases, ["idle->running"]);
   assert.ok(getRecentLogs(500).some((e) => e.event === "area.entered" && e.context.areaId === "CH01-A01"));
 
-  // After arrival the autopilot produces no movement.
+  // From here on the player stands still: interact, then the dialogue.
   const before = controller.getSnapshot().state.player;
   for (let i = 0; i < 30; i += 1) controller.advance(STEP_MS);
   assert.deepEqual(controller.getSnapshot().state.player, { ...before, moving: false });

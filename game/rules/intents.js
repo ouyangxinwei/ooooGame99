@@ -2,7 +2,7 @@
  * @module rules/intents
  * Responsibility: the complete list of input intent types and their constructors (standard 5.2).
  * Owns state: none.
- * Public API: INTENT_TYPE, createMoveIntent(dx, dy)
+ * Public API: INTENT_TYPE, createMoveIntent(dx, dy), createInteractIntent(), createAdvanceDialogueIntent()
  * Depends on: none
  *
  * Every input source (autopilot now, keyboard/touch later) must produce only these objects.
@@ -10,7 +10,21 @@
  */
 export const INTENT_TYPE = Object.freeze({
   MOVE: "move",
+  // Interact with the nearest NPC within its interaction radius.
+  INTERACT: "interact",
+  // Show the next line of the dialogue in progress; on the last line, finish it.
+  ADVANCE_DIALOGUE: "advance_dialogue",
 });
+
+/** @returns {{ type: "interact" }} */
+export function createInteractIntent() {
+  return { type: INTENT_TYPE.INTERACT };
+}
+
+/** @returns {{ type: "advance_dialogue" }} */
+export function createAdvanceDialogueIntent() {
+  return { type: INTENT_TYPE.ADVANCE_DIALOGUE };
+}
 
 /**
  * @param {number} dx Desired direction on x; the vector is normalized by rules if longer than 1.

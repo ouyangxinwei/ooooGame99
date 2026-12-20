@@ -3,12 +3,13 @@
  * Responsibility: verify that static game data is complete and consistent before a session starts.
  * Owns state: none.
  * Public API: validateGameData(data) -> void
- * Depends on: core/errors, rules/checkpoints, rules/movement
+ * Depends on: core/errors, rules/checkpoints, rules/data-check-story, rules/movement
  *
  * Called once at startup by app/ and by tests/data; never per frame (standard 6.6).
  */
 import { FatalError } from "../core/errors.js";
 import { isInsideRect } from "./checkpoints.js";
+import { checkStoryData } from "./data-check-story.js";
 import { isBodyBlocked } from "./movement.js";
 
 /**
@@ -29,6 +30,10 @@ export function validateGameData(data) {
   }
   if (!(config.autopilot?.stallStepLimit > 0)) problems.push("config.autopilot.stallStepLimit must be positive");
   if (!(config.autopilot?.progressEpsilon > 0)) problems.push("config.autopilot.progressEpsilon must be positive");
+  const { dialogueReadSteps, dialogueStuckSteps } = config.autopilot ?? {};
+  if (!(Number.isInteger(dialogueReadSteps) && dialogueReadSteps > 0 && dialogueStuckSteps > dialogueReadSteps)) {
+    problems.push("config.autopilot dialogue steps: read must be a positive integer below the stuck limit");
+  }
   if (!data.checkpoints?.[config.startCheckpointId]) {
     problems.push(`start checkpoint ${config.startCheckpointId} is missing`);
   }
@@ -43,14 +48,17 @@ export function validateGameData(data) {
     if (isBodyBlocked(checkpoint.position.x, checkpoint.position.y, half, area)) {
       problems.push(`checkpoint ${checkpoint.id}: start position is blocked`);
     }
-    const route = data.autopilotRoutes?.[checkpoint.autopilotRouteId];
-    if (!route) {
-      problems.push(`checkpoint ${checkpoint.id}: route ${checkpoint.autopilotRouteId} is missing`);
-    } else if (route.areaId !== checkpoint.areaId) {
-      problems.push(`route ${route.id} belongs to ${route.areaId}, not ${checkpoint.areaId}`);
+    const plan = data.autopilotPlans?.[checkpoint.planId];
+    const step = plan?.steps[checkpoint.planStepIndex];
+    if (!plan || !step) {
+      problems.push(`checkpoint ${checkpoint.id}: plan step ${checkpoint.planId}#${checkpoint.planStepIndex} is missing`);
+    } else if (step.kind !== "walk") {
+      problems.push(`checkpoint ${checkpoint.id}: plan step ${checkpoint.planStepIndex} must be a walk step`);
+    } else if (plan.areaId !== checkpoint.areaId) {
+      problems.push(`plan ${plan.id} belongs to ${plan.areaId}, not ${checkpoint.areaId}`);
     }
-    if (checkpoint.trigger) {
-      problems.push(...checkTrigger(checkpoint, area, route));
+    if (checkpoint.trigger && step?.kind === "walk") {
+      problems.push(...checkTrigger(checkpoint, area, plan, data));
     }
   }
 
@@ -72,8 +80,14 @@ export function validateGameData(data) {
       if (isBodyBlocked(waypoint.x, waypoint.y, half, area)) {
         problems.push(`route ${route.id} waypoint ${index}: position is blocked`);
       }
+      const previous = route.waypoints[index - 1];
+      if (previous && area.obstacles.some((o) => segmentIntersectsRect(previous, waypoint, grow(o, half)))) {
+        problems.push(`route ${route.id} waypoints ${index - 1}-${index}: path crosses an obstacle`);
+      }
     });
   }
+
+  problems.push(...checkStoryData(data, (route, rect) => routeCrosses(route, rect)));
 
   if (problems.length > 0) {
     throw new FatalError(`Invalid game data: ${problems.join("; ")}`, {
@@ -83,7 +97,8 @@ export function validateGameData(data) {
   }
 }
 
-function checkTrigger(checkpoint, area, route) {
+function checkTrigger(checkpoint, area, plan, data) {
+  const route = data.autopilotRoutes?.[plan.steps[checkpoint.planStepIndex].routeId];
   const problems = [];
   const t = checkpoint.trigger;
   if (!(t.w > 0 && t.h > 0) || t.x < 0 || t.y < 0 || t.x + t.w > area.width || t.y + t.h > area.height) {
@@ -93,12 +108,27 @@ function checkTrigger(checkpoint, area, route) {
     problems.push(`checkpoint ${checkpoint.id}: position must lie inside its trigger`);
   }
   // Otherwise the autopilot would never reach the checkpoint and never save.
-  const waypoints = route?.waypoints ?? [];
-  const crossed = waypoints.slice(1).some((to, i) => segmentIntersectsRect(waypoints[i], to, t));
-  if (route && !crossed) {
+  if (route && !routeCrosses(route, t)) {
     problems.push(`checkpoint ${checkpoint.id}: route ${route.id} does not cross its trigger`);
   }
+  // A save taken on another walk step would not match the checkpoint's bound plan step.
+  plan.steps.forEach((step, index) => {
+    if (index === checkpoint.planStepIndex || step.kind !== "walk") return;
+    const other = data.autopilotRoutes?.[step.routeId];
+    if (other && routeCrosses(other, t)) {
+      problems.push(`checkpoint ${checkpoint.id}: plan step ${index} (${other.id}) also crosses its trigger`);
+    }
+  });
   return problems;
+}
+
+function routeCrosses(route, rect) {
+  const w = route.waypoints ?? [];
+  return w.slice(1).some((to, i) => segmentIntersectsRect(w[i], to, rect));
+}
+
+function grow(rect, by) {
+  return { x: rect.x - by, y: rect.y - by, w: rect.w + 2 * by, h: rect.h + 2 * by };
 }
 
 /** Liang-Barsky clipping: does the segment from a to b touch the rect? */

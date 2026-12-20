@@ -31,6 +31,7 @@ import {
   serializeSave,
   summarizeSave,
 } from "../save/save-codec.js";
+import { validateSave } from "../save/save-validation.js";
 import { createStepScheduler } from "./step-scheduler.js";
 
 const MAX_STEPS_PER_FRAME = 5;
@@ -177,6 +178,14 @@ export function createController({
   /** Called inside stepOnce, right after the step that reached the checkpoint (0030 section 4.3). */
   function saveAtCheckpoint() {
     const save = serializeSave(state, { createdAt: now(), gameVersion: GAME_VERSION });
+    // Never keep a save that could not be loaded again: check it as an import would.
+    try {
+      validateSave(save, data);
+    } catch (error) {
+      if (!(error instanceof RecoverableError)) throw error;
+      logger.warn("save.skipped", { code: error.code, checkpointId: save.checkpointId });
+      return;
+    }
     logger.info("save.created", summarizeSave(save));
     const persisted = persist(save);
     currentSave = { save, persisted };

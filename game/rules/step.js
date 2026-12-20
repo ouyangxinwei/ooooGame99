@@ -1,16 +1,25 @@
 /**
  * @module rules/step
  * Responsibility: advance the game by one fixed logic step; the only producer of new GameState
- *   besides createInitialState (standard 4.4).
+ *   besides createInitialState and save/ deserialization (standard 4.4).
  * Owns state: none (pure function).
  * Public API: stepGame(state, { intents, autopilot }, data) -> { state, events }
- * Depends on: core/errors, rules/checkpoints, rules/constants, rules/intents, rules/movement
+ * Depends on: core/errors, rules/checkpoints, rules/constants, rules/intents, rules/movement, rules/story
+ *
+ * Fixed order inside one logic step (0031 section 4.3):
+ *   1. intents in production order (move, interact, advance_dialogue);
+ *   2. events, dialogue, quests and flags (area-enter events);
+ *   3. checkpoints;
+ *   4. exits;
+ *   5. autopilot events.
+ * So a checkpoint touched on the step a dialogue ends sees the completed, saveable state.
  */
 import { FatalError } from "../core/errors.js";
 import { findReachedCheckpoint } from "./checkpoints.js";
 import { AUTOPILOT_PHASE, RULE_EVENT, STEP_SECONDS } from "./constants.js";
 import { INTENT_TYPE } from "./intents.js";
 import { facingFor, moveBody } from "./movement.js";
+import { advanceDialogue, checkExit, completeAreaEnterEvents, hasEventInProgress, startInteraction } from "./story.js";
 
 /**
  * @typedef {{ type: string, level: "DEBUG"|"INFO"|"WARN", context: object }} StepEvent
@@ -41,57 +50,105 @@ export function stepGame(state, input, data) {
   }
 
   const events = [];
-  let progress = state.progress;
-  if (progress.enteredAreaId !== areaId) {
-    progress = { ...progress, enteredAreaId: areaId };
+  let newlyEntered = null;
+  let story = { progress: state.progress, flags: state.flags, events: state.events };
+  if (story.progress.enteredAreaId !== areaId) {
+    story = { ...story, progress: { ...story.progress, enteredAreaId: areaId } };
+    newlyEntered = areaId;
     events.push({ type: RULE_EVENT.AREA_ENTERED, level: "INFO", context: { areaId } });
   }
 
+  // 1. Intents, in production order.
   let player = { ...state.player, moving: false };
   for (const intent of intents) {
-    if (intent.type !== INTENT_TYPE.MOVE) {
+    if (intent.type === INTENT_TYPE.MOVE) {
+      // The player stands still while a dialogue is in progress.
+      if (hasEventInProgress(story.events)) continue;
+      player = applyMove(player, intent, area, data);
+    } else if (intent.type === INTENT_TYPE.INTERACT) {
+      ({ story } = collect(startInteraction(story, player, data), events));
+    } else if (intent.type === INTENT_TYPE.ADVANCE_DIALOGUE) {
+      ({ story } = collect(advanceDialogue(story, data), events));
+    } else {
       throw new FatalError(`Unknown intent type: ${intent.type}`, {
         code: "intent.unknown",
         context: { type: intent.type },
       });
     }
-    const moved = moveBody(player, intent, {
-      speed: data.config.playerSpeed,
-      stepSeconds: STEP_SECONDS,
-      halfSize: data.config.playerHalfSize,
-      area,
-    });
-    player = {
-      ...player,
-      x: moved.x,
-      y: moved.y,
-      moving: player.moving || moved.moved,
-      facing: facingFor(intent.dx, intent.dy, player.facing),
-    };
   }
 
-  // Checkpoints are evaluated on the position at the end of this logic step.
-  const reached = findReachedCheckpoint(state, player, data);
+  // 2. Events driven by entering the area.
+  if (newlyEntered) ({ story } = collect(completeAreaEnterEvents(story, newlyEntered, data), events));
+
+  // 3. Checkpoints, on the position at the end of this step. A checkpoint touched during an event still
+  // becomes current, but this occurrence is not saveable (standard 7.6), so app/ does not save.
+  const reached = findReachedCheckpoint({ progress: story.progress }, player, data);
   if (reached) {
-    progress = { ...progress, checkpointId: reached.id };
+    story = { ...story, progress: { ...story.progress, checkpointId: reached.id } };
+    const eventInProgress = hasEventInProgress(story.events) !== null;
     events.push({
       type: RULE_EVENT.CHECKPOINT_REACHED,
       level: "INFO",
-      context: { checkpointId: reached.id, areaId, saveable: reached.saveable === true },
+      context: {
+        checkpointId: reached.id,
+        areaId,
+        saveable: reached.saveable === true && !eventInProgress,
+        checkpointSaveable: reached.saveable === true,
+      },
     });
   }
 
+  // 4. Exits.
+  ({ story } = collect(checkExit(story, state.player, player, data), events));
+
+  // 5. Autopilot.
   events.push(...autopilotEvents(state.autopilot, nextAutopilot, areaId, data));
 
   return {
-    state: { ...state, progress, player, autopilot: { ...nextAutopilot } },
+    state: {
+      ...state,
+      progress: story.progress,
+      player,
+      flags: story.flags,
+      events: story.events,
+      autopilot: { ...nextAutopilot },
+    },
     events,
+  };
+}
+
+function collect(result, events) {
+  events.push(...result.events);
+  return result;
+}
+
+function applyMove(player, intent, area, data) {
+  const moved = moveBody(player, intent, {
+    speed: data.config.playerSpeed,
+    stepSeconds: STEP_SECONDS,
+    halfSize: data.config.playerHalfSize,
+    area,
+  });
+  return {
+    ...player,
+    x: moved.x,
+    y: moved.y,
+    moving: player.moving || moved.moved,
+    facing: facingFor(intent.dx, intent.dy, player.facing),
   };
 }
 
 function autopilotEvents(previous, next, areaId, data) {
   const events = [];
-  if (next.waypointIndex !== previous.waypointIndex) {
+  if (next.stepIndex !== previous.stepIndex) {
+    const step = data.autopilotPlans[next.planId]?.steps[next.stepIndex];
+    events.push({
+      type: RULE_EVENT.AUTOPILOT_STEP_CHANGED,
+      level: "INFO",
+      context: { areaId, planId: next.planId, from: previous.stepIndex, to: next.stepIndex, kind: step?.kind ?? null },
+    });
+  }
+  if (next.waypointIndex !== previous.waypointIndex && next.routeId === previous.routeId) {
     events.push({
       type: RULE_EVENT.AUTOPILOT_WAYPOINT_REACHED,
       level: "DEBUG",
@@ -102,15 +159,17 @@ function autopilotEvents(previous, next, areaId, data) {
     events.push({
       type: RULE_EVENT.AUTOPILOT_PHASE_CHANGED,
       level: "INFO",
-      context: { areaId, routeId: next.routeId, from: previous.phase, to: next.phase },
+      context: { areaId, planId: next.planId, stepIndex: next.stepIndex, from: previous.phase, to: next.phase },
     });
     if (next.phase === AUTOPILOT_PHASE.STUCK) {
-      const waypoint = data.autopilotRoutes[next.routeId]?.waypoints[next.waypointIndex] ?? null;
+      const waypoint = next.routeId ? data.autopilotRoutes[next.routeId]?.waypoints[next.waypointIndex] ?? null : null;
       events.push({
         type: RULE_EVENT.AUTOPILOT_STUCK,
         level: "WARN",
         context: {
           areaId,
+          planId: next.planId,
+          stepIndex: next.stepIndex,
           routeId: next.routeId,
           waypointIndex: next.waypointIndex,
           target: waypoint ? { x: waypoint.x, y: waypoint.y } : null,

@@ -2,10 +2,12 @@
  * @module rules/queries
  * Responsibility: read-only accessors over GameState for input/, render/ and ui/ (standard 4.2.3).
  * Owns state: none.
- * Public API: getArea(state, data), getPlayer(state), getAutopilot(state), getCurrentTarget(state, data)
- * Depends on: rules/constants
+ * Public API: getArea, getPlayer, getAutopilot, getCurrentTarget, getAutopilotStep, getQuestList,
+ *   getObjective, getActiveDialogue, getStage
+ * Depends on: rules/constants, rules/story
  */
 import { AUTOPILOT_PHASE } from "./constants.js";
+import { getDialogueInProgress } from "./story.js";
 
 /** @returns {object|null} Static data of the current area. */
 export function getArea(state, data) {
@@ -22,29 +24,78 @@ export function getAutopilot(state) {
   return state.autopilot;
 }
 
+/** @returns {{ index: number, count: number, kind: string|null, completed: boolean }} Current plan step. */
+export function getAutopilotStep(state, data) {
+  const plan = data.autopilotPlans[state.autopilot.planId];
+  const step = plan?.steps[state.autopilot.stepIndex] ?? null;
+  return {
+    index: state.autopilot.stepIndex,
+    count: plan?.steps.length ?? 0,
+    kind: step?.kind ?? null,
+    completed: state.autopilot.phase === AUTOPILOT_PHASE.COMPLETED,
+  };
+}
+
 /**
- * The waypoint the autopilot is currently heading to; after arrival, the destination marker.
- * @returns {{ x: number, y: number, tolerance: number, index: number, count: number,
- *   isFinal: boolean, arrived: boolean, label: string } | null}
+ * Where the autopilot is heading now: the current waypoint of a walk step, the NPC of an interact step,
+ * or, once the plan is completed, the final route's destination marker.
+ * @returns {{ x: number, y: number, index: number, count: number, isFinal: boolean, arrived: boolean,
+ *   label: string, kind: "waypoint"|"npc"|"destination" } | null}
  */
 export function getCurrentTarget(state, data) {
   const autopilot = state.autopilot;
-  const route = data.autopilotRoutes[autopilot.routeId];
-  if (!route) {
-    return null;
+  const plan = data.autopilotPlans[autopilot.planId];
+  if (!plan) return null;
+  const area = getArea(state, data);
+  if (autopilot.phase === AUTOPILOT_PHASE.COMPLETED) {
+    const lastWalk = [...plan.steps].reverse().find((s) => s.kind === "walk");
+    const route = lastWalk ? data.autopilotRoutes[lastWalk.routeId] : null;
+    const marker = route ? area?.markers.find((m) => m.id === route.targetMarkerId) : null;
+    if (!marker) return null;
+    return { x: marker.x, y: marker.y, index: 0, count: 1, isFinal: true, arrived: true, label: route.targetLabel, kind: "destination" };
   }
+  const step = plan.steps[autopilot.stepIndex];
+  if (step?.kind === "interact") {
+    const npc = data.npcs[step.npcId];
+    const marker = area?.markers.find((m) => m.id === npc?.markerId);
+    if (!marker) return null;
+    return { x: marker.x, y: marker.y, index: 0, count: 1, isFinal: true, arrived: false, label: npc.name, kind: "npc" };
+  }
+  const route = step ? data.autopilotRoutes[step.routeId] : null;
+  if (!route) return null;
   const index = Math.min(autopilot.waypointIndex, route.waypoints.length - 1);
-  const arrived = autopilot.phase === AUTOPILOT_PHASE.ARRIVED;
   const waypoint = route.waypoints[index];
-  // After arrival the target is the destination marker itself (Eve), not the last waypoint.
-  const marker = arrived ? getArea(state, data)?.markers.find((m) => m.id === route.targetMarkerId) : null;
   return {
     ...waypoint,
-    ...(marker ? { x: marker.x, y: marker.y } : {}),
     index,
     count: route.waypoints.length,
     isFinal: index === route.waypoints.length - 1,
-    arrived,
+    arrived: false,
     label: route.targetLabel,
+    kind: "waypoint",
   };
 }
+
+/** @returns {Array<{ id: string, name: string, status: string }>} Started quests in data order. */
+export function getQuestList(state, data) {
+  return Object.values(data.quests)
+    .filter((quest) => Object.hasOwn(state.progress.quests, quest.id))
+    .map((quest) => ({ id: quest.id, name: quest.name, status: state.progress.quests[quest.id] }));
+}
+
+/** @returns {{ id: string, label: string } | null} */
+export function getObjective(state, data) {
+  const objective = data.objectives[state.progress.objectiveId];
+  return objective ? { id: objective.id, label: objective.label } : null;
+}
+
+/** @returns {{ eventId, dialogueId, lineIndex, lineCount, speaker, text } | null} */
+export function getActiveDialogue(state, data) {
+  return getDialogueInProgress(state.events, data);
+}
+
+/** @returns {string} progress.stage. */
+export function getStage(state) {
+  return state.progress.stage;
+}
+

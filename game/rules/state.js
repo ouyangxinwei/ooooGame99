@@ -5,8 +5,17 @@
  * Public API: createInitialState({ data, checkpointId, seed }) -> GameState
  * Depends on: core/errors, core/rng, rules/constants
  *
- * GameState top-level partitions (standard 5.1): progress, player, flags, events, world, autopilot, rng.
- * flags/events/world are empty in 0029 and are filled by later tasks.
+ * GameState top-level partitions (standard 5.1) and their fields (save schema 2):
+ * - progress: chapterId, areaId, enteredAreaId (null before the first step), checkpointId,
+ *   quests ({ questId: "active"|"completed" }), objectiveId, stage
+ * - player: x, y, facing, moving
+ * - flags: { flagId: true } (only flags set by events)
+ * - events: { eventId: { status: "completed" } | { status: "in_progress", dialogueId, lineIndex } }
+ * - world: {} (nothing changes the world before A03)
+ * - autopilot: planId, stepIndex, phase, routeId, waypointIndex, bestDistance, stallSteps, stuckReason,
+ *   actionSent (interact step: intent already sent), waitSteps (steps the current dialogue line has
+ *   been shown), seenLineIndex (dialogue line the autopilot is waiting on, or null)
+ * - rng: seed, state
  */
 import { FatalError } from "../core/errors.js";
 import { createRngState } from "../core/rng.js";
@@ -15,7 +24,7 @@ import { AUTOPILOT_PHASE } from "./constants.js";
 /**
  * @param {{ data: object, checkpointId: string, seed: number }} options
  * @returns {object} A new, unfrozen GameState placed at the checkpoint.
- * @throws {FatalError} When the checkpoint, its area or its autopilot route is missing from data.
+ * @throws {FatalError} When the checkpoint, its area or its autopilot plan step is missing from data.
  */
 export function createInitialState({ data, checkpointId, seed }) {
   const checkpoint = data.checkpoints[checkpointId];
@@ -31,11 +40,16 @@ export function createInitialState({ data, checkpointId, seed }) {
       context: { checkpointId, areaId: checkpoint.areaId },
     });
   }
-  if (!data.autopilotRoutes[checkpoint.autopilotRouteId]) {
-    throw new FatalError(
-      `Checkpoint ${checkpointId} refers to missing route ${checkpoint.autopilotRouteId}`,
-      { code: "data.route.missing", context: { checkpointId, routeId: checkpoint.autopilotRouteId } },
-    );
+  const step = data.autopilotPlans[checkpoint.planId]?.steps[checkpoint.planStepIndex];
+  if (!step) {
+    throw new FatalError(`Checkpoint ${checkpointId} refers to a missing autopilot plan step`, {
+      code: "data.plan.missing",
+      context: { checkpointId, planId: checkpoint.planId, stepIndex: checkpoint.planStepIndex },
+    });
+  }
+  const quests = {};
+  for (const quest of Object.values(data.quests)) {
+    if (quest.initialStatus === "active") quests[quest.id] = "active";
   }
   return {
     progress: {
@@ -44,6 +58,9 @@ export function createInitialState({ data, checkpointId, seed }) {
       // Area whose entry has already been reported; null until the first logic step.
       enteredAreaId: null,
       checkpointId: checkpoint.id,
+      quests,
+      objectiveId: data.config.startObjectiveId,
+      stage: data.stages[0],
     },
     player: {
       x: checkpoint.position.x,
@@ -55,12 +72,17 @@ export function createInitialState({ data, checkpointId, seed }) {
     events: {},
     world: {},
     autopilot: {
+      planId: checkpoint.planId,
+      stepIndex: checkpoint.planStepIndex,
       phase: AUTOPILOT_PHASE.IDLE,
-      routeId: checkpoint.autopilotRouteId,
+      routeId: step.routeId ?? null,
       waypointIndex: 0,
       bestDistance: null,
       stallSteps: 0,
       stuckReason: null,
+      actionSent: false,
+      waitSteps: 0,
+      seenLineIndex: null,
     },
     rng: createRngState(seed),
   };

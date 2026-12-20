@@ -2,7 +2,7 @@
  * @module rules/constants
  * Responsibility: timing and phase constants shared by rules, autopilot and the app step scheduler.
  * Owns state: none.
- * Public API: STEP_SECONDS, STEP_MS, AUTOPILOT_PHASE, RULE_EVENT
+ * Public API: STEP_SECONDS, STEP_MS, AUTOPILOT_PHASE, RULE_EVENT, EVENT_STATUS, QUEST_STATUS, STUCK_REASON
  * Depends on: none
  */
 
@@ -13,12 +13,32 @@ export const STEP_MS = 1000 / 60;
 /**
  * Autopilot phases stored in GameState.autopilot.phase. "paused" is deliberately absent:
  * pausing is run control owned by app/ and never enters game state (standard 5.4.3).
+ * "arrived" exists only in schema 1 saves (0029/0030 ended at Eve); the save migration maps it,
+ * and schema 2 states use "completed" when the whole plan is done.
  */
 export const AUTOPILOT_PHASE = Object.freeze({
   IDLE: "idle",
   RUNNING: "running",
   ARRIVED: "arrived",
+  COMPLETED: "completed",
   STUCK: "stuck",
+});
+
+/** Phases a schema 2 GameState may hold. */
+export const LIVE_AUTOPILOT_PHASES = Object.freeze(["idle", "running", "completed", "stuck"]);
+
+/** Status of an entry in GameState.events; events not yet started have no entry. */
+export const EVENT_STATUS = Object.freeze({ IN_PROGRESS: "in_progress", COMPLETED: "completed" });
+
+/** Status of an entry in GameState.progress.quests. */
+export const QUEST_STATUS = Object.freeze({ ACTIVE: "active", COMPLETED: "completed" });
+
+/** Reason codes in GameState.autopilot.stuckReason (a detail may follow after ":"). */
+export const STUCK_REASON = Object.freeze({
+  NO_PROGRESS: "no_progress",
+  INTERACTION_REJECTED: "interaction_rejected",
+  DIALOGUE_NOT_ADVANCING: "dialogue_not_advancing",
+  EXIT_BLOCKED: "exit_blocked",
 });
 
 /** Event types returned by rules/step; the debug panel's "recent events" shows only these. */
@@ -28,4 +48,14 @@ export const RULE_EVENT = Object.freeze({
   AUTOPILOT_PHASE_CHANGED: "autopilot.phase.changed",
   AUTOPILOT_STUCK: "autopilot.stuck",
   AUTOPILOT_WAYPOINT_REACHED: "autopilot.waypoint.reached",
+  AUTOPILOT_STEP_CHANGED: "autopilot.step.changed",
+  INTERACTION_REJECTED: "interaction.rejected",
+  EVENT_STARTED: "event.started",
+  EVENT_COMPLETED: "event.completed",
+  DIALOGUE_ADVANCED: "dialogue.advanced",
+  FLAG_SET: "flag.set",
+  QUEST_COMPLETED: "quest.completed",
+  OBJECTIVE_CHANGED: "objective.changed",
+  EXIT_REACHED: "exit.reached",
+  EXIT_BLOCKED: "exit.blocked",
 });

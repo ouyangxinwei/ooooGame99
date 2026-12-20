@@ -18,6 +18,7 @@ import { createDebugPanel } from "../ui/debug-panel.js";
 import { showErrorScreen } from "../ui/error-screen.js";
 import { createGameShell } from "../ui/game-shell.js";
 import { createNoticeBanner } from "../ui/notice-banner.js";
+import { createStoryOverlay } from "../ui/story-overlay.js";
 import { buildGameData } from "./game-data.js";
 import { createSaveStore } from "./save-store.js";
 import { createGameSession } from "./session.js";
@@ -67,6 +68,7 @@ function startPage(win, root, data, controller, log) {
   let panel = null;
   let controls = null;
   const notices = createNoticeBanner(shell.noticeHost, data.text);
+  const story = createStoryOverlay(shell.storyHost, data);
   let stopped = false;
 
   // Any error escaping a frame, layout or panel refresh is unrecoverable: log ERROR, stop, show the
@@ -163,6 +165,7 @@ function startPage(win, root, data, controller, log) {
         return;
       }
       renderer.draw(snapshot);
+      story.update(snapshot);
       if (snapshot.notice !== lastNotice || (snapshot.save !== null) !== hadSave) {
         // A checkpoint save happened during this frame: refresh buttons and show its notice.
         lastNotice = snapshot.notice;

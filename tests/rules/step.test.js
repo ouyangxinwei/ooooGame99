@@ -39,10 +39,12 @@ test("the autopilot state passed in is written into the autopilot partition", ()
   assert.ok(events.some((e) => e.type === "autopilot.phase.changed" && e.context.to === "running"));
 });
 
-test("the first step reports entering the area once", () => {
+test("the first step reports entering the area once and completes the opening event CH01-E001", () => {
   const state = initial();
   const first = stepGame(state, { intents: [], autopilot: state.autopilot }, data);
-  assert.deepEqual(first.events.map((e) => e.type), ["area.entered"]);
+  assert.deepEqual(first.events.map((e) => e.type), ["area.entered", "event.completed"]);
+  assert.equal(first.events[1].context.eventId, "CH01-E001");
+  assert.deepEqual(first.state.events, { "CH01-E001": { status: "completed" } });
   const second = stepGame(deepFreeze(first.state), { intents: [], autopilot: first.state.autopilot }, data);
   assert.equal(second.events.length, 0);
 });

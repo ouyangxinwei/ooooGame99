@@ -24,6 +24,9 @@ export const SAVE_ERROR = Object.freeze({
   ROUTE_INVALID: "save.route_invalid",
   AUTOPILOT_INVALID: "save.autopilot_invalid",
   RNG_INVALID: "save.rng_invalid",
+  STORY_INVALID: "save.story_invalid",
+  STORY_INCONSISTENT: "save.story_inconsistent",
+  EVENT_IN_PROGRESS: "save.event_in_progress",
 });
 
 /**

@@ -3,6 +3,9 @@
  * Responsibility: the current save schema version and the migration entry point (standard 7.4).
  * Owns state: none.
  * Public API: SAVE_SCHEMA_VERSION, migrateSave(saveObject) -> { save, migratedFrom }
+ *
+ * Version history: 1 (0030: position, checkpoint, autopilot route progress, rng);
+ *   2 (0031: quests, objective, stage, flags, events, autopilot plan step and dialogue wait).
  * Depends on: save/save-errors
  *
  * To change the save structure: raise SAVE_SCHEMA_VERSION, add MIGRATIONS[old] = (save) => newSave,
@@ -10,10 +13,61 @@
  */
 import { SAVE_ERROR, rejectSave } from "./save-errors.js";
 
-export const SAVE_SCHEMA_VERSION = 1;
+export const SAVE_SCHEMA_VERSION = 2;
 
-// MIGRATIONS[n] turns a version n save into a version n + 1 save. Empty while only version 1 exists.
-const MIGRATIONS = Object.freeze({});
+// MIGRATIONS[n] turns a version n save into a version n + 1 save.
+const MIGRATIONS = Object.freeze({ 1: migrateV1ToV2 });
+
+// Content IDs of the only chapter/plan that schema 1 saves can come from (0029/0030). A migration
+// describes a frozen past version, so these stay literal even if data/ changes later.
+const V1 = Object.freeze({
+  planId: "CH01-A01-PLAN",
+  questId: "CH01-Q001",
+  objectiveId: "CH01-OBJ-TALK-EVE",
+  stage: "village",
+  openingEventId: "CH01-E001",
+});
+
+/**
+ * Schema 1 -> 2 (0031 section 4.5). Version 1 code had no dialogue, events or quests, so every
+ * version 1 save is "before talking to Eve": CH01-Q001 active, objective "talk to Eve".
+ * - CH01-E001 (opening) is completed only when the first logic step already ran (enteredAreaId set).
+ * - Autopilot: plan step 1 (walk R01) with route progress unchanged. "arrived" (end of R01) becomes
+ *   "running" on the last waypoint, so the next step moves on to the interact step by itself while the
+ *   save still matches its checkpoint's plan step. "stuck" stays stuck with its reason.
+ * Unknown fields are carried over unchanged so that validation rejects them; nothing is guessed.
+ */
+function migrateV1ToV2(save) {
+  const state = save.state;
+  if (!isObject(state) || !isObject(state.progress) || !isObject(state.autopilot) || !isObject(state.events)) {
+    return { ...save, schemaVersion: 2 };
+  }
+  const { progress, autopilot } = state;
+  const opened = progress.enteredAreaId !== null && progress.enteredAreaId !== undefined;
+  const arrived = autopilot.phase === "arrived";
+  return {
+    ...save,
+    schemaVersion: 2,
+    state: {
+      ...state,
+      progress: { ...progress, quests: { [V1.questId]: "active" }, objectiveId: V1.objectiveId, stage: V1.stage },
+      events: { ...state.events, ...(opened ? { [V1.openingEventId]: { status: "completed" } } : {}) },
+      autopilot: {
+        planId: V1.planId,
+        stepIndex: 0,
+        ...autopilot,
+        ...(arrived ? { phase: "running", bestDistance: null, stallSteps: 0 } : {}),
+        actionSent: false,
+        waitSteps: 0,
+        seenLineIndex: null,
+      },
+    },
+  };
+}
+
+function isObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
 
 /**
  * Bring a parsed save up to SAVE_SCHEMA_VERSION. Never mutates the input.

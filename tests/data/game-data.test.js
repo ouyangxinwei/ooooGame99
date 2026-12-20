@@ -51,15 +51,44 @@ test("the final waypoint is near Eve", () => {
 
 test("validation reports a missing route and a blocked waypoint", () => {
   const broken = withChanges((copy) => {
-    copy.checkpoints["CH01-CP01"].autopilotRouteId = "missing-route";
+    copy.checkpoints["CH01-CP01"].planId = "missing-plan";
     copy.autopilotRoutes["CH01-A01-R01"].waypoints[0] = { x: 480, y: 260, tolerance: 6 };
     copy.autopilotRoutes["CH01-A01-R01"].targetMarkerId = "missing-marker";
   });
   assert.throws(() => validateGameData(broken), (error) => {
     assert.ok(error instanceof FatalError);
-    assert.match(error.message, /missing-route/);
+    assert.match(error.message, /missing-plan/);
     assert.match(error.message, /waypoint 0: position is blocked/);
     assert.match(error.message, /target marker missing-marker is missing/);
     return true;
   });
+});
+
+test("validation finds story and plan problems: route end outside the exit, unknown plan step, shared trigger", () => {
+  const broken = withChanges((copy) => {
+    copy.autopilotRoutes["CH01-A01-R02"].waypoints.at(-1).x = 860;
+    copy.checkpoints["CH01-CP01"].planStepIndex = 9;
+    copy.events["CH01-E002"].onComplete.setFlags.push("missing_flag");
+    copy.npcs["CH01-NPC-EVE"].interactRadius = 10;
+  });
+  assert.throws(() => validateGameData(broken), (error) => {
+    assert.match(error.message, /must end inside exit CH01-A01-EXIT-FOREST/);
+    assert.match(error.message, /CH01-CP01: plan step CH01-A01-PLAN#9 is missing/);
+    assert.match(error.message, /flag missing_flag is missing/);
+    assert.match(error.message, /ends outside the interaction radius/);
+    return true;
+  });
+  const shared = withChanges((copy) => {
+    // R02 doubling back west through the plaza checkpoint would make a save there mismatch its plan step.
+    copy.autopilotRoutes["CH01-A01-R02"].waypoints.unshift({ x: 370, y: 315, tolerance: 6 }, { x: 530, y: 315, tolerance: 6 });
+  });
+  assert.throws(() => validateGameData(shared), /plan step 2 \(CH01-A01-R02\) also crosses its trigger/);
+});
+
+test("validation finds a route segment that cuts through an obstacle", () => {
+  const broken = withChanges((copy) => {
+    copy.autopilotRoutes["CH01-A01-R01"].waypoints[2] = { x: 530, y: 265, tolerance: 6 };
+    copy.autopilotRoutes["CH01-A01-R01"].waypoints[1] = { x: 440, y: 265, tolerance: 6 };
+  });
+  assert.throws(() => validateGameData(broken), /path crosses an obstacle/);
 });

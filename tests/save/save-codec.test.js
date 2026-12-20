@@ -17,10 +17,12 @@ import { loadGameData } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 const FIXTURE_V1 = readFileSync(new URL("../fixtures/saves/v1-ch01-cp02.json", import.meta.url), "utf8");
+const FIXTURE_V2 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp02.json", import.meta.url), "utf8");
 const META = { createdAt: "2026-12-20T00:00:00.000Z", gameVersion: "test" };
 
+/** The current-version (schema 2) save at CH01-CP02. */
 function fixtureSave() {
-  return JSON.parse(FIXTURE_V1);
+  return JSON.parse(FIXTURE_V2);
 }
 
 function assertRejected(fn, code) {
@@ -48,9 +50,9 @@ test("serialize keeps an independent copy of the state", () => {
   assert.notEqual(save.state.player.x, 999);
 });
 
-test("the version 1 fixture validates and restores (baseline for future migrations)", () => {
-  const { save, state, migratedFrom } = readSaveText(FIXTURE_V1, data);
-  assert.equal(save.schemaVersion, 1);
+test("the version 2 fixture validates and restores (baseline for future migrations)", () => {
+  const { save, state, migratedFrom } = readSaveText(FIXTURE_V2, data);
+  assert.equal(save.schemaVersion, 2);
   assert.equal(migratedFrom, null);
   assert.equal(state.progress.checkpointId, "CH01-CP02");
   assert.equal(state.autopilot.waypointIndex, 1);
@@ -84,7 +86,7 @@ const REJECTIONS = [
     s.state.player.x = 490; // inside the ancient tree
     s.state.player.y = 265;
   }, SAVE_ERROR.POSITION_BLOCKED],
-  ["unknown route", (s) => (s.state.autopilot.routeId = "CH01-A01-R99"), SAVE_ERROR.ROUTE_INVALID],
+  ["a route other than the checkpoint's plan step", (s) => (s.state.autopilot.routeId = "CH01-A01-R99"), SAVE_ERROR.CHECKPOINT_MISMATCH],
   ["waypoint index out of range", (s) => (s.state.autopilot.waypointIndex = 9), SAVE_ERROR.ROUTE_INVALID],
   ["unknown autopilot phase", (s) => (s.state.autopilot.phase = "flying"), SAVE_ERROR.AUTOPILOT_INVALID],
   ["negative stall counter", (s) => (s.state.autopilot.stallSteps = -1), SAVE_ERROR.AUTOPILOT_INVALID],
@@ -92,9 +94,10 @@ const REJECTIONS = [
   ["an extra top-level field", (s) => (s.junk = 1), SAVE_ERROR.INVALID_TYPE],
   ["an extra player field", (s) => (s.state.player.extra = true), SAVE_ERROR.INVALID_TYPE],
   ["an extra autopilot field", (s) => (s.state.autopilot.speed = 9), SAVE_ERROR.INVALID_TYPE],
-  ["content in flags before any schema defines it", (s) => (s.state.flags = { a: 1 }), SAVE_ERROR.INVALID_TYPE],
+  ["an unknown flag", (s) => (s.state.flags = { a: true }), SAVE_ERROR.STORY_INVALID],
+  ["a flag that is not true", (s) => (s.state.flags = { ch01_intro_talk_done: 1 }), SAVE_ERROR.STORY_INVALID],
   ["content in world before any schema defines it", (s) => (s.state.world = { foo: [1, 2, 3] }), SAVE_ERROR.INVALID_TYPE],
-  ["a prototype key in events", (s) => (s.state.events = JSON.parse('{"__proto__":{"x":1}}')), SAVE_ERROR.INVALID_TYPE],
+  ["a prototype key in events", (s) => (s.state.events = JSON.parse('{"__proto__":{"x":1}}')), SAVE_ERROR.STORY_INVALID],
   ["a chapter that differs from the checkpoint", (s) => (s.state.progress.chapterId = "CH99"), SAVE_ERROR.CHECKPOINT_MISMATCH],
   ["an entered area that differs from the area", (s) => (s.state.progress.enteredAreaId = "CH01-A02"), SAVE_ERROR.CHECKPOINT_MISMATCH],
   ["a prototype name as checkpoint", (s) => {
@@ -127,7 +130,7 @@ test("rejects a save whose area does not exist in the current data", () => {
   assertRejected(() => validateSave(fixtureSave(), changed), SAVE_ERROR.AREA_UNKNOWN);
 });
 
-test("migrateSave passes the current version through and rejects old versions without a migration", () => {
+test("migrateSave passes the current version through and rejects versions below 1", () => {
   const save = fixtureSave();
   assert.deepEqual(migrateSave(save), { save, migratedFrom: null });
   // Version 0 is below the first version and therefore invalid, not "too old".
@@ -146,7 +149,7 @@ test("rejection context stays small even for huge or odd values from the file", 
   const save = fixtureSave();
   save.state.autopilot.routeId = "R".repeat(5000);
   assert.throws(() => readSaveText(JSON.stringify(save), data), (error) => {
-    assert.equal(error.code, SAVE_ERROR.ROUTE_INVALID);
+    assert.equal(error.code, SAVE_ERROR.CHECKPOINT_MISMATCH);
     assert.ok(JSON.stringify(error.context).length < 120);
     return true;
   });

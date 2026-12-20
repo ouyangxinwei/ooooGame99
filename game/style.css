@@ -57,15 +57,56 @@ body {
 .notice {
   position: absolute;
   left: 50%;
-  bottom: 10px;
+  top: 44px;
   transform: translateX(-50%);
   max-width: 90%;
+  z-index: 1;
   padding: 6px 12px;
   border-radius: 4px;
   background: rgba(20, 24, 20, 0.9);
   border: 1px solid #8a8370;
   font-size: 13px;
   text-align: center;
+}
+
+.story {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: min(92%, 640px);
+  padding: 8px 12px;
+  border: 1px solid #8a8370;
+  border-radius: 6px;
+  background: rgba(16, 20, 16, 0.88);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.story[hidden] {
+  display: none;
+}
+
+.story-speaker {
+  color: #f0d78a;
+  font-size: 13px;
+}
+
+.story-speaker:empty,
+.story-counter:empty {
+  display: none;
+}
+
+.story-counter {
+  text-align: right;
+  color: #9aa38f;
+  font-size: 13px;
+}
+
+.story-result {
+  text-align: center;
+  color: #bfe3a5;
+  border-color: #bfe3a5;
 }
 
 .notice[hidden] {

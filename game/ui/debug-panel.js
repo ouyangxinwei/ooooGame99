@@ -11,7 +11,15 @@
  */
 import { GAME_VERSION } from "../core/version.js";
 import { RULE_EVENT } from "../rules/constants.js";
-import { getArea, getAutopilot, getCurrentTarget, getPlayer } from "../rules/queries.js";
+import {
+  getArea,
+  getAutopilot,
+  getAutopilotStep,
+  getCurrentTarget,
+  getObjective,
+  getPlayer,
+  getQuestList,
+} from "../rules/queries.js";
 
 const ROWS = [
   "area",
@@ -76,9 +84,14 @@ export function createDebugPanel(host, { getSnapshot, getRecentLogs, data, onErr
     values.area.textContent = area ? `${area.name}（${area.id}）` : text.panel.none;
     values.position.textContent = `${player.x.toFixed(1)}, ${player.y.toFixed(1)} · ${text.facing[player.facing] ?? player.facing}`;
     values.behavior.textContent = `${player.moving ? text.behavior.moving : text.behavior.still} · ${text.autopilotPhase[autopilot.phase]}`;
-    values.target.textContent = describeTarget(target);
-    values.autoMode.textContent = describeAutoMode(runStatus, autopilot);
-    values.quest.textContent = text.panel.notImplemented;
+    const objective = getObjective(state, data);
+    values.target.textContent = `${objective ? `${text.panel.objective}：${objective.label} · ` : ""}${describeTarget(target)}`;
+    values.autoMode.textContent = describeAutoMode(runStatus, autopilot, getAutopilotStep(state, data));
+    const quests = getQuestList(state, data);
+    values.quest.textContent =
+      quests.length > 0
+        ? quests.map((q) => `${q.name}（${q.id}）${text.questStatus[q.status] ?? q.status}`).join("；")
+        : text.panel.none;
     values.save.textContent = describeSave(snapshot.save);
     values.save.classList.toggle("debug-warn", snapshot.save?.persisted === false);
     values.system.textContent = `${text.panel.version} ${GAME_VERSION} · ${text.versionStatus[versionStatus.status]}`;
@@ -108,10 +121,13 @@ export function createDebugPanel(host, { getSnapshot, getRecentLogs, data, onErr
     return `${save.checkpointId} · ${save.createdAt} · v${save.schemaVersion} · ${where}`;
   }
 
-  function describeAutoMode(runStatus, autopilot) {
-    const base = `${text.runStatus[runStatus]} · ${text.autopilotPhase[autopilot.phase]}`;
+  function describeAutoMode(runStatus, autopilot, step) {
+    const kind = text.stepKind[step.kind] ?? step.kind ?? "";
+    const base = `${text.runStatus[runStatus]} · ${text.autopilotPhase[autopilot.phase] ?? autopilot.phase} · ${text.panel.step} ${step.index + 1}/${step.count}：${kind}`;
     if (autopilot.stuckReason) {
-      return `${base} · ${text.panel.stuckReason}: ${autopilot.stuckReason}（${text.panel.waypoint} ${autopilot.waypointIndex + 1}）`;
+      const [code, ...rest] = autopilot.stuckReason.split(":");
+      const detail = rest.join(":");
+      return `${base} · ${text.panel.stuckReason}: ${text.stuckReasons[code] ?? code}${detail ? `（${detail}）` : ""}`;
     }
     return base;
   }
