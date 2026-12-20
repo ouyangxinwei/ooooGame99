@@ -10,7 +10,7 @@
 import { FatalError } from "../core/errors.js";
 import { isInsideRect } from "./checkpoints.js";
 import { checkStoryData } from "./data-check-story.js";
-import { isBodyBlocked } from "./movement.js";
+import { isBodyBlocked, isObstacleOpen } from "./movement.js";
 
 /**
  * @param {object} data Assembled game data.
@@ -81,14 +81,16 @@ export function validateGameData(data) {
         problems.push(`route ${route.id} waypoint ${index}: position is blocked`);
       }
       const previous = route.waypoints[index - 1];
-      if (previous && area.obstacles.some((o) => segmentIntersectsRect(previous, waypoint, grow(o, half)))) {
+      // Obstacles that open on a flag are checked per plan step in data-check-story (0035).
+      const solid = area.obstacles.filter((o) => o.openWhenFlag === undefined);
+      if (previous && solid.some((o) => segmentIntersectsRect(previous, waypoint, grow(o, half)))) {
         problems.push(`route ${route.id} waypoints ${index - 1}-${index}: path crosses an obstacle`);
       }
     });
   }
 
   problems.push(...checkRouteJoins(data, half));
-  problems.push(...checkStoryData(data, (route, rect) => routeCrosses(route, rect)));
+  problems.push(...checkStoryData(data, (route, rect) => routeCrosses(route, rect), (rect) => grow(rect, half)));
 
   if (problems.length > 0) {
     throw new FatalError(`Invalid game data: ${problems.join("; ")}`, {
@@ -129,8 +131,9 @@ function checkTrigger(checkpoint, area, plan, data) {
  */
 function checkRouteJoins(data, half) {
   const problems = [];
-  const crosses = (from, to, areaId) =>
-    from && to && (data.areas?.[areaId]?.obstacles ?? []).some((o) => segmentIntersectsRect(from, to, grow(o, half)));
+  // Without flags (checkpoints, spawns) an obstacle that opens on a flag counts as closed.
+  const crosses = (from, to, areaId, flags = {}) =>
+    from && to && (data.areas?.[areaId]?.obstacles ?? []).some((o) => !isObstacleOpen(o, flags) && segmentIntersectsRect(from, to, grow(o, half)));
   const firstWalk = (plan, fromIndex) => (plan?.steps ?? []).slice(fromIndex).find((step) => step.kind === "walk");
   const routeOf = (step) => data.autopilotRoutes?.[step?.routeId];
   for (const checkpoint of Object.values(data.checkpoints ?? {})) {
@@ -141,10 +144,15 @@ function checkRouteJoins(data, half) {
   }
   for (const plan of Object.values(data.autopilotPlans ?? {})) {
     let end = null;
+    // Same rule as the plan's walks in data-check-story: an obstacle opened by an earlier step's flag is passable.
+    const flagsSoFar = {};
     for (const step of plan.steps ?? []) {
+      if (step.kind === "interact") {
+        for (const flagId of data.events?.[step.eventId]?.onComplete?.setFlags ?? []) flagsSoFar[flagId] = true;
+      }
       const route = step.kind === "walk" ? routeOf(step) : null;
       if (!route?.waypoints?.length) continue;
-      if (crosses(end, route.waypoints[0], plan.areaId)) problems.push(`plan ${plan.id}: the move into route ${route.id} crosses an obstacle`);
+      if (crosses(end, route.waypoints[0], plan.areaId, flagsSoFar)) problems.push(`plan ${plan.id}: the move into route ${route.id} crosses an obstacle`);
       end = route.waypoints.at(-1);
     }
     const next = data.autopilotPlans?.[plan.next];

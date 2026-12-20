@@ -110,7 +110,7 @@ test("schema 2 rejects a dialogue in progress, pending autopilot dialogue state 
   assertRejected(questDoneAlone, SAVE_ERROR.STORY_INCONSISTENT);
 
   const wrongObjective = v2();
-  wrongObjective.state.progress.objectiveId = "CH01-OBJ-A02-DONE";
+  wrongObjective.state.progress.objectiveId = "CH01-OBJ-A03-DONE";
   assertRejected(wrongObjective, SAVE_ERROR.STORY_INCONSISTENT);
 
   const stageWithoutGoal = v2();
@@ -195,9 +195,9 @@ test("schema 2 rejects A02 story contradictions (0032)", () => {
   notEntered.state.progress.enteredAreaId = null;
   assertRejected(notEntered, SAVE_ERROR.STORY_INCONSISTENT, "entered_area");
 
-  const exitWithoutDoneObjective = cp03();
-  exitWithoutDoneObjective.state.progress.stage = "creek_exit_reached";
-  assertRejected(exitWithoutDoneObjective, SAVE_ERROR.STORY_INCONSISTENT, "objective");
+  const objectiveAhead = cp03();
+  objectiveAhead.state.progress.objectiveId = "CH01-OBJ-OPEN-GATE";
+  assertRejected(objectiveAhead, SAVE_ERROR.STORY_INCONSISTENT, "objective");
 
   const observing = cp03();
   observing.state.events["CH01-E011"] = { status: "in_progress", dialogueId: "CH01-CLUE-001", lineIndex: 0 };
@@ -215,18 +215,22 @@ test("schema 2 rejects an area that does not match the checkpoint", () => {
   assertRejected(wrongCheckpoint, SAVE_ERROR.CHECKPOINT_MISMATCH);
 });
 
-test("schema 2 accepts the A02 states a run can reach: observed, exit reached, or both", () => {
-  const observed = (save) => {
-    save.state.events["CH01-E011"] = { status: "completed" };
-    save.state.flags.ch01_creek_trace_observed = true;
-  };
-  const atExit = (save) => {
-    save.state.progress.stage = "creek_exit_reached";
-    save.state.progress.objectiveId = "CH01-OBJ-A02-DONE";
-  };
-  for (const changes of [[observed], [atExit], [observed, atExit], [atExit, observed]]) {
-    const save = cp03();
-    for (const change of changes) change(save);
-    assert.doesNotThrow(() => validateSave(save, data));
-  }
+test("schema 2 accepts the A02 states a run can reach at CH01-CP03: not observed, or observed", () => {
+  assert.doesNotThrow(() => validateSave(cp03(), data));
+  const observed = cp03();
+  observed.state.events["CH01-E011"] = { status: "completed" };
+  observed.state.flags.ch01_creek_trace_observed = true;
+  assert.doesNotThrow(() => validateSave(observed, data));
+});
+
+test("the 0032 stage creek_exit_reached is no longer used: such a hand-made save is rejected as an unknown stage (0035)", () => {
+  // 0032 accepted this state; since 0035 the A02 exit moves into A03, and a run never saves there.
+  const save = cp03();
+  save.state.progress.stage = "creek_exit_reached";
+  save.state.progress.objectiveId = "CH01-OBJ-FOLLOW-CREEK";
+  assert.throws(() => validateSave(save, data), (error) => {
+    assert.equal(error.code, SAVE_ERROR.STORY_INVALID);
+    assert.equal(error.context.field, "progress.stage");
+    return true;
+  });
 });

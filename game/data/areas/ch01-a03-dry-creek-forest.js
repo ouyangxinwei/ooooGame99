@@ -1,0 +1,81 @@
+/**
+ * @module data/areas/ch01-a03-dry-creek-forest
+ * Responsibility: greybox layout of chapter 1 area CH01-A03 (deep dry creek forest and the maintenance
+ *   entrance to the old waterway), L1 placeholder geometry.
+ * Owns state: none (static content; frozen by app/ at startup).
+ * Public API: AREA_CH01_A03
+ * Depends on: none
+ *
+ * Source: design/03-level-design/chapter-01/areas/03-dry-creek-forest.md, the exploration and maintenance
+ * entrance parts of design/04-visual-art/chapter1-scene-and-map-overall-design-v0.1.md (section 3) and
+ * work order 0035. Same units as A01/A02 (960x540, one screen). Coordinates are greybox values.
+ * Layout: entry on the west edge (from the A02 exit); the main path runs east through an open clearing
+ * kept free for the forest encounter of a later task, turns north and east into a rock corridor; a
+ * fallen barrier closes the corridor (the maintenance entrance); its lever stands just south-west of the
+ * corridor, in sight of the barrier and linked to it by a drawn cable; past the barrier the path reaches
+ * the exit to the old waterway on the east edge. A short side path leads south to animal tracks
+ * (skippable, display only).
+ */
+export const AREA_CH01_A03 = {
+  id: "CH01-A03",
+  order: "A03",
+  name: "A03 枯溪森林深处",
+  width: 960,
+  height: 540,
+  // Not solid; purely visual.
+  decor: [
+    // The creek bed narrows as it goes deeper into the forest.
+    { kind: "creek", x: 0, y: 408, w: 480, h: 30, label: "干涸河床" },
+    { kind: "creek", x: 480, y: 420, w: 480, h: 22, label: "" },
+    { kind: "trail", x: 0, y: 288, w: 532, h: 24, label: "" },
+    { kind: "trail", x: 508, y: 128, w: 24, h: 184, label: "" },
+    { kind: "trail", x: 508, y: 128, w: 452, h: 24, label: "" },
+    // Short path to the lever, off the main path.
+    { kind: "trail", x: 628, y: 140, w: 24, h: 70, label: "" },
+    // Skippable side path to the animal tracks.
+    { kind: "sidepath", x: 372, y: 312, w: 16, h: 96, label: "" },
+    // Cable from the lever to the barrier: shows which mechanism moves which obstacle (0035 item 10).
+    { kind: "cable", x: 652, y: 214, w: 120, h: 3, label: "" },
+    { kind: "cable", x: 769, y: 162, w: 3, h: 55, label: "" },
+  ],
+  obstacles: [
+    // The maintenance entrance. Blocks until CH01-E005 sets ch01_forest_gate_open (0035 item 3).
+    { id: "CH01-A03-GATE", kind: "gate", x: 760, y: 118, w: 24, h: 44, openWhenFlag: "ch01_forest_gate_open" },
+    // Rock walls of the corridor leading to the entrance.
+    { id: "wall-north", kind: "rock", x: 700, y: 60, w: 180, h: 58 },
+    { id: "wall-south", kind: "rock", x: 700, y: 162, w: 180, h: 40 },
+    { id: "rock-01", kind: "rock", x: 600, y: 360, w: 30, h: 20 },
+    { id: "rock-02", kind: "rock", x: 820, y: 300, w: 34, h: 22 },
+    { id: "tree-01", kind: "tree", x: 30, y: 60, w: 44, h: 44 },
+    { id: "tree-02", kind: "tree", x: 140, y: 140, w: 44, h: 44 },
+    { id: "tree-03", kind: "tree", x: 250, y: 50, w: 44, h: 44 },
+    { id: "tree-04", kind: "tree", x: 380, y: 130, w: 44, h: 44 },
+    { id: "tree-05", kind: "tree", x: 600, y: 40, w: 44, h: 44 },
+    { id: "tree-06", kind: "tree", x: 900, y: 40, w: 40, h: 40 },
+    { id: "tree-07", kind: "tree", x: 40, y: 470, w: 50, h: 50 },
+    { id: "tree-08", kind: "tree", x: 220, y: 470, w: 50, h: 50 },
+    { id: "tree-09", kind: "tree", x: 560, y: 470, w: 50, h: 50 },
+    { id: "tree-10", kind: "tree", x: 720, y: 250, w: 50, h: 50 },
+    { id: "tree-11", kind: "tree", x: 880, y: 470, w: 50, h: 50 },
+    { id: "tree-12", kind: "tree", x: 900, y: 220, w: 44, h: 44 },
+  ],
+  markers: [
+    { id: "CH01-A03-BARRIER", kind: "barrier", x: 756, y: 140, label: "堵住的维护入口" },
+    { id: "CH01-A03-GATE-LEVER", kind: "lever", x: 640, y: 228, label: "操作装置" },
+    { id: "CH01-A03-TRACKS", kind: "clue", x: 380, y: 420, label: "动物痕迹" },
+    { id: "CH01-A03-EXIT-RUINS", kind: "exit", x: 944, y: 140, label: "通往旧水道" },
+  ],
+  // Space kept free for the forest encounter of a later task (0035 decision 3): nothing solid, no
+  // checkpoint and no marker may be placed in it; CH01-CP04 and the first plan step end west of it.
+  reservedSpaces: [{ id: "CH01-A03-ENCOUNTER-SPACE", x: 260, y: 220, w: 220, h: 160 }],
+  exits: [
+    {
+      id: "CH01-A03-EXIT-RUINS",
+      markerId: "CH01-A03-EXIT-RUINS",
+      trigger: { x: 928, y: 120, w: 32, h: 40 },
+      // 0035 decision 4: the end of this build. The forest encounter task adds its own flag here.
+      requiresFlags: ["ch01_forest_gate_open"],
+      onReach: { stage: "forest_exit_reached", objectiveId: "CH01-OBJ-A03-DONE" },
+    },
+  ],
+};

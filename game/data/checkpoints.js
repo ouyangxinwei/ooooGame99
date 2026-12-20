@@ -50,4 +50,18 @@ export const CHECKPOINTS = [
     trigger: { x: 100, y: 114, w: 12, h: 32 },
     saveable: true,
   },
+  {
+    // 0035 decision 3: forest entrance, after the A03 entry point and west of the reserved encounter
+    // space; the only A03 checkpoint, bound to A03 plan step 0.
+    id: "CH01-CP04",
+    name: "森林入口",
+    chapterId: "CH01",
+    areaId: "CH01-A03",
+    position: { x: 106, y: 300 },
+    facing: "east",
+    planId: "CH01-A03-PLAN",
+    planStepIndex: 0,
+    trigger: { x: 100, y: 284, w: 12, h: 32 },
+    saveable: true,
+  },
 ];

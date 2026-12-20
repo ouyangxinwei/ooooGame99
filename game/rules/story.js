@@ -1,7 +1,7 @@
 /**
  * @module rules/story
- * Responsibility: interaction (NPCs and observable things), events, dialogue and clues, quests, flags and
- *   exits, including the move into another area (pure state transitions).
+ * Responsibility: interaction (NPCs, observable things and mechanisms), events, dialogue and clues,
+ *   quests, flags and exits, including the move into another area (pure state transitions).
  * Owns state: none (pure functions over plain state parts).
  * Public API: findNearestInteractable, explainInteraction, startInteraction, advanceDialogue,
  *   completeAreaEnterEvents, hasEventInProgress, getDialogueInProgress, checkExit, explainExit
@@ -60,8 +60,9 @@ export function explainInteraction(story, player, targetId, data) {
 }
 
 /**
- * Apply an interact intent: start the event of the nearest NPC or observable thing (its dialogue or clue),
- * or report why not.
+ * Apply an interact intent on the nearest interactable object, or report why not. An NPC or observable
+ * thing starts its event (a dialogue or clue to read); a mechanism's "operate" event has no lines and is
+ * completed in this same step (0035 decision 2).
  * @returns {{ story: object, events: object[] }}
  */
 export function startInteraction(story, player, data) {
@@ -87,13 +88,19 @@ export function startInteraction(story, player, data) {
     };
   }
   const event = data.events[nearest.target.eventId];
+  const started = ruleEvent(RULE_EVENT.EVENT_STARTED, "INFO", { areaId, eventId: event.id, targetId, targetKind, from: "not_started", to: EVENT_STATUS.IN_PROGRESS, cause: "interact" });
+  if (event.kind === "operate") {
+    const operating = { ...story, events: { ...story.events, [event.id]: { status: EVENT_STATUS.IN_PROGRESS } } };
+    const done = completeEvent(operating, event, data, "operated");
+    return { story: done.story, events: [started, ...done.events] };
+  }
   return {
     story: {
       ...story,
       events: { ...story.events, [event.id]: { status: EVENT_STATUS.IN_PROGRESS, dialogueId: event.dialogueId, lineIndex: 0 } },
     },
     events: [
-      ruleEvent(RULE_EVENT.EVENT_STARTED, "INFO", { areaId, eventId: event.id, targetId, targetKind, from: "not_started", to: EVENT_STATUS.IN_PROGRESS, cause: "interact" }),
+      started,
       ruleEvent(RULE_EVENT.DIALOGUE_ADVANCED, "DEBUG", { areaId, eventId: event.id, dialogueId: event.dialogueId, lineIndex: 0 }),
     ],
   };
@@ -138,7 +145,10 @@ export function completeAreaEnterEvents(story, enteredAreaId, data) {
 function completeEvent(story, event, data, cause) {
   const areaId = story.progress.areaId;
   const before = story.events[event.id]?.status ?? "not_started";
-  const out = [ruleEvent(RULE_EVENT.EVENT_COMPLETED, "INFO", { areaId, eventId: event.id, from: before, to: EVENT_STATUS.COMPLETED, cause })];
+  // Events started from an object name it and its kind, like event.started (0035 section 4 interfaces).
+  const target = event.targetId ? data.interactables[event.targetId] : null;
+  const objectContext = target ? { targetId: target.id, targetKind: target.kind } : {};
+  const out = [ruleEvent(RULE_EVENT.EVENT_COMPLETED, "INFO", { areaId, eventId: event.id, ...objectContext, from: before, to: EVENT_STATUS.COMPLETED, cause })];
   const flags = { ...story.flags };
   const quests = { ...story.progress.quests };
   let objectiveId = story.progress.objectiveId;
@@ -153,6 +163,12 @@ function completeEvent(story, event, data, cause) {
     if (from === QUEST_STATUS.COMPLETED) continue;
     quests[questId] = QUEST_STATUS.COMPLETED;
     out.push(ruleEvent(RULE_EVENT.QUEST_COMPLETED, "INFO", { areaId, questId, from, to: QUEST_STATUS.COMPLETED, eventId: event.id }));
+  }
+  // Quests started by the event (0035: finding the barrier starts CH01-Q003), logged like exit starts.
+  for (const questId of result.startQuests ?? []) {
+    if (Object.hasOwn(quests, questId)) continue;
+    quests[questId] = QUEST_STATUS.ACTIVE;
+    out.push(ruleEvent(RULE_EVENT.QUEST_STARTED, "INFO", { areaId, questId, from: "inactive", to: QUEST_STATUS.ACTIVE, eventId: event.id }));
   }
   if (result.objectiveId && result.objectiveId !== objectiveId) {
     out.push(ruleEvent(RULE_EVENT.OBJECTIVE_CHANGED, "INFO", { areaId, from: objectiveId, to: result.objectiveId, eventId: event.id }));

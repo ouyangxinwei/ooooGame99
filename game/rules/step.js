@@ -66,7 +66,7 @@ export function stepGame(state, input, data) {
     if (intent.type === INTENT_TYPE.MOVE) {
       // The player stands still while a dialogue is in progress.
       if (hasEventInProgress(story.events)) continue;
-      player = applyMove(player, intent, area, data);
+      player = applyMove(player, intent, area, story.flags, data);
     } else if (intent.type === INTENT_TYPE.INTERACT) {
       ({ story } = collect(startInteraction(story, player, data), events));
     } else if (intent.type === INTENT_TYPE.ADVANCE_DIALOGUE) {
@@ -141,12 +141,13 @@ function collect(result, events) {
   return result;
 }
 
-function applyMove(player, intent, area, data) {
+function applyMove(player, intent, area, flags, data) {
   const moved = moveBody(player, intent, {
     speed: data.config.playerSpeed,
     stepSeconds: STEP_SECONDS,
     halfSize: data.config.playerHalfSize,
     area,
+    flags,
   });
   return {
     ...player,

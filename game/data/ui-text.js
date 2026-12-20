@@ -87,6 +87,8 @@ export const UI_TEXT = {
     stuck: "卡住",
   },
   stepKind: { walk: "移动", interact: "交互" },
+  // Kinds of interactable objects, shown with the current target.
+  interactableKind: { npc: "人物", observable: "可观察物", mechanism: "机关" },
   questStatus: { active: "进行中", completed: "已完成" },
   // Readable stuck reasons by code (the part before ":" in autopilot.stuckReason).
   stuckReasons: {

@@ -103,12 +103,18 @@ test("an observation in progress on a checkpoint makes it current but not saveab
   assert.equal(reached.context.saveable, false);
 });
 
-test("the A02 exit is reached while CH01-Q002 is active, without needing the observation", () => {
+test("the A02 exit is reached while CH01-Q002 is active, without needing the observation, and moves into A03 (0035)", () => {
   const { state, events } = step(inA02({ x: 940, y: 130 }), []);
   assert.equal(state.flags.ch01_creek_trace_observed, undefined);
-  assert.equal(state.progress.stage, "creek_exit_reached");
-  assert.equal(state.progress.objectiveId, "CH01-OBJ-A02-DONE");
-  assert.deepEqual(types(events), [RULE_EVENT.EXIT_REACHED, RULE_EVENT.OBJECTIVE_CHANGED]);
+  assert.equal(state.progress.stage, "forest_deep");
+  assert.equal(state.progress.areaId, "CH01-A03");
+  assert.equal(state.progress.enteredAreaId, "CH01-A03");
+  // CH01-Q002 is still active, so the objective stays "follow the creek" (0035 section 4 item 2).
+  assert.equal(state.progress.objectiveId, "CH01-OBJ-FOLLOW-CREEK");
+  assert.equal(state.progress.quests["CH01-Q002"], "active");
+  assert.deepEqual({ x: state.player.x, y: state.player.y }, { x: 30, y: 300 });
+  assert.equal(types(events)[0], RULE_EVENT.EXIT_REACHED);
+  assert.ok(!types(events).includes(RULE_EVENT.OBJECTIVE_CHANGED));
 });
 
 test("without CH01-Q002 the A02 exit is blocked with the missing quest as reason", () => {

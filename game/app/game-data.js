@@ -11,6 +11,7 @@ import { FatalError } from "../core/errors.js";
 import { deepFreeze } from "../core/freeze.js";
 import { AREA_CH01_A01 } from "../data/areas/ch01-a01-border-village.js";
 import { AREA_CH01_A02 } from "../data/areas/ch01-a02-dry-creek-trail.js";
+import { AREA_CH01_A03 } from "../data/areas/ch01-a03-dry-creek-forest.js";
 import { AUTOPILOT_PLANS, AUTOPILOT_ROUTES } from "../data/autopilot-routes.js";
 import { DIALOGUES, EVENTS, FLAGS, INTERACTABLES, OBJECTIVES, QUESTS, STAGES } from "../data/ch01-story.js";
 import { CHECKPOINTS } from "../data/checkpoints.js";
@@ -26,7 +27,7 @@ import { UI_TEXT } from "../data/ui-text.js";
  */
 export function buildGameData() {
   return deepFreeze({
-    areas: indexById([AREA_CH01_A01, AREA_CH01_A02]),
+    areas: indexById([AREA_CH01_A01, AREA_CH01_A02, AREA_CH01_A03]),
     checkpoints: indexById(CHECKPOINTS),
     autopilotRoutes: indexById(AUTOPILOT_ROUTES),
     autopilotPlans: indexById(AUTOPILOT_PLANS),

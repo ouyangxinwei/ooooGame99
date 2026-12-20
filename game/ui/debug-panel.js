@@ -110,8 +110,10 @@ export function createDebugPanel(host, { getSnapshot, getRecentLogs, data, onErr
   function describeTarget(target) {
     if (!target) return text.panel.none;
     const point = `(${target.x}, ${target.y})`;
-    if (target.arrived) return `${target.label}${text.panel.arrivedSuffix} ${point}`;
-    if (target.isFinal) return `${target.label} ${point}`;
+    const kind = text.interactableKind[target.kind];
+    const label = kind ? `${kind}·${target.label}` : target.label;
+    if (target.arrived) return `${label}${text.panel.arrivedSuffix} ${point}`;
+    if (target.isFinal) return `${label} ${point}`;
     return `${text.panel.waypoint} ${target.index + 1}/${target.count} ${point}`;
   }
 

@@ -62,6 +62,50 @@ export const AUTOPILOT_ROUTES = [
       { x: 944, y: 130, tolerance: 6 },
     ],
   },
+  {
+    // 0035 decision 3: ends west of the reserved encounter space (x 260), passing CH01-CP04.
+    id: "CH01-A03-R01",
+    areaId: "CH01-A03",
+    targetLabel: "森林入口",
+    targetMarkerId: "CH01-A03-BARRIER",
+    waypoints: [
+      { x: 60, y: 300, tolerance: 6 },
+      { x: 240, y: 300, tolerance: 6 },
+    ],
+  },
+  {
+    id: "CH01-A03-R02",
+    areaId: "CH01-A03",
+    targetLabel: "堵住的维护入口",
+    targetMarkerId: "CH01-A03-BARRIER",
+    waypoints: [
+      // Across the reserved space, north up the path, then east into the corridor before the barrier.
+      { x: 520, y: 300, tolerance: 6 },
+      { x: 520, y: 140, tolerance: 6 },
+      { x: 724, y: 140, tolerance: 6 },
+    ],
+  },
+  {
+    id: "CH01-A03-R03",
+    areaId: "CH01-A03",
+    targetLabel: "操作装置",
+    targetMarkerId: "CH01-A03-GATE-LEVER",
+    waypoints: [
+      { x: 640, y: 140, tolerance: 6 },
+      { x: 640, y: 200, tolerance: 6 },
+    ],
+  },
+  {
+    // Through the opened maintenance entrance (the gate); valid only after CH01-E005.
+    id: "CH01-A03-R04",
+    areaId: "CH01-A03",
+    targetLabel: "旧水道入口",
+    targetMarkerId: "CH01-A03-EXIT-RUINS",
+    waypoints: [
+      { x: 640, y: 140, tolerance: 6 },
+      { x: 944, y: 140, tolerance: 6 },
+    ],
+  },
 ];
 
 /**
@@ -90,7 +134,22 @@ export const AUTOPILOT_PLANS = [
     steps: [
       { kind: "walk", routeId: "CH01-A02-R01" },
       { kind: "interact", targetId: "CH01-OBS-CREEK-TRACE", eventId: "CH01-E011" },
-      { kind: "walk", routeId: "CH01-A02-R02", untilStage: "creek_exit_reached" },
+      { kind: "walk", routeId: "CH01-A02-R02", untilStage: "forest_deep" },
+    ],
+    next: "CH01-A03-PLAN",
+  },
+  {
+    // 0035 decision 3: step 0 ends west of the reserved encounter space and is the step of CH01-CP04,
+    // so the encounter task can insert its steps after step 0 without changing it or that checkpoint.
+    id: "CH01-A03-PLAN",
+    areaId: "CH01-A03",
+    steps: [
+      { kind: "walk", routeId: "CH01-A03-R01" },
+      { kind: "walk", routeId: "CH01-A03-R02" },
+      { kind: "interact", targetId: "CH01-OBS-FOREST-BARRIER", eventId: "CH01-E012" },
+      { kind: "walk", routeId: "CH01-A03-R03" },
+      { kind: "interact", targetId: "CH01-MECH-FOREST-GATE", eventId: "CH01-E005" },
+      { kind: "walk", routeId: "CH01-A03-R04", untilStage: "forest_exit_reached" },
     ],
   },
 ];

@@ -3,8 +3,9 @@
  * Responsibility: draw the greybox area, markers, autopilot target and player on a Canvas 2D context.
  * Owns state: canvas size and scale (presentation only, never saved).
  * Public API: createCanvasRenderer(canvas, data) -> { resize(cssWidth, cssHeight, pixelRatio), draw(snapshot) }
- * Depends on: rules/queries
+ * Depends on: rules/queries, rules/movement
  */
+import { isObstacleOpen } from "../rules/movement.js";
 import { getArea, getCurrentTarget, getObservedMarkerIds, getPlayer } from "../rules/queries.js";
 
 // Labels never render smaller than this many CSS pixels, so they stay readable on small phone views.
@@ -39,6 +40,13 @@ const COLORS = Object.freeze({
   npc: "#d9a441",
   exit: "#3f6f9f",
   clue: "#cfc3a0",
+  // The road mechanism (0035): gate, cable and lever share one colour so their link reads at a glance.
+  mechanism: "#d07a2c",
+  gate: "#4d3b2b",
+  gateDebris: "#6b5a46",
+  barrier: "#d07a2c",
+  lever: "#d07a2c",
+  cable: "#d07a2c",
   player: "#f2efe6",
   playerEdge: "#1d1f1a",
   target: "#e8e04a",
@@ -84,7 +92,8 @@ export function createCanvasRenderer(canvas, data) {
     context.fillStyle = area.id === "CH01-A01" ? COLORS.ground : COLORS.forestGround;
     context.fillRect(0, 0, area.width, area.height);
     for (const item of area.decor) drawDecor(item);
-    for (const obstacle of area.obstacles) drawObstacle(obstacle);
+    // Whether a gate blocks comes from the same rule the movement uses, never from the picture.
+    for (const obstacle of area.obstacles) drawObstacle(obstacle, isObstacleOpen(obstacle, state.flags));
     const observed = getObservedMarkerIds(state, data);
     for (const marker of area.markers) drawMarker(marker, observed.has(marker.id));
     drawTarget(getCurrentTarget(state, data));
@@ -100,7 +109,11 @@ export function createCanvasRenderer(canvas, data) {
     }
   }
 
-  function drawObstacle(obstacle) {
+  function drawObstacle(obstacle, open) {
+    if (obstacle.kind === "gate") {
+      drawGate(obstacle, open);
+      return;
+    }
     if (obstacle.kind === "tree") {
       context.fillStyle = COLORS.tree;
       context.beginPath();
@@ -115,6 +128,32 @@ export function createCanvasRenderer(canvas, data) {
       context.lineWidth = 2;
       context.strokeRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h);
     }
+  }
+
+  // Closed: a solid block of fallen timber and stone with mechanism-coloured bands. Open: the way is
+  // clear; only debris pushed to both sides and the mechanism-coloured frame remain.
+  function drawGate(gate, open) {
+    if (!open) {
+      context.fillStyle = COLORS.gate;
+      context.fillRect(gate.x, gate.y, gate.w, gate.h);
+      context.strokeStyle = COLORS.mechanism;
+      context.lineWidth = 3;
+      context.beginPath();
+      for (let y = gate.y + 8; y < gate.y + gate.h; y += 12) {
+        context.moveTo(gate.x + 2, y);
+        context.lineTo(gate.x + gate.w - 2, y + 4);
+      }
+      context.stroke();
+      return;
+    }
+    context.fillStyle = COLORS.gateDebris;
+    context.fillRect(gate.x - 4, gate.y - 6, gate.w + 8, 6);
+    context.fillRect(gate.x - 4, gate.y + gate.h, gate.w + 8, 6);
+    context.strokeStyle = COLORS.mechanism;
+    context.lineWidth = 2;
+    context.setLineDash([4, 4]);
+    context.strokeRect(gate.x, gate.y, gate.w, gate.h);
+    context.setLineDash([]);
   }
 
   // A dry creek reads as a former waterway (graybox FOR-02): dark banks and cracks, never a plain road.
@@ -137,6 +176,10 @@ export function createCanvasRenderer(canvas, data) {
   function drawMarker(marker, observed) {
     if (marker.kind === "trace") {
       drawTrace(marker, observed);
+      return;
+    }
+    if (marker.kind === "lever") {
+      drawLever(marker, observed);
       return;
     }
     context.fillStyle = COLORS[marker.kind] ?? COLORS.clue;
@@ -168,6 +211,19 @@ export function createCanvasRenderer(canvas, data) {
     }
     context.stroke();
     drawLabel(observed ? `${marker.label}（已观察）` : marker.label, marker.x, marker.y - 16, COLORS.labelLight);
+  }
+
+  // The lever: upright before it is operated, thrown to the side afterwards.
+  function drawLever(marker, operated) {
+    context.fillStyle = COLORS.gate;
+    context.fillRect(marker.x - 7, marker.y + 2, 14, 6);
+    context.strokeStyle = COLORS.lever;
+    context.lineWidth = 3;
+    context.beginPath();
+    context.moveTo(marker.x, marker.y + 4);
+    context.lineTo(operated ? marker.x + 10 : marker.x, operated ? marker.y - 4 : marker.y - 10);
+    context.stroke();
+    drawLabel(operated ? `${marker.label}（已操作）` : marker.label, marker.x, marker.y - 16, COLORS.labelLight);
   }
 
   function drawTarget(target) {

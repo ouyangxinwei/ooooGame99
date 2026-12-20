@@ -12,7 +12,8 @@
  * Layout: entry on the west edge (from the village's east exit); the trail runs east along the north bank
  * of the dry creek bed; a fallen log blocks the straight trail and the trail visibly bends south around it;
  * a short side path leads north to an old facility lookout (skippable, not interactive in 0032); the
- * abnormal water trace sits on the bank beside the trail; the exit to the deep forest is on the east edge.
+ * abnormal water trace sits on the bank beside the trail; the exit to the deep forest is on the east edge
+ * and, since 0035, moves the player into A03.
  */
 export const AREA_CH01_A02 = {
   id: "CH01-A02",
@@ -67,7 +68,12 @@ export const AREA_CH01_A02 = {
       trigger: { x: 928, y: 110, w: 32, h: 40 },
       // 0032 decision 1: observing the trace is not required; only the creek quest must be active.
       requiresQuests: { "CH01-Q002": "active" },
-      onReach: { stage: "creek_exit_reached", objectiveId: "CH01-OBJ-A02-DONE" },
+      // 0035: into A03; the objective stays "follow the creek" until the barrier is found there.
+      onReach: {
+        stage: "forest_deep",
+        objectiveId: "CH01-OBJ-FOLLOW-CREEK",
+        transition: { areaId: "CH01-A03", position: { x: 30, y: 300 }, facing: "east" },
+      },
     },
   ],
 };

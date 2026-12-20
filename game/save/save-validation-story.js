@@ -2,7 +2,7 @@
  * @module save/save-validation-story
  * Responsibility: validate the story parts of a schema 2 save: flags, events, quests, objective and
  *   stage, areas visited and started quests, and that they agree with each other (0031 section 4.5,
- *   0032 section 4.7).
+ *   0032 section 4.7, 0035 section 4 item 9).
  * Owns state: none.
  * Public API: validateStory(state, data, reject) -> void
  * Depends on: save/save-errors
@@ -77,8 +77,12 @@ export function validateStory(state, data, reject) {
       inconsistent("quest_without_event", questId);
     }
   }
-  // Quests not active in a new game exist exactly when a reached exit started them (0032).
-  const started = new Set(reachedExits.flatMap((exit) => exit.onReach.startQuests ?? []));
+  // Quests not active in a new game exist exactly when a reached exit (0032) or a completed event (0035)
+  // started them.
+  const started = new Set([
+    ...reachedExits.flatMap((exit) => exit.onReach.startQuests ?? []),
+    ...completed.flatMap((event) => event.onComplete?.startQuests ?? []),
+  ]);
   for (const quest of Object.values(data.quests)) {
     if (quest.initialStatus === "active") continue;
     if (Object.hasOwn(progress.quests, quest.id) !== started.has(quest.id)) inconsistent("quest_source", quest.id);

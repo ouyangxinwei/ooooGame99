@@ -4,21 +4,22 @@
  *   events, dialogues and clues, stages, exits and area transitions, and autopilot plans (split from
  *   rules/data-check to keep files small).
  * Owns state: none.
- * Public API: checkStoryData(data, routeCrosses) -> string[] problems
- * Depends on: rules/checkpoints
+ * Public API: checkStoryData(data, routeCrosses, growByBody) -> string[] problems
+ * Depends on: rules/checkpoints, rules/movement
  */
 import { isInsideRect } from "./checkpoints.js";
 import { isBodyBlocked } from "./movement.js";
 
-const TARGET_EVENT_KIND = Object.freeze({ npc: "npc_dialogue", observable: "observe" });
+const TARGET_EVENT_KIND = Object.freeze({ npc: "npc_dialogue", observable: "observe", mechanism: "operate" });
 const DIALOGUE_STYLES = new Set(["dialogue", "observation"]);
 
 /**
  * @param {object} data Assembled game data.
  * @param {(route: object, rect: object) => boolean} routeCrosses Segment test shared with data-check.
+ * @param {(rect: object) => object} growByBody The rect grown by the player's half size.
  * @returns {string[]}
  */
-export function checkStoryData(data, routeCrosses) {
+export function checkStoryData(data, routeCrosses, growByBody) {
   const problems = [];
   const has = (table, id) => typeof id === "string" && Object.hasOwn(data[table] ?? {}, id);
   const config = data.config ?? {};
@@ -38,11 +39,17 @@ export function checkStoryData(data, routeCrosses) {
   for (const event of Object.values(data.events ?? {})) {
     if (event.kind === "area_enter") {
       if (!data.areas?.[event.areaId]) problems.push(`event ${event.id}: area ${event.areaId} is missing`);
-    } else if (event.kind === "npc_dialogue" || event.kind === "observe") {
+    } else if (event.kind === "npc_dialogue" || event.kind === "observe" || event.kind === "operate") {
       const target = has("interactables", event.targetId) ? data.interactables[event.targetId] : null;
       if (!target || target.eventId !== event.id) problems.push(`event ${event.id}: target ${event.targetId} is missing or not linked to it`);
-      const lines = data.dialogues?.[event.dialogueId]?.lines;
-      if (!Array.isArray(lines) || lines.length === 0) problems.push(`event ${event.id}: dialogue ${event.dialogueId} is missing or empty`);
+      if (event.kind === "operate") {
+        // Completed in the step it is operated: no lines to read (0035 section 4 item 8).
+        if (target && target.kind !== "mechanism") problems.push(`event ${event.id}: an operate event needs a mechanism target`);
+        if (event.dialogueId !== undefined) problems.push(`event ${event.id}: an operate event has no dialogue`);
+      } else {
+        const lines = data.dialogues?.[event.dialogueId]?.lines;
+        if (!Array.isArray(lines) || lines.length === 0) problems.push(`event ${event.id}: dialogue ${event.dialogueId} is missing or empty`);
+      }
       const requires = event.requires ?? {};
       for (const questId of Object.keys(requires.quests ?? {})) {
         if (!has("quests", questId)) problems.push(`event ${event.id}: required quest ${questId} is missing`);
@@ -60,6 +67,11 @@ export function checkStoryData(data, routeCrosses) {
     for (const questId of result.completeQuests ?? []) {
       if (!has("quests", questId)) problems.push(`event ${event.id}: quest ${questId} is missing`);
     }
+    for (const questId of result.startQuests ?? []) {
+      if (!has("quests", questId) || data.quests[questId].initialStatus === "active") {
+        problems.push(`event ${event.id}: started quest ${questId} is missing or already active in a new game`);
+      }
+    }
     if (result.objectiveId !== undefined && !has("objectives", result.objectiveId)) {
       problems.push(`event ${event.id}: objective ${result.objectiveId} is missing`);
     }
@@ -72,7 +84,9 @@ export function checkStoryData(data, routeCrosses) {
     if (!DIALOGUE_STYLES.has(dialogue.style)) problems.push(`dialogue ${dialogue.id}: unknown style ${dialogue.style}`);
   }
 
+  problems.push(...checkQuestSources(data));
   for (const area of Object.values(data.areas ?? {})) {
+    problems.push(...checkConditionalObstacles(area, data), ...checkReservedSpaces(area, data));
     for (const exit of area.exits ?? []) {
       const t = exit.trigger;
       if (!area.markers.some((m) => m.id === exit.markerId)) problems.push(`exit ${exit.id}: marker ${exit.markerId} is missing`);
@@ -104,13 +118,24 @@ export function checkStoryData(data, routeCrosses) {
     }
     if (!Array.isArray(plan.steps) || plan.steps.length === 0) problems.push(`plan ${plan.id}: has no steps`);
     problems.push(...checkPlanNext(plan, area, data));
+    // Flags set by the plan's interact steps so far: a walk may cross an obstacle only once it is open.
+    const flagsSoFar = new Set();
     (plan.steps ?? []).forEach((step, index) => {
       const where = `plan ${plan.id} step ${index}`;
+      if (step.kind === "interact") {
+        for (const flagId of data.events?.[step.eventId]?.onComplete?.setFlags ?? []) flagsSoFar.add(flagId);
+      }
       if (step.kind === "walk") {
         const route = data.autopilotRoutes?.[step.routeId];
         if (!route || route.areaId !== plan.areaId) {
           problems.push(`${where}: route ${step.routeId} is missing or in another area`);
           return;
+        }
+        for (const obstacle of area.obstacles) {
+          if (obstacle.openWhenFlag === undefined || flagsSoFar.has(obstacle.openWhenFlag)) continue;
+          if (routeCrosses(route, growByBody(obstacle))) {
+            problems.push(`${where}: route ${route.id} crosses ${obstacle.id} before ${obstacle.openWhenFlag} is set`);
+          }
         }
         if (step.untilStage !== undefined) {
           const exit = (area.exits ?? []).find((e) => e.onReach?.stage === step.untilStage);
@@ -210,6 +235,61 @@ function checkPlanNext(plan, area, data) {
   if (!exit?.onReach.transition) return [`plan ${plan.id}: must end on a walk to an exit that moves into the next plan's area`];
   if (exit.onReach.transition.areaId !== next.areaId) return [`plan ${plan.id}: next plan ${next.id} is not in ${exit.onReach.transition.areaId}`];
   return [];
+}
+
+/** A quest that is not active in a new game is started by exactly one exit or event (0035 item 8). */
+function checkQuestSources(data) {
+  const sources = new Map();
+  const add = (questId, source) => sources.set(questId, [...(sources.get(questId) ?? []), source]);
+  for (const area of Object.values(data.areas ?? {})) {
+    for (const exit of area.exits ?? []) for (const questId of exit.onReach?.startQuests ?? []) add(questId, exit.id);
+  }
+  for (const event of Object.values(data.events ?? {})) {
+    for (const questId of event.onComplete?.startQuests ?? []) add(questId, event.id);
+  }
+  return [...sources].filter(([, list]) => list.length > 1).map(([questId, list]) => `quest ${questId}: started by more than one source (${list.join(", ")})`);
+}
+
+/** openWhenFlag names a flag that some event sets; otherwise the obstacle could never open. */
+function checkConditionalObstacles(area, data) {
+  const problems = [];
+  for (const obstacle of area.obstacles ?? []) {
+    if (obstacle.openWhenFlag === undefined) continue;
+    const flagId = obstacle.openWhenFlag;
+    if (typeof flagId !== "string" || !Object.hasOwn(data.flags ?? {}, flagId)) {
+      problems.push(`obstacle ${area.id}/${obstacle.id}: flag ${flagId} is missing`);
+    } else if (!Object.values(data.events ?? {}).some((event) => event.onComplete?.setFlags?.includes(flagId))) {
+      problems.push(`obstacle ${area.id}/${obstacle.id}: no event sets flag ${flagId}`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * A space kept free for a later task (0035 decision 3): inside the area, with no obstacle, marker or
+ * checkpoint in it.
+ */
+function checkReservedSpaces(area, data) {
+  const problems = [];
+  for (const space of area.reservedSpaces ?? []) {
+    const where = `reserved space ${area.id}/${space.id}`;
+    if (!(space.w > 0 && space.h > 0) || space.x < 0 || space.y < 0 || space.x + space.w > area.width || space.y + space.h > area.height) {
+      problems.push(`${where}: must be a non-empty rect inside the area`);
+    }
+    for (const obstacle of area.obstacles ?? []) {
+      if (rectsOverlap(space, obstacle)) problems.push(`${where}: overlaps obstacle ${obstacle.id}`);
+    }
+    for (const marker of area.markers ?? []) {
+      if (isInsideRect(marker.x, marker.y, space)) problems.push(`${where}: contains marker ${marker.id}`);
+    }
+    for (const checkpoint of Object.values(data.checkpoints ?? {})) {
+      if (checkpoint.areaId !== area.id) continue;
+      if ((checkpoint.trigger && rectsOverlap(space, checkpoint.trigger)) || isInsideRect(checkpoint.position.x, checkpoint.position.y, space)) {
+        problems.push(`${where}: contains checkpoint ${checkpoint.id}`);
+      }
+    }
+  }
+  return problems;
 }
 
 function rectsOverlap(a, b) {

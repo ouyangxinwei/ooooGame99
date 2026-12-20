@@ -40,7 +40,7 @@ export function getAutopilotStep(state, data) {
  * Where the autopilot is heading now: the current waypoint of a walk step, the NPC or observable thing of
  * an interact step, or, once the plan is completed, the final route's destination marker.
  * @returns {{ x: number, y: number, index: number, count: number, isFinal: boolean, arrived: boolean,
- *   label: string, kind: "waypoint"|"npc"|"observable"|"destination" } | null}
+ *   label: string, kind: "waypoint"|"npc"|"observable"|"mechanism"|"destination" } | null}
  */
 export function getCurrentTarget(state, data) {
   const autopilot = state.autopilot;
@@ -104,11 +104,15 @@ export function isResultStage(state, data) {
   return data.stageInfo[state.progress.stage]?.result === true;
 }
 
-/** @returns {Set<string>} Markers of observable things whose observation event is completed. */
+/**
+ * @returns {Set<string>} Markers of observable things whose observation event is completed, and of
+ *   mechanisms whose operate event is completed (drawn as used).
+ */
 export function getObservedMarkerIds(state, data) {
   const ids = new Set();
   for (const target of Object.values(data.interactables)) {
-    if (target.kind === "observable" && state.events[target.eventId]?.status === EVENT_STATUS.COMPLETED) ids.add(target.markerId);
+    if (target.kind === "npc") continue;
+    if (state.events[target.eventId]?.status === EVENT_STATUS.COMPLETED) ids.add(target.markerId);
   }
   return ids;
 }
