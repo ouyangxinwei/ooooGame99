@@ -2,7 +2,7 @@
 
 - 依据：[claude-code-workload-tracking-design-v0.2.md](../../production/06-engineering/claude-code-workload-tracking-design-v0.2.md)（当前生效）
 - 运行环境：Python 3.11 及以上，仅标准库；不安装依赖、不使用 Hooks、不修改 Claude Code 配置。
-- 状态：开发完成，自动化测试与一次本机演练已执行；**工具验收待制作人确认**。0036 试点启动是另一个关口，须另行批准。
+- 状态：**工具开发验收通过**（制作人 2026-12-20）。0036 试点已于同日获批启动，登记记录见 [0036 工作量统计试点登记](../../production/03-progress-records/0036-workload-tracking-pilot-registration.md)。
 
 ## 1. 工作方式
 
