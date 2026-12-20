@@ -27,3 +27,12 @@
 建议检查点：村庄开场。记录开场对话、调查目标和可选线索状态。验收：缺水问题可从环境理解；对话建立出发动机；无战斗；支路不阻塞主线；读档后对话状态一致。
 
 实现 ID（0029 确定，已在代码中使用；改名需提供存档迁移）：区域 `CH01-A01`；开场检查点 `CH01-CP01`（村庄开场）；自动驾驶路线 `CH01-A01-R01`；伊芙位置标记 `CH01-A01-NPC-EVE`；森林出口标记 `CH01-A01-EXIT-FOREST`；古树广场检查点 `CH01-CP02`（0030 新增，制作人 2026-12-20 确认：主路进入古树广场处，自动流程经过时存档）；伊芙 NPC `CH01-NPC-EVE`（交互半径 40）、对话 `CH01-DLG-001`（占位对白）、伊芙至出口路线 `CH01-A01-R02`、自动流程计划 `CH01-A01-PLAN`、出口触发与前置条件（需 `ch01_investigation_started`）、当前目标 `CH01-OBJ-TALK-EVE` / `CH01-OBJ-VILLAGE-EXIT` / `CH01-OBJ-A01-DONE`（0031 新增；0032 起不再使用）。0032：森林出口到达后开始 `CH01-Q002`、目标改为 `CH01-OBJ-FOLLOW-CREEK`，并在同一逻辑步切换到 A02 入口 (30, 130)。坐标为灰盒数据，不是最终契约。
+
+## 实现差异与验证（0034）
+
+- **使用的共用系统：** SYS-RUNTIME、SYS-RUN-CONTROL、SYS-VIEWPORT-RENDER、SYS-MOVEMENT、SYS-AREA、SYS-INTERACT、SYS-DIALOGUE、SYS-STORY、SYS-CHECKPOINT、SYS-AUTOPILOT、SYS-SAVE、SYS-DATA-CHECK、SYS-DEBUG-LOG。通用行为与代码入口见[共用系统能力索引](../../../../production/06-engineering/system-capability-index.md)。
+- **本地图数据：** `game/data/areas/ch01-a01-border-village.js`；关联剧情数据 `game/data/ch01-story.js`、路线/计划 `game/data/autopilot-routes.js`、检查点 `game/data/checkpoints.js`、配置 `game/data/game-config.js`。
+- **地图专属差异：** 村庄布局、古树广场、居民生活区/水道支路、伊芙标记与森林出口；出口要求 `ch01_investigation_started`，达成后在同一逻辑步切换到 A02 入口。CP02 位于主路进入古树广场处。坐标和几何仍为灰盒数据。
+- **已验证项：** A01 自动移动与碰撞、伊芙交互/逐句占位对白、Q001 与调查旗标、CP02 存档、存档恢复/导入导出、A01→A02 出口切换；自动化覆盖见 `tests/flows/mainline.test.js`、`tests/flows/autopilot-run.test.js`、`tests/flows/save-restore.test.js`、`tests/rules/movement.test.js` 等。任务记录：0029–0032。
+- **验证维度：** 自动化测试：有（0032 交付时全套 173 项通过，包含 A01 相关流程）；本地浏览器：有（0029/0031/0032 执行记录）；线上运行：有（0029/0031/0032 部署冒烟记录）；真机验收：待制作人验收。
+- **未验证/限制：** 真机横屏与触控尚未验收；正式美术、最终对白、动态世界状态、A06 恢复后村庄状态均未实现。本区域当前不包含战斗。
