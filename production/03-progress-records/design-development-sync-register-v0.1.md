@@ -26,7 +26,7 @@
 
 **执行边界：** 本节早期 CHAR-DEV-01..06 中涉及肩披、背包、服饰细节的研究任务均为历史候选，服饰细节已由制作人整体暂缓，不得自动启动。当前角色表现与必要动画需求以模块11《角色美术与动画需求设计》为准；后续只在灰盒比例验证或正式美术准备确有需要时重新开启相关任务。
 
-岚的阶段性设计记录见 [岚角色设计阶段记录与交接 V0.1](../../design/character-lan-design-progress-v0.1.md)。目前只保留自然系边境探索者的整体概念方向。制作人已决定暂时跳过主角服饰和外观局部细节，相关深化统一暂缓；后续结合游戏内验证和正式制作需要再开启。不得将尚未完成的服饰候选当作开发定稿。
+岚的阶段性设计记录见 [岚角色设计阶段记录与交接 V0.1](../../design/04-visual-art/character-lan-design-progress-v0.1.md)。目前只保留自然系边境探索者的整体概念方向。制作人已决定暂时跳过主角服饰和外观局部细节，相关深化统一暂缓；后续结合游戏内验证和正式制作需要再开启。不得将尚未完成的服饰候选当作开发定稿。
 
 | ID | 主题 | 优先级 | 难易度 | 需要开发研究或验证 | 当前状态 |
 |---|---|---:|---:|---|---|
@@ -39,7 +39,7 @@
 
 ## 2A. 第一章场景设计专项同步事项
 
-当前场景设计记录见 [第一章场景视觉设计阶段记录 V0.1](../../design/chapter1-environment-visual-design-progress-v0.1.md)。
+当前场景设计记录见 [第一章场景视觉设计阶段记录 V0.1](../../design/04-visual-art/chapter1-environment-visual-design-progress-v0.1.md)。
 
 - **已确认**：村庄以温暖自然的边境聚落为主体，适度融入溪流、渠道和小桥等水道特色。
 - **已确认**：采用紧凑中心式布局；中心生活区连接居民区与水道农田区，外围道路通往森林入口。
@@ -60,7 +60,7 @@
 
 ## 2C. 第一章玩法体验与关卡交互专项同步事项
 
-当前玩法体验基线见[第一章玩法体验与关卡交互细化 V0.1](../../design/chapter1-gameplay-experience-and-level-interactions-v0.1.md)，已由制作人整体批准。
+当前玩法体验基线见[第一章玩法体验与关卡交互细化 V0.1](../../design/03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md)，已由制作人整体批准。
 
 - **已确认**：第一章体验循环为观察、感知、探索行动、轻量战斗、引导和结果反馈；并非每个区域都必须重复完整循环。
 - **已确认**：普通环境交互、感知（Perceive）和引导（Guide）具有不同职责；普通道路机关不属于源流能力。
@@ -112,7 +112,7 @@
 
 ## 2G. 第一章场景与地图整体设计（模块05，制作人已批准）
 
-权威设计基线见 [第一章场景与地图整体设计 V0.1](../../design/chapter1-scene-and-map-overall-design-v0.1.md)，场景视觉进度见 [第一章场景视觉设计阶段记录 V0.1](../../design/chapter1-environment-visual-design-progress-v0.1.md)。
+权威设计基线见 [第一章场景与地图整体设计 V0.1](../../design/04-visual-art/chapter1-scene-and-map-overall-design-v0.1.md)，场景视觉进度见 [第一章场景视觉设计阶段记录 V0.1](../../design/04-visual-art/chapter1-environment-visual-design-progress-v0.1.md)。
 
 **已确认设计：**
 - 第一章采用村庄 → 枯溪入口与林间小径 → 枯溪森林深处 → 旧水道遗迹 → 返回村庄 → 前往古代城市的清晰主线。
@@ -205,7 +205,7 @@
 
 ## 2C. 分散恢复机制与区域连接（制作人已批准）
 
-权威设计基线见 [分散恢复机制与区域连接规则 V0.1](../../design/distributed-restoration-and-regional-linking-rules-v0.1.md)。
+权威设计基线见 [分散恢复机制与区域连接规则 V0.1](../../design/02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md)。
 
 **已确认设计：**
 - 各区域先恢复自身源流节点和本地循环；恢复流程采用观察异常、探索定位、解决局部问题、执行恢复、观察反馈、获得少量探索变化。
@@ -229,7 +229,7 @@
 
 ## 2D. Sourceflow（源流）规则（制作人已批准）
 
-权威设计基线见 [Sourceflow（源流）完整规则 V0.1](../../design/sourceflow-rules-v0.1.md)。
+权威设计基线见 [Sourceflow（源流）完整规则 V0.1](../../design/02-gameplay/sourceflow-rules-v0.1.md)。
 
 **已确认设计：**
 - Sourceflow 是遍布自然环境、维系不同自然要素循环与联系的基础力量；不是水本身、可储存能源或有意识的生命体。
@@ -254,7 +254,7 @@
 
 ## 2E. 四章整体流程与关键事件衔接（制作人已批准）
 
-权威设计基线见 [四章整体流程与关键事件衔接 V0.1](../../design/four-chapter-story-flow-and-event-continuity-v0.1.md)。
+权威设计基线见 [四章整体流程与关键事件衔接 V0.1](../../design/01-story/four-chapter-story-flow-and-event-continuity-v0.1.md)。
 
 **已确认流程：**
 - 第一章：家园危机 → 感知/引导 → 恢复局部节点 → 家园暂时改善 → 确认上游问题仍在 → 前往古代城市。
@@ -281,7 +281,7 @@
 
 ## 2F. 角色关系与人物完整弧线（制作人已批准）
 
-权威设计基线见 [角色关系与人物完整弧线 V0.1](../../design/character-relationships-and-character-arcs-v0.1.md)。
+权威设计基线见 [角色关系与人物完整弧线 V0.1](../../design/01-story/character-relationships-and-character-arcs-v0.1.md)。
 
 **已确认叙事基线：**
 - 岚：从关注家园危机的探索者，成长为理解不同区域处境并主动承担选择的人。
@@ -307,7 +307,7 @@
 
 ## 2G. 战斗、敌人与 Boss 专项（制作人已批准）
 
-权威设计基线见[战斗与敌人表现设计 V0.1](../../design/combat-enemy-and-boss-design-v0.1.md)。
+权威设计基线见[战斗与敌人表现设计 V0.1](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md)。
 
 **已确认：**
 - 采用轻量动作战斗，普通攻击为主要输出，移动、站位和观察敌人动作是主要应对手段；不增加复杂连招、职业、武器切换、技能树或装备词条。
@@ -335,7 +335,7 @@
 
 ## 2H. 游戏界面与交互设计（模块08已批准）
 
-权威设计基线见[游戏界面与交互设计 V0.1](../../design/game-ui-and-interaction-design-v0.1.md)。
+权威设计基线见[游戏界面与交互设计 V0.1](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md)。
 
 **制作人已确认：**
 - HUD：A，极简常驻信息；只显示生命和必要状态，能力、目标与交互信息按需出现。
@@ -371,7 +371,7 @@
 
 ## 2I. 音乐与音效设计（模块09，制作人已批准）
 
-权威设计基线见[音乐与音效设计 V0.1](../../design/music-and-sound-design-v0.1.md)。
+权威设计基线见[音乐与音效设计 V0.1](../../design/05-ui-audio/music-and-sound-design-v0.1.md)。
 
 **制作人已确认：**
 - 动态音乐选择 A：固定场景音乐 + 少量关键切换。
@@ -409,7 +409,7 @@
 
 ## 2K. 角色美术与动画需求（模块11，制作人已批准）
 
-权威基线见[角色美术与动画需求设计 V0.1](../../design/character-art-and-animation-requirements-v0.1.md)。
+权威基线见[角色美术与动画需求设计 V0.1](../../design/04-visual-art/character-art-and-animation-requirements-v0.1.md)。
 
 **制作人已确认：**
 - 角色表现 A：以游戏内像素角色为主，重要剧情适当增加立绘或特写。
@@ -440,7 +440,7 @@
 
 ## 2K. 第一章场景美术与环境资源需求（模块12，已批准）
 
-权威提案见[第一章场景美术与环境资源需求设计 V0.1](../../design/chapter1-environment-art-and-asset-requirements-v0.1.md)。
+权威提案见[第一章场景美术与环境资源需求设计 V0.1](../../design/04-visual-art/chapter1-environment-art-and-asset-requirements-v0.1.md)。
 
 - 制作人已整体批准三项方案：模块化资源组织；同一场景状态切换；先做灰盒最小资源集再扩展正式资源。\n- 按村庄、枯溪森林、旧水道遗迹拆分资源类别、优先级和制作边界。
 - 明确通用资源、区域专属资源、恢复前后状态资源的复用规则；优先用同一场景状态变化，不复制整套地图。
@@ -452,7 +452,7 @@
 
 ## 2H. 特效、环境反馈与 Sourceflow 视觉表现（模块13，制作人已批准）
 
-权威设计基线见 [特效、环境反馈与 Sourceflow 视觉表现设计 V0.1](../../design/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md)。
+权威设计基线见 [特效、环境反馈与 Sourceflow 视觉表现设计 V0.1](../../design/04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md)。
 
 **制作人已确认：**
 - Sourceflow 视觉风格 A：自然写实型，以水流、湿润地面、植被、环境光线和设施实际运动为主，少量自然光点/轮廓提示；不采用传统魔法能量表现。
@@ -481,7 +481,7 @@
 
 ## 2L. 游戏表现一致性与反馈规范（模块14，制作人已批准）
 
-权威设计基线见[游戏表现一致性与反馈规范整合 V0.1](../../design/game-presentation-consistency-and-feedback-guidelines-v0.1.md)。
+权威设计基线见[游戏表现一致性与反馈规范整合 V0.1](../../design/05-ui-audio/game-presentation-consistency-and-feedback-guidelines-v0.1.md)。
 
 **制作人已确认：**
 - 反馈优先级 A：游戏操作与信息清晰优先；即时危险、生存和关键操作信息高于剧情装饰与环境氛围。
