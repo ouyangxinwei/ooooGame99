@@ -132,6 +132,7 @@ work-orders/
 - 不依赖执行者读取聊天历史；重要信息必须写入任务文件或明确链接到仓库文件。
 - 不把提示词写成过度冗长的理论文章；优先清楚、可执行、可验证。
 - 多角色协作时，分别说明各角色的任务，不要把所有职责混在一个提示词里。
+- 开发类任务必须写明依据的工程规范版本，并直接引用规范条款编号；不在提示词中重复解释规范内容。
 
 ## 7. 状态与验收
 
@@ -222,6 +223,7 @@ work-orders/
 ## 11. 关联规范
 
 - [AI 辅助开发项目组组织结构](../00-governance/ai-development-team-organization-v0.1.md)：责任边界、专业角色池和汇报关系。
+- [工程规范与决策记录](../06-engineering/README.md)：当前生效的工程规范版本、技术决策；开发类任务的强制工程条款。
 - [总开发路线图](../01-roadmap/master-development-roadmap-v0.1.md)：阶段与里程碑。
 - [开发推进方法与内容成熟度规范](../01-roadmap/development-approach-and-maturity-standard-v0.1.md)：垂直切片、完整主线骨架、分层扩充及L1/L2/L3成熟度；任务拆分应服务于该方法，但编号不代表固定开发顺序。
 - [四章统一实际制作任务拆解](../01-roadmap/four-chapter-production-task-breakdown-v0.1.md)：制作工作包与验收标准。

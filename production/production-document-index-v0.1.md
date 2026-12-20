@@ -8,7 +8,7 @@
 2. 路线图、任务拆解、work-order 是不同层次：路线图说明阶段顺序，任务拆解说明交付工作，work-order 保存执行和验收证据。
 3. 计划不等于完成；代码提交不等于测试通过；测试通过也不自动等于制作人验收。
 4. 历史审查和同步登记册保留决策过程，不改写成当前规则。
-5. 通用协作规范以上游 PersonalSkills 为准；游戏设计规则以 `design/` 对应权威文档为准。
+5. 仓库外通用资料（如 PersonalSkills）仅作参考，不作为执行依据；项目强制条款以 `AGENTS.md` 及本仓库权威文档为准；游戏设计规则以 `design/` 对应权威文档为准。
 
 ## 2. 项目协作与制作机制
 
@@ -58,7 +58,9 @@
 - [资产与许可登记表](05-assets-and-tools/asset-and-license-register.md)：具体资产来源、许可和使用状态。
 - [第三方参考隔离规范](05-assets-and-tools/third-party-reference-isolation-policy-v0.1.md)：第三方资料与原创项目的边界。
 - [工具与素材制作流程](05-assets-and-tools/toolchain-and-asset-production-workflow-v0.1.md)：工具候选和制作流程。
-- [软件工程学习路线](06-engineering/software-engineering-learning-track-v0.1.md)：本项目工程学习；跨项目通用方法引用 PersonalSkills。
+- [工程目录说明与决策记录](06-engineering/README.md)：当前生效的工程规范版本、规范版本管理规则和技术决策记录（D-001 起）。
+- [工程规范](06-engineering/software-development-standard-v0.1.md)：`game/`、`tests/` 与部署流程的强制工程条款。
+- [软件工程学习路线](06-engineering/software-engineering-learning-track-v0.1.md)：本项目工程学习与原则背景（非强制）；已写进工程规范的条款以工程规范为准；PersonalSkills 仅作参考。
 - [引擎环境暂缓的预研与分阶段开发路线](06-engineering/engine-independent-development-roadmap-v0.1.md)：记录当前不安装完整游戏引擎、先积累引擎无关规则与伪代码、未来再完成正式引擎集成的预留路线；不代表已确定引擎或启动实施。
 
 ## 8. 历史参考
@@ -77,13 +79,17 @@
 
 ## 10. 冲突判断顺序
 
-1. 通用协作方法：PersonalSkills。
-2. 本项目协作配置：`00-governance/` 对应文件。
+整体优先级以 `AGENTS.md` §2 为准（制作人最新决定 → 本仓库当前生效的权威文档 → AGENTS → 其他记录）。在本仓库权威文档之间按主题判断：
+
+1. 本项目协作配置：`00-governance/` 对应文件。
+2. 工程开发规则：`06-engineering/README.md` 列出的当前工程规范。
 3. 当前制作路线与阶段顺序：master 路线图；具体工作拆解以四章任务拆解为准。
 4. 专项游戏设计：`design/` 对应权威文档。
 5. PREP 内容、优先级与状态：PREP 工作包文件。
 6. 具体任务执行和验收：对应 work-order 最新证据。
 7. 历史计划和审查：用于追溯，不自动覆盖当前状态。
+
+PersonalSkills 等仓库外资料仅作参考，不参与冲突判断。
 
 ## 11. 维护要求
 

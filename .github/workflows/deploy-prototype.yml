@@ -1,11 +1,14 @@
-name: Deploy Game Prototype
+name: Deploy Game Site
 
 on:
   push:
     branches:
       - main
     paths:
+      - "game/**"
+      - "tests/**"
       - "prototype/**"
+      - "package.json"
       - ".github/workflows/deploy-prototype.yml"
   workflow_dispatch:
 
@@ -28,13 +31,47 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Node.js (version from package.json engines.node)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+
+      # Test gate (D-004): any failure stops the whole workflow before upload.
+      # Skipping is allowed only while game/index.html does not exist.
+      - name: Run tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          mapfile -t test_files < <(find tests -type f -name '*.test.js' 2>/dev/null | sort)
+          if [ "${#test_files[@]}" -eq 0 ]; then
+            if [ -f game/index.html ]; then
+              echo "::error::game/index.html exists but tests/ contains no *.test.js files. Deployment blocked."
+              exit 1
+            fi
+            echo "::notice::已跳过测试：game/index.html 尚不存在，且 tests/ 中没有测试文件。"
+            exit 0
+          fi
+          node --test "${test_files[@]}"
+
+      - name: Select site directory
+        id: site
+        shell: bash
+        run: |
+          if [ -f game/index.html ]; then
+            echo "dir=game" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=prototype" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Site directory: $( [ -f game/index.html ] && echo game || echo prototype )"
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload prototype site
+      - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: prototype
+          path: ${{ steps.site.outputs.dir }}
 
       - name: Deploy to GitHub Pages
         id: deployment

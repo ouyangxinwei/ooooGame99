@@ -6,19 +6,23 @@
 
 ### `deploy-prototype.yml`
 
-**用途：将游戏原型网站部署到 GitHub Pages。**
+**用途：先运行测试，测试通过后把游戏站点部署到 GitHub Pages。**（文件名沿用旧名称，以免影响已有引用。）
 
 主要执行过程：
-1. 当 `main` 分支中的 `prototype/` 目录发生变更时，自动触发；工作流文件自身发生变更时也会触发。
-2. 也可以在 GitHub Actions 页面手动启动（`workflow_dispatch`）。
-3. 检出仓库代码并配置 GitHub Pages。
-4. 将 `prototype/` 目录作为网站构建产物上传。
-5. 将上传的内容部署到 GitHub Pages。
+1. `main` 分支中的 `game/`、`tests/`、`prototype/`、`package.json` 或本工作流文件发生变更时自动触发；也可以在 GitHub Actions 页面手动启动（`workflow_dispatch`）。
+2. 检出仓库代码，按 `package.json` 中 `engines.node` 指定的版本安装 Node.js（当前为 Node 26）。
+3. 运行测试（测试门禁，规则见下）。
+4. 选择部署目录：`game/index.html` 存在时部署 `game/`，否则暂时部署 `prototype/`。
+5. 上传选定目录并部署到 GitHub Pages。
 
-**简单理解：**`prototype/` 是待发布的游戏原型网站内容；本工作流负责把它发布到线上，方便通过浏览器访问和测试。
+**测试门禁：**
+- `tests/` 中有 `*.test.js` 文件时，用 `node --test` 全部运行，必须全部通过。
+- `game/index.html` 尚不存在且没有测试文件时，跳过测试，并在运行日志中输出“已跳过测试”提示。
+- `game/index.html` 已存在却没有测试文件时，视为失败。
+- 任何一步失败，整个工作流立即终止，不上传、不部署，也不会改为部署旧原型。
 
 ## 注意事项
 
-- 这个工作流只负责 `prototype/` 原型站点，不代表正式游戏版本的构建或发布流程。
-- 修改其他目录中的文件通常不会自动触发这个工作流；如需手动部署，可以使用 GitHub Actions 页面中的手动运行入口。
-- 工作流配置文件本身也是项目自动化配置的一部分。修改触发条件、权限或部署步骤前，应先确认对现有部署行为的影响。
+- 规则依据：[工程规范](../../production/06-engineering/software-development-standard-v0.1.md)第 14 节，以及[决策记录](../../production/06-engineering/README.md) D-002、D-004。
+- 修改本工作流属于工程规范第 13.2 节所列的变更，需先提出方案并经制作人确认。
+- Pages 有约 10 分钟缓存；在手机上确认新版本的方法见工程规范第 14 节。
