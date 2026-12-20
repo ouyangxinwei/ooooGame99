@@ -11,6 +11,7 @@
 
 | 想了解什么 | 入口 |
 |---|---|
+| 当前制作重点与许愿池 | [第一章当前唯一重点制作规则](production/00-governance/chapter-1-first-priority-policy-v0.1.md) · [许愿池](production/00-governance/wish-pool.md) |
 | 设计基线、故事、玩法与关卡 | [Design 文档入口](design/README.md) |
 | 设计主题的权威文件及相互关系 | [权威设计文档关系索引](design/00-overview/authoritative-design-document-index-v0.1.md) |
 | 开发路线、制作计划、工程与资源管理 | [Production 文档入口](production/README.md) |
@@ -25,7 +26,9 @@
 - 四章 L1 主线骨架和主要设计基线已建立；各主题的当前有效设计以 Design 权威索引指向的专项文档为准。
 - 早期原型已包含第一章部分实际移动、战斗、交互和 Sourceflow 状态逻辑，并以横向长地图承载四章事件。
 - 该原型尚缺独立场景/地图管理、通用碰撞和可扩展的内容组织，不宜继续无边界地向单文件追加章节。
+- **当前内容制作范围：第一章是唯一重点；第二至第四章暂缓实际内容开发**，既有设计保留，不自动启动。详细规则见 [第一章当前唯一重点制作规则](production/00-governance/chapter-1-first-priority-policy-v0.1.md)。
 - 下一步按 MPG 原则检查可复用行为，建立第一章真实可跑图场景；旧版四项灰盒门禁记录保留为历史验证参考，不再定义 A 线的唯一完成目标。
+- 新想法先按 [许愿池流程](production/00-governance/wish-pool-workflow-v0.1.md) 快速收集，集中整理后再决定是否转为设计或任务。
 
 ## Git 提交规则
 
