@@ -2,7 +2,7 @@
 
 本目录维护《沉寂之境》的工程规范、技术决策和工程学习资料。
 
-**当前工程规范：[software-development-standard-v0.1.md](software-development-standard-v0.1.md)**（待制作人审核；批准后生效）
+**当前工程规范：[software-development-standard-v0.1.md](software-development-standard-v0.1.md)**（当前生效，制作人于 2026-12-20 批准）
 
 ## 1. 文件与定位
 
