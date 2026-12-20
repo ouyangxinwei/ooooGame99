@@ -63,14 +63,14 @@
 | 编号 | 决定 |
 |---|---|
 | D-001 技术形态 | MPG 使用原生 JavaScript 与浏览器原生 ES 模块，不使用任何构建、打包或转译工具。代码放在仓库根目录新建的 `game/`；`prototype/` 保留为只读参考，不再追加功能。数据（地图、NPC、事件、文本等）写成只导出纯数据的 `.js` 模块，不通过 `fetch` 读取 JSON。本地运行使用静态服务器（例如 Python 自带的 `http.server`）；制作人通过 GitHub Pages 在手机上确认。 |
-| D-002 测试 | 使用 Node 自带的测试运行器（`node --test`），不引入任何 npm 依赖。允许在仓库根目录添加只声明 `"type": "module"` 的最小 `package.json`（不含 dependencies，不含构建脚本）。规则层不得依赖 DOM，以便单元测试和自动跑通流程都能在 Node 中运行。暂不引入浏览器测试页和浏览器自动化工具。 |
+| D-002 测试 | 使用 Node 自带的测试运行器（`node --test`），不引入任何 npm 依赖。允许在仓库根目录添加最小 `package.json`（只声明 `"type": "module"`、Node 版本和测试脚本；不含 dependencies，不含构建脚本）。本地和 GitHub Actions 统一使用 Node 26（LTS）主版本，版本号只在一处维护。测试文件统一放在仓库根目录的 `tests/`，不进入 Pages 部署内容。规则层不得依赖 DOM，以便单元测试和自动跑通流程都能在 Node 中运行。暂不引入浏览器测试页和浏览器自动化工具。 |
 | D-003 外部规范定位 | PersonalSkills 等仓库外资料在本项目中统一定位为“通用参考”。项目强制条款必须在本仓库内有明确依据。 |
-| D-004 部署 | 保持推送到 main 时自动部署 GitHub Pages。`game/` 有可运行入口后，Pages 只部署 `game/`，旧原型不再部署。部署前必须运行测试，测试失败则不部署。 |
+| D-004 部署 | 保持推送到 main 时自动部署 GitHub Pages。`game/` 有可运行入口后，Pages 只部署 `game/`，旧原型不再部署。部署前必须运行测试；任何一步失败，整个 workflow 立即终止，不得改为部署旧原型来绕过失败。只有 `game/index.html` 尚不存在时，才允许在没有测试文件的情况下跳过测试，并且必须在运行日志中明确输出“已跳过测试”；`game/index.html` 存在时，至少要有一个测试文件，否则视为失败。 |
 | D-005 Learning Track | 保留为学习路线；其中可检查的条款迁入工程规范。原文件的修改不在本任务范围，另建文档维护任务处理。 |
 | D-006 规范版本管理 | 按 0027 报告 D.4 执行。 |
 | D-007 编号 | 本任务占用 0028；MPG 首个开发任务使用 0029。 |
 | D-008 附件 A | 不再审查原 MPG 开发提示词；0029 按 0027 报告 F.1 重新起草。 |
-| D-009 调试面板 | 制作人已确认在游戏画面下方增加实时调试面板。显示内容与验收标准写入 MPG 实施方案；工程规范只规定它与日志的技术关系。 |
+| D-009 调试面板 | 制作人已确认在游戏画面下方增加实时调试面板。默认显示，只提供一个“显示/隐藏”开关，不做设置系统；显示时游戏视口按剩余空间等比缩小，隐藏后恢复全尺寸；开关状态不写入游戏存档。显示内容与验收标准写入 MPG 实施方案；工程规范只规定它与日志的技术关系。 |
 | D-010 暂不做 | `.editorconfig` / `.gitattributes` 随 0029 加入；独立决策记录文件不建，改为 `06-engineering/README.md` 中的一节。 |
 
 ### 具体工作
@@ -94,19 +94,20 @@
      - 日志接口、单条日志字段、内存环形缓冲、禁止每帧日志；
      - 错误分级，禁止空 catch。
    - 只写本项目的执行条款，不复制通用理论；原则性解释用引用指向 learning-track。
-   - 篇幅控制在约 250–350 行。
-   - 源码目录树只规定到 `game/` 下的一级目录（例如规则、数据、渲染、输入、测试的分工），不预设更深层结构。
+   - 篇幅以可执行、易理解为准，不为凑篇幅增加内容。
+   - 源码目录树只规定到 `game/` 下的一级目录（例如规则、数据、渲染、输入的分工），以及根目录 `tests/` 的用途和测试文件命名；不预设更深层结构。
+   - 写明 Node 版本要求，以及本地运行测试的命令。
    - 末尾附“开发前与交付检查清单”，与 TASK-TEMPLATE 新增的勾选项一一对应。
 
 3. **修改 MPG 实施方案（`minimum-playable-game-implementation-plan-v0.1.md`）**
    - 新增“实时调试面板”一节，内容包括：
      - 显示内容：当前区域、角色坐标、当前行为、当前目标、触发事件、任务状态、自动模式状态、系统状态；
      - 位置：游戏画面下方，不遮挡游戏视口；
-     - 开关方式；
+     - 开关方式：默认显示，提供一个“显示/隐藏”开关；显示时游戏视口按剩余空间等比缩小，隐藏后恢复全尺寸；开关状态不写入游戏存档；
      - 显示面板不得改变游戏状态。
    - 在第 7 节验收清单中增加对应条目。
    - 其余章节不改。
-   - 文件第 3 行状态说明后追加修订日期和修订说明。
+   - 在文件开头的状态说明后追加修订日期和修订说明。
 
 4. **修改 `AGENTS.md`**（只做以下最小修改）
    - 新增一小节“工程规范”（不超过 10 行）：
@@ -121,13 +122,13 @@
 
 5. **统一规范来源优先级**
    - `production/production-document-index-v0.1.md`：
-     - 第 11 行改为“仓库外通用资料（如 PersonalSkills）仅作参考”；
-     - §10 冲突判断顺序删除第 1 项，或改为“仅作参考，不参与冲突判断”，使顺序与 AGENTS §2 一致；
+     - §1 使用规则中“通用协作规范以上游 PersonalSkills 为准”一条，改为“仓库外通用资料（如 PersonalSkills）仅作参考”；
+     - §10 冲突判断顺序中的“通用协作方法：PersonalSkills”一项删除，或改为“仅作参考，不参与冲突判断”，使顺序与 AGENTS §2 一致；
      - 登记两个新文件。
    - `production/README.md`：
-     - 第 26 行同样改为参考定位；
-     - 06-engineering 一行的说明改为“工程规范、决策记录与学习路线”。
-   - `production/00-governance/ai-development-team-organization-v0.1.md`：第 9 行“权威来源”改为“通用参考来源”。只改这一处措辞，不修该文件中的失效链接（属于后续文档维护任务）。
+     - §3 权威来源原则中“跨项目通用的软件工程与 AI 协作方法以 PersonalSkills 为准”一句，同样改为参考定位；
+     - 文档分类表中 06-engineering 一行的说明改为“工程规范、决策记录与学习路线”。
+   - `production/00-governance/ai-development-team-organization-v0.1.md`：开头“通用规范来源”说明中的“为权威来源”改为“为通用参考来源”。只改这一处措辞，不修该文件中的失效链接（属于后续文档维护任务）。
 
 6. **修改任务模板与任务中心**
    - `TASK-TEMPLATE.md`：按 0027 报告 F.2 修改。
@@ -135,14 +136,19 @@
    - 在 `work-orders/README.md` 第 10 节，把 0028 的状态更新为实际结果。
 
 7. **修改部署流程（`.github/workflows/deploy-prototype.yml`）**
-   - 触发路径增加 `game/**`、`package.json`。
-   - 部署前增加测试步骤：使用 `actions/setup-node` 固定一个 LTS 版本，然后执行 `node --test`。测试失败时停止，不上传、不部署。
-   - 上传路径规则：`game/index.html` 存在时上传 `game/`；不存在时继续上传 `prototype/`，保持当前站点可用。
-   - 没有任何测试文件时，测试步骤必须视为通过（显式判断后跳过），不能因为“找不到测试”而阻止部署。
+   - 触发路径：保留 `prototype/**` 和 workflow 文件本身，增加 `game/**`、`tests/**`、`package.json`。
+   - Node 版本：使用 `actions/setup-node`，从 `package.json` 读取 Node 版本，与本地保持同一来源。如果 setup-node 无法读取该字段，改为在 workflow 中写明 `26`，并在工程规范中注明两处必须同步修改。
+   - 测试步骤放在上传之前，规则如下：
+     - `tests/` 中有测试文件时，执行 `node --test`，必须全部通过；
+     - `game/index.html` 不存在且没有测试文件时，跳过测试，并在运行日志中输出明确的“已跳过测试”提示；
+     - `game/index.html` 存在却没有任何测试文件时，视为失败；
+     - 任何一步失败，整个 workflow 立即终止，不上传、不部署，也不改为部署旧原型；
+     - 禁止使用 `continue-on-error` 或其他忽略失败的写法。
+   - 上传路径规则（仅在测试步骤通过后执行）：`game/index.html` 存在时上传 `game/`；不存在时继续上传 `prototype/`，保持当前站点可用。
    - 同步更新 `.github/workflows/README.md` 的说明。
    - workflow 文件名可以保留不变；如需改名，必须同步更新所有引用。
 
-8. **新建仓库根目录的 `package.json`**：只包含 `name`、`private: true`、`"type": "module"`，以及 `scripts.test: "node --test"`。不得包含 `dependencies` 或 `devDependencies`。
+8. **新建仓库根目录的 `package.json`**：只包含 `name`、`private: true`、`"type": "module"`、`"engines": { "node": "26.x" }`，以及运行 `tests/` 中测试的 `scripts.test`。不得包含 `dependencies` 或 `devDependencies`。
 
 ### 修改/制作范围
 - 新增：
@@ -154,7 +160,7 @@
   - `production/01-roadmap/minimum-playable-game-implementation-plan-v0.1.md`
   - `production/production-document-index-v0.1.md`
   - `production/README.md`
-  - `production/00-governance/ai-development-team-organization-v0.1.md`（仅第 9 行）
+  - `production/00-governance/ai-development-team-organization-v0.1.md`（仅“权威来源”一处措辞）
   - `production/work-orders/TASK-TEMPLATE.md`
   - `production/work-orders/README.md`
   - `.github/workflows/deploy-prototype.yml`
@@ -191,16 +197,23 @@
   - [ ] D-001 至 D-010 全部登记在 `06-engineering/README.md` 的决策记录中，并与规范条款一致。
   - [ ] 工程规范覆盖 0027 报告 E 节全部章节；每条可检查；没有“待定”条款，确实无法确定的写明原因和确定时机。
   - [ ] 规范包含：大小写、相对路径、缓存三条 Pages 部署约定；规则层禁止访问 DOM 和输入设备；调试面板只读。
-  - [ ] MPG 方案新增调试面板章节和验收条目，其他章节未改。
-  - [ ] AGENTS、索引、production/README、组织规范第 9 行不再把仓库外资料作为执行依据；索引 §10 与 AGENTS §2 不再冲突。
+  - [ ] MPG 方案新增调试面板章节（含默认显示、显示/隐藏开关、视口缩放、开关状态不进存档）和验收条目，其他章节未改。
+  - [ ] AGENTS、索引、production/README、组织规范开头说明不再把仓库外资料作为执行依据；索引 §10 与 AGENTS §2 不再冲突。
   - [ ] TASK-TEMPLATE 有“依据工程规范版本”字段和工程检查勾选项，并与规范末尾清单一致。
-  - [ ] `package.json` 无任何依赖。
-  - [ ] 推送后 Actions 运行成功，Pages 仍显示旧原型（因为 `game/index.html` 尚不存在），并记录运行链接。
+  - [ ] `package.json` 无任何依赖，含 `"engines": { "node": "26.x" }`；workflow 使用的 Node 版本与之来自同一来源（或按第 7 项的备选方案注明同步要求）。
+  - [ ] 本地确认：在临时目录中放一个必然失败的测试，执行测试命令返回非零退出码；确认后删除，不提交该测试。
+  - [ ] workflow 结构检查：测试步骤位于上传步骤之前；没有 `continue-on-error` 或其他忽略失败的写法；“`game/index.html` 存在但没有测试文件”时会失败。
+  - [ ] 推送后 Actions 运行成功，运行日志中出现“已跳过测试”提示，Pages 仍显示旧原型（因为 `game/index.html` 尚不存在），并记录运行链接。
   - [ ] 新增和修改的 Markdown 文件中，新写入的相对链接全部有效。
 - 测试证据：
-  - workflow 在 GitHub Actions 中的实际运行链接与结果；
-  - 本地执行 `node --test` 的输出（应为“无测试文件，跳过”或等价结果）；
+  - workflow 在 GitHub Actions 中的实际运行链接与结果（含“已跳过测试”日志）；
+  - 本地 Node 版本，以及本地执行测试命令的输出；
+  - 本地失败测试的退出码检查记录；
+  - workflow 结构检查结果；
   - 新增链接的检查方式与结果。
+- 留待后续验证（不属于 0028 的完成条件，但必须如实记录为“待实际触发”）：
+  - 测试在 GitHub Actions 中真实失败时部署被拦下：不为验证而向 main 推送失败测试；第一次真实发生时，在当时的任务记录中补记运行链接。
+  - 部署目录从 `prototype/` 切换到 `game/`：0028 中只做静态检查；实际切换在 0029 首次部署时验证，并写入 0029 的验收标准。
 - 许可证/来源要求（如适用）：不适用（不引入第三方代码或资源）。
 - 是否需要独立审查：建议由非本任务执行者复查规范是否可执行、是否与决定一致。
 - 是否需要制作人实际体验：否；需要制作人审核规范 v0.1 并批准生效。
@@ -235,8 +248,8 @@
 - 新建的缺陷/调查/修复任务编号：
 - 需要制作人决定的事项：
 - 后续任务建议：
-  - 0029：MPG 首个开发任务，按 0027 报告 F.1 起草，依据工程规范 v0.1；
-  - 文档维护任务（另行编号）：Learning Track 定位调整、引擎路线补充与 MPG 的关系、组织规范第 56 行措辞调整、修复 0027 勘误附录中的失效链接。
+  - 0029：MPG 首个开发任务，按 0027 报告 F.1 起草，依据工程规范 v0.1；其验收标准必须包含部署目录首次从 `prototype/` 切换到 `game/` 的实际验证；
+  - 文档维护任务（另行编号）：Learning Track 定位调整、引擎路线补充与 MPG 的关系、组织规范中“执行者可自主决定局部代码组织”的措辞调整、修复 0027 勘误附录中的失效链接。
 - 可复用经验：
 - 是否更新总索引：是（创建本任务时已登记 0028，并把下一个可用编号更新为 0029）
 
