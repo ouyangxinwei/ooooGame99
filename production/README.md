@@ -21,6 +21,12 @@
 | [90-archive/](90-archive/) | 历史计划与审计快照 | 已被替代的早期路线、迁移前审计 |
 | [work-orders/](work-orders/) | 具体任务与验收证据 | 0001–0026 任务及后续任务 |
 
+### 美术资产准备
+
+- [美术资产准备路线 V0.1](02-production-plans/visual-asset-preparation-roadmap-v0.1.md)
+- [美术资产总表与生产决策 V0.1](02-production-plans/visual-asset-master-register-and-production-decisions-v0.1.md)
+- [四位主要角色美术制作任务书 V0.1](02-production-plans/four-protagonists-character-art-production-brief-v0.1.md)
+
 ## 3. 权威来源原则
 
 PersonalSkills 等仓库外的通用软件工程与 AI 协作方法仅作参考，不作为执行依据；本项目的强制条款以 `AGENTS.md` 和本仓库权威文档为准。本目录维护《沉寂之境》的项目规则、制作安排和执行证据。专项游戏设计规则以 `design/` 中对应权威文档为准。
