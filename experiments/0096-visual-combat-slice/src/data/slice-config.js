@@ -46,16 +46,24 @@ export const SLICE_CONFIG = {
       playerSpawn: { x: 90, y: 160, facing: "east" },
       monster: { typeId: "monster001", x: 330, y: 140, facing: "west" },
       obstacles: [
-        { x: 0, y: 0, w: 480, h: 34 },
+        // North opening: x=[190,242); with halfSize=6, body centres pass at x=[196,236].
+        { x: 0, y: 0, w: 190, h: 34 },
+        { x: 242, y: 0, w: 238, h: 34 },
         { x: 0, y: 34, w: 26, h: 236 },
-        { x: 0, y: 252, w: 480, h: 18 },
+        // South opening: x=[190,252); with halfSize=6, body centres pass at x=[196,246].
+        { x: 0, y: 252, w: 190, h: 18 },
+        { x: 252, y: 252, w: 228, h: 18 },
         { x: 462, y: 34, w: 18, h: 96 },
         { x: 462, y: 176, w: 18, h: 76 },
         { x: 168, y: 70, w: 34, h: 26 },
         { x: 236, y: 196, w: 40, h: 22 },
         { x: 380, y: 60, w: 30, h: 24 },
       ],
-      exits: [{ rect: { x: 466, y: 130, w: 14, h: 46 }, toSceneId: "ruins" }],
+      exits: [
+        { id: "north-main", rect: { x: 196, y: 6, w: 40, h: 14 }, toSceneId: "ruins" },
+        { id: "south-main", rect: { x: 196, y: 252, w: 50, h: 12 }, toSceneId: "ruins" },
+        { id: "east-legacy", rect: { x: 466, y: 130, w: 14, h: 46 }, toSceneId: "ruins" },
+      ],
     },
     ruins: {
       playerSpawn: { x: 40, y: 150, facing: "east" },
