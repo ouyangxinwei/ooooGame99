@@ -312,7 +312,7 @@ work-orders/
 
 ## 10.2 新增任务
 
-- **0096：第一章单画面高品质网页视觉与基础战斗最小原型**，状态：进行中（美术方向、现有能力复用审查及首版资源—运行时接口已建立；程序可先用占位资源并行开发）。制作人选择 A：沿用精致高清像素风、自然系冒险世界、2D 俯视角；批准继续推进隔离实验原型，不改变 MPG 主线、正式角色/敌人设定或战斗规则。当前已只读核对 Canvas 视口/绘制、移动碰撞、A03 基础战斗、A01–A06 区域规则与资源目录；已建立资源清单、动画元数据、模块职责、占位替换约定及 Claude Code 执行提示词。尚未制作原型代码或美术素材，未运行测试、浏览器或性能验证。详见 [0096 任务单](0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md)、[资源—运行时接口与开发者提示词](0096-asset-runtime-interface-and-developer-prompt-v0.1.md) 与 [浏览器视觉目标 V0.1](../01-roadmap/browser-visual-quality-target-and-minimal-scene-prototype-v0.1.md)。
+- **0096：第一章单画面高品质网页视觉与基础战斗最小原型**，状态：进行中（首版资源—运行时接口及第一批美术资源交付规范已建立；程序可用占位资源先行，美术按批次准备）。制作人选择 A：沿用精致高清像素风、自然系冒险世界、2D 俯视角；批准继续推进隔离实验原型，不改变 MPG 主线、正式角色/敌人设定或战斗规则。当前已完成只读能力复用审查、资源清单/动画元数据/模块职责/占位替换约定，以及 P0 场景背景/光照/角色样张、P1 角色动作、P2 技能/天气/第二场景的首批资源规划。尚未制作实际美术素材或原型代码，未运行测试、浏览器或性能验证。详见 [0096 任务单](0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md)、[资源—运行时接口与开发者提示词](0096-asset-runtime-interface-and-developer-prompt-v0.1.md)、[第一批美术资源清单与交接规范](0096-first-art-asset-batch-and-handoff-spec-v0.1.md) 与 [浏览器视觉目标 V0.1](../01-roadmap/browser-visual-quality-target-and-minimal-scene-prototype-v0.1.md)。
 
 ## 11. 关联规范
 
