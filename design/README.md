@@ -14,6 +14,14 @@
 | [05-ui-audio/](./05-ui-audio/) | UI、交互表现一致性、音乐与音效 |
 | [99-history/](./99-history/) | 已被新版本替代的历史设计稿、早期提案；保留供追溯，不作为当前基线 |
 
+## 设计基线与任务卡关系
+
+- 本目录维护经制作人批准的正式游戏设计基线；各主题权威文件以[权威设计文档关系索引](./00-overview/authoritative-design-document-index-v0.1.md)为准。
+- 新设计或设计变更通过 Production Work Order 提出并记录审查；涉及正式基线变更时，须经制作人明确批准后更新对应权威设计文件。
+- Work Order 负责记录任务过程、审批、实现、测试和验收，不替代本目录中的正式设计。
+- 代码实现、测试结果或任务卡更新不会自动改变正式设计基线。
+- 新任务的关联与审核流程见 [设计基线与任务卡变更审核规范 V0.1](../production/00-governance/design-baseline-and-work-order-change-review-v0.1.md)。
+
 ## 关卡设计入口
 
 第一章开发请从 [关卡设计总索引](./03-level-design/README.md) 进入，再打开[第一章索引](./03-level-design/chapter-01/README.md)。第一章主文档是关卡实施入口；故事、玩法、地图和美术仍由各自专项文档维护。
