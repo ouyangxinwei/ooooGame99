@@ -1,6 +1,6 @@
 # 解谜机制研究资料库
 
-- 状态：**S0 已完成；C01 V0.2 规格已获制作人确认；引擎无关参考模型已建立，18 项测试在 Node.js v22.16.0 下复测 18/18 通过；初步规格一致性检查已完成并补强 T09/T10/T14；Node.js 26 基线复测待执行；尚未启动引擎适配**
+- 状态：**S0 已完成；C01 V0.2 规格已确认；引擎无关参考模型在 Node.js v22.16.0 与 v26.15.0 下均 18/18 通过；首个 Unreal Engine 5.6 Blueprint 适配样例计划已建立，尚未开始引擎实现**
 - 所属主题：[解谜机制研究与多引擎技术积累规划 V0.1](../puzzle-mechanics-cross-engine-study-plan-v0.1.md)
 - 关联许愿池：WP-0002
 - 适用范围：本仓库允许保存的通用机制抽象、原创练习规格和技术学习记录。
@@ -12,8 +12,9 @@
 3. [首批候选机制清单](initial-candidate-mechanisms-v0.1.md)：候选练习、建议顺序和选择理由；不构成开发排期。
 4. [C01 压力板触发石门研究卡 V0.2](mechanisms/C01-pressure-plate-stone-gate-study-card-v0.2.md)：首个 S1 引擎无关机制规格，已完成审查并获制作人确认。
 5. [C01 可执行参考模型与 S2 验证准备](C01-executable-reference-harness-v0.1.md)：不锁定正式引擎的参考模型、测试结果和后续边界。
-6. [Node.js 26 基线复测与规格一致性检查方案](C01-node26-baseline-and-spec-conformance-check-v0.1.md)：下一步复测步骤、规格核对清单和进入单引擎样例前的准入条件。
-7. [总研究规划](../puzzle-mechanics-cross-engine-study-plan-v0.1.md)：研究目标、跨引擎路线、成熟度和准入规则。
+6. [Node.js 26 基线复测与规格一致性检查](C01-node26-baseline-and-spec-conformance-check-v0.1.md)：Node.js 26 实测记录与规格核对结论。
+7. [C01 Unreal Engine 5.6 Blueprint 适配样例计划](C01-unreal-56-blueprint-adapter-sample-plan-v0.1.md)：第一个引擎适配样例的范围、技术结构候选和验收门槛。
+8. [总研究规划](../puzzle-mechanics-cross-engine-study-plan-v0.1.md)：研究目标、跨引擎路线、成熟度和准入规则。
 
 ## 使用约定
 
@@ -34,9 +35,10 @@
 | 首批候选机制清单 | 已建立（S0） |
 | C01 V0.2 机制规格 | 已获制作人确认（S1）；机制卡成熟度仍为 L1 |
 | 引擎无关参考模型 | 已建立 |
-| 参考模型测试 | Node.js v22.16.0 下 18/18 通过 |
-| 规格一致性初步审查 | 已检查并补强 T09/T10/T14 测试覆盖 |
-| Node.js 26 基线复测 | 待执行（当前执行环境只有 Node.js v22.16.0） |
-| Godot / Unity / Unreal 样例 | 尚未开始 |
+| Node.js v22.16.0 测试 | 18/18 通过 |
+| Node.js v26.15.0 测试 | **18/18 通过；GitHub Actions Run #1 success** |
+| 规格一致性审查 | 已完成；T09/T10/T14 测试覆盖已补强 |
+| Unreal Engine 5.6 Blueprint 样例计划 | 已建立；尚未创建工程或代码 |
+| Godot / Unity 样例 | 尚未开始 |
 
-C01 参考模型测试通过不等于 Node.js 26 或真实引擎验证通过。后续引擎适配须由制作人单独确认具体引擎、版本和范围；研究不得影响第一章当前唯一内容制作重点。
+C01 参考模型测试通过不等于真实引擎验证通过。Unreal Engine 5.6 Blueprint 仅作为第一个研究适配样例，不代表本作正式引擎已选定。研究不得影响第一章当前唯一内容制作重点。
