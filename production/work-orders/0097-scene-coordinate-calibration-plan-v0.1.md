@@ -122,3 +122,12 @@
 下一步按 §3 的 N-EXIT、S-EXIT、SW-DECOR、OUTER、INNER-01、WATER-EDGE、SPAWN、MONSTER 逐区判读，先记录视觉通道/物体边界、候选碰撞边界、置信度和依据；低置信度坐标不进入配置。完成坐标清单并审阅后，才进入 CAL-3 修改隔离配置。
 
 当前仍未修改 `slice-config.js`，未运行 0096 实验测试、未做浏览器实测，未触碰正式 `game/**`、存档或部署流程。
+
+
+## 9. 北侧与南侧出口坐标判读记录（2026-12-22）
+
+- 已只读复核当前 `experiments/0096-visual-combat-slice/src/data/slice-config.js`：clearing 仍使用旧东侧出口 `(466,130,14,46)`，旧障碍矩形与旧出生点也仍在；玩家 halfSize 为 6。
+- 新增 [北侧与南侧主要出口坐标判读记录 V0.1](0097-north-south-exit-coordinate-review-v0.1.md)，明确 N-EXIT、S-EXIT 的原图像素范围、世界坐标、通道/触发框分离、玩家身体余量、置信度和证据门槛。
+- 当前仅建立判读底稿；由于尚未完成对原图高分辨率局部像素的可靠复核，北/南出口的精确坐标仍为空，不以缩略图估算替代证据。
+- 西南装饰路径继续禁止配置出口触发器；ruins 西侧返回 clearing 的既有出口保持不变。
+- 未修改 `slice-config.js`，未运行测试或浏览器验证；未触碰正式 `game/**`、存档或部署流程。
