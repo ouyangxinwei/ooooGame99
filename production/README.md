@@ -20,6 +20,10 @@
 | [04-migration/](04-migration/) | 独立仓库迁移后续事项 | 路径提升记录与待复核事项 |
 | [05-assets-and-tools/](05-assets-and-tools/) | 素材、工具与许可 | 资产登记、第三方隔离、工具链 |
 | [06-engineering/](06-engineering/) | 工程规范与实践 | 工程规范、决策记录与学习路线 |
+
+### 工程与跨引擎研究
+
+- [解谜机制研究与多引擎技术积累规划 V0.1](06-engineering/puzzle-mechanics-cross-engine-study-plan-v0.1.md)：通用解谜机制研究、三引擎实现对照、分阶段交付和验证门槛；不代表已确定正式引擎或启动开发。
 | [90-archive/](90-archive/) | 历史计划与审计快照 | 已被替代的早期路线、迁移前审计 |
 | [work-orders/](work-orders/) | 具体任务与验收证据 | 0001–0026 任务及后续任务 |
 
