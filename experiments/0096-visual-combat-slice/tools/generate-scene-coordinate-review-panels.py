@@ -32,7 +32,7 @@ def extract_config():
     text = CONFIG.read_text(encoding="utf-8")
     block = text.split("clearing:", 1)[1].split("\n    },\n    ruins:", 1)[0]
     def objects(name):
-        match = re.search(rf"{name}:\s*\\[(.*?)\\]", block, re.S)
+        match = re.search(rf"{name}:\s*\[(.*?)\]", block, re.S)
         if not match:
             return []
         return [{k: int(v) for k, v in re.findall(r"(x|y|w|h):\s*(\d+)", item)}
