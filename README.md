@@ -21,6 +21,7 @@
 | 研究与工具调查 | [PREP-04 工具链初步调查](research/prep-04-toolchain-initial-research-2026-12-19.md) |
 | 项目级 AI 开发边界 | [AGENTS.md](AGENTS.md) |
 | 共用系统复用与按需检索 | [共用系统复用登记册与影响范围分析规范](production/06-engineering/reusable-system-registry-and-impact-analysis-v0.1.md) |
+| 解谜机制与多引擎研究 | [解谜机制研究与多引擎技术积累规划](production/06-engineering/puzzle-mechanics-cross-engine-study-plan-v0.1.md) |
 
 ## 当前进展
 
