@@ -3,7 +3,7 @@
 ## 0. 任务元数据
 
 - 任务编号：0042
-- 状态：工作流与任务文档已提交；首次实际运行待触发
+- 状态：工作流已被 GitHub 识别为 active；首次实际运行待手动触发
 - 路线：A 线（当前实际产品开发）
 - 所属阶段/章节/功能：0039 / 第一章 CH01-A01～A06 / S1-02
 - 专业领域/部门：程序、QA、集成
@@ -81,7 +81,7 @@
   - [x] 执行 npm test。
   - [x] 没有 Pages/部署/发布步骤。
   - [x] 仅 contents: read 权限。
-  - [ ] GitHub Actions 成功识别并显示该工作流。
+  - [x] GitHub Actions API 已确认工作流 ID 462051475、名称 Game Tests - Node 26、状态 active。
   - [ ] 首次实际运行完成，记录 run URL、commit、版本及测试统计。
   - [ ] 结果已交接给 0039 S1-02。
 - 测试证据：首次运行待执行。
@@ -100,7 +100,7 @@
 - 实际执行的检查及结果：静态核对 package.json、工程规范、现有部署 workflow 与 C01 workflow；本任务 workflow 的实际 GitHub Actions run 尚未发生。
 - 未执行的测试：当前 main 的 npm test；主线/自动驾驶/失败恢复/存档恢复单项测试。
 - 已知问题、风险和假设：GitHub Actions 的手动 Run workflow 需要对仓库有写权限；workflow_dispatch 文件必须已存在于默认分支才会显示手动运行入口。
-- Commit SHA / PR / GitHub 链接：工作流提交 `bd129b03b1cd6cf820bc05a4ae924df1ad2ea15a`；任务初始提交 `15546e8fb7fbb31204418fccc06d3cc9c0565167`；总索引提交 `182f48900b5fa8c7316fe17e6fa89953630e1303`。工作流文件：[test-game-node26.yml](../../.github/workflows/test-game-node26.yml)。
+- Commit SHA / PR / GitHub 链接：工作流提交 `bd129b03b1cd6cf820bc05a4ae924df1ad2ea15a`；任务初始提交 `15546e8fb7fbb31204418fccc06d3cc9c0565167`；任务记录补充提交 `1047fd5f0508340217d8076505105979de2ac359`；总索引提交 `182f48900b5fa8c7316fe17e6fa89953630e1303`。工作流文件：[test-game-node26.yml](../../.github/workflows/test-game-node26.yml)。GitHub 已识别工作流 ID `462051475` 为 active；尚无本任务首次 run 证据。
 - 执行者自检结论：工作流定义符合只测试、不部署边界；待首次实际运行确认。
 
 ## 7. 审查、测试与验收记录
