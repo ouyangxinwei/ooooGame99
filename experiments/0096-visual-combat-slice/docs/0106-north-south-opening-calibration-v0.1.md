@@ -56,8 +56,11 @@
 - [x] 制作人批准草地过渡带通行解释。
 - [x] 北/南边缘障碍拆分与独立出口矩形已写入隔离原型配置。
 - [x] 自动化测试增加真实配置的出口、通行净空、相邻墙体阻挡、西南路径不触发和东侧旧出口检查。
-- [ ] GitHub Actions 0096 exit contract CI 最终结果。
+- [x] GitHub Actions 0096 exit contract CI 成功（Node 26）：[Run #3](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50914000822)，对应提交 `517f5099c3ecfa09db74dc28ca14c20f83edfd8f`。
 - [ ] 根目录 `npm test`（Node 26）全量回归。
 - [ ] 浏览器实际键盘移动、北/南切换、ruins 返回和碰撞 overlay 验收。
 
 **重要限制：**在自动化 CI 成功之前不标记规则测试通过；在根目录回归和浏览器验收完成前，不标记 0096 最终完成。
+
+
+Run #2（配置提交 `ea3d0ed99d5a67036a4025f64f1e406a1af6ed75`）也通过：[Actions](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50913992220)。Run #3 在配置与测试均已提交后的 HEAD 上再次运行，确认真实配置几何测试通过。
