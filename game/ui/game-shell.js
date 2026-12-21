@@ -1,6 +1,7 @@
 /**
  * @module ui/game-shell
- * Responsibility: build the page structure: stage with canvas and control bar, and the debug panel host below.
+ * Responsibility: build the page structure: control bar on its own row, stage with canvas below it (0092: the
+ *   buttons never cover the picture), and the debug panel host at the bottom.
  * Owns state: none.
  * Public API: createGameShell(root) -> { stage, canvas, controlsHost, noticeHost, storyHost, panelHost }
  * Depends on: none
@@ -22,9 +23,9 @@ export function createGameShell(root) {
   const storyHost = doc.createElement("div");
   storyHost.className = "story";
   storyHost.setAttribute("aria-live", "polite");
-  stage.append(canvas, storyHost, controlsHost, noticeHost);
+  stage.append(canvas, storyHost, noticeHost);
   const panelHost = doc.createElement("section");
   panelHost.className = "debug-panel";
-  root.replaceChildren(stage, panelHost);
+  root.replaceChildren(controlsHost, stage, panelHost);
   return { stage, canvas, controlsHost, noticeHost, storyHost, panelHost };
 }

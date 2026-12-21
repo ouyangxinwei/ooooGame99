@@ -1,4 +1,4 @@
-/* Layout: 16:9 stage above, debug panel below (MPG plan 2 and 3.3). */
+/* Layout: control bar row, 16:9 stage, debug panel below (MPG plan 2 and 3.3; 0092: the bar has its own row). */
 * {
   box-sizing: border-box;
 }
@@ -35,18 +35,11 @@ body {
 }
 
 .controls {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  right: 6px;
+  flex: 0 0 auto;
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  pointer-events: none;
-}
-
-.controls button {
-  pointer-events: auto;
+  padding: 4px 6px;
 }
 
 .controls button:disabled {
@@ -57,7 +50,7 @@ body {
 .notice {
   position: absolute;
   left: 50%;
-  top: 44px;
+  top: 8px;
   transform: translateX(-50%);
   max-width: 90%;
   z-index: 1;
@@ -128,13 +121,6 @@ body {
   border-color: #f0b75a;
 }
 
-@media (max-height: 420px) {
-  .controls button {
-    font-size: 12px;
-    padding: 3px 7px;
-  }
-}
-
 .controls button {
   font: inherit;
   font-size: 13px;
@@ -148,6 +134,14 @@ body {
 
 .controls button[hidden] {
   display: none;
+}
+
+/* After the base rule so it wins on short (phone landscape) screens; it used to come first and never applied. */
+@media (max-height: 420px) {
+  .controls button {
+    font-size: 12px;
+    padding: 3px 7px;
+  }
 }
 
 .debug-panel {
