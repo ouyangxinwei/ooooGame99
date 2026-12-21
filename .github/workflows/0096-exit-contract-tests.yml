@@ -1,0 +1,30 @@
+name: 0096 Exit Contract Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "experiments/0096-visual-combat-slice/tests/**"
+      - "experiments/0096-visual-combat-slice/src/rules/**"
+      - "experiments/0096-visual-combat-slice/src/data/slice-config.js"
+      - ".github/workflows/0096-exit-contract-tests.yml"
+      - "game/core/freeze.js"
+      - "game/rules/checkpoints.js"
+      - "game/rules/movement.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exit-contract-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Run isolated 0096 tests
+        run: node --test "experiments/0096-visual-combat-slice/tests/*.test.js"
