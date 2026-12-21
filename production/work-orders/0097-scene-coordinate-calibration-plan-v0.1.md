@@ -94,3 +94,31 @@
 ## 7. 当前结论
 
 本文件先把坐标校准拆成可审查步骤，并明确现有旧配置与已批准设计之间的差异。当前不提供未经验证的精确矩形坐标；下一步先确认叠图的可读性并建立分区坐标清单，再改 `src/data/slice-config.js`。测试和浏览器验收必须在配置修改后真实运行，不得预先标记通过。
+
+
+## 8. 叠图生成与当前配置审查图（2026-12-22）
+
+### 8.1 生成状态
+
+- GitHub Actions： [0097 Generate Scene Coordinate Overlay #4](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50798637237)，状态 **completed / success**。
+- 运行提交：`6d3de307ca0bcfda8b23d25f0b56731e322419d2`。
+- 已成功执行坐标叠图生成、当前配置审查分区图生成及生成文件提交步骤。
+- 生成文件均已核实存在于 main 的 `experiments/0096-visual-combat-slice/docs/`。
+
+### 8.2 当前配置审查图
+
+- [当前配置总览 PNG](../../experiments/0096-visual-combat-slice/docs/0097-scene-coordinate-review-current-config.png)
+- [西北分区 PNG](../../experiments/0096-visual-combat-slice/docs/0097-scene-coordinate-review-north-west.png)
+- [东北分区 PNG](../../experiments/0096-visual-combat-slice/docs/0097-scene-coordinate-review-north-east.png)
+- [西南分区 PNG](../../experiments/0096-visual-combat-slice/docs/0097-scene-coordinate-review-south-west.png)
+- [东南分区 PNG](../../experiments/0096-visual-combat-slice/docs/0097-scene-coordinate-review-south-east.png)
+- [当前配置机器可读 JSON](../../experiments/0096-visual-combat-slice/docs/0097-scene-coordinate-review-current-config.json)
+- [原始世界坐标网格叠图 PNG](../../experiments/0096-visual-combat-slice/docs/0097-scene-coordinate-overlay-v0.1.png)
+
+### 8.3 审查边界与下一步
+
+这些审查图只把当前 `slice-config.js` 的障碍矩形、出口矩形、玩家出生点和怪物出生点叠加到背景，用于发现旧配置与当前画面之间的明显偏差；它们**不是新坐标方案，也不构成碰撞正确性证明**。不得直接把图中旧矩形当作已批准的最终碰撞数据。
+
+下一步按 §3 的 N-EXIT、S-EXIT、SW-DECOR、OUTER、INNER-01、WATER-EDGE、SPAWN、MONSTER 逐区判读，先记录视觉通道/物体边界、候选碰撞边界、置信度和依据；低置信度坐标不进入配置。完成坐标清单并审阅后，才进入 CAL-3 修改隔离配置。
+
+当前仍未修改 `slice-config.js`，未运行 0096 实验测试、未做浏览器实测，未触碰正式 `game/**`、存档或部署流程。
