@@ -355,15 +355,15 @@ export const DIALOGUES = [
     id: "CH01-DLG-002",
     style: "dialogue",
     lines: [
-      { speaker: "伊芙", text: "【占位】局部水渠已经有水，村里的取水和农田都暂时好转了。" },
-      { speaker: "伊芙", text: "【占位】水量仍然不足以长期维持，上游的问题还没有解决。" },
-      { speaker: "岚", text: "【占位】岚决定沿旧水路继续调查上游。" },
+      { speaker: "伊芙", text: "水渠里终于重新有水了。村里的取水和田地，至少暂时不用像之前那样担心了。" },
+      { speaker: "伊芙", text: "不过，恢复的只是旧水路上的一个节点。上游的问题还在，水量也还没有稳定下来。" },
+      { speaker: "岚", text: "我继续沿着旧水路往上游查。" },
     ],
   },
   {
     id: "CH01-CLUE-003",
     style: "observation",
-    lines: [{ speaker: "观察", text: "【占位】方向标记指向旧水路，通往古代城市。" }],
+    lines: [{ speaker: "观察", text: "路标指向旧水路的上游。沿着这条路继续前进，便会接近古代城市。" }],
   },
   {
     id: "CH01-DLG-001",
@@ -392,8 +392,8 @@ export const DIALOGUES = [
     id: "CH01-PERC-001",
     style: "observation",
     lines: [
-      { speaker: "首次感知", text: "【占位】岚触碰核心，第一次感知到周围微弱的源流。" },
-      { speaker: "首次感知", text: "【占位】线索：水流在维护室东南侧被导向了错误的槽道，附近的导流设施似乎没有对准。" },
+      { speaker: "首次感知", text: "指尖触到核心的一瞬间，原本难以察觉的流动痕迹短暂显现。" },
+      { speaker: "首次感知", text: "其中一段水流没有沿着旧槽道延续，在维护设施附近偏离了原来的路径。" },
     ],
   },
 ];
