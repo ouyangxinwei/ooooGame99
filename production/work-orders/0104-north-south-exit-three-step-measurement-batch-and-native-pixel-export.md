@@ -36,8 +36,8 @@
 工具对 0101 已定义的北/南原图窗口逐像素读取，每个窗口内每个源像素恰好输出一行 RGB 记录，并输出像素数量、区域范围和坐标约定的 JSON manifest。
 
 输出文件：
-- `0104-north-all-native-pixels-v0.1.csv`
-- `0104-south-all-native-pixels-v0.1.csv`
+- `0104-north-all-native-pixels-v0.1.csv.gz`
+- `0104-south-all-native-pixels-v0.1.csv.gz`
 - `0104-native-pixel-evidence-manifest-v0.1.json`
 
 坐标基线沿用原图 2048×1152、世界 480×270、世界坐标 = 原图像素 × 15/64、左上角为原点、半开区间。
