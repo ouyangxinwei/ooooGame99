@@ -56,8 +56,19 @@
 - 只修改 `experiments/0096-visual-combat-slice/**` 和必要的 0096/0097 工作文档。
 - 不修改正式 `game/**`、正式地图、存档结构、正式战斗参数或部署流程。
 
-## 6. 本轮结论
+## 6. 坐标叠图生成工具
+
+已新增可重复执行的程序化叠图脚本：
+
+- [generate-scene-coordinate-overlay.py](../../experiments/0096-visual-combat-slice/tools/generate-scene-coordinate-overlay.py)
+- 依赖：Pillow（`python -m pip install Pillow`）。
+- 在仓库根目录执行：`python experiments/0096-visual-combat-slice/tools/generate-scene-coordinate-overlay.py`。
+- 输出：`experiments/0096-visual-combat-slice/docs/0097-scene-coordinate-overlay-v0.1.png`。
+- 脚本只读取原图并生成 480×270 世界坐标网格审查图，不覆盖原图；北/南出口与西南路径标注明确属于视觉提示，不是碰撞框或出口触发区。
+- 当前脚本已提交，但尚未在真实运行环境执行，PNG 尚未生成或提交。
+
+## 7. 本轮结论
 
 **视觉拓扑初审完成**
 
-本轮已确认原始背景图可直接作为校准依据，且北/南出口与西南装饰小径的视觉关系清晰。**精确坐标、碰撞矩形和出口触发区尚未校准，自动化测试和浏览器验证尚未执行。** 下一步应先制作坐标叠图，再根据叠图实施最小必要的实验配置修改。
+本轮已确认原始背景图可直接作为校准依据，并已提交程序化坐标叠图脚本。**脚本尚未运行，PNG 尚未生成；精确坐标、碰撞矩形和出口触发区尚未校准，自动化测试和浏览器验证尚未执行。** 下一步应运行脚本检查叠图，再根据叠图实施最小必要的实验配置修改。
