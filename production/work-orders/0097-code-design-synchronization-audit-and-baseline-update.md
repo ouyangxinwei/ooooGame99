@@ -179,3 +179,13 @@
 - 本轮只记录视觉拓扑与校准方法，没有把粗略目测边缘冒充精确坐标；碰撞与出口坐标仍须制作坐标叠图、核对玩家碰撞半尺寸并验证可达性。
 - 详细记录：[0097 第一场景背景像素坐标审查 V0.1](0097-background-pixel-coordinate-review-v0.1.md)。
 - 当前仍未修改 `slice-config.js` 的旧东侧出口和旧障碍数据；尚未运行测试或浏览器验证。
+
+
+### 9.3 程序化坐标叠图工具（2026-12-21）
+
+- 已新增脚本：`experiments/0096-visual-combat-slice/tools/generate-scene-coordinate-overlay.py`。
+- 脚本直接读取仓库原始 WebP 背景，按 480×270 世界画布生成坐标网格 PNG；不覆盖原图。
+- 输出路径：`experiments/0096-visual-combat-slice/docs/0097-scene-coordinate-overlay-v0.1.png`。
+- 北/南出口和西南小径仅做视觉提示，不会把估计范围伪装成正式触发区/碰撞区。
+- 运行命令：`python -m pip install Pillow`，随后在仓库根目录执行 `python experiments/0096-visual-combat-slice/tools/generate-scene-coordinate-overlay.py`。
+- 脚本已提交；当前执行环境尚未运行该脚本，输出 PNG 未生成；P0-B 坐标配置仍未修改。
