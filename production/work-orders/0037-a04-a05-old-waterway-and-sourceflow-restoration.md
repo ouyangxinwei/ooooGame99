@@ -13,7 +13,7 @@
 - 审查者：待指定
 - 集成责任人（如适用）：待指定
 - 制作人审批：2026-12-21 最终批准（E003 触发映射与 A05 唯一玩法前置已于 2026-12-20 确认）
-- 工作量统计：制作人 2026-12-21 决定本任务使用 Claude Code 工作量统计工具（`tools/claude-workload-tracker/`），开工前登记；每个参与会话先执行一次关联；阶段报告与最终报告按 0036 的做法（报告另存 `production/03-progress-records/0037-workload-reports/`，报告提交不属于 0037 工作；结束时由制作人确认提交与测试后再 `--close`）。
+- 工作量统计：制作人 2026-12-21 决定本任务使用 Claude Code 工作量统计工具（`tools/claude-workload-tracker/`），已于 2026-12-21 登记，task_id `0037-20261221T005331Z`（见 [0037 工作量统计登记记录](../03-progress-records/0037-workload-tracking-registration.md)）；每个参与会话开始工作前先执行一次 `python tools/claude-workload-tracker/link_session.py 0037-20261221T005331Z`；阶段报告与最终报告按 0036 的做法（报告另存 `production/03-progress-records/0037-workload-reports/`，报告提交不属于 0037 工作；结束时由制作人确认提交与测试后再 `--close`）。
 - 依据工程规范版本：v0.1
 
 ## 1. 背景与目标
