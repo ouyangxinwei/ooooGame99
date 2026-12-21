@@ -387,3 +387,16 @@
 - 关联规范：`production/06-engineering/software-development-standard-v0.1.md`。
 - 关联代码范围：第一章当前 `game/` 主体代码。
 - 代码与规范审核不代替 0039 的模拟流程、真人体验及垂直切片验收。
+
+
+## 14. S1-03 自动驾驶路线覆盖审核（0043，2026-12-21）
+
+- 关联任务：[0043 第一章自动驾驶路线覆盖与重规划规范差异核对](0043-autopilot-route-coverage-and-replanning-spec-review.md)。
+- 核对基线：main，`b17ebec8efecdc8104949dca5c04b6b51863ce9b`；本次只读静态检查，未执行 Node 测试。
+- 已核对 `game/input/autopilot.js`、`game/data/autopilot-routes.js`、`game/app/controller.js`、`tests/flows/mainline.test.js` 与 `tests/flows/autopilot-run.test.js`。
+- **覆盖结论：现有测试已包含 A01～A06 完整自动驾驶主线，不需要重复新增整章通关测试。** 主线测试覆盖最终章节状态、关键 flags/events/quests、CP09、计划终态、事件顺序、区域切换、出口位置、交互/出口阻断日志、逐步移动/碰撞、确定性和 CP02～CP09 恢复后继续通关；自动驾驶专项测试覆盖开场路线、确定性和固定路线受阻后 STUCK 的诊断行为。
+- 自动驾驶由 `planAutopilot` 生成统一意图，控制器交由规则层推进；路线与计划数据集中在 `game/data/autopilot-routes.js`。
+- **待制作人决策的规范差异**：工程规范 V0.1 第 5.4 节要求自动驾驶无法继续时根据当前进度重新规划；当前自动驾驶明确不做 pathfinding/re-planning，受阻后进入 STUCK，且专项测试把该行为作为预期。该差异不阻止已配置正常路线的模拟验证，但在澄清前不能声称重规划要求已实现。处理选项及影响见 0043 第 6.4 节；本次不擅自改代码或规范。
+- 文档维护项：`tests/flows/mainline.test.js` 的 MAX_STEPS 注释仍写 A05，但测试实际运行到 A06；属于不影响逻辑的过时注释，可后续顺手修正。
+- 本次未执行 `npm test`、未启动浏览器、未修改游戏/测试代码；不生成新的运行通过统计。
+- S1-03 静态覆盖审核完成；下一步进入 S1-04/S1-05，检查关键状态、重复触发、失败恢复、存档恢复和软锁边界；只补真实缺口。
