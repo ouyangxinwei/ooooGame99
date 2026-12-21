@@ -8,6 +8,7 @@ on:
       - ".github/workflows/0097-generate-scene-overlay.yml"
       - "asset/create-a-high-quality-pixel-art-game-background-fo.webp"
       - "experiments/0096-visual-combat-slice/tools/generate-scene-coordinate-overlay.py"
+      - "experiments/0096-visual-combat-slice/tools/generate-scene-coordinate-review-panels.py"
 
 permissions:
   contents: write
@@ -32,11 +33,15 @@ jobs:
       - name: Generate coordinate overlay
         run: python experiments/0096-visual-combat-slice/tools/generate-scene-coordinate-overlay.py
 
+      - name: Generate current-config review panels
+        run: python experiments/0096-visual-combat-slice/tools/generate-scene-coordinate-review-panels.py
+
       - name: Commit generated overlay
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add experiments/0096-visual-combat-slice/docs/0097-scene-coordinate-overlay-v0.1.png
+          git add experiments/0096-visual-combat-slice/docs/0097-scene-coordinate-review-*
           if git diff --cached --quiet; then
             echo "Overlay is unchanged; no commit required."
             exit 0
