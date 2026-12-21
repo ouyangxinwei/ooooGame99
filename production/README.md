@@ -15,11 +15,17 @@
 |---|---|---|
 | [00-governance/](00-governance/) | 协作规则与项目制作机制 | 角色分工、设计协作、A/B 双轨、PREP 工作包、当前章节范围与许愿池机制 |
 | [01-roadmap/](01-roadmap/) | 总体路线与阶段计划 | 开发阶段、章节工作包、成熟度与灰盒计划 |
+
 | [02-production-plans/](02-production-plans/) | 专项制作与开发准备 | 组件验证、素材准备、角色/敌人/Boss 准备 |
 | [03-progress-records/](03-progress-records/) | 审查与过程记录 | 设计基线审查、设计—开发同步记录 |
 | [04-migration/](04-migration/) | 独立仓库迁移后续事项 | 路径提升记录与待复核事项 |
 | [05-assets-and-tools/](05-assets-and-tools/) | 素材、工具与许可 | 资产登记、第三方隔离、工具链 |
 | [06-engineering/](06-engineering/) | 工程规范与实践 | 工程规范、决策记录与学习路线 |
+
+### 浏览器视觉目标与原型
+
+- [浏览器高品质视觉目标与单画面最小原型 V0.1](01-roadmap/browser-visual-quality-target-and-minimal-scene-prototype-v0.1.md)：记录本机浏览器高品质 2D/2.5D 表现方向、预渲染/轻量运行时组合，以及中央小画面战斗原型构想；当前仅为方案，未开始代码或正式美术制作。
+- [0096 单画面高品质网页视觉与基础战斗最小原型](work-orders/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md)：原型范围、接口边界和后续验收入口。
 
 ### 工程与跨引擎研究
 
