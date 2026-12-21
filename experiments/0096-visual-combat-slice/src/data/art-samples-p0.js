@@ -129,7 +129,7 @@ export const P0_OVERLAY = {
             loop: true,
             anchorX: 530,
             anchorY: 1074,
-            drawHeight: 40,
+            drawHeight: 44,
           },
         },
       },
