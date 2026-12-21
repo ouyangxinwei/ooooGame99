@@ -105,3 +105,13 @@
 - 南侧无插值原图裁剪：[native PNG](../../experiments/0096-visual-combat-slice/docs/0101-south-mouth-native-v0.1.png)；[像素坐标尺 PNG](../../experiments/0096-visual-combat-slice/docs/0101-south-mouth-ruler-v0.1.png)；[RGB 扫描线 CSV](../../experiments/0096-visual-combat-slice/docs/0101-south-scanlines-v0.1.csv)。
 - 工具只导出原图裁剪与 RGB 采样，不自动识别地形或推断碰撞边界。生成成功不代表道路边界、净空或出口坐标已经判定。
 - 生成文件已在仓库中核对存在。尚未产出最终像素边界表；0098 仍不得进入 G2/G3。
+
+
+## 10. 原像素坐标复核面板 V0.2（2026-12-22）
+
+为降低移动端查看时的坐标辨识难度，新增 nearest-neighbour（最近邻、无平滑插值）复核面板生成器：
+- 工具：[generate-exit-measurement-panels.py](../../experiments/0096-visual-combat-slice/tools/generate-exit-measurement-panels.py)
+- 北侧面板：[0101-north-measurement-panel-v0.2.png](../../experiments/0096-visual-combat-slice/docs/0101-north-measurement-panel-v0.2.png)
+- 南侧面板：[0101-south-measurement-panel-v0.2.png](../../experiments/0096-visual-combat-slice/docs/0101-south-measurement-panel-v0.2.png)
+
+面板将原图裁剪按整数倍最近邻放大 2 倍，并叠加 x 每 4 世界单位、y 每 2 世界单位的坐标辅助线。辅助线不是道路边界；底图仍为原图像素的最近邻放大。该工具不进行颜色分类、不自动识别地形、不推断碰撞矩形。坐标判读必须结合无标注 native PNG 与原图纹理，不得把网格线当成边界。
