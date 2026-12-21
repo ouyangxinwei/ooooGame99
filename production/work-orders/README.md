@@ -469,3 +469,12 @@ work-orders/
 - **0105：北/南出口坐标无关规则契约与自动化验证准备**，在不使用真实地图坐标、不修改 `slice-config.js` 的前提下，新增独立出口契约测试夹具与 Node 26 隔离 Actions 工作流。覆盖北/南独立出口、分别请求 ruins、西南装饰路径不触发、东侧旧出口独立保留。测试夹具坐标不是地图坐标；[Actions Run #20](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50912693143) 已成功。详见 [0105 工作单](0105-coordinate-independent-exit-contract-tests.md)。
 
 - **0106：0096 一次连续推进：坐标校准、原型实施与最终验收**，制作人已批准草地过渡带通行规则；北/南双出口配置已存在，Node 26 隔离规则测试有成功记录。但最终审计发现：现有坐标缺少达到工作单要求的高置信度人工标注/独立复核；根目录全量测试 workflow 仅手动触发且本次无法启动；Pages workflow 只发布 `game/` 或 `prototype/`，不包含 `experiments/0096-visual-combat-slice/`；当前无真实浏览器验收环境。因此任务保持阻塞/未最终验收，当前没有可验证的在线可玩链接。详见 [0106 工作单](0106-0096-one-pass-coordinate-calibration-and-final-acceptance.md) 的第 11 节。
+
+
+## 0107：0096 独立运行与在线体验交付
+
+- **状态：方案已提交；实施待按阶段门禁推进。**
+- **制作人批准方向：**首选独立 GitHub Pages，正式站点保持不变；先完成地图证据复核、独立运行入口、根目录与隔离测试、浏览器自动化，再发布独立预览。
+- **关键门禁：**北/南碰撞坐标仍需人工标注与独立复核；现有 Pages workflow 不发布 experiments 目录；不得擅自创建新仓库、改 Pages 设置或覆盖正式站点。
+- **验收：**clearing/ruins 双向切换、键盘移动、halfSize=6 碰撞、双出口独立触发、西南装饰路径不触发、东侧旧出口保留；根目录测试、Playwright 浏览器测试和独立 URL 实际打开全部通过。
+- 详见 [0107 独立运行与在线体验交付方案](0107-0096-independent-runtime-and-online-preview-delivery.md)。
