@@ -189,3 +189,11 @@
 - 北/南出口和西南小径仅做视觉提示，不会把估计范围伪装成正式触发区/碰撞区。
 - 运行命令：`python -m pip install Pillow`，随后在仓库根目录执行 `python experiments/0096-visual-combat-slice/tools/generate-scene-coordinate-overlay.py`。
 - 脚本已提交；当前执行环境尚未运行该脚本，输出 PNG 未生成；P0-B 坐标配置仍未修改。
+
+
+### 9.4 云端自动生成流程（2026-12-21）
+
+- 已新增 GitHub Actions 工作流：`.github/workflows/0097-generate-scene-overlay.yml`。
+- 工作流在相关脚本/原图/工作流变更推送到 main 时自动执行，也支持 workflow_dispatch 手动触发。
+- 工作流负责安装 Pillow、运行坐标叠图脚本，并将生成 PNG 提交回 main；不需要用户本地或手机执行命令。
+- 本轮运行记录：[GitHub Actions run 50797771835](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50797771835)。提交本记录时，该运行仍在执行中；尚未宣称 PNG 生成成功。
