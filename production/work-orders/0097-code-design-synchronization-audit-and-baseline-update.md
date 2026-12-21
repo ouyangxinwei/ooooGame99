@@ -196,4 +196,5 @@
 - 已新增 GitHub Actions 工作流：`.github/workflows/0097-generate-scene-overlay.yml`。
 - 工作流在相关脚本/原图/工作流变更推送到 main 时自动执行，也支持 workflow_dispatch 手动触发。
 - 工作流负责安装 Pillow、运行坐标叠图脚本，并将生成 PNG 提交回 main；不需要用户本地或手机执行命令。
-- 本轮运行记录：[GitHub Actions run 50797771835](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50797771835)。提交本记录时，该运行仍在执行中；尚未宣称 PNG 生成成功。
+- 本轮运行记录：[GitHub Actions run 50797771835](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50797771835)，结果为 success；Python 环境、Pillow 安装、叠图生成和 PNG 提交步骤均成功。
+- 已确认生成文件存在：[0097-scene-coordinate-overlay-v0.1.png](../../experiments/0096-visual-combat-slice/docs/0097-scene-coordinate-overlay-v0.1.png)。该图只提供坐标网格和视觉区域提示，尚未定义正式出口触发框或碰撞边界。
