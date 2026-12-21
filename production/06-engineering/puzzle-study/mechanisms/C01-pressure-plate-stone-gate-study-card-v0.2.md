@@ -74,9 +74,10 @@
 ### 4.1 前置条件
 
 1. 压力板、触发区域和石门均已在当前场景注册。
-2. 玩家具有稳定且唯一的 actor ID。
+2. 玩家具有稳定且唯一的 actor ID；每个场景实例具有独立 sceneId。
 3. 只有登记为有效玩家的对象可以触发本版压力板。
-4. 进入/离开事件必须携带触发区域 ID 和 actor ID，避免跨区域或跨对象误处理。
+4. Enter/Exit 事件必须携带 sceneId、触发区域 ID 和 actor ID；Invalidated 事件必须携带 sceneId 和 actor ID。
+5. 当前场景事件由单一逻辑队列串行处理；事件顺序以队列接收顺序为准。
 
 ### 4.2 核心判定
 
@@ -230,7 +231,9 @@ onActorEntered(sceneId, areaId, actorId):
     gateTarget = OPEN if isActive else CLOSED
     emit corresponding plate and gate state-change events
 
-onActorExited(areaId, actorId):
+onActorExited(sceneId, areaId, actorId):
+  if not acceptEvent(sceneId):
+    return
   if areaId != pressurePlateAreaId:
     return
 
