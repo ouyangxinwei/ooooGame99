@@ -66,6 +66,36 @@ def main():
         crop.save(target, optimize=True)
         print(f"Generated {target.relative_to(ROOT)}")
 
+        # Compact native-resolution JPEG for in-chat visual inspection.
+        # The fine grid remains 2 world units; major labels every 10 units.
+        compact = image.crop((left, top, right, bottom))
+        compact_draw = ImageDraw.Draw(compact, "RGBA")
+        for world_x in range(0, WORLD_W + 1, MINOR_STEP):
+            px = round(world_x * image.width / WORLD_W)
+            if left <= px <= right:
+                x = px - left
+                major = world_x % MAJOR_STEP == 0
+                compact_draw.line((x, 0, x, compact.height),
+                                  fill=(255, 205, 45, 190) if major else (40, 210, 255, 100),
+                                  width=2 if major else 1)
+                if major:
+                    compact_draw.text((x + 3, 4), f"x={world_x}", fill=(255,255,255),
+                                      font=font, stroke_width=1, stroke_fill=(0,0,0))
+        for world_y in range(0, WORLD_H + 1, MINOR_STEP):
+            py = round(world_y * image.height / WORLD_H)
+            if top <= py <= bottom:
+                y = py - top
+                major = world_y % MAJOR_STEP == 0
+                compact_draw.line((0, y, compact.width, y),
+                                  fill=(255, 205, 45, 190) if major else (40, 210, 255, 100),
+                                  width=2 if major else 1)
+                if major:
+                    compact_draw.text((4, y + 3), f"y={world_y}", fill=(255,255,255),
+                                      font=font, stroke_width=1, stroke_fill=(0,0,0))
+        jpg_target = OUT / f"0099-{name}-exit-coordinate-review-v0.2.jpg"
+        compact.save(jpg_target, quality=82, optimize=True)
+        print(f"Generated {jpg_target.relative_to(ROOT)}")
+
     print("Detailed review crops generated. Grid lines are references, not inferred boundaries.")
 
 
