@@ -72,3 +72,11 @@
 **视觉拓扑初审完成**
 
 本轮已确认原始背景图可直接作为校准依据，并已提交程序化坐标叠图脚本。**脚本尚未运行，PNG 尚未生成；精确坐标、碰撞矩形和出口触发区尚未校准，自动化测试和浏览器验证尚未执行。** 下一步应运行脚本检查叠图，再根据叠图实施最小必要的实验配置修改。
+
+
+## 8. 云端生成结果（2026-12-21）
+
+- GitHub Actions 已成功执行： [0097 Generate Scene Coordinate Overlay #50797771835](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50797771835)。
+- Python 环境、Pillow 安装、叠图生成、PNG 提交步骤全部成功。
+- 已确认 PNG 文件存在于 main： [0097-scene-coordinate-overlay-v0.1.png](../../experiments/0096-visual-combat-slice/docs/0097-scene-coordinate-overlay-v0.1.png)。
+- 该图是坐标网格审查底图，出口标注只是视觉提示；没有精确触发框和碰撞边界，因此不得直接当作最终碰撞配置依据。
