@@ -3,7 +3,7 @@
 ## 0. 任务元数据
 
 - 任务编号：0094
-- 状态：Ready（待执行）
+- 状态：调查中（静态代码审查已完成；线上浏览器验证待执行）
 - 路线：A 线
 - 所属阶段/章节/功能：第一章 MPG；GitHub Pages 浏览器资源加载与版本一致性
 - 专业领域/部门：程序 / 工程 / QA
@@ -196,9 +196,24 @@
 
 - 执行者/角色：
 - 开始与结束日期：
-- 结果：未开始
-- 实际完成内容：
+- 结果：调查中；静态代码审查完成，线上浏览器复现与网络证据尚未执行。
+- 实际完成内容（2026-12-21，参谋只读审查）：
+  1. 核对 `game/index.html` → `game/main.js` → `game/app/bootstrap.js` 静态模块入口。入口页面加载 `main.js`；`main.js` 静态导入 `bootstrap.js`；`bootstrap.js` 静态导入 `rules/constants.js`、`core/version.js`、UI、渲染及其他 app 模块。
+  2. 确认版本检查调用位置：`bootstrap()` 完成数据构建和 session 创建后调用 `startPage()`；`startPage()` 已创建页面 UI、执行初始布局后，才调用 `checkServerVersion()`。
+  3. 确认检查器只对 `./core/version.js` 发起 `cache: "no-store"` 请求，并将服务器文本中的版本号与已加载的 `GAME_VERSION` 比较；它不是逐模块哈希或逐模块版本校验。
+  4. 确认调试面板显示已加载的 `GAME_VERSION` 和 `versionStatus.status`；状态由 controller 保存。服务器版本值保存在状态中，但当前系统状态行没有直接显示该值。
+  5. 检查现有 `tests/app/version-check.test.js`：覆盖版本文件解析、版本不一致日志、请求失败降级；没有覆盖浏览器静态模块图在 bootstrap 前解析/链接失败的场景，也没有验证整棵模块图是否来自同一部署。
+  6. 通过 GitHub Actions 读取确认 0093 的 Deploy Game Site run `50770764005` 及其 Run Tests、Upload site、Deploy to GitHub Pages 步骤均为 success。该证据证明该次 workflow 部署成功，不证明用户浏览器当前缓存资源一致。
+- 静态审查结论：
+  - **已确认的能力边界**：若静态导入图中的模块在浏览器模块解析/链接阶段发生语法错误、缺少导出等致命错误，浏览器无法执行入口模块，`bootstrap()` 与其后的版本检查均不会运行。因此 D-013 的应用层版本检查不能覆盖“启动前模块图无法成功加载”的失败类型。
+  - **已确认的检测范围**：当入口模块图能够成功加载并运行到版本检查时，当前机制可以比较服务器最新 `core/version.js` 文本与本次加载的 `GAME_VERSION`，并把 mismatch/unknown 状态呈现在调试面板。
+  - **未证明的事项**：本次只读代码审查不能证明 0093 报告的旧 `rules/constants.js` 与新 `bootstrap.js` 混用确实由 GitHub Pages CDN 缓存引起；也不能确认当前线上是否仍可复现。需要真实浏览器 Network/Console 证据。
+  - **当前判断**：D-013 是“模块图可启动后的版本提示”，不是“模块图完整性验证”或“启动前恢复机制”。此结论不自动授权改变 D-013。
 - 未完成内容与原因：
+  1. 真实浏览器复现与不同时间窗口观察：当前执行环境没有本次用户浏览器的 Network/Console 会话，待开发执行者或制作人按任务步骤实测。
+  2. GitHub Pages 响应缓存头、实际模块响应内容与版本混用证据：待浏览器 Network 导出或可复核日志。
+  3. 根因分类、修复可行性和方案比较：待取得线上证据后完成；目前不提出未经证据支持的 CDN 根因结论。
+  4. 未修改任何运行时代码、测试、版本号、workflow 或 D-013；未执行 `npm test`；未触发部署；未进行手机真机验收。
 - 修改文件：
 - 关键实现/设计决定：
 - 实际执行的检查及结果：
@@ -242,3 +257,19 @@
 - [ ] 其他部门/关联任务的等待和交付状态已说明。
 - [ ] 未包含密码、Token、私钥等秘密。
 - [ ] 接手者已确认理解并明确接受范围。
+
+
+### 6.1 静态审查证据（2026-12-21）
+
+| 检查点 | 仓库证据 | 结论 |
+|---|---|---|
+| HTML 入口 | [game/index.html](../../game/index.html) | 通过原生 module script 加载 `./main.js`。 |
+| JS 入口 | [game/main.js](../../game/main.js#L8-L10) | 静态导入 bootstrap，随后调用 `bootstrap(window)`。 |
+| 模块图与启动顺序 | [game/app/bootstrap.js](../../game/app/bootstrap.js#L10-L25) | bootstrap 自身静态导入规则、版本、UI、渲染和 app 模块；模块图必须先成功解析/链接。 |
+| 版本检查调用点 | [game/app/bootstrap.js](../../game/app/bootstrap.js#L149-L155) | 在页面初始化与初始布局之后调用，属于启动后的检查。 |
+| 版本比较实现 | [game/app/version-check.js](../../game/app/version-check.js#L40-L66) | 只 no-store 获取版本文件并比较单一版本字符串。 |
+| 调试面板状态 | [game/ui/debug-panel.js](../../game/ui/debug-panel.js#L102-L103) | 显示加载版本与检查状态；未展示服务器版本值。 |
+| 版本检查测试 | [tests/app/version-check.test.js](../../tests/app/version-check.test.js#L10-L33) | 覆盖解析、mismatch、请求失败；没有模块图预启动失败覆盖。 |
+| 0093 部署证据 | [Deploy Game Site #23](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50770764005) | Run Tests、上传与部署步骤均成功；不等同于浏览器缓存一致性验收。 |
+
+**本阶段结论：**已完成静态实现核查；尚未完成线上浏览器复现。后续必须先取得 Network/Console 证据，再判断是 CDN/Pages 缓存、浏览器缓存、部署文件版本组合还是其他因素。未经制作人批准，不改变 D-013，不新增构建工具、Service Worker、版本化 URL 或 workflow 行为。
