@@ -8,6 +8,7 @@
 - 代码使用情况（0036，2026-12-20）：`CH01-E004`（A03 森林遭遇，事件类型“遭遇”：走进遭遇触发区开始，击倒敌人完成，不改变任务和目标）与 `ch01_forest_encounter_done` 已在代码中使用，改名需提供存档迁移。对象 ID：遭遇 `CH01-ENC-FOREST`、敌人类型 `CH01-ENEMY-MELEE`（占位名“基础近战敌人（占位）”）、检查点 `CH01-CP05`“道路机关前”（存档必须含该旗标）。A03 出口同时要求该旗标与 `ch01_forest_gate_open`。“解除”方式尚未设计，当前只能击倒。
 - 设计修订决定（0033，2026-12-20）：A02 只进行普通观察；首次感知发生在 A04 入口维护室接触仍有微弱反应的源流核心后。沿用 CH01-E003，事件定义为“接触源流核心与首次感知”；ch01_perception_tutorial_done 作为该教学完成状态。两者当前尚未在代码中实现；本任务只统一设计登记，不修改代码。
 - 制作人决定（2026-12-20）：E003 通过与源流核心的普通 `interact` 触发一次剧情化首次感知反馈；不新增专用 perception 输入意图。该映射仅适用于 E003，不合并全局 interact/perception 语义；玩家跳过时不伪造完成状态且不得软锁。A05 节点恢复唯一玩法前置为 E006 导流有效；节点可达及交互范围属于正常操作条件。
+- 代码使用情况（0037，2026-12-21）：`CH01-E003`（A04 与源流核心普通交互触发剧情化首次感知；观察线索 `CH01-PERC-001` 为占位文本；可跳过，任何事件/出口/检查点都不要求它）、`CH01-E006`（A04 导流阀操作即完成，打开导流闸门，目标改为 `CH01-OBJ-GO-NODE`）、`CH01-E007`（A05 节点恢复操作即完成，唯一前置旗标 `ch01_diversion_aligned`，完成 `CH01-Q004`）、`CH01-Q004`（由 A04→A05 出口开始，即进入 A05 时开始）、`ch01_perception_tutorial_done`、`ch01_diversion_aligned`、`ch01_node_stabilized` 已在代码中使用，改名需提供存档迁移。对象 ID：源流核心 `CH01-OBS-SOURCE-CORE`（可观察物）、导流阀 `CH01-MECH-DIVERSION-VALVE`（机关）、源流节点 `CH01-MECH-SOURCE-NODE`（机关）；条件障碍 `CH01-A04-SLUICE`；检查点 `CH01-CP06`“遗迹入口”、`CH01-CP07`“节点恢复前”（存档必须含 `ch01_diversion_aligned`）。0035 的版本终点阶段 `forest_exit_reached` 与目标 `CH01-OBJ-A03-DONE` 已废弃（不复用）；新阶段 `waterway_ruins`（A04）、`source_node`（A05）、`node_restored`（A05 出口，当前版本终点，A06 未实现）。
 - 剧情/玩法权威边界见第一章主设计文档及其引用的专项规则。
 
 ## 1. 主线任务（候选 ID）
@@ -40,13 +41,13 @@
 |---|---|---|
 | 伊芙开场对话完成 | ch01_intro_talk_done | 是 |
 | 调查目标已建立 | ch01_investigation_started | 是 |
-| 接触源流核心并首次感知教学完成 | ch01_perception_tutorial_done | 是（设计要求，待实现） |
+| 接触源流核心并首次感知教学完成 | ch01_perception_tutorial_done | 是（已在代码中使用，0037；只能来自已完成的 `CH01-E003`，可跳过） |
 | 已观察枯溪水痕 | ch01_creek_trace_observed | 是（已在代码中使用） |
 | 森林遭遇完成/解除 | ch01_forest_encounter_done | 是（已在代码中使用，0036；只能来自已完成的 `CH01-E004`） |
 | 已发现堵住的维护入口 | ch01_forest_barrier_found | 是（已在代码中使用，0035） |
 | 道路机关开启 | ch01_forest_gate_open | 是（已在代码中使用，0035；障碍是否挡路由此推导，不另存） |
-| 导流结构有效 | ch01_diversion_aligned | 是 |
-| 节点局部稳定 | ch01_node_stabilized | 是 |
+| 导流结构有效 | ch01_diversion_aligned | 是（已在代码中使用，0037；闸门是否挡路由此推导） |
+| 节点局部稳定 | ch01_node_stabilized | 是（已在代码中使用，0037） |
 | 已返回村庄 | ch01_returned_to_village | 是 |
 | 伊芙结尾对话完成 | ch01_epilogue_talk_done | 是 |
 | 第一章完成 | ch01_completed | 是 |
