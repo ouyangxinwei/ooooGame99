@@ -36,6 +36,9 @@
 | CH01-E011 | 观察枯溪异常水痕（A02） | `CH01-Q002` 进行中，与异常水痕交互 | 获得局部线索 `CH01-CLUE-001`；设置 `ch01_creek_trace_observed`；非主线前置 |
 | CH01-E012 | 发现道路障碍（A03，0035） | `CH01-Q002` 进行中，观察堵住的维护入口 | 获得局部线索 `CH01-CLUE-002`；设置 `ch01_forest_barrier_found`；`CH01-Q002` 完成、`CH01-Q003` 开始 |
 | CH01-E013 | 旧设施记录观察（A02，0046；设计待实施） | `CH01-Q002` 进行中，与 `CH01-OBS-OLD-FACILITY-RECORD` 交互 | `dialogueId=CH01-CLUE-004`；设置 `ch01_old_facility_observed`；非主线前置；Q002 完成后不再开放 |
+| CH01-E015 | A04 工具托盘取得限位销（0058；已批准、待实现） | 与 `CH01-OBS-A04-TOOL-TRAY` 交互 | `dialogueId=CH01-CLUE-005`；设置 `ch01_a04_limit_pin_obtained`；非主线前置 |
+| CH01-E016 | A04 定位机构卡止（0059；已批准、待实现） | `ch01_a04_limit_pin_obtained` 为 true，与 `CH01-MECH-A04-POSITIONING-LOCK` 交互 | 一次 `operate` 完成；设置 `ch01_a04_positioning_mechanism_locked`；非主线前置 |
+| CH01-E017 | A04 封存柜维护记录阅读（0060；已批准、待实现） | `ch01_a04_positioning_mechanism_locked` 为 true，与 `CH01-OBS-A04-SEALED-CABINET` 交互 | `dialogueId=CH01-CLUE-006`；设置 `ch01_a04_maintenance_record_found`；一次性阅读；非主线前置 |
 
 ## 3. 候选状态键（不是代码契约）
 | 语义 | 候选键 | 存档关注 |
@@ -45,6 +48,9 @@
 | 接触源流核心并首次感知教学完成 | ch01_perception_tutorial_done | 是（已在代码中使用，0037；只能来自已完成的 `CH01-E003`，可跳过） |
 | 已观察枯溪水痕 | ch01_creek_trace_observed | 是（已在代码中使用） |
 | 已调查 A02 旧设施记录（0046，设计待实施） | ch01_old_facility_observed | 是；候选状态键，实施前须核对现有 flag 白名单/codec；旧存档缺失按 false 处理 |
+| A04 已取得旧式维护限位销（0058，已批准、待实现） | ch01_a04_limit_pin_obtained | 是；仅由 E015 设置，旧存档缺失按 false 处理 |
+| A04 定位机构已卡止（0059，已批准、待实现） | ch01_a04_positioning_mechanism_locked | 是；仅由 E016 设置，旧存档缺失按 false 处理 |
+| A04 已阅读维护记录（0060，已批准、待实现） | ch01_a04_maintenance_record_found | 是；仅由 E017 设置，旧存档缺失按 false 处理 |
 | 森林遭遇完成/解除 | ch01_forest_encounter_done | 是（已在代码中使用，0036；只能来自已完成的 `CH01-E004`） |
 | 已发现堵住的维护入口 | ch01_forest_barrier_found | 是（已在代码中使用，0035） |
 | 道路机关开启 | ch01_forest_gate_open | 是（已在代码中使用，0035；障碍是否挡路由此推导，不另存） |
@@ -94,3 +100,23 @@ CH01-E008、E009、E010、Q005、ch01_returned_to_village、ch01_epilogue_talk_d
 - 系统复用：优先沿用现有 observable/observe/dialogue/clue/flag；是否需要新 flag 及其存档兼容须在实施前核对，优先复用现有事件完成状态。
 - 地图风险：现有南侧支路装饰路径 y=312～408 与遭遇保留空间 y=220～380 重叠；入口与返回路线尚未确认。实施前必须先完成空间布局方案，不得穿越遭遇触发区或调整遭遇空间来迁就支路。
 - 本登记只记录设计决定，不代表对象、事件、对白或存档字段已进入代码。详见 [0049 工作单](../../../production/work-orders/0049-chapter1-a03-animal-tracks-optional-exploration-design.md)。
+
+
+## 0057 制作人批准与 0058–0061 实施登记（2026-12-21）
+
+制作人已批准 A04 入口维护室南侧可选维护侧室进入实施任务拆分。按工程规范 V0.1 §6.5，首次实现某个 ID/状态键的任务负责确认并回写登记；本节为已批准的实施契约，不表示代码已存在。
+
+- 场景对象：
+  - `CH01-OBS-A04-TOOL-TRAY`，marker `CH01-A04-TOOL-TRAY`，工具托盘，observable。
+  - `CH01-MECH-A04-POSITIONING-LOCK`，marker `CH01-A04-POSITIONING-LOCK`，定位机构，mechanism。
+  - `CH01-OBS-A04-SEALED-CABINET`，marker `CH01-A04-SEALED-CABINET`，封存柜，observable。
+- 事件：
+  - `CH01-E015`：工具托盘 observe；`CH01-CLUE-005`；设置 `ch01_a04_limit_pin_obtained`。
+  - `CH01-E016`：定位机构 operate；requires `ch01_a04_limit_pin_obtained`；设置 `ch01_a04_positioning_mechanism_locked`。
+  - `CH01-E017`：封存柜 observe；requires `ch01_a04_positioning_mechanism_locked`；`CH01-CLUE-006`；设置 `ch01_a04_maintenance_record_found`。
+- `CH01-CLUE-005` 用于限位销用途线索；`CH01-CLUE-006` 用于一次性维护记录。二者沿用现有 observation dialogue 数据结构。
+- 三个状态只由对应事件完成时产生；不新增 inventory、顶层 GameState 分区、schema 字段、日志或收藏系统。
+- 坐标继续以 0054/0055 候选位置为实施参考：托盘约 (80,340)、定位机构约 (164,340)、封存柜约 (248,340)。维护区域仅用非碰撞 decor；实施前仍需核对最新障碍、交互范围与绘制支持。
+- E015–E017 全部是可选支线，不得成为主线出口、检查点、任务完成或 A05 节点恢复的前置条件。
+- 实施任务：0058（地图对象与取得）、0059（机关一次操作）、0060（封存柜记录）、0061（集成与定向验证）。
+- 代码状态：以上 ID/键名已获批准并登记，仍待对应任务实施；不代表已在 `game/data/ch01-story.js` 中生效。
