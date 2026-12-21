@@ -57,7 +57,7 @@ def main():
                 "red", "green", "blue"
             ])
             for world_y in spec["world_y"]:
-                py = round(world_y * EXPECTED[1] / WORLD_H)
+                py = min(round(world_y * EXPECTED[1] / WORLD_H), EXPECTED[1] - 1)
                 if not top <= py < bottom:
                     continue
                 for px in range(left, right, X_SAMPLE_STEP):
