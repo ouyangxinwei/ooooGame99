@@ -252,8 +252,15 @@ onActorExited(sceneId, areaId, actorId):
 onActorInvalidated(sceneId, actorId):
   if not acceptEvent(sceneId):
     return
-  if actorId in occupantIds:
-    remove actorId using the same state-recalculation rule
+  if actorId not in occupantIds:
+    return
+  wasActive = (occupantIds is not empty)
+  occupantIds.remove(actorId)
+  isActive = (occupantIds is not empty)
+  if wasActive != isActive:
+    plateActive = isActive
+    gateTarget = OPEN if isActive else CLOSED
+    emit corresponding plate and gate state-change events
 
 onSceneUnloaded(sceneId):
   if sceneId != activeSceneId:
