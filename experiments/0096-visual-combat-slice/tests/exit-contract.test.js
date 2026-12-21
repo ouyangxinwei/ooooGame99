@@ -1,21 +1,11 @@
-// Coordinate-independent contract tests for the approved north/south exit design.
-// Synthetic rectangles are fixtures only; they are NOT proposed production coordinates.
+// Coordinate-aware tests for the approved north/south exit geometry.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { isBodyBlocked } from "../../../game/rules/movement.js";
 import { deepFreeze } from "../../../game/core/freeze.js";
 import { SLICE_CONFIG } from "../src/data/slice-config.js";
-import { MONSTER_AI, createSliceState } from "../src/rules/slice-state.js";
+import { MONSTER_AI, createSliceState, sceneArea } from "../src/rules/slice-state.js";
 import { stepSlice } from "../src/rules/slice-step.js";
-
-function fixtureConfig() {
-  const config = structuredClone(SLICE_CONFIG);
-  config.scenes.clearing.exits = [
-    { id: "north-main", rect: { x: 100, y: 0, w: 20, h: 20 }, toSceneId: "ruins" },
-    { id: "south-main", rect: { x: 100, y: 250, w: 20, h: 20 }, toSceneId: "ruins" },
-    { id: "east-legacy", rect: { x: 466, y: 130, w: 14, h: 46 }, toSceneId: "ruins" },
-  ];
-  return deepFreeze(config);
-}
 
 function requestAt(config, x, y) {
   const initial = createSliceState(config, "clearing");
@@ -27,38 +17,39 @@ function requestAt(config, x, y) {
   return stepSlice(state, [], config);
 }
 
-test("north and south are separate exit definitions with independent route identities", () => {
-  const config = fixtureConfig();
-  const exits = config.scenes.clearing.exits;
+test("north and south are separate real exits and each requests ruins", () => {
+  const exits = SLICE_CONFIG.scenes.clearing.exits;
   const north = exits.find((exit) => exit.id === "north-main");
   const south = exits.find((exit) => exit.id === "south-main");
-
-  assert.ok(north && south, "both approved main exits must be independently addressable");
-  assert.notEqual(north, south, "north and south must not share one exit object");
-  assert.notEqual(north.id, south.id);
+  const east = exits.find((exit) => exit.id === "east-legacy");
+  assert.ok(north && south && east);
+  assert.notEqual(north, south);
   assert.notEqual(north.rect, south.rect);
-  assert.deepEqual([north.toSceneId, south.toSceneId], ["ruins", "ruins"]);
-
-  const northResult = requestAt(config, 110, 10);
-  assert.deepEqual(northResult.state.pendingSceneChange, { toSceneId: "ruins" });
-  assert.equal(northResult.events.filter((event) => event.type === "scene-change-requested").length, 1);
-
-  const southResult = requestAt(config, 110, 260);
-  assert.deepEqual(southResult.state.pendingSceneChange, { toSceneId: "ruins" });
-  assert.equal(southResult.events.filter((event) => event.type === "scene-change-requested").length, 1);
+  assert.deepEqual([north.toSceneId, south.toSceneId, east.toSceneId], ["ruins", "ruins", "ruins"]);
+  assert.deepEqual(requestAt(SLICE_CONFIG, 216, 10).state.pendingSceneChange, { toSceneId: "ruins" });
+  assert.deepEqual(requestAt(SLICE_CONFIG, 221, 258).state.pendingSceneChange, { toSceneId: "ruins" });
 });
 
-test("the decorative southwest path has no exit trigger in the contract fixture", () => {
-  const config = fixtureConfig();
-  const result = requestAt(config, 35, 230);
-  assert.equal(result.state.pendingSceneChange, null);
-  assert.equal(result.events.some((event) => event.type === "scene-change-requested"), false);
+test("real top and bottom openings admit the full player body but adjacent wall segments block it", () => {
+  const area = sceneArea(SLICE_CONFIG, "clearing");
+  const half = SLICE_CONFIG.player.halfSize;
+  assert.equal(isBodyBlocked(216, 6, half, area), false);
+  assert.equal(isBodyBlocked(195, 6, half, area), true);
+  assert.equal(isBodyBlocked(237, 6, half, area), true);
+  assert.equal(isBodyBlocked(221, 264, half, area), false);
+  assert.equal(isBodyBlocked(195, 264, half, area), true);
+  assert.equal(isBodyBlocked(247, 264, half, area), true);
 });
 
-test("legacy east exit remains independently addressable in the contract fixture", () => {
-  const config = fixtureConfig();
-  const legacy = config.scenes.clearing.exits.find((exit) => exit.id === "east-legacy");
-  assert.ok(legacy);
-  const result = requestAt(config, 470, 150);
-  assert.deepEqual(result.state.pendingSceneChange, { toSceneId: "ruins" });
+test("southwest decorative path does not request a scene change", () => {
+  assert.equal(requestAt(SLICE_CONFIG, 35, 230).state.pendingSceneChange, null);
+});
+
+test("legacy east exit remains independently available", () => {
+  assert.deepEqual(requestAt(SLICE_CONFIG, 470, 150).state.pendingSceneChange, { toSceneId: "ruins" });
+});
+
+test("north and south exits cannot be triggered outside their narrow route rectangles", () => {
+  assert.equal(requestAt(SLICE_CONFIG, 180, 10).state.pendingSceneChange, null);
+  assert.equal(requestAt(SLICE_CONFIG, 260, 258).state.pendingSceneChange, null);
 });
