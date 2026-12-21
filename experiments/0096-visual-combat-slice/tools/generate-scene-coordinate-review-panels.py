@@ -32,17 +32,17 @@ def extract_config():
     text = CONFIG.read_text(encoding="utf-8")
     block = text.split("clearing:", 1)[1].split("\n    },\n    ruins:", 1)[0]
     def objects(name):
-        match = re.search(rf"{name}:\\s*\\[(.*?)\\]", block, re.S)
+        match = re.search(rf"{name}:\s*\\[(.*?)\\]", block, re.S)
         if not match:
             return []
-        return [{k: int(v) for k, v in re.findall(r"(x|y|w|h):\\s*(\\d+)", item)}
-                for item in re.findall(r"\\{([^{}]+)\\}", match.group(1))]
-    spawn = re.search(r"playerSpawn:\\s*\\{([^}]+)\\}", block)
-    monster = re.search(r"monster:\\s*\\{([^}]+)\\}", block)
+        return [{k: int(v) for k, v in re.findall(r"(x|y|w|h):\s*(\d+)", item)}
+                for item in re.findall(r"\{([^{}]+)\}", match.group(1))]
+    spawn = re.search(r"playerSpawn:\s*\{([^}]+)\}", block)
+    monster = re.search(r"monster:\s*\{([^}]+)\}", block)
     def point(match):
         if not match:
             return None
-        vals = dict(re.findall(r"(x|y):\\s*(\\d+)", match.group(1)))
+        vals = dict(re.findall(r"(x|y):\s*(\d+)", match.group(1)))
         return {k: int(v) for k, v in vals.items()}
     return objects("obstacles"), objects("exits"), point(spawn), point(monster)
 
