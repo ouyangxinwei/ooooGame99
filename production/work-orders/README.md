@@ -419,8 +419,8 @@ work-orders/
 
 ## 0099：北/南出口精细坐标证据提取与通行净空判读
 
-- **状态：进行中（精细坐标图生成待 Action 执行；坐标判读未完成）。**
+- **状态：进行中（精细坐标图已生成并提交；坐标判读未完成）。**
 - **目标：**从 2048×1152 背景原图测量北/南道路边界、玩家中心点触发范围、halfSize=6 身体通行净空和外围障碍开口，形成像素/世界坐标双列证据。
-- **方法：**2 世界单位细网格、10 世界单位主网格；网格仅辅助读数，不代表碰撞边界。比例为 64/15 原图像素/世界单位。
+- **方法：**2 世界单位细网格、10 世界单位主网格；网格仅辅助读数，不代表碰撞边界。比例为 64/15 原图像素/世界单位。北/南 V0.2 图已生成：[北侧](../../experiments/0096-visual-combat-slice/docs/0099-north-exit-coordinate-review-v0.2.png)、[南侧](../../experiments/0096-visual-combat-slice/docs/0099-south-exit-coordinate-review-v0.2.png)。Actions #6/#7 均成功。
 - **边界：**只提取测量证据，不修改 `slice-config.js` 或正式 `game/**`。
 - 详见 [0099 坐标证据任务](0099-north-south-exit-coordinate-evidence-and-clearance-review.md)。
