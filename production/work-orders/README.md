@@ -443,3 +443,11 @@ work-orders/
 - **已批准路由：**北、南两个独立出口当前均连接 ruins；东侧旧出口暂时保留；西南小径不触发；不新增第三张地图。
 - **门禁：**0100 中置信度估读只作历史候选；关键坐标必须有原图多行像素采样与高置信度证据，完成前不改 `slice-config.js`。
 - 详见 [0101 精测工作单](0101-north-south-exit-pixel-boundary-measurement.md)。
+
+
+## 0101：北/南出口原图像素边界精测与净空证据建立
+
+- **状态：进行中（原始裁剪、RGB 扫描线和最近邻坐标辅助面板均已生成；边界人工判读与身体净空计算待完成）。**
+- **最新证据：**[北侧测量面板](../../experiments/0096-visual-combat-slice/docs/0101-north-measurement-panel-v0.2.png)、[南侧测量面板](../../experiments/0096-visual-combat-slice/docs/0101-south-measurement-panel-v0.2.png)。
+- **自动化：**[Actions Run #50911146464](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50911146464) completed / success。
+- **门禁：**面板网格只辅助读数，不是道路边界；没有高置信度坐标前不修改 `slice-config.js`，0098 G1 不放行。
