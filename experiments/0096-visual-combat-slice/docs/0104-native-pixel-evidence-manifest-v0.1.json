@@ -1,0 +1,43 @@
+{
+  "source": "asset/create-a-high-quality-pixel-art-game-background-fo.webp",
+  "source_size_px": [
+    2048,
+    1152
+  ],
+  "world_size": [
+    480,
+    270
+  ],
+  "world_units_per_source_pixel": "15/64",
+  "coordinate_origin": "top-left",
+  "rectangle_convention": "[left,right) x [top,bottom)",
+  "classification": "none; RGB values are evidence only",
+  "regions": {
+    "north": {
+      "box_px": [
+        760,
+        0,
+        1300,
+        220
+      ],
+      "box_convention": "[left,right) x [top,bottom)",
+      "csv_gzip": "experiments/0096-visual-combat-slice/docs/0104-north-all-native-pixels-v0.1.csv.gz",
+      "pixel_rows": 118800,
+      "expected_pixel_rows": 118800,
+      "complete": true
+    },
+    "south": {
+      "box_px": [
+        760,
+        900,
+        1320,
+        1152
+      ],
+      "box_convention": "[left,right) x [top,bottom)",
+      "csv_gzip": "experiments/0096-visual-combat-slice/docs/0104-south-all-native-pixels-v0.1.csv.gz",
+      "pixel_rows": 141120,
+      "expected_pixel_rows": 141120,
+      "complete": true
+    }
+  }
+}
