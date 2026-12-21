@@ -466,4 +466,4 @@ work-orders/
 - **0103：北/南出口原图像素标注模板与精测门禁**，复核 0101 证据导出脚本后明确现有 RGB CSV 为横向每 4 原图像素、纵向每 2 世界单位的稀疏采样，只能定位辅助，不能充当逐像素边界证据。建立人工标注字段、连续通道检查、halfSize=6 身体包络计算、触发矩形分离和置信度门禁；不修改游戏配置。实际北/南边界标注仍待完成。详见 [0103 任务记录](0103-north-south-exit-pixel-annotation-template-and-measurement-gate.md)。
 
 - **0104：北/南出口三步批次精测与全像素证据导出**，制作人确认后续按每批三步连续推进：第一批完成北侧边界、南侧边界、halfSize=6 净空/弯道包络；第二批完成独立出口触发矩形、原型配置实施、自动化测试与浏览器验收。新增全像素 RGB 证据导出工具；它只导出颜色和坐标，不自动分类地形或推断碰撞边界。本次已提交批次规范与工具，尚未运行导出、完成原图人工判读或修改配置。详见 [0104 批次与证据规范](0104-north-south-exit-three-step-measurement-batch-and-native-pixel-export.md)。
-- **0105：北/南出口坐标无关规则契约与自动化验证准备**，在不使用真实地图坐标、不修改 `slice-config.js` 的前提下，新增独立出口契约测试夹具与 Node 26 隔离 Actions 工作流。覆盖北/南独立出口、分别请求 ruins、西南装饰路径不触发、东侧旧出口独立保留。测试夹具坐标不是地图坐标；结果以 Actions 实际运行状态为准。详见 [0105 工作单](0105-coordinate-independent-exit-contract-tests.md)。
+- **0105：北/南出口坐标无关规则契约与自动化验证准备**，在不使用真实地图坐标、不修改 `slice-config.js` 的前提下，新增独立出口契约测试夹具与 Node 26 隔离 Actions 工作流。覆盖北/南独立出口、分别请求 ruins、西南装饰路径不触发、东侧旧出口独立保留。测试夹具坐标不是地图坐标；[Actions Run #20](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50912693143) 已成功。详见 [0105 工作单](0105-coordinate-independent-exit-contract-tests.md)。
