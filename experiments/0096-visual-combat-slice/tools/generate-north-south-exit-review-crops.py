@@ -96,6 +96,39 @@ def main():
         compact.save(jpg_target, quality=82, optimize=True)
         print(f"Generated {jpg_target.relative_to(ROOT)}")
 
+    # Focused road-mouth crops at 3x enlargement with 1-world-unit minor grid.
+    zoom_regions = {
+        "north-mouth": (160, 0, 300, 75),
+        "south-mouth": (160, 195, 300, 270),
+    }
+    for name, (wx0, wy0, wx1, wy1) in zoom_regions.items():
+        px0, py0 = round(wx0 * image.width / WORLD_W), round(wy0 * image.height / WORLD_H)
+        px1, py1 = round(wx1 * image.width / WORLD_W), round(wy1 * image.height / WORLD_H)
+        zoom = image.crop((px0, py0, px1, py1))
+        zd = ImageDraw.Draw(zoom, "RGBA")
+        for wx in range(wx0, wx1 + 1):
+            px = round(wx * image.width / WORLD_W) - px0
+            major = wx % 5 == 0
+            zd.line((px, 0, px, zoom.height),
+                    fill=(255, 205, 45, 210) if major else (40, 210, 255, 105),
+                    width=2 if major else 1)
+            if major:
+                zd.text((px + 2, 3), str(wx), fill=(255,255,255), font=font,
+                        stroke_width=1, stroke_fill=(0,0,0))
+        for wy in range(wy0, wy1 + 1):
+            py = round(wy * image.height / WORLD_H) - py0
+            major = wy % 5 == 0
+            zd.line((0, py, zoom.width, py),
+                    fill=(255, 205, 45, 210) if major else (40, 210, 255, 105),
+                    width=2 if major else 1)
+            if major:
+                zd.text((3, py + 2), str(wy), fill=(255,255,255), font=font,
+                        stroke_width=1, stroke_fill=(0,0,0))
+        zoom = zoom.resize((zoom.width * 3, zoom.height * 3), Image.Resampling.LANCZOS)
+        target = OUT / f"0099-{name}-zoom-v0.1.jpg"
+        zoom.save(target, quality=90, optimize=True)
+        print(f"Generated {target.relative_to(ROOT)}")
+
     print("Detailed review crops generated. Grid lines are references, not inferred boundaries.")
 
 
