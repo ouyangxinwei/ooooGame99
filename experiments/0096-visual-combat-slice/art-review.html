@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>0096 P0 美术样张检查</title>
+  <style>
+    body { margin: 0; padding: 16px; background: #eceae4; color: #333; font: 13px system-ui, "Microsoft YaHei", sans-serif; }
+    h1 { font-size: 16px; margin: 0 0 4px; }
+    h2 { font-size: 14px; margin: 0 0 4px; }
+    .review-item { background: #fff; border-radius: 6px; padding: 12px; margin: 12px 0; }
+    table { border-collapse: collapse; margin: 6px 0; }
+    td { border: 1px solid #ddd; padding: 3px 8px; vertical-align: top; }
+    td:first-child { color: #666; white-space: nowrap; }
+    .review-strip, .review-grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+    figure { margin: 0; }
+    figcaption { font-size: 12px; color: #666; margin-bottom: 4px; }
+    .review-grid canvas { width: 480px; height: 270px; image-rendering: auto; }
+    .review-strip canvas { image-rendering: pixelated; }
+  </style>
+</head>
+<body>
+  <h1>0096 P0 美术样张检查（只读原始文件 asset/，不修改）</h1>
+  <p data-review="status">正在解码并测量……</p>
+  <div data-review="root"></div>
+  <script type="module">
+    import { startArtReview } from "./src/app/art-review-app.js";
+    startArtReview({ document }).catch((error) => {
+      document.querySelector("[data-review=status]").textContent = `检查失败：${error.message}`;
+      throw error;
+    });
+  </script>
+</body>
+</html>

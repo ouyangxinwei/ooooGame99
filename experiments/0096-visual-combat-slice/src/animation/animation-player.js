@@ -16,7 +16,7 @@ const MAX_FALLBACK_DEPTH = 4;
 /**
  * @typedef {{ actorKey: string, action: string, facing: string, mirrored: boolean, fallbackUsed: boolean,
  *   assetId: string, frames: Array<{x:number,y:number,w:number,h:number}>, fps: number, loop: boolean,
- *   anchorX: number, anchorY: number }} ResolvedClip
+ *   anchorX: number, anchorY: number, drawScale: number }} ResolvedClip
  */
 
 /**
@@ -50,6 +50,8 @@ export function resolveClip(manifest, actorKey, action, facing) {
         loop: clip.loop === true,
         anchorX: clip.anchorX ?? Math.floor(clip.frameWidth / 2),
         anchorY: clip.anchorY ?? clip.frameHeight,
+        // Optional drawHeight (world px) scales source pixels uniformly; absent = 1 source px per world px.
+        drawScale: Number.isFinite(clip.drawHeight) ? clip.drawHeight / clip.frameHeight : 1,
       };
     }
     const next = entry?.fallbackAction ?? (currentAction === "idle" ? null : "idle");

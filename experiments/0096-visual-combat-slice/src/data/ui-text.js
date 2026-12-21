@@ -19,5 +19,6 @@ export const UI_TEXT = {
   skillCooling: "技能冷却中",
   missingAssets: "缺失资源（已用占位图）",
   quality: "画质",
+  reviewTitle: "0096 P0 美术样张适配审查（静态样张，动作帧未制作）",
   bootFailed: "原型启动失败，请查看控制台日志。",
 };

@@ -6,6 +6,7 @@
  * Owns state: the current slice state (the only holder; replaced only by rules results or
  *   createSliceState), the loop, the active quality and the scene-transition status.
  * Public API: startSliceApp({ document, window }) -> Promise<{ getSnapshot(), restart(), setQuality(id), stop() }>
+ *   URL switches (validated here, review only): ?art=p0 [&size=s|m|l] [&pixelated=1] [&collision=1] [&lighting=0] [&log=debug]
  * Depends on: every slice module; reuses game/core/logger, game/core/freeze, game/app/step-scheduler,
  *   game/app/viewport, game/rules/constants (STEP_MS) from the formal game as read-only imports.
  */
@@ -14,6 +15,7 @@ import { createStepScheduler } from "../../../../game/app/step-scheduler.js";
 import { deepFreeze } from "../../../../game/core/freeze.js";
 import { configureLogging, createLogger } from "../../../../game/core/logger.js";
 import { STEP_MS } from "../../../../game/rules/constants.js";
+import { P0_DEFAULT_SIZE, P0_OVERLAY, P0_SIZE_PRESETS } from "../data/art-samples-p0.js";
 import { SLICE_MANIFEST } from "../data/manifest.js";
 import { DEFAULT_QUALITY, QUALITY_PRESETS } from "../data/quality-presets.js";
 import { SLICE_CONFIG } from "../data/slice-config.js";
@@ -25,6 +27,7 @@ import { createSliceRenderer } from "../render/slice-renderer.js";
 import { createSliceState } from "../rules/slice-state.js";
 import { stepSlice } from "../rules/slice-step.js";
 import { assetIdsForScene, createAssetCatalog } from "../runtime/asset-catalog.js";
+import { applyManifestOverlay } from "../runtime/manifest-overlay.js";
 import { createHud } from "../ui/hud.js";
 
 const log = createLogger("app/slice-app");
@@ -48,7 +51,8 @@ function loadImage(url) {
  * @param {{ document: Document, window: Window }} env
  */
 export async function startSliceApp({ document, window }) {
-  const debugLevel = new URLSearchParams(window.location.search).get("log") === "debug";
+  const params = new URLSearchParams(window.location.search);
+  const debugLevel = params.get("log") === "debug";
   configureLogging({
     level: debugLevel ? "DEBUG" : "INFO",
     now: () => new Date().toISOString(),
@@ -60,14 +64,21 @@ export async function startSliceApp({ document, window }) {
   });
   log.info("slice.boot.started", {});
 
-  const manifest = deepFreeze(structuredClone(SLICE_MANIFEST));
+  const review = readReviewSwitches(params);
+  const manifest = deepFreeze(review.art === "p0"
+    ? applyManifestOverlay(SLICE_MANIFEST, P0_OVERLAY, P0_SIZE_PRESETS[review.size])
+    : structuredClone(SLICE_MANIFEST));
+  log.info("slice.art.mode", review);
   const config = deepFreeze(structuredClone(SLICE_CONFIG));
   const baseUrl = new URL("../../", import.meta.url).href;
   const catalog = createAssetCatalog({ manifest, baseUrl, loadImage, makePlaceholder: makeMissingPlaceholder, logger: log });
   const effects = createEffectsLayer({ manifest, catalog });
   const canvas = document.querySelector("[data-slice=canvas]");
   const frame = document.querySelector("[data-slice=frame]");
-  const renderer = createSliceRenderer({ canvas, manifest, catalog, effects, config });
+  const renderer = createSliceRenderer({
+    canvas, manifest, catalog, effects, config,
+    options: { forcePixelated: review.pixelated, showCollision: review.collision, hideLighting: review.hideLighting },
+  });
   const scheduler = createStepScheduler({ stepMs: STEP_MS, maxStepsPerFrame: MAX_STEPS_PER_FRAME });
 
   let qualityId = DEFAULT_QUALITY;
@@ -190,7 +201,10 @@ export async function startSliceApp({ document, window }) {
   }
 
   const keyboard = createKeyboardDevice({ target: window, onRestart: restart });
-  const hud = createHud({ root: document, text: UI_TEXT, presets: QUALITY_PRESETS, onQuality: setQuality });
+  const text = review.art === "p0"
+    ? { ...UI_TEXT, title: `${UI_TEXT.reviewTitle}（尺寸 ${review.size}${review.pixelated ? " · 最近邻" : " · 平滑缩放"}${review.collision ? " · 碰撞框" : ""}${review.hideLighting ? " · 光照层关闭" : ""}）` }
+    : UI_TEXT;
+  const hud = createHud({ root: document, text, presets: QUALITY_PRESETS, onQuality: setQuality });
   window.addEventListener("resize", layout);
   layout();
   setQuality(qualityId);
@@ -207,4 +221,25 @@ export async function startSliceApp({ document, window }) {
       keyboard.dispose();
     },
   };
+}
+
+/**
+ * Read and validate the art-review URL switches; an unknown value is rejected with a WARN and the
+ * default is used (standard 9.2: external input is validated at the app/ entry).
+ * @param {URLSearchParams} params
+ * @returns {{ art: "placeholder"|"p0", size: string, pixelated: boolean, collision: boolean, hideLighting: boolean }}
+ */
+function readReviewSwitches(params) {
+  const art = params.get("art");
+  const size = params.get("size");
+  const result = {
+    art: art === "p0" ? "p0" : "placeholder",
+    size: size && P0_SIZE_PRESETS[size] ? size : P0_DEFAULT_SIZE,
+    pixelated: params.get("pixelated") === "1",
+    collision: params.get("collision") === "1",
+    hideLighting: params.get("lighting") === "0",
+  };
+  if (art !== null && art !== "p0") log.warn("slice.art.param.rejected", { art });
+  if (size !== null && !P0_SIZE_PRESETS[size]) log.warn("slice.art.size.rejected", { size });
+  return result;
 }

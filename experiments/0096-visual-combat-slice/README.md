@@ -16,6 +16,12 @@ python -m http.server 8000
 
 浏览器打开 `http://localhost:8000/experiments/0096-visual-combat-slice/`。不支持双击打开 HTML（`file://` 下浏览器会拦截 ES 模块）。
 
+美术样张审查（第二轮）：
+
+- `http://localhost:8000/experiments/0096-visual-combat-slice/?art=p0`：第一场景背景、光照、玩家、怪物换成仓库 `asset/` 中的 P0 静态样张（原地引用，不复制、不修改）。所有动作暂用同一静态帧。可加 `&size=s|m|l`（显示高度候选）、`&pixelated=1`（强制最近邻）、`&collision=1`（显示碰撞/出口/身体框）、`&lighting=0`（关闭光照层）。
+- `http://localhost:8000/experiments/0096-visual-combat-slice/art-review.html`：逐张实测（尺寸、Alpha、包围盒、洋红残边、像素网格、脚底基线）与放大/合成对比。
+- 检查结论：[0096 P0 美术样张检查与真实画面适配报告](../../production/work-orders/0096-p0-art-sample-review-v0.1.md)。
+
 操作：WASD / 方向键移动；J 或空格普通攻击；K 技能；R 重开本场景；沿画面边缘小路离开即切换场景；画面下方按钮切换 低 / 标准 / 高 画质。地址加 `?log=debug` 输出 DEBUG 日志。
 
 ## 测试
@@ -38,13 +44,16 @@ node experiments/0096-visual-combat-slice/tools/generate-placeholders.mjs
 
 | 路径 | 职责 | 允许依赖 |
 |---|---|---|
-| `src/data/` | 资源清单 `manifest.js`、实验规则参数与场景布局 `slice-config.js`、画质档 `quality-presets.js`、界面文本 `ui-text.js`（纯数据） | 无 |
+| `src/data/` | P0 样张覆盖层 `art-samples-p0.js`、资源清单 `manifest.js`、实验规则参数与场景布局 `slice-config.js`、画质档 `quality-presets.js`、界面文本 `ui-text.js`（纯数据） | 无 |
 | `src/rules/` | 状态创建、玩家/怪物战斗、步进与场景出口（纯函数，无浏览器 API、无随机数、无时间读取） | `data`（经参数传入）、`game/rules` 纯函数 |
 | `src/runtime/asset-catalog.js` | 资源 ID → 文件、加载、缓存、并发共享、缺图占位、按场景释放 | 注入的加载器/占位器 |
+| `src/runtime/manifest-overlay.js` | 审查用清单覆盖与尺寸预设（纯函数） | 无 |
+| `src/runtime/image-stats.js` | 素材像素实测：Alpha、包围盒、洋红残边、网格规整度、脚底基线（纯函数） | 无 |
 | `src/animation/animation-player.js` | 动作/朝向解析、镜像、动作回退、帧索引、低帧率显示 | runtime（帧矩形） |
 | `src/render/` | 只读快照 → Canvas：视图模型、角色/阴影/预警圈、特效与天气、预烘焙光照层、占位图绘制 | animation、rules 常量 |
 | `src/input/keyboard-device.js` | 键盘 → 意图（move/attack/skill），R 键 → 重开命令 | 无 |
 | `src/ui/hud.js` | HP、技能冷却、场景名、胜负/加载/缺图提示、画质按钮 | 无（命令由 app 注入） |
+| `src/app/art-review-app.js` | 美术样张检查页（`art-review.html`） | data、runtime |
 | `src/app/slice-app.js` | 唯一持有当前状态；固定步长循环、场景加载切换、重开、画质、视口尺寸、日志、致命错误停止 | 全部 |
 
 状态唯一写入路径：`rules` 纯函数返回的新状态，或 `createSliceState`（开局 / 重开 / 进入场景）；`app` 替换并深冻结，其余模块只读。
@@ -73,8 +82,9 @@ actors: { "actor.player": { defaultFacing, shadow: { radiusX, radiusY },
   actions: { "<action>": { "<facing>": Clip | { mirrorOf: "<facing>" }, fallbackAction?: "<action>" } } } }
 effects: { "effect.player.skill01": { clip: Clip } }
 scenes: { "<sceneId>": { background, lighting, lightingAlpha, weather: "leaves"|"mist", tint, actors: [...], effects: [...] } }
-Clip = { assetId, frameWidth, frameHeight, frameCount, fps, loop, anchorX, anchorY, originX?, originY? }
-     | { assetId, frames: [{ x, y, w, h }], fps, loop, anchorX, anchorY }
+Clip = { assetId, frameWidth, frameHeight, frameCount, fps, loop, anchorX, anchorY, originX?, originY?, drawHeight? }
+     | { assetId, frames: [{ x, y, w, h }], frameWidth, frameHeight, fps, loop, anchorX, anchorY, drawHeight? }
+asset 可选 smoothing: true（高分辨率素材缩小时平滑缩放；默认最近邻）
 ```
 
 - 动作 ID：`idle` `walk` `attack` `skill` `hit` `death`；朝向：`south` `north` `east` `west`。
@@ -117,4 +127,4 @@ stepSlice(state, intents, config) -> { state, events }
 
 - 第一轮程序闭环已实现；全部图像为程序生成的原创占位图，不代表目标美术品质。
 - 未做：触屏/手柄输入、音频、正式技能序列帧、真实预烘焙光照美术、性能测量（Mac mini M2 / 集显 Windows）、Firefox 对照、制作人试玩。
-- 美术像素密度目前固定为 1 美术像素 = 1 世界像素（世界 480×270）。若样张需要 2 倍细节，需要在清单中增加“绘制尺寸/像素密度”字段（待样张确认后再加）。
+- 不写 `drawHeight` 时 1 美术像素 = 1 世界像素（世界 480×270）；第二轮已加 `drawHeight`/`smoothing` 以支持高分辨率样张审查，正式像素密度路线待制作人决定。
