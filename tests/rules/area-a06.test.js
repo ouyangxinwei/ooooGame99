@@ -1,0 +1,88 @@
+// 0038: the return village, epilogue and chapter result use real story rules.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { deepFreeze } from "../../game/core/freeze.js";
+import { createAdvanceDialogueIntent, createInteractIntent } from "../../game/rules/intents.js";
+import { isDecorShown, isResultStage } from "../../game/rules/queries.js";
+import { stepGame } from "../../game/rules/step.js";
+import { validateSave } from "../../game/save/save-validation.js";
+import { loadGameData } from "../fixtures/game-data.js";
+
+const data = loadGameData();
+const fixture = (id) => JSON.parse(readFileSync(new URL(`../fixtures/saves/v2-ch01-${id}.json`, import.meta.url), "utf8"));
+const cp09 = fixture("cp09");
+
+function at(state, x, y) {
+  return deepFreeze({ ...state, player: { ...state.player, x, y, moving: false } });
+}
+function step(state, intents = []) {
+  return stepGame(state, { intents, autopilot: state.autopilot }, data);
+}
+function readDialogue(state, id) {
+  for (let i = 0; i < 10 && state.events[id]?.status === "in_progress"; i += 1) {
+    state = step(state, [createAdvanceDialogueIntent()]).state;
+  }
+  assert.equal(state.events[id]?.status, "completed");
+  return state;
+}
+
+test("A06 reuses village geometry without inheriting opening objects, events, exits or checkpoints", () => {
+  const a01 = data.areas["CH01-A01"];
+  const a06 = data.areas["CH01-A06"];
+  assert.deepEqual(a06.obstacles, a01.obstacles);
+  assert.equal(a06.obstacles, a01.obstacles);
+  assert.ok(!a06.markers.some((m) => a01.markers.some((n) => n.id === m.id)));
+  assert.deepEqual(Object.values(data.interactables).filter((x) => x.areaId === a06.id).map((x) => x.eventId), ["CH01-E009", "CH01-E010"]);
+  assert.deepEqual(Object.values(data.checkpoints).filter((x) => x.areaId === a06.id).map((x) => x.id), ["CH01-CP08", "CH01-CP09"]);
+  assert.deepEqual(Object.values(data.events).filter((x) => x.kind === "area_enter" && x.areaId === a06.id).map((x) => x.id), ["CH01-E008"]);
+  const water = a06.decor.find((x) => x.kind === "water");
+  const field = a06.decor.find((x) => x.kind === "recoveredfield");
+  for (const item of [water, field]) {
+    assert.equal(isDecorShown(item, {}), false);
+    assert.equal(isDecorShown(item, cp09.state.flags), true);
+  }
+});
+
+test("direction is rejected before the epilogue; only E010 completes the chapter and the quest", () => {
+  let state = cp09.state;
+  const rejected = step(at(state, 45, 315), [createInteractIntent()]);
+  assert.equal(rejected.events[0].context.reason, "precondition");
+  assert.match(rejected.events[0].context.detail, /ch01_epilogue_talk_done/);
+  assert.equal(rejected.state.flags.ch01_completed, undefined);
+
+  state = step(at(state, 548, 280), [createInteractIntent()]).state;
+  assert.equal(state.flags.ch01_epilogue_talk_done, undefined);
+  state = readDialogue(state, "CH01-E009");
+  assert.equal(state.flags.ch01_epilogue_talk_done, true);
+  assert.equal(state.progress.quests["CH01-Q005"], "active");
+  assert.equal(state.flags.ch01_completed, undefined);
+  state = step(at(state, 45, 315), [createInteractIntent()]).state;
+  assert.equal(state.flags.ch01_completed, undefined);
+  state = readDialogue(state, "CH01-E010");
+  assert.equal(state.flags.ch01_completed, true);
+  assert.equal(state.progress.quests["CH01-Q005"], "completed");
+  assert.equal(isResultStage(state, data), false);
+  assert.equal(step(state, [createInteractIntent()]).events[0].context.reason, "already_completed");
+  state = step(at(state, 16, 315)).state;
+  assert.equal(state.progress.stage, "chapter_complete");
+  assert.equal(state.progress.chapterId, "CH01");
+  assert.equal(isResultStage(state, data), true);
+});
+
+test("CP08 and CP09 saves match their bound plan steps and reject contradictory epilogue flags", () => {
+  for (const [id, index] of [["cp08", 0], ["cp09", 1]]) {
+    const save = fixture(id);
+    assert.doesNotThrow(() => validateSave(save, data));
+    assert.equal(save.state.autopilot.planId, "CH01-A06-PLAN");
+    assert.equal(save.state.autopilot.stepIndex, index);
+    assert.equal(save.state.events["CH01-E008"].status, "completed");
+    assert.equal(save.state.events["CH01-E009"], undefined);
+    assert.equal(save.state.progress.quests["CH01-Q005"], "active");
+  }
+  const invalid = fixture("cp09");
+  invalid.state.events["CH01-E010"] = { status: "completed" };
+  invalid.state.flags.ch01_completed = true;
+  invalid.state.progress.quests["CH01-Q005"] = "completed";
+  assert.throws(() => validateSave(invalid, data), /Story state is inconsistent/);
+});

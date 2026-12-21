@@ -13,7 +13,7 @@
  * arrives from the west along the inflow channel and ends at the node; once the node is stabilized the
  * water continues along the existing outflow channel to the east and the facility lamps light up (local
  * feedback only, drawn from the real flags). The upstream channel to the north stays dry: the upstream
- * anomaly remains. The exit on the east edge is the end of this build (A06 is not implemented).
+ * anomaly remains. The east exit leads back to the village along the restored waterway.
  */
 export const AREA_CH01_A05 = {
   id: "CH01-A05",
@@ -51,16 +51,20 @@ export const AREA_CH01_A05 = {
   ],
   markers: [
     { id: "CH01-A05-NODE", kind: "node", x: 480, y: 240, label: "源流节点" },
-    { id: "CH01-A05-EXIT-RETURN", kind: "exit", x: 944, y: 272, label: "返程出口（A06 未实现）" },
+    { id: "CH01-A05-EXIT-RETURN", kind: "exit", x: 944, y: 272, label: "沿水道小路返回村庄" },
   ],
   exits: [
     {
       id: "CH01-A05-EXIT-RETURN",
       markerId: "CH01-A05-EXIT-RETURN",
       trigger: { x: 928, y: 252, w: 32, h: 40 },
-      // 0037: the end of this build; 0038 (A06) will turn it into the move back towards the village.
       requiresFlags: ["ch01_node_stabilized"],
-      onReach: { stage: "node_restored", objectiveId: "CH01-OBJ-A05-DONE" },
+      onReach: {
+        stage: "village_return",
+        objectiveId: "CH01-OBJ-TALK-EVE-END",
+        startQuests: ["CH01-Q005"],
+        transition: { areaId: "CH01-A06", position: { x: 944, y: 122 }, facing: "west" },
+      },
     },
   ],
 };

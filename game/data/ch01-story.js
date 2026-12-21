@@ -31,6 +31,24 @@ export const INTERACTABLES = [
     eventId: "CH01-E002",
   },
   {
+    id: "CH01-NPC-EVE-END",
+    kind: "npc",
+    name: "伊芙",
+    areaId: "CH01-A06",
+    markerId: "CH01-A06-NPC-EVE",
+    interactRadius: 40,
+    eventId: "CH01-E009",
+  },
+  {
+    id: "CH01-OBS-UPSTREAM-DIRECTION",
+    kind: "observable",
+    name: "上游方向标记",
+    areaId: "CH01-A06",
+    markerId: "CH01-A06-DIRECTION",
+    interactRadius: 40,
+    eventId: "CH01-E010",
+  },
+  {
     id: "CH01-OBS-CREEK-TRACE",
     kind: "observable",
     name: "异常水痕",
@@ -102,6 +120,9 @@ export const FLAGS = [
   { id: "ch01_perception_tutorial_done", label: "首次感知完成" },
   { id: "ch01_diversion_aligned", label: "导流结构有效" },
   { id: "ch01_node_stabilized", label: "源流节点局部稳定" },
+  { id: "ch01_returned_to_village", label: "已返回村庄" },
+  { id: "ch01_epilogue_talk_done", label: "伊芙结尾对话完成" },
+  { id: "ch01_completed", label: "第一章完成" },
 ];
 
 /** initialStatus applies to a new game; "inactive" quests are absent from GameState until started. */
@@ -112,6 +133,7 @@ export const QUESTS = [
   { id: "CH01-Q003", name: "打开旧水道入口", initialStatus: "inactive" },
   // 0037: started by the A04 exit (entering A05), completed by CH01-E007.
   { id: "CH01-Q004", name: "恢复旧水道节点", initialStatus: "inactive" },
+  { id: "CH01-Q005", name: "返回村庄确认结果", initialStatus: "inactive" },
 ];
 
 /** Player-facing current objectives: flow hints of their own, not owned by any quest (0035 decision 4). */
@@ -126,7 +148,9 @@ export const OBJECTIVES = [
   { id: "CH01-OBJ-GO-NODE", label: "导流已生效：前往源流节点" },
   { id: "CH01-OBJ-RESTORE-NODE", label: "恢复源流节点" },
   { id: "CH01-OBJ-LEAVE-NODE", label: "节点局部稳定，上游仍有异常：离开节点空间" },
-  { id: "CH01-OBJ-A05-DONE", label: "源流节点已局部稳定，上游异常仍在：A06 尚未实现" },
+  { id: "CH01-OBJ-TALK-EVE-END", label: "返回村庄，与伊芙确认结果" },
+  { id: "CH01-OBJ-GO-UPSTREAM", label: "前往村庄出口，确认上游方向" },
+  { id: "CH01-OBJ-CHAPTER-DONE", label: "第一章完成。下一章方向：沿旧水路前往古代城市。第二章尚未实现。" },
 ];
 
 /**
@@ -143,7 +167,9 @@ export const STAGES = [
   // 0037: "forest_exit_reached" (0035) is no longer used; the A03 exit moves the player into A04.
   { id: "waterway_ruins", areaId: "CH01-A04" },
   { id: "source_node", areaId: "CH01-A05" },
-  { id: "node_restored", areaId: "CH01-A05", result: true },
+  // 0038: node_restored and CH01-OBJ-A05-DONE were never checkpoint stages and are retired.
+  { id: "village_return", areaId: "CH01-A06" },
+  { id: "chapter_complete", areaId: "CH01-A06", result: true },
 ];
 
 /**
@@ -291,6 +317,31 @@ export const EVENTS = [
       objectiveId: "CH01-OBJ-LEAVE-NODE",
     },
   },
+  {
+    id: "CH01-E008",
+    name: "返回村庄",
+    kind: "area_enter",
+    areaId: "CH01-A06",
+    onComplete: { setFlags: ["ch01_returned_to_village"] },
+  },
+  {
+    id: "CH01-E009",
+    name: "伊芙结尾对话",
+    kind: "npc_dialogue",
+    targetId: "CH01-NPC-EVE-END",
+    dialogueId: "CH01-DLG-002",
+    requires: { quests: { "CH01-Q005": "active" }, flags: [], flagsNot: ["ch01_epilogue_talk_done"] },
+    onComplete: { setFlags: ["ch01_epilogue_talk_done"], objectiveId: "CH01-OBJ-GO-UPSTREAM" },
+  },
+  {
+    id: "CH01-E010",
+    name: "确认出发方向",
+    kind: "observe",
+    targetId: "CH01-OBS-UPSTREAM-DIRECTION",
+    dialogueId: "CH01-CLUE-003",
+    requires: { quests: {}, flags: ["ch01_epilogue_talk_done"], flagsNot: ["ch01_completed"] },
+    onComplete: { setFlags: ["ch01_completed"], completeQuests: ["CH01-Q005"] },
+  },
 ];
 
 /**
@@ -300,6 +351,20 @@ export const EVENTS = [
  * whole by the dialogue task; only this text changes, not rules or saves.
  */
 export const DIALOGUES = [
+  {
+    id: "CH01-DLG-002",
+    style: "dialogue",
+    lines: [
+      { speaker: "伊芙", text: "【占位】局部水渠已经有水，村里的取水和农田都暂时好转了。" },
+      { speaker: "伊芙", text: "【占位】水量仍然不足以长期维持，上游的问题还没有解决。" },
+      { speaker: "岚", text: "【占位】岚决定沿旧水路继续调查上游。" },
+    ],
+  },
+  {
+    id: "CH01-CLUE-003",
+    style: "observation",
+    lines: [{ speaker: "观察", text: "【占位】方向标记指向旧水路，通往古代城市。" }],
+  },
   {
     id: "CH01-DLG-001",
     style: "dialogue",

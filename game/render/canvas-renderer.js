@@ -18,6 +18,7 @@ const COLORS = Object.freeze({
   ground: "#6f7d55",
   yard: "#87906a",
   field: "#8a7449",
+  recoveredfield: "#78884e",
   plaza: "#b4a684",
   road: "#a89670",
   bridge: "#7a5a3a",
@@ -103,14 +104,18 @@ export function createCanvasRenderer(canvas, data) {
 
     // Each area gets its own ground tone so the forest reads apart from the village (graybox FOR-01);
     // the ruins (0037) name theirs in the area data.
-    context.fillStyle = area.ground === "ruins" ? COLORS.ruinsGround : area.id === "CH01-A01" ? COLORS.ground : COLORS.forestGround;
+    context.fillStyle = area.ground === "ruins" ? COLORS.ruinsGround : area.ground === "village" || area.id === "CH01-A01" ? COLORS.ground : COLORS.forestGround;
     context.fillRect(0, 0, area.width, area.height);
     // Decor with showWhenFlag/hideWhenFlag (0037) follows the real flags, through the same query as tests.
     for (const item of area.decor) {
-      if (isDecorShown(item, state.flags)) drawDecor(item);
+      if (item.kind !== "water" && isDecorShown(item, state.flags)) drawDecor(item);
     }
     // Whether a gate blocks comes from the same rule the movement uses, never from the picture.
     for (const obstacle of area.obstacles) drawObstacle(obstacle, isObstacleOpen(obstacle, state.flags));
+    // Water overlays the canal surface after solid geometry is drawn.
+    for (const item of area.decor) {
+      if (item.kind === "water" && isDecorShown(item, state.flags)) drawDecor(item);
+    }
     const observed = getObservedMarkerIds(state, data);
     for (const marker of area.markers) drawMarker(marker, observed.has(marker.id));
     const encounter = getEncounterView(state, data);

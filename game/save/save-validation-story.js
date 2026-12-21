@@ -64,6 +64,15 @@ export function validateStory(state, data, reject) {
   }
   for (const event of completed) {
     if (!visited.has(eventAreaId(event, data))) inconsistent("event_area_not_visited", event.id);
+    for (const flagId of event.requires?.flags ?? []) {
+      if (flags[flagId] !== true) inconsistent("event_requirement_flag", event.id);
+    }
+    for (const [questId, status] of Object.entries(event.requires?.quests ?? {})) {
+      const current = progress.quests[questId];
+      if (current !== status && !(status === "active" && current === "completed")) {
+        inconsistent("event_requirement_quest", event.id);
+      }
+    }
     if ((event.onComplete?.setFlags ?? []).some((flagId) => flags[flagId] !== true)) inconsistent("event_flags", event.id);
     if ((event.onComplete?.completeQuests ?? []).some((questId) => progress.quests[questId] !== "completed")) {
       inconsistent("event_quests", event.id);

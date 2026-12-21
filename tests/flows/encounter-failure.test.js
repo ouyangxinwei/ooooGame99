@@ -159,7 +159,7 @@ test("after a failure the restored CP04 save, played with normal numbers, wins a
     assert.ok(frame < 60 * 180 && controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.STUCK, "did not reach the exit");
     controller.advance(STEP_MS);
   }
-  assert.equal(controller.getSnapshot().state.progress.stage, "node_restored");
+  assert.equal(controller.getSnapshot().state.progress.stage, "chapter_complete");
 });
 
 test("no save is ever created while the encounter runs or has failed", () => {
@@ -179,7 +179,7 @@ test("the CP05 save round-trips and runs to the A05 end", () => {
     assert.ok(frame < 60 * 180 && controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.STUCK, "did not reach the exit");
     controller.advance(STEP_MS);
   }
-  assert.equal(controller.getSnapshot().state.progress.stage, "node_restored");
+  assert.equal(controller.getSnapshot().state.progress.stage, "chapter_complete");
 });
 
 test("CP05 saves need the won encounter; other legal A03 progress is accepted; world must be empty", () => {

@@ -118,7 +118,7 @@ test("the A03 exit still needs the encounter and the gate, and now moves the pla
 test("the retired 0035 stage and objective are gone from the data", () => {
   assert.ok(!data.stages.includes("forest_exit_reached"));
   assert.equal(data.objectives["CH01-OBJ-A03-DONE"], undefined);
-  assert.deepEqual(data.stages, ["village", "creek_trail", "forest_deep", "waterway_ruins", "source_node", "node_restored"]);
+  assert.deepEqual(data.stages, ["village", "creek_trail", "forest_deep", "waterway_ruins", "source_node", "village_return", "chapter_complete"]);
 });
 
 // --- CH01-E003 first perception ---
@@ -252,18 +252,18 @@ test("CH01-E007: with the diversion aligned a normal interaction stabilizes the 
   assert.equal(step(state, [createInteractIntent()]).events[0].context.reason, "already_completed");
 });
 
-test("the A05 exit needs the stabilized node, then ends this build's flow without A06 or chapter completion", () => {
+test("the A05 exit needs the stabilized node and enters A06 without completing the chapter", () => {
   const blocked = step(at(CP07, { x: 927, y: 272 }), [createMoveIntent(1, 0)]);
   assert.equal(blocked.state.progress.stage, "source_node");
   assert.ok(blocked.events.some((e) => e.type === RULE_EVENT.EXIT_BLOCKED && e.context.detail === "ch01_node_stabilized"));
   const restored = step(at(CP07, NEAR_NODE), [createInteractIntent()]).state;
   const { state } = step(at(restored, { x: 944, y: 272 }), []);
-  assert.equal(state.progress.stage, "node_restored");
-  assert.equal(state.progress.areaId, "CH01-A05");
-  assert.equal(isResultStage(state, data), true);
-  assert.match(data.objectives[state.progress.objectiveId].label, /A06 尚未实现/);
-  assert.equal(data.flags.ch01_completed, undefined);
-  assert.equal(data.quests["CH01-Q005"], undefined);
+  assert.equal(state.progress.stage, "village_return");
+  assert.equal(state.progress.areaId, "CH01-A06");
+  assert.equal(isResultStage(state, data), false);
+  assert.equal(state.flags.ch01_completed, undefined);
+  assert.equal(state.flags.ch01_returned_to_village, true);
+  assert.equal(state.progress.quests["CH01-Q005"], "active");
 });
 
 // --- Checkpoints and saves ---
@@ -276,7 +276,7 @@ test("CP06 and CP07 saves round-trip, and restoring them runs on to the A05 end"
     assert.equal(controller.getSnapshot().state.progress.areaId, area);
     runToEnd(controller);
     const { state } = controller.getSnapshot();
-    assert.equal(state.progress.stage, "node_restored");
+    assert.equal(state.progress.stage, "chapter_complete");
     assert.equal(state.flags.ch01_node_stabilized, true);
     assert.equal(state.progress.quests["CH01-Q004"], "completed");
   }

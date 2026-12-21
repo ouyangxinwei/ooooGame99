@@ -110,7 +110,7 @@ test("schema 2 rejects a dialogue in progress, pending autopilot dialogue state 
   assertRejected(questDoneAlone, SAVE_ERROR.STORY_INCONSISTENT);
 
   const wrongObjective = v2();
-  wrongObjective.state.progress.objectiveId = "CH01-OBJ-A05-DONE";
+  wrongObjective.state.progress.objectiveId = "CH01-OBJ-CHAPTER-DONE";
   assertRejected(wrongObjective, SAVE_ERROR.STORY_INCONSISTENT);
 
   const stageWithoutGoal = v2();

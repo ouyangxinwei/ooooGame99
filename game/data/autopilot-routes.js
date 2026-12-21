@@ -155,12 +155,47 @@ export const AUTOPILOT_ROUTES = [
   {
     id: "CH01-A05-R02",
     areaId: "CH01-A05",
-    targetLabel: "返回路线（A06 未实现）",
+    targetLabel: "沿水道小路返回村庄",
     targetMarkerId: "CH01-A05-EXIT-RETURN",
     waypoints: [
       { x: 520, y: 272, tolerance: 6 },
       { x: 944, y: 272, tolerance: 6 },
     ],
+  },
+  {
+    id: "CH01-A06-R01",
+    areaId: "CH01-A06",
+    targetLabel: "回程起点",
+    targetMarkerId: "CH01-A06-NPC-EVE",
+    waypoints: [{ x: 944, y: 122, tolerance: 6 }, { x: 700, y: 122, tolerance: 6 }],
+  },
+  {
+    id: "CH01-A06-R02",
+    areaId: "CH01-A06",
+    targetLabel: "村庄古树广场",
+    targetMarkerId: "CH01-A06-NPC-EVE",
+    waypoints: [{ x: 592, y: 122, tolerance: 6 }, { x: 592, y: 280, tolerance: 6 }],
+  },
+  {
+    id: "CH01-A06-R03",
+    areaId: "CH01-A06",
+    targetLabel: "伊芙",
+    targetMarkerId: "CH01-A06-NPC-EVE",
+    waypoints: [{ x: 548, y: 280, tolerance: 6 }],
+  },
+  {
+    id: "CH01-A06-R04",
+    areaId: "CH01-A06",
+    targetLabel: "上游方向标记",
+    targetMarkerId: "CH01-A06-DIRECTION",
+    waypoints: [{ x: 530, y: 315, tolerance: 6 }, { x: 45, y: 315, tolerance: 6 }],
+  },
+  {
+    id: "CH01-A06-R05",
+    areaId: "CH01-A06",
+    targetLabel: "前往上游",
+    targetMarkerId: "CH01-A06-EXIT-UPSTREAM",
+    waypoints: [{ x: 45, y: 315, tolerance: 4 }, { x: 16, y: 315, tolerance: 4 }],
   },
 ];
 
@@ -227,13 +262,27 @@ export const AUTOPILOT_PLANS = [
     next: "CH01-A05-PLAN",
   },
   {
-    // 0037: step 0 is the step of CH01-CP07; the run ends at the A05 exit (A06 not implemented).
+    // Step 0 is the step of CH01-CP07; the exit leads back to the village.
     id: "CH01-A05-PLAN",
     areaId: "CH01-A05",
     steps: [
       { kind: "walk", routeId: "CH01-A05-R01" },
       { kind: "interact", targetId: "CH01-MECH-SOURCE-NODE", eventId: "CH01-E007" },
-      { kind: "walk", routeId: "CH01-A05-R02", untilStage: "node_restored" },
+      { kind: "walk", routeId: "CH01-A05-R02", untilStage: "village_return" },
+    ],
+    next: "CH01-A06-PLAN",
+  },
+  {
+    id: "CH01-A06-PLAN",
+    areaId: "CH01-A06",
+    steps: [
+      { kind: "walk", routeId: "CH01-A06-R01" },
+      { kind: "walk", routeId: "CH01-A06-R02" },
+      { kind: "walk", routeId: "CH01-A06-R03" },
+      { kind: "interact", targetId: "CH01-NPC-EVE-END", eventId: "CH01-E009" },
+      { kind: "walk", routeId: "CH01-A06-R04" },
+      { kind: "interact", targetId: "CH01-OBS-UPSTREAM-DIRECTION", eventId: "CH01-E010" },
+      { kind: "walk", routeId: "CH01-A06-R05", untilStage: "chapter_complete" },
     ],
   },
 ];

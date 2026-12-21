@@ -14,6 +14,7 @@ import { AREA_CH01_A02 } from "../data/areas/ch01-a02-dry-creek-trail.js";
 import { AREA_CH01_A03 } from "../data/areas/ch01-a03-dry-creek-forest.js";
 import { AREA_CH01_A04 } from "../data/areas/ch01-a04-old-waterway-ruins.js";
 import { AREA_CH01_A05 } from "../data/areas/ch01-a05-sourceflow-node.js";
+import { AREA_CH01_A06 } from "../data/areas/ch01-a06-return-to-village.js";
 import { AUTOPILOT_PLANS, AUTOPILOT_ROUTES } from "../data/autopilot-routes.js";
 import { ENCOUNTERS, ENEMY_TYPES } from "../data/ch01-encounters.js";
 import { DIALOGUES, EVENTS, FLAGS, INTERACTABLES, OBJECTIVES, QUESTS, STAGES } from "../data/ch01-story.js";
@@ -30,7 +31,7 @@ import { UI_TEXT } from "../data/ui-text.js";
  */
 export function buildGameData() {
   return deepFreeze({
-    areas: indexById([AREA_CH01_A01, AREA_CH01_A02, AREA_CH01_A03, AREA_CH01_A04, AREA_CH01_A05]),
+    areas: indexById([AREA_CH01_A01, AREA_CH01_A02, AREA_CH01_A03, AREA_CH01_A04, AREA_CH01_A05, assembleReturnVillage()]),
     checkpoints: indexById(CHECKPOINTS),
     autopilotRoutes: indexById(AUTOPILOT_ROUTES),
     autopilotPlans: indexById(AUTOPILOT_PLANS),
@@ -47,6 +48,24 @@ export function buildGameData() {
     config: GAME_CONFIG,
     text: UI_TEXT,
   });
+}
+
+// A06 shares the physical village, with its own markers, exits and story.
+function assembleReturnVillage() {
+  const decor = AREA_CH01_A01.decor.flatMap((item) => {
+    if (item.kind === "field") {
+      return [
+        { ...item, hideWhenFlag: "ch01_node_stabilized" },
+        { ...item, kind: "recoveredfield", label: item.label ? "农田暂时缓解" : "", showWhenFlag: "ch01_node_stabilized" },
+      ];
+    }
+    if (item.kind === "buckets") return [
+      { ...item, hideWhenFlag: "ch01_node_stabilized" },
+      { ...item, label: "居民取水", showWhenFlag: "ch01_node_stabilized" },
+    ];
+    return [item];
+  });
+  return { ...AREA_CH01_A06, obstacles: AREA_CH01_A01.obstacles, decor: [...decor, ...AREA_CH01_A06.decor] };
 }
 
 function indexById(items) {

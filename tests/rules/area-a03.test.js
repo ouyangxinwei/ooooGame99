@@ -311,7 +311,7 @@ test("the CH01-CP04 save holds the state of 0035 section 4 item 6, round-trips a
     assert.ok(frame < 60 * 180 && controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.STUCK, "did not reach the A05 end");
     controller.advance(STEP_MS);
   }
-  assert.equal(controller.getSnapshot().state.progress.stage, "node_restored");
+  assert.equal(controller.getSnapshot().state.progress.stage, "chapter_complete");
 });
 
 test("CP04 and the end of A03 plan step 0 lie west of the reserved encounter space; CP05 (0036) lies after it", () => {
