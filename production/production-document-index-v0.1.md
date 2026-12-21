@@ -72,6 +72,7 @@
 - [工程规范](06-engineering/software-development-standard-v0.1.md)：`game/`、`tests/` 与部署流程的强制工程条款。
 - [软件工程学习路线](06-engineering/software-engineering-learning-track-v0.1.md)：本项目工程学习与原则背景（非强制）；已写进工程规范的条款以工程规范为准；PersonalSkills 仅作参考。
 - [引擎环境暂缓的预研与分阶段开发路线](06-engineering/engine-independent-development-roadmap-v0.1.md)：记录当前不安装完整游戏引擎、先积累引擎无关规则与伪代码、未来再完成正式引擎集成的预留路线；不代表已确定引擎或启动实施。
+- [解谜机制研究与多引擎技术积累规划](06-engineering/puzzle-mechanics-cross-engine-study-plan-v0.1.md)：维护通用解谜机制分类、研究卡模板、Godot/Unity/Unreal 对照方法、阶段性交付与成熟度标准；仅为研究规划，不决定正式引擎、不启动实际开发。
 - [共用系统能力索引](06-engineering/system-capability-index.md)：已实现共用系统的能力、成熟度、代码/测试入口、验证范围、数据扩展点和第一章能力缺口；地图开发前复用检查的首要入口。
 - [共用系统复用登记册与影响范围分析规范](06-engineering/reusable-system-registry-and-impact-analysis-v0.1.md)：工程协作中共用系统能力登记、地图差异边界、AI 按需读取、变更影响分析和分级回归测试的权威规则；不要求每次开发遍历全部历史地图。
 
