@@ -136,3 +136,16 @@
 - 玩家身体 halfSize=6 的净空与逻辑位置点出口触发矩形继续分别计算。
 
 因此，第 8 节因“草地过渡带通行解释未确认”产生的制作人决策阻塞已解除。执行者应继续测量并实施；若仍有具体树根/岩石等实体边界会改变身体净空，则仅暂停该局部坐标，不得回退为土路颜色阈值判定。
+
+
+## 10. 连续执行记录 2：制作人确认后完成配置与规则测试（2026-12-22）
+
+- 制作人确认：与道路连续、无明确实体障碍的草地过渡带允许通行；树干、树根、岩石、密集树冠实体仍按障碍处理。
+- 真实实验配置已更新：北侧开口 X=[190,242)，南侧开口 X=[190,252)；玩家 halfSize=6 的身体中心可通过范围分别为 [196,236] 与 [196,246]。
+- 增加 north-main、south-main 两个独立出口，目标均为 ruins；east-legacy 保持原矩形；西南装饰小径无出口；ruins 返回出口未修改。
+- 新增校准记录：[0106 北/南通道碰撞开口与玩家净空校准 V0.1](../../experiments/0096-visual-combat-slice/docs/0106-north-south-opening-calibration-v0.1.md)。
+- 配置文件：[slice-config.js](../../experiments/0096-visual-combat-slice/src/data/slice-config.js)。
+- 自动化测试：[exit-contract.test.js](../../experiments/0096-visual-combat-slice/tests/exit-contract.test.js)，覆盖实际配置的独立出口、北/南全身碰撞净空、相邻障碍阻挡、西南路径不触发、东侧旧出口和触发区外不切换。
+- Node 26 隔离测试通过：[Actions Run #3](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50914000822)，另一次配置提交后的 Run #2 也成功：[Run #2](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50913992220)。
+- **仍未完成：**项目根目录 `npm test` 全量回归（对应 workflow 仅 workflow_dispatch，当前 GitHub 连接不提供 dispatch 写操作）；浏览器实际键盘移动/场景切换验收（当前无可操作浏览器运行时，实验 README 要求本地根目录静态服务器）。不得将这两项标记为通过。
+- 因此本工作单当前状态为“配置和隔离规则测试完成；根回归与浏览器验收待执行”，不是最终验收完成。
