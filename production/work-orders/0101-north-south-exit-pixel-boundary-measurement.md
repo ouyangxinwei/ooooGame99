@@ -115,3 +115,14 @@
 - 南侧面板：[0101-south-measurement-panel-v0.2.png](../../experiments/0096-visual-combat-slice/docs/0101-south-measurement-panel-v0.2.png)
 
 面板将原图裁剪按整数倍最近邻放大 2 倍，并叠加 x 每 4 世界单位、y 每 2 世界单位的坐标辅助线。辅助线不是道路边界；底图仍为原图像素的最近邻放大。该工具不进行颜色分类、不自动识别地形、不推断碰撞矩形。坐标判读必须结合无标注 native PNG 与原图纹理，不得把网格线当成边界。
+
+
+## 11. 坐标辅助复核面板生成记录（2026-12-22）
+
+- 新增脚本：[generate-exit-measurement-panels.py](../../experiments/0096-visual-combat-slice/tools/generate-exit-measurement-panels.py)。
+- 面板采用原图像素最近邻 2 倍放大；叠加 x 每 4 世界单位、y 每 2 世界单位的辅助网格。
+- 北侧：[0101-north-measurement-panel-v0.2.png](../../experiments/0096-visual-combat-slice/docs/0101-north-measurement-panel-v0.2.png)。
+- 南侧：[0101-south-measurement-panel-v0.2.png](../../experiments/0096-visual-combat-slice/docs/0101-south-measurement-panel-v0.2.png)。
+- 自动生成工作流：[Actions Run #50911146464](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50911146464)，completed / success；两个面板均已提交并回读核实。
+- 视觉复核仅能帮助定位候选边缘；道路纹理与植被过渡不构成自动、唯一的像素分类标准。当前没有把任何新估读值升级为高置信度坐标。
+- 当前下一项是人工逐行判读北/南画布边缘道路开口，并确认道路两侧视觉边界；随后再算 12×12 玩家身体包络及障碍开口。未完成前不修改 `slice-config.js`。
