@@ -109,6 +109,7 @@ test("overlay swaps art without touching the base manifest and applies size pres
     assert.equal(clip.assetId, "player.sample.p0");
     assert.equal(clip.frames[0].h * clip.drawScale, P0_SIZE_PRESETS.l["actor.player"]);
   }
+  assert.equal(P0_OVERLAY.actors["actor.monster001"].actions.idle.south.drawHeight, 44);
   assert.equal(resolveClip(merged, "actor.monster001", "death", "west").drawScale, 44 / 1077);
   for (const preset of Object.values(P0_SIZE_PRESETS)) assert.equal(preset["actor.monster001"], 44, "producer-approved monster height must not vary by review size");
   assert.throws(() => applyManifestOverlay(base, { actors: { "actor.ghost": {} } }), /unknown actor/);
