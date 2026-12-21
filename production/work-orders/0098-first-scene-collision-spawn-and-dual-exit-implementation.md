@@ -138,3 +138,11 @@
 - 0099 的精细审查图使用 2 世界单位细网格与 10 世界单位主网格，坐标比例为 64/15 原图像素/世界单位。
 - 0099 必须分别测量道路边界、玩家中心点触发矩形、玩家 halfSize=6 完整身体净空和外围障碍开口；不能把它们合并成一个矩形。
 - 当前 0098 仍未修改 `slice-config.js`，未运行测试，未做浏览器实测。
+
+
+## 10. 0099 精细坐标图生成进度（2026-12-22）
+
+- 0099 的 2 世界单位细网格、10 世界单位主网格审查图已由 GitHub Actions #6 / #7 成功生成并提交。
+- [北侧精细审查图 V0.2](../../experiments/0096-visual-combat-slice/docs/0099-north-exit-coordinate-review-v0.2.png)
+- [南侧精细审查图 V0.2](../../experiments/0096-visual-combat-slice/docs/0099-south-exit-coordinate-review-v0.2.png)
+- 坐标读数尚未完成，0098 继续保持 G1 门禁；不因图像生成成功而视为坐标已确认。
