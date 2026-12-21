@@ -25,7 +25,7 @@
 ### 浏览器视觉目标与原型
 
 - [浏览器高品质视觉目标与单画面最小原型 V0.1](01-roadmap/browser-visual-quality-target-and-minimal-scene-prototype-v0.1.md)：记录本机浏览器高品质 2D/2.5D 表现方向、预渲染/轻量运行时组合，以及中央小画面战斗原型构想；当前仅为方案，未开始代码或正式美术制作。
-- [0096 单画面高品质网页视觉与基础战斗最小原型](work-orders/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md)：原型范围、接口边界和后续验收入口。
+- [0096 单画面高品质网页视觉与基础战斗最小原型](work-orders/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md)：已确认沿用精致高清像素风；当前完成现有能力复用审查，进入隔离原型结构与视觉样例准备。
 
 ### 工程与跨引擎研究
 
