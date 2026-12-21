@@ -119,3 +119,14 @@ JPEG 与 PNG 使用相同 2 世界单位细网格、10 世界单位主网格；J
 ## 13. 0101 原图像素证据已生成（2026-12-22）
 
 0101 的原图无插值裁剪、坐标尺副本和 RGB 扫描线 CSV 已由 [Actions Run #50910716302](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50910716302) 成功生成并提交。北/南文件见 0101 任务记录 §9。当前只完成证据导出，尚未完成道路边界人工判读、连续净空和 halfSize=6 身体包络计算；0098 G1 仍未通过。
+
+
+## 14. 坐标辅助复核面板 V0.2 已生成（2026-12-22）
+
+0101 新增最近邻放大与坐标辅助网格面板，供逐行检查北/南道路口原图纹理：
+- [北侧测量面板](../../experiments/0096-visual-combat-slice/docs/0101-north-measurement-panel-v0.2.png)
+- [南侧测量面板](../../experiments/0096-visual-combat-slice/docs/0101-south-measurement-panel-v0.2.png)
+- [生成脚本](../../experiments/0096-visual-combat-slice/tools/generate-exit-measurement-panels.py)
+- [Actions Run #50911146464](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50911146464)：completed / success。
+
+该面板只提供最近邻放大和坐标辅助线，不自动识别道路边界。逐行边界判读和净空计算仍未完成；0098 G1 仍阻塞。
