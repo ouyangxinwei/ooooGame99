@@ -91,7 +91,7 @@
 
 - [任务中心 README](work-orders/README.md)：唯一任务队列、全局编号和状态摘要。
 - [任务模板](work-orders/TASK-TEMPLATE.md)：本项目专用任务模板。
-- 0001–0036 的单项任务文件全部保留在 `work-orders/`，编号永久不变；下一个可用编号为 **0037**。
+- 全局任务编号与下一个可用编号以 [任务中心 README](work-orders/README.md) 为准；本次新增 [0096 单画面高品质网页视觉与基础战斗最小原型](work-orders/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md)，当前状态为待制作人确认原型范围。
 - 早期任务中的旧仓库路径和旧提交链接属于历史上下文；当前操作使用 `ooooGame99` 仓库根目录相对路径。
 
 ## 10. 冲突判断顺序
