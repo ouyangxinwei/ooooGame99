@@ -1,0 +1,45 @@
+name: C01 Reference Model - Node 26
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "production/06-engineering/puzzle-study/reference-model/**"
+      - ".github/workflows/c01-reference-model-node26.yml"
+      - "package.json"
+  pull_request:
+    paths:
+      - "production/06-engineering/puzzle-study/reference-model/**"
+      - ".github/workflows/c01-reference-model-node26.yml"
+      - "package.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c01-reference-model-node26-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Run C01 reference tests on Node.js 26
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: production/06-engineering/puzzle-study/reference-model
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up project Node.js version
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+
+      - name: Show Node.js version
+        run: node --version
+
+      - name: Run C01 reference-model tests
+        run: node --test c01-reference-model.test.mjs

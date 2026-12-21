@@ -2,7 +2,7 @@
 
 - 日期：2026-12-21
 - 关联：WP-0002、C01 机制研究卡 V0.2、C01 可执行参考模型与 S2 验证准备 V0.1
-- 状态：**验证方案已记录；Node.js 26 实际复测与逐条规格一致性检查待执行**
+- 状态：**独立 Node.js 26 GitHub Actions 工作流已提交；首次运行结果待确认**
 - 性质：研究验证记录，不属于正式游戏代码、Work Order 或第一章玩法开发。
 
 ## 1. 目的
@@ -68,7 +68,18 @@ node --test c01-reference-model.test.mjs
 - Node.js 26 基线复测仍待执行。当前执行容器只有 Node.js v22.16.0，且无法连接 nodejs.org 下载 Node.js 26；没有把 v22 结果冒充为 v26。
 - 本次静态检查不覆盖真实引擎回调、异步事件队列、物理碰撞或场景生命周期；T18 仅验证同步 dispatch 调用顺序，不是并发/调度器测试。
 
-## 5. 明确不在本轮范围内
+## 5. 独立 GitHub Actions 验证工作流
+
+工作流文件：`.github/workflows/c01-reference-model-node26.yml`。
+
+- 触发：main 相关路径推送、Pull Request 相关路径变更，或手动 `workflow_dispatch`。
+- Node 版本：从根目录 `package.json` 的 `engines.node` 读取，避免重复维护版本号。
+- 执行：仅在本参考模型目录运行 `node --test c01-reference-model.test.mjs`。
+- 权限：仅 `contents: read`。
+- 不执行 npm install、不运行正式游戏测试、不上传部署产物、不调用 Pages 部署 action。
+- 工作流已随本方案提交；只有 GitHub Actions 实际完成运行后，才能记录 Node.js 26 版本和测试结果。首次运行状态尚未确认。
+
+## 6. 明确不在本轮范围内
 
 - 不选择 Godot、Unity 或 Unreal Engine 作为正式游戏引擎。
 - 不创建任何引擎工程或引擎适配代码。
@@ -76,6 +87,6 @@ node --test c01-reference-model.test.mjs
 - 不创建 Work Order，不修改正式 Design，不启动第一章机关开发。
 - 不把参考模型的 Node.js 测试通过标记为引擎 L3/L4/L5。
 
-## 6. 后续准入条件
+## 7. 后续准入条件
 
 只有在 Node.js 26 复测通过、规格一致性检查完成且差异已处理后，才进入“是否制作单一引擎最小适配样例”的讨论。届时必须由制作人单独确认具体引擎、准确版本、样例范围和验证环境；该确认仅代表研究样例，不等于正式引擎选型。
