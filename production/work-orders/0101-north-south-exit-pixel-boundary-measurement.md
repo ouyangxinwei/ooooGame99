@@ -73,3 +73,24 @@
 - 当前配置仍为顶部障碍 y=0..34、底部障碍 y=252..270，clearing 仍只有东侧出口。
 - 0100 的候选读数（北 x≈194..223、南 x≈195..235 世界坐标，误差约 ±2）只作历史参考。
 - 本任务完成后先提交 G1 坐标清单和证据，再由 0098 进入配置实施；不得先改配置再补证据。
+
+
+## 9. 自动化原图证据导出工具（2026-12-22）
+
+新增脚本：
+- `experiments/0096-visual-combat-slice/tools/generate-exit-pixel-evidence.py`
+
+脚本输出：
+- 北/南道路口无插值原像素 PNG 裁剪；
+- 单独的像素坐标尺 PNG（不覆盖原始裁剪）；
+- 每 2 世界单位一条扫描线、每 4 原图像素采样一次的 RGB CSV，包含原图像素坐标和世界坐标。
+
+输出文件名：
+- `0101-north-mouth-native-v0.1.png`
+- `0101-north-mouth-ruler-v0.1.png`
+- `0101-north-scanlines-v0.1.csv`
+- `0101-south-mouth-native-v0.1.png`
+- `0101-south-mouth-ruler-v0.1.png`
+- `0101-south-scanlines-v0.1.csv`
+
+该工具只导出原始像素与可复核采样值，不做地形分类、不自动推断道路边界、不生成碰撞配置。工作流负责运行并提交证据文件；生成成功不等于坐标判读完成。
