@@ -1,7 +1,7 @@
 # 0101｜北/南出口原图像素边界精测与净空证据建立
 
 - 日期：2026-12-22
-- 状态：Ready（测量方法已冻结；尚未产出像素级测量结果）
+- 状态：进行中（原图像素裁剪与 RGB 扫描线证据已由 Actions 生成；道路边界人工判读与净空计算待完成）
 - 优先级：P0
 - 类型：0098 G1 的测量子任务；只读图像分析，不修改游戏配置
 - 关联：0098 第一场景碰撞、出生点与双出口配置实施；0099 坐标证据提取；0100 坐标候选审查
@@ -94,3 +94,14 @@
 - `0101-south-scanlines-v0.1.csv`
 
 该工具只导出原始像素与可复核采样值，不做地形分类、不自动推断道路边界、不生成碰撞配置。工作流负责运行并提交证据文件；生成成功不等于坐标判读完成。
+
+
+## 9. 自动化证据导出执行记录（2026-12-22）
+
+- 工具脚本：[generate-exit-pixel-evidence.py](../../experiments/0096-visual-combat-slice/tools/generate-exit-pixel-evidence.py)。
+- 工作流：[0097 Generate Scene Coordinate Overlay](../../.github/workflows/0097-generate-scene-overlay.yml)。
+- 最终成功执行：[Actions Run #50910716302](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50910716302)，结论 success。
+- 北侧无插值原图裁剪：[native PNG](../../experiments/0096-visual-combat-slice/docs/0101-north-mouth-native-v0.1.png)；[像素坐标尺 PNG](../../experiments/0096-visual-combat-slice/docs/0101-north-mouth-ruler-v0.1.png)；[RGB 扫描线 CSV](../../experiments/0096-visual-combat-slice/docs/0101-north-scanlines-v0.1.csv)。
+- 南侧无插值原图裁剪：[native PNG](../../experiments/0096-visual-combat-slice/docs/0101-south-mouth-native-v0.1.png)；[像素坐标尺 PNG](../../experiments/0096-visual-combat-slice/docs/0101-south-mouth-ruler-v0.1.png)；[RGB 扫描线 CSV](../../experiments/0096-visual-combat-slice/docs/0101-south-scanlines-v0.1.csv)。
+- 工具只导出原图裁剪与 RGB 采样，不自动识别地形或推断碰撞边界。生成成功不代表道路边界、净空或出口坐标已经判定。
+- 生成文件已在仓库中核对存在。尚未产出最终像素边界表；0098 仍不得进入 G2/G3。
