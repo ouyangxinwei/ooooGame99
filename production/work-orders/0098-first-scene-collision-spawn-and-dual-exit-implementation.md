@@ -110,3 +110,23 @@
 - 本任务创建时未修改 `slice-config.js`，未运行实验测试，未做浏览器实测。
 
 **当前执行策略：先完成 G1 坐标证据，再进入 G2/G3；不因制作人允许“假定方向没问题”而跳过精确坐标和碰撞净空核对。**
+
+
+## 8. 规则实现核对补充（2026-12-22）
+
+已只读检查 `slice-step.js`、`slice-state.js`、`slice-combat.js`、正式复用的 `game/rules/movement.js` 与 `game/rules/checkpoints.js`，确认：
+
+1. 出口判定调用 `isInsideRect(next.player.x, next.player.y, exit.rect)`，检查的是玩家逻辑位置点（角色脚底锚点/中心点），不是整个碰撞框。
+2. 玩家移动碰撞使用 `config.player.halfSize`，通过 `moveBody` 检查完整方形身体；世界边界也会阻挡完整身体越界。
+3. 因此，北/南出口必须同时满足：玩家中心点可进入出口触发矩形、玩家完整碰撞框可通过对应外围开口；不能只把触发矩形贴到画布边缘。
+4. 场景切换由 app 层异步加载资源后调用 `createSliceState` 重建新场景状态；规则层只发出 `pendingSceneChange` 请求。测试应分别验证规则请求和场景进入重建，不应把两者混为同一层。
+5. 现有规则允许玩家在怪物仍存活时触发出口，但玩家失败状态不能触发；本任务不擅自改变这一既有行为。
+
+对应代码：
+- [slice-step.js](../../experiments/0096-visual-combat-slice/src/rules/slice-step.js)
+- [slice-state.js](../../experiments/0096-visual-combat-slice/src/rules/slice-state.js)
+- [slice-combat.js](../../experiments/0096-visual-combat-slice/src/rules/slice-combat.js)
+- [movement.js](../../game/rules/movement.js)
+- [checkpoints.js](../../game/rules/checkpoints.js)
+
+本轮只读检查，没有修改上述规则代码，也没有运行测试。
