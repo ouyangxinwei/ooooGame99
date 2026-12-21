@@ -52,6 +52,8 @@ jobs:
           git add experiments/0096-visual-combat-slice/docs/0099-south-exit-coordinate-review-v0.2.png
           git add experiments/0096-visual-combat-slice/docs/0099-north-exit-coordinate-review-v0.2.jpg
           git add experiments/0096-visual-combat-slice/docs/0099-south-exit-coordinate-review-v0.2.jpg
+          git add experiments/0096-visual-combat-slice/docs/0099-north-mouth-zoom-v0.1.jpg
+          git add experiments/0096-visual-combat-slice/docs/0099-south-mouth-zoom-v0.1.jpg
           if git diff --cached --quiet; then
             echo "Overlay is unchanged; no commit required."
             exit 0
