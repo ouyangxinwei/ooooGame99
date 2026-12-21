@@ -16,13 +16,14 @@ python -m http.server 8000
 
 浏览器打开 `http://localhost:8000/experiments/0096-visual-combat-slice/`。不支持双击打开 HTML（`file://` 下浏览器会拦截 ES 模块）。
 
-美术样张审查（第二轮）：
+美术样张审查（第二轮检查 + 第三轮决定）：
 
 - `http://localhost:8000/experiments/0096-visual-combat-slice/?art=p0`：第一场景背景、光照、玩家、怪物换成仓库 `asset/` 中的 P0 静态样张（原地引用，不复制、不修改）。所有动作暂用同一静态帧。可加 `&size=s|m|l`（显示高度候选）、`&pixelated=1`（强制最近邻）、`&collision=1`（显示碰撞/出口/身体框）、`&lighting=0`（关闭光照层）。
 - `http://localhost:8000/experiments/0096-visual-combat-slice/art-review.html`：逐张实测（尺寸、Alpha、包围盒、洋红残边、像素网格、脚底基线）与放大/合成对比。
+- 第三轮决定：高清平滑像素风；北/南为两个主要出口；西南小径为装饰；怪物显示高度 44 世界像素。具体出口/碰撞坐标由 0097 完成视觉对照后更新。
 - 检查结论：[0096 P0 美术样张检查与真实画面适配报告](../../production/work-orders/0096-p0-art-sample-review-v0.1.md)。
 
-操作：WASD / 方向键移动；J 或空格普通攻击；K 技能；R 重开本场景；沿画面边缘小路离开即切换场景；画面下方按钮切换 低 / 标准 / 高 画质。地址加 `?log=debug` 输出 DEBUG 日志。
+操作：WASD / 方向键移动；J 或空格普通攻击；K 技能；R 重开本场景；沿第一场景北侧或南侧主要出口离开即切换场景；西南小径仅作装饰，不触发场景切换；画面下方按钮切换 低 / 标准 / 高 画质。地址加 `?log=debug` 输出 DEBUG 日志。
 
 ## 测试
 
