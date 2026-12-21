@@ -7,6 +7,7 @@ boundaries. Human visual interpretation remains mandatory.
 """
 from pathlib import Path
 import csv
+import gzip
 import json
 from PIL import Image
 
@@ -39,9 +40,9 @@ def main():
 
     for name, box in REGIONS.items():
         left, top, right, bottom = box
-        path = OUT / f"0104-{name}-all-native-pixels-v0.1.csv"
+        path = OUT / f"0104-{name}-all-native-pixels-v0.1.csv.gz"
         count = 0
-        with path.open("w", newline="", encoding="utf-8") as handle:
+        with gzip.open(path, "wt", newline="", encoding="utf-8") as handle:
             writer = csv.writer(handle)
             writer.writerow([
                 "source_pixel_x", "source_pixel_y", "world_x", "world_y",
@@ -60,7 +61,7 @@ def main():
         manifest["regions"][name] = {
             "box_px": list(box),
             "box_convention": "[left,right) x [top,bottom)",
-            "csv": str(path.relative_to(ROOT)),
+            "csv_gzip": str(path.relative_to(ROOT)),
             "pixel_rows": count,
             "expected_pixel_rows": (right-left) * (bottom-top),
             "complete": count == (right-left) * (bottom-top),
