@@ -3,7 +3,8 @@
  * Responsibility: read-only accessors over GameState for input/, render/ and ui/ (standard 4.2.3).
  * Owns state: none.
  * Public API: getArea, getPlayer, getAutopilot, getCurrentTarget, getAutopilotStep, getQuestList,
- *   getObjective, getActiveDialogue, getStage, isResultStage, getObservedMarkerIds, getEncounterView
+ *   getObjective, getActiveDialogue, getStage, isResultStage, getObservedMarkerIds, getEncounterView,
+ *   isDecorShown
  * Depends on: rules/combat, rules/constants, rules/story
  */
 import { ENEMY_PHASE, PLAYER_ATTACK_PHASE, playerAttackRect } from "./combat.js";
@@ -121,6 +122,19 @@ export function getObservedMarkerIds(state, data) {
     if (state.events[target.eventId]?.status === EVENT_STATUS.COMPLETED) ids.add(target.markerId);
   }
   return ids;
+}
+
+/**
+ * Whether an area decor item is drawn with the current flags (0037 item 4): showWhenFlag draws it only
+ * while that flag is true, hideWhenFlag only while it is not. Read-only; decor never affects rules.
+ * @param {{ showWhenFlag?: string, hideWhenFlag?: string }} item
+ * @param {Record<string, boolean>} flags
+ * @returns {boolean}
+ */
+export function isDecorShown(item, flags) {
+  if (item.showWhenFlag !== undefined && flags[item.showWhenFlag] !== true) return false;
+  if (item.hideWhenFlag !== undefined && flags[item.hideWhenFlag] === true) return false;
+  return true;
 }
 
 /**

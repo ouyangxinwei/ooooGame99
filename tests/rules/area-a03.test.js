@@ -219,18 +219,23 @@ test("operating again is rejected as already completed, not precondition, and ch
   assert.deepEqual(state.progress, opened.progress);
 });
 
-// --- A03 exit (0035 decision 4) ---
+// --- A03 exit (0035 decision 4; 0037: now the move into A04) ---
 
-test("the A03 exit needs the won encounter and the open gate, then ends this build's flow", () => {
+test("the A03 exit needs the won encounter and the open gate, then moves the player into A04", () => {
   // Stepping into the exit trigger without the flags (only possible in a test state).
   const blocked = step(inA03({ x: 927, y: 140 }, FOUND), [createMoveIntent(1, 0)]);
   assert.equal(blocked.events[0].type, RULE_EVENT.EXIT_BLOCKED);
   assert.equal(blocked.events[0].context.reason, "flag_missing");
   const { state } = step(inA03({ x: 944, y: 140 }, OPENED_FOUGHT), []);
-  assert.equal(state.progress.stage, "forest_exit_reached");
-  assert.equal(state.progress.objectiveId, "CH01-OBJ-A03-DONE");
-  assert.equal(data.stageInfo[state.progress.stage].result, true);
+  assert.equal(state.progress.stage, "waterway_ruins");
+  assert.equal(state.progress.areaId, "CH01-A04");
+  assert.equal(state.progress.objectiveId, "CH01-OBJ-SEARCH-RUINS");
+  assert.notEqual(data.stageInfo[state.progress.stage].result, true);
+  assert.deepEqual([state.player.x, state.player.y, state.player.facing], [30, 270, "east"]);
   assert.equal(state.progress.quests["CH01-Q004"], undefined);
+  // 0037: the retired end stage and objective of 0035 are gone from the data.
+  assert.ok(!data.stages.includes("forest_exit_reached"));
+  assert.equal(Object.hasOwn(data.objectives, "CH01-OBJ-A03-DONE"), false);
 });
 
 // --- Autopilot ---
@@ -291,7 +296,7 @@ function newController() {
   return { controller };
 }
 
-test("the CH01-CP04 save holds the state of 0035 section 4 item 6, round-trips and runs to the A03 exit", () => {
+test("the CH01-CP04 save holds the state of 0035 section 4 item 6, round-trips and runs to the A05 end", () => {
   assert.equal(CP04.progress.areaId, "CH01-A03");
   assert.equal(CP04.progress.enteredAreaId, "CH01-A03");
   assert.equal(CP04.progress.stage, "forest_deep");
@@ -303,10 +308,10 @@ test("the CH01-CP04 save holds the state of 0035 section 4 item 6, round-trips a
   assert.deepEqual(controller.importSave(FIXTURE_CP04), { ok: true, persisted: true });
   assert.equal(controller.exportSave().text, JSON.stringify(JSON.parse(FIXTURE_CP04), null, 2));
   for (let frame = 0; controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.COMPLETED; frame += 1) {
-    assert.ok(frame < 60 * 60 && controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.STUCK, "did not reach the A03 exit");
+    assert.ok(frame < 60 * 180 && controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.STUCK, "did not reach the A05 end");
     controller.advance(STEP_MS);
   }
-  assert.equal(controller.getSnapshot().state.progress.stage, "forest_exit_reached");
+  assert.equal(controller.getSnapshot().state.progress.stage, "node_restored");
 });
 
 test("CP04 and the end of A03 plan step 0 lie west of the reserved encounter space; CP05 (0036) lies after it", () => {

@@ -149,17 +149,17 @@ test("without any save the failure restarts from the opening", () => {
   assert.equal(started.getSnapshot().runStatus, RUN_STATUS.RUNNING);
 });
 
-test("after a failure the restored CP04 save, played with normal numbers, wins and reaches the A03 exit", () => {
+test("after a failure the restored CP04 save, played with normal numbers, wins and runs on to the A05 end", () => {
   const failed = failFromCp04();
   failed.controller.advance(STEP_MS);
   const text = failed.controller.exportSave().text;
   const { controller } = newController();
   assert.equal(controller.importSave(text).ok, true);
   for (let frame = 0; controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.COMPLETED; frame += 1) {
-    assert.ok(frame < 60 * 60 && controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.STUCK, "did not reach the exit");
+    assert.ok(frame < 60 * 180 && controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.STUCK, "did not reach the exit");
     controller.advance(STEP_MS);
   }
-  assert.equal(controller.getSnapshot().state.progress.stage, "forest_exit_reached");
+  assert.equal(controller.getSnapshot().state.progress.stage, "node_restored");
 });
 
 test("no save is ever created while the encounter runs or has failed", () => {
@@ -171,15 +171,15 @@ test("no save is ever created while the encounter runs or has failed", () => {
 
 // --- CH01-CP05 saves (0036 decision 6, section 4 item 9) ---
 
-test("the CP05 save round-trips and runs to the A03 exit", () => {
+test("the CP05 save round-trips and runs to the A05 end", () => {
   const { controller } = newController();
   assert.deepEqual(controller.importSave(FIXTURE_CP05), { ok: true, persisted: true });
   assert.equal(controller.exportSave().text, JSON.stringify(JSON.parse(FIXTURE_CP05), null, 2));
   for (let frame = 0; controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.COMPLETED; frame += 1) {
-    assert.ok(frame < 60 * 60 && controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.STUCK, "did not reach the exit");
+    assert.ok(frame < 60 * 180 && controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.STUCK, "did not reach the exit");
     controller.advance(STEP_MS);
   }
-  assert.equal(controller.getSnapshot().state.progress.stage, "forest_exit_reached");
+  assert.equal(controller.getSnapshot().state.progress.stage, "node_restored");
 });
 
 test("CP05 saves need the won encounter; other legal A03 progress is accepted; world must be empty", () => {

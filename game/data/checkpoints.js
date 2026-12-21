@@ -80,4 +80,33 @@ export const CHECKPOINTS = [
     requiresFlags: ["ch01_forest_encounter_done"],
     saveable: true,
   },
+  {
+    // 0037 (A04 design "suggested checkpoint: ruins entrance"): on the walkway after the A04 entry point,
+    // before the maintenance room; bound to A04 plan step 0. No flag beyond what reaching A04 needs.
+    id: "CH01-CP06",
+    name: "遗迹入口",
+    chapterId: "CH01",
+    areaId: "CH01-A04",
+    position: { x: 106, y: 270 },
+    facing: "east",
+    planId: "CH01-A04-PLAN",
+    planStepIndex: 0,
+    trigger: { x: 100, y: 254, w: 12, h: 32 },
+    saveable: true,
+  },
+  {
+    // 0037 (A05 design "suggested checkpoint: before node restoration"): on the walkway after the A05
+    // entry point, west of the node; bound to A05 plan step 0. A save here always has a working diversion.
+    id: "CH01-CP07",
+    name: "节点恢复前",
+    chapterId: "CH01",
+    areaId: "CH01-A05",
+    position: { x: 106, y: 272 },
+    facing: "east",
+    planId: "CH01-A05-PLAN",
+    planStepIndex: 0,
+    trigger: { x: 100, y: 256, w: 12, h: 32 },
+    requiresFlags: ["ch01_diversion_aligned"],
+    saveable: true,
+  },
 ];

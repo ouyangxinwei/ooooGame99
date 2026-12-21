@@ -8,7 +8,7 @@ import { isObstacleOpen } from "../../game/rules/movement.js";
 import { createFakeStorage, createRecordingLogger, loadGameData } from "../fixtures/game-data.js";
 
 const data = loadGameData();
-const MAX_STEPS = 60 * 150; // 150 seconds of logic; the run from A01 to the A03 exit takes about 51 seconds
+const MAX_STEPS = 60 * 240; // 240 seconds of logic; the run from A01 to the A05 end takes well under that
 const FIXTURE_V1 = readFileSync(new URL("../fixtures/saves/v1-ch01-cp02.json", import.meta.url), "utf8");
 const FIXTURE_V2 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp02.json", import.meta.url), "utf8");
 const FIXTURE_CP03 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp03.json", import.meta.url), "utf8");
@@ -65,7 +65,7 @@ const storyLog = (logger) =>
       return `${e.event}:${id}${e.event === "dialogue.advanced" ? `#${e.context.lineIndex}` : ""}`;
     });
 
-test("a new game runs: village, Eve, A02 with CP03 and the water trace, A03 with CP04, encounter, CP05, barrier, mechanism, A03 exit", () => {
+test("a new game runs: village, Eve, A02, A03 (encounter, barrier, mechanism), A04 (CP06, perception, valve), A05 (CP07, node) to the end", () => {
   const { controller, logger } = newController();
   controller.start();
   runToEnd(controller);
@@ -77,6 +77,9 @@ test("a new game runs: village, Eve, A02 with CP03 and the water trace, A03 with
     ch01_forest_encounter_done: true,
     ch01_forest_barrier_found: true,
     ch01_forest_gate_open: true,
+    ch01_perception_tutorial_done: true,
+    ch01_diversion_aligned: true,
+    ch01_node_stabilized: true,
   });
   assert.deepEqual(state.events, {
     "CH01-E001": { status: "completed" },
@@ -85,17 +88,26 @@ test("a new game runs: village, Eve, A02 with CP03 and the water trace, A03 with
     "CH01-E004": { status: "completed" },
     "CH01-E012": { status: "completed" },
     "CH01-E005": { status: "completed" },
+    "CH01-E003": { status: "completed" },
+    "CH01-E006": { status: "completed" },
+    "CH01-E007": { status: "completed" },
   });
   assert.deepEqual(state.world, {});
-  // 0035 decision 4: three completed quests, none active, and the end text as the objective.
-  assert.deepEqual(state.progress.quests, { "CH01-Q001": "completed", "CH01-Q002": "completed", "CH01-Q003": "completed" });
-  assert.equal(state.progress.areaId, "CH01-A03");
-  assert.equal(state.progress.checkpointId, "CH01-CP05");
-  assert.equal(state.progress.stage, "forest_exit_reached");
-  assert.equal(state.progress.objectiveId, "CH01-OBJ-A03-DONE");
-  assert.equal(data.objectives[state.progress.objectiveId].label, "已到达旧水道入口：A04 尚未实现");
-  assert.equal(state.autopilot.planId, "CH01-A03-PLAN");
-  const exit = data.areas["CH01-A03"].exits[0].trigger;
+  // 0037: four completed quests, none active (CH01-Q005 not started), and the A05 end text as the objective.
+  assert.deepEqual(state.progress.quests, {
+    "CH01-Q001": "completed",
+    "CH01-Q002": "completed",
+    "CH01-Q003": "completed",
+    "CH01-Q004": "completed",
+  });
+  assert.equal(state.progress.areaId, "CH01-A05");
+  assert.equal(state.progress.checkpointId, "CH01-CP07");
+  assert.equal(state.progress.stage, "node_restored");
+  assert.equal(data.stageInfo[state.progress.stage].result, true);
+  assert.equal(state.progress.objectiveId, "CH01-OBJ-A05-DONE");
+  assert.equal(data.objectives[state.progress.objectiveId].label, "源流节点已局部稳定，上游异常仍在：A06 尚未实现");
+  assert.equal(state.autopilot.planId, "CH01-A05-PLAN");
+  const exit = data.areas["CH01-A05"].exits[0].trigger;
   assert.ok(state.player.x >= exit.x && state.player.y >= exit.y && state.player.y < exit.y + exit.h);
 
   assert.deepEqual(storyLog(logger), [
@@ -134,6 +146,24 @@ test("a new game runs: village, Eve, A02 with CP03 and the water trace, A03 with
     "event.completed:CH01-E005",
     "quest.completed:CH01-Q003",
     "exit.reached:CH01-A03-EXIT-RUINS",
+    "area.exited:CH01-A03",
+    "area.entered:CH01-A04",
+    "save.created:CH01-CP06",
+    "event.started:CH01-E003",
+    "dialogue.advanced:CH01-E003#0",
+    "dialogue.advanced:CH01-E003#1",
+    "event.completed:CH01-E003",
+    "event.started:CH01-E006",
+    "event.completed:CH01-E006",
+    "exit.reached:CH01-A04-EXIT-NODE",
+    "quest.started:CH01-Q004",
+    "area.exited:CH01-A04",
+    "area.entered:CH01-A05",
+    "save.created:CH01-CP07",
+    "event.started:CH01-E007",
+    "event.completed:CH01-E007",
+    "quest.completed:CH01-Q004",
+    "exit.reached:CH01-A05-EXIT-RETURN",
   ]);
   assert.ok(!logger.entries.some((e) => e.event === "interaction.rejected" || e.event === "exit.blocked"));
 });
@@ -164,31 +194,30 @@ test("the move into A02 happens in one step: area, position, quest and objective
   assert.equal(controller.getSnapshot().state.progress.checkpointId, "CH01-CP02");
 });
 
-test("saves are made only at CH01-CP02 to CH01-CP05, never during a dialogue, an observation or the encounter", () => {
+test("saves are made only at CH01-CP02 to CH01-CP07, never during a dialogue, an observation or the encounter", () => {
   const { controller, storage, logger } = newController();
   controller.start();
   runToEnd(controller);
-  assert.equal(storage.writes, 4);
+  assert.equal(storage.writes, 6);
   assert.deepEqual(
     logger.entries.filter((e) => e.event === "save.created").map((e) => e.context.checkpointId),
-    ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05"],
+    ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP07"],
   );
-  // 0036 decision 6: the CP05 save holds the won encounter, CH01-Q002 still active and no 0035 A03 flag.
+  // 0037: the CP07 save holds the working diversion and CH01-Q004 active, but no node restoration yet.
   const saved = JSON.parse(storage.items.get("silent-realm.save"));
-  assert.equal(saved.checkpointId, "CH01-CP05");
-  assert.deepEqual(saved.state.events, {
-    "CH01-E001": { status: "completed" },
-    "CH01-E002": { status: "completed" },
-    "CH01-E011": { status: "completed" },
-    "CH01-E004": { status: "completed" },
+  assert.equal(saved.checkpointId, "CH01-CP07");
+  assert.equal(saved.state.progress.stage, "source_node");
+  assert.equal(saved.state.progress.objectiveId, "CH01-OBJ-RESTORE-NODE");
+  assert.deepEqual(saved.state.progress.quests, {
+    "CH01-Q001": "completed",
+    "CH01-Q002": "completed",
+    "CH01-Q003": "completed",
+    "CH01-Q004": "active",
   });
-  assert.deepEqual(saved.state.flags, {
-    ch01_intro_talk_done: true,
-    ch01_investigation_started: true,
-    ch01_creek_trace_observed: true,
-    ch01_forest_encounter_done: true,
-  });
-  assert.equal(saved.state.progress.quests["CH01-Q002"], "active");
+  assert.equal(saved.state.flags.ch01_diversion_aligned, true);
+  assert.equal(saved.state.flags.ch01_perception_tutorial_done, true);
+  assert.equal(saved.state.flags.ch01_node_stabilized, undefined);
+  assert.equal(saved.state.events["CH01-E007"], undefined);
   assert.deepEqual(saved.state.world, {});
   let open = false;
   for (const entry of logger.entries) {
@@ -198,7 +227,7 @@ test("saves are made only at CH01-CP02 to CH01-CP05, never during a dialogue, an
   }
 });
 
-test("restoring the plaza, creek, forest or road mechanism save finishes exactly like an uninterrupted run", () => {
+test("restoring any checkpoint save (CP02 to CP07) finishes exactly like an uninterrupted run", () => {
   const { controller, storage } = newController();
   controller.start();
   let steps = 0;
@@ -213,8 +242,9 @@ test("restoring the plaza, creek, forest or road mechanism save finishes exactly
   const total = steps + 30;
   const uninterrupted = controller.getSnapshot().state;
 
-  assert.deepEqual(Object.keys(savesAt), ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05"]);
-  for (const checkpointId of ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05"]) {
+  const all = ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP07"];
+  assert.deepEqual(Object.keys(savesAt), all);
+  for (const checkpointId of all) {
     const restored = newController().controller;
     assert.deepEqual(restored.importSave(savesAt[checkpointId].text), { ok: true, persisted: true });
     for (let i = 0; i < total - savesAt[checkpointId].steps; i += 1) restored.advance(STEP_MS);
@@ -222,31 +252,32 @@ test("restoring the plaza, creek, forest or road mechanism save finishes exactly
   }
 });
 
-test("saves from 0030 (schema 1), 0031, 0032 and 0035 import and run through the encounter to the A03 exit", () => {
+test("saves from 0030 (schema 1), 0031, 0032 and 0035 import and run through the encounter, A04 and A05 to the end", () => {
   for (const text of [FIXTURE_V1, FIXTURE_V2, FIXTURE_CP03, FIXTURE_CP04]) {
     const { controller, logger } = newController();
     assert.deepEqual(controller.importSave(text), { ok: true, persisted: true });
     runToEnd(controller);
     const { state } = controller.getSnapshot();
-    assert.equal(state.progress.stage, "forest_exit_reached");
+    assert.equal(state.progress.stage, "node_restored");
+    assert.equal(state.flags.ch01_node_stabilized, true);
     assert.deepEqual(state.events["CH01-E001"], { status: "completed" });
-    // These versions had no encounter: it is fought under the new rules, then saved at CP05.
+    // These versions had no encounter: it is fought under the new rules; the last save is at CP07 (0037).
     assert.deepEqual(state.events["CH01-E004"], { status: "completed" });
     assert.equal(state.flags.ch01_forest_encounter_done, true);
     assert.deepEqual(state.world, {});
-    assert.equal(controller.getSnapshot().save.checkpointId, "CH01-CP05");
+    assert.equal(controller.getSnapshot().save.checkpointId, "CH01-CP07");
     // The opening event is not run again after restoring.
     assert.ok(!logger.entries.some((e) => e.event === "event.completed" && e.context.eventId === "CH01-E001"));
   }
 });
 
-test("the CH01-CP03 save (0032) round-trips and runs to the A03 exit", () => {
+test("the CH01-CP03 save (0032) round-trips and runs to the A05 end", () => {
   const { controller } = newController();
   assert.deepEqual(controller.importSave(FIXTURE_CP03), { ok: true, persisted: true });
   assert.equal(controller.exportSave().text, JSON.stringify(JSON.parse(FIXTURE_CP03), null, 2));
   assert.equal(controller.getSnapshot().state.progress.areaId, "CH01-A02");
   runToEnd(controller);
-  assert.equal(controller.getSnapshot().state.progress.stage, "forest_exit_reached");
+  assert.equal(controller.getSnapshot().state.progress.stage, "node_restored");
 });
 
 test("two identical new games end in exactly the same state", () => {

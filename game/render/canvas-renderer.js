@@ -7,7 +7,7 @@
  * Depends on: rules/queries, rules/movement, render/combat-layer
  */
 import { isObstacleOpen } from "../rules/movement.js";
-import { getArea, getCurrentTarget, getEncounterView, getObservedMarkerIds, getPlayer } from "../rules/queries.js";
+import { getArea, getCurrentTarget, getEncounterView, getObservedMarkerIds, getPlayer, isDecorShown } from "../rules/queries.js";
 import { drawEncounterBodies, drawEncounterGround } from "./combat-layer.js";
 
 // Labels never render smaller than this many CSS pixels, so they stay readable on small phone views.
@@ -49,6 +49,17 @@ const COLORS = Object.freeze({
   barrier: "#d07a2c",
   lever: "#d07a2c",
   cable: "#d07a2c",
+  // Old waterway ruins (0037).
+  ruinsGround: "#4b4a45",
+  ruinfloor: "#5d5a52",
+  ruin: "#8a8577",
+  channel: "#6e6150",
+  water: "#4f9fc4",
+  nodeglow: "#9fe3f5",
+  core: "#6f8f99",
+  coreAwake: "#9fe3f5",
+  node: "#5f6f78",
+  nodeStable: "#bff0ff",
   player: "#f2efe6",
   playerEdge: "#1d1f1a",
   target: "#e8e04a",
@@ -90,10 +101,14 @@ export function createCanvasRenderer(canvas, data) {
     if (!area) return;
     context.setTransform(scale, 0, 0, scale, 0, 0);
 
-    // Each area gets its own ground tone so the forest reads apart from the village (graybox FOR-01).
-    context.fillStyle = area.id === "CH01-A01" ? COLORS.ground : COLORS.forestGround;
+    // Each area gets its own ground tone so the forest reads apart from the village (graybox FOR-01);
+    // the ruins (0037) name theirs in the area data.
+    context.fillStyle = area.ground === "ruins" ? COLORS.ruinsGround : area.id === "CH01-A01" ? COLORS.ground : COLORS.forestGround;
     context.fillRect(0, 0, area.width, area.height);
-    for (const item of area.decor) drawDecor(item);
+    // Decor with showWhenFlag/hideWhenFlag (0037) follows the real flags, through the same query as tests.
+    for (const item of area.decor) {
+      if (isDecorShown(item, state.flags)) drawDecor(item);
+    }
     // Whether a gate blocks comes from the same rule the movement uses, never from the picture.
     for (const obstacle of area.obstacles) drawObstacle(obstacle, isObstacleOpen(obstacle, state.flags));
     const observed = getObservedMarkerIds(state, data);
@@ -188,6 +203,10 @@ export function createCanvasRenderer(canvas, data) {
       drawLever(marker, observed);
       return;
     }
+    if (marker.kind === "core" || marker.kind === "node") {
+      drawSourceMarker(marker, observed);
+      return;
+    }
     context.fillStyle = COLORS[marker.kind] ?? COLORS.clue;
     context.beginPath();
     if (marker.kind === "exit") {
@@ -230,6 +249,26 @@ export function createCanvasRenderer(canvas, data) {
     context.lineTo(operated ? marker.x + 10 : marker.x, operated ? marker.y - 4 : marker.y - 10);
     context.stroke();
     drawLabel(operated ? `${marker.label}（已操作）` : marker.label, marker.x, marker.y - 16, COLORS.labelLight);
+  }
+
+  // The source core (CH01-E003) and the node (CH01-E007), from their event's real state: dim before;
+  // after it, a bright centre and a ring (the node: "局部稳定").
+  function drawSourceMarker(marker, done) {
+    const isNode = marker.kind === "node";
+    const radius = isNode ? 10 : 7;
+    context.fillStyle = done ? (isNode ? COLORS.nodeStable : COLORS.coreAwake) : isNode ? COLORS.node : COLORS.core;
+    context.beginPath();
+    context.arc(marker.x, marker.y, radius, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = done ? COLORS.nodeglow : COLORS.playerEdge;
+    context.lineWidth = 2;
+    context.setLineDash(done ? [] : [3, 3]);
+    context.beginPath();
+    context.arc(marker.x, marker.y, radius + 6, 0, Math.PI * 2);
+    context.stroke();
+    context.setLineDash([]);
+    const suffix = done ? (isNode ? "（局部稳定）" : "（已感知）") : isNode ? "（未恢复）" : "";
+    drawLabel(`${marker.label}${suffix}`, marker.x, marker.y - radius - 14, COLORS.labelLight);
   }
 
   function drawTarget(target) {

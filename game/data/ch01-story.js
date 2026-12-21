@@ -10,6 +10,8 @@
  * IDs and flag keys follow design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md.
  * 0032 (producer ruling 2026-12-20): A02 only observes; perception (CH01-E003) stays in the ruins.
  * 0035: A03 road mechanism. 0036: the forest encounter CH01-E004 (data/ch01-encounters).
+ * 0037: A04 first perception (CH01-E003, a plain interact with the source core; producer ruling
+ * 2026-12-20), diversion (CH01-E006) and A05 node restoration (CH01-E007).
  * Conditions and results are plain fields, never an expression language (standard 6.4).
  */
 
@@ -57,6 +59,36 @@ export const INTERACTABLES = [
     interactRadius: 40,
     eventId: "CH01-E005",
   },
+  {
+    // 0037 section 13.1: a plain interact with the core triggers the scripted first perception
+    // (CH01-E003). Skippable: nothing later requires it.
+    id: "CH01-OBS-SOURCE-CORE",
+    kind: "observable",
+    name: "源流核心",
+    areaId: "CH01-A04",
+    markerId: "CH01-A04-CORE",
+    interactRadius: 40,
+    eventId: "CH01-E003",
+  },
+  {
+    id: "CH01-MECH-DIVERSION-VALVE",
+    kind: "mechanism",
+    name: "导流阀",
+    areaId: "CH01-A04",
+    markerId: "CH01-A04-VALVE",
+    interactRadius: 40,
+    eventId: "CH01-E006",
+  },
+  {
+    // The node is restored by a normal interaction in its range (0037 section 13.2), operated at once.
+    id: "CH01-MECH-SOURCE-NODE",
+    kind: "mechanism",
+    name: "源流节点",
+    areaId: "CH01-A05",
+    markerId: "CH01-A05-NODE",
+    interactRadius: 40,
+    eventId: "CH01-E007",
+  },
 ];
 
 /** Story flags (registry section 3). Only events set them; a save may hold only these keys. */
@@ -67,6 +99,9 @@ export const FLAGS = [
   { id: "ch01_forest_encounter_done", label: "森林遭遇已处理" },
   { id: "ch01_forest_barrier_found", label: "已发现堵住的维护入口" },
   { id: "ch01_forest_gate_open", label: "维护入口已打开" },
+  { id: "ch01_perception_tutorial_done", label: "首次感知完成" },
+  { id: "ch01_diversion_aligned", label: "导流结构有效" },
+  { id: "ch01_node_stabilized", label: "源流节点局部稳定" },
 ];
 
 /** initialStatus applies to a new game; "inactive" quests are absent from GameState until started. */
@@ -75,6 +110,8 @@ export const QUESTS = [
   { id: "CH01-Q001", name: "调查村庄水源", initialStatus: "active" },
   { id: "CH01-Q002", name: "沿枯溪寻找异常", initialStatus: "inactive" },
   { id: "CH01-Q003", name: "打开旧水道入口", initialStatus: "inactive" },
+  // 0037: started by the A04 exit (entering A05), completed by CH01-E007.
+  { id: "CH01-Q004", name: "恢复旧水道节点", initialStatus: "inactive" },
 ];
 
 /** Player-facing current objectives: flow hints of their own, not owned by any quest (0035 decision 4). */
@@ -84,7 +121,12 @@ export const OBJECTIVES = [
   { id: "CH01-OBJ-FOLLOW-CREEK", label: "沿枯溪寻找异常" },
   { id: "CH01-OBJ-OPEN-GATE", label: "找到操作点打开道路" },
   { id: "CH01-OBJ-ENTER-RUINS", label: "进入旧水道入口" },
-  { id: "CH01-OBJ-A03-DONE", label: "已到达旧水道入口：A04 尚未实现" },
+  // 0037: CH01-OBJ-A03-DONE retired (the A03 exit now leads into A04).
+  { id: "CH01-OBJ-SEARCH-RUINS", label: "调查旧水道，调整导流结构" },
+  { id: "CH01-OBJ-GO-NODE", label: "导流已生效：前往源流节点" },
+  { id: "CH01-OBJ-RESTORE-NODE", label: "恢复源流节点" },
+  { id: "CH01-OBJ-LEAVE-NODE", label: "节点局部稳定，上游仍有异常：离开节点空间" },
+  { id: "CH01-OBJ-A05-DONE", label: "源流节点已局部稳定，上游异常仍在：A06 尚未实现" },
 ];
 
 /**
@@ -98,7 +140,10 @@ export const STAGES = [
   { id: "creek_trail", areaId: "CH01-A02" },
   // 0035: the A02 exit now moves the player into A03; "creek_exit_reached" (0032) is no longer used.
   { id: "forest_deep", areaId: "CH01-A03" },
-  { id: "forest_exit_reached", areaId: "CH01-A03", result: true },
+  // 0037: "forest_exit_reached" (0035) is no longer used; the A03 exit moves the player into A04.
+  { id: "waterway_ruins", areaId: "CH01-A04" },
+  { id: "source_node", areaId: "CH01-A05" },
+  { id: "node_restored", areaId: "CH01-A05", result: true },
 ];
 
 /**
@@ -196,6 +241,56 @@ export const EVENTS = [
       objectiveId: "CH01-OBJ-ENTER-RUINS",
     },
   },
+  {
+    // 0037 section 13.1: first perception, started by a plain interact with the source core. It sets only
+    // its own flag: no quest, no objective, and no later event or exit requires it (skippable, no soft lock).
+    id: "CH01-E003",
+    name: "接触源流核心与首次感知",
+    kind: "observe",
+    targetId: "CH01-OBS-SOURCE-CORE",
+    dialogueId: "CH01-PERC-001",
+    requires: {
+      quests: {},
+      flags: [],
+      flagsNot: ["ch01_perception_tutorial_done"],
+    },
+    onComplete: {
+      setFlags: ["ch01_perception_tutorial_done"],
+    },
+  },
+  {
+    // 0037 item 3: one valve is enough to express a working diversion; it opens the sluice gate.
+    id: "CH01-E006",
+    name: "导流结构调整",
+    kind: "operate",
+    targetId: "CH01-MECH-DIVERSION-VALVE",
+    requires: {
+      quests: {},
+      flags: [],
+      flagsNot: ["ch01_diversion_aligned"],
+    },
+    onComplete: {
+      setFlags: ["ch01_diversion_aligned"],
+      objectiveId: "CH01-OBJ-GO-NODE",
+    },
+  },
+  {
+    // 0037 section 13.2: the only gameplay requirement is a working diversion (CH01-E006).
+    id: "CH01-E007",
+    name: "节点恢复",
+    kind: "operate",
+    targetId: "CH01-MECH-SOURCE-NODE",
+    requires: {
+      quests: {},
+      flags: ["ch01_diversion_aligned"],
+      flagsNot: ["ch01_node_stabilized"],
+    },
+    onComplete: {
+      setFlags: ["ch01_node_stabilized"],
+      completeQuests: ["CH01-Q004"],
+      objectiveId: "CH01-OBJ-LEAVE-NODE",
+    },
+  },
 ];
 
 /**
@@ -225,5 +320,15 @@ export const DIALOGUES = [
     id: "CH01-CLUE-002",
     style: "observation",
     lines: [{ speaker: "观察", text: "【占位】观察：倒下的木石堵住了维护入口，附近似乎有可以操作的装置。" }],
+  },
+  {
+    // 0037 section 13.1: the scripted first perception (placeholder, no formal staging). Only a local clue
+    // about the diversion; it does not judge or fix it (CH01-E006 stays a separate action).
+    id: "CH01-PERC-001",
+    style: "observation",
+    lines: [
+      { speaker: "首次感知", text: "【占位】岚触碰核心，第一次感知到周围微弱的源流。" },
+      { speaker: "首次感知", text: "【占位】线索：水流在维护室东南侧被导向了错误的槽道，附近的导流设施似乎没有对准。" },
+    ],
   },
 ];

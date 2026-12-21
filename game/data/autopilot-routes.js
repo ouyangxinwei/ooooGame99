@@ -107,6 +107,61 @@ export const AUTOPILOT_ROUTES = [
       { x: 944, y: 140, tolerance: 6 },
     ],
   },
+  {
+    // 0037: along the A04 walkway through CH01-CP06 (x 100..112), then up to stand below the source core.
+    id: "CH01-A04-R01",
+    areaId: "CH01-A04",
+    targetLabel: "源流核心",
+    targetMarkerId: "CH01-A04-CORE",
+    waypoints: [
+      { x: 60, y: 270, tolerance: 6 },
+      { x: 240, y: 270, tolerance: 6 },
+      { x: 240, y: 236, tolerance: 6 },
+    ],
+  },
+  {
+    id: "CH01-A04-R02",
+    areaId: "CH01-A04",
+    targetLabel: "导流阀",
+    targetMarkerId: "CH01-A04-VALVE",
+    waypoints: [
+      { x: 240, y: 270, tolerance: 6 },
+      { x: 560, y: 270, tolerance: 6 },
+      { x: 560, y: 332, tolerance: 6 },
+    ],
+  },
+  {
+    // Through the opened sluice gate; valid only after CH01-E006.
+    id: "CH01-A04-R03",
+    areaId: "CH01-A04",
+    targetLabel: "通往源流节点",
+    targetMarkerId: "CH01-A04-EXIT-NODE",
+    waypoints: [
+      { x: 560, y: 270, tolerance: 6 },
+      { x: 944, y: 270, tolerance: 6 },
+    ],
+  },
+  {
+    // Through CH01-CP07 (x 100..112) to stand below the node, within its interaction radius.
+    id: "CH01-A05-R01",
+    areaId: "CH01-A05",
+    targetLabel: "源流节点",
+    targetMarkerId: "CH01-A05-NODE",
+    waypoints: [
+      { x: 60, y: 272, tolerance: 6 },
+      { x: 480, y: 272, tolerance: 6 },
+    ],
+  },
+  {
+    id: "CH01-A05-R02",
+    areaId: "CH01-A05",
+    targetLabel: "返回路线（A06 未实现）",
+    targetMarkerId: "CH01-A05-EXIT-RETURN",
+    waypoints: [
+      { x: 520, y: 272, tolerance: 6 },
+      { x: 944, y: 272, tolerance: 6 },
+    ],
+  },
 ];
 
 /**
@@ -153,7 +208,32 @@ export const AUTOPILOT_PLANS = [
       { kind: "interact", targetId: "CH01-OBS-FOREST-BARRIER", eventId: "CH01-E012" },
       { kind: "walk", routeId: "CH01-A03-R03" },
       { kind: "interact", targetId: "CH01-MECH-FOREST-GATE", eventId: "CH01-E005" },
-      { kind: "walk", routeId: "CH01-A03-R04", untilStage: "forest_exit_reached" },
+      { kind: "walk", routeId: "CH01-A03-R04", untilStage: "waterway_ruins" },
+    ],
+    next: "CH01-A04-PLAN",
+  },
+  {
+    // 0037: step 0 is the step of CH01-CP06. The autopilot always takes the first perception (CH01-E003)
+    // before the valve, although nothing requires it.
+    id: "CH01-A04-PLAN",
+    areaId: "CH01-A04",
+    steps: [
+      { kind: "walk", routeId: "CH01-A04-R01" },
+      { kind: "interact", targetId: "CH01-OBS-SOURCE-CORE", eventId: "CH01-E003" },
+      { kind: "walk", routeId: "CH01-A04-R02" },
+      { kind: "interact", targetId: "CH01-MECH-DIVERSION-VALVE", eventId: "CH01-E006" },
+      { kind: "walk", routeId: "CH01-A04-R03", untilStage: "source_node" },
+    ],
+    next: "CH01-A05-PLAN",
+  },
+  {
+    // 0037: step 0 is the step of CH01-CP07; the run ends at the A05 exit (A06 not implemented).
+    id: "CH01-A05-PLAN",
+    areaId: "CH01-A05",
+    steps: [
+      { kind: "walk", routeId: "CH01-A05-R01" },
+      { kind: "interact", targetId: "CH01-MECH-SOURCE-NODE", eventId: "CH01-E007" },
+      { kind: "walk", routeId: "CH01-A05-R02", untilStage: "node_restored" },
     ],
   },
 ];

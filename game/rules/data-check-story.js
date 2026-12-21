@@ -89,7 +89,7 @@ export function checkStoryData(data, routeCrosses, growByBody) {
 
   problems.push(...checkQuestSources(data));
   for (const area of Object.values(data.areas ?? {})) {
-    problems.push(...checkConditionalObstacles(area, data), ...checkReservedSpaces(area, data));
+    problems.push(...checkConditionalObstacles(area, data), ...checkConditionalDecor(area, data), ...checkReservedSpaces(area, data));
     for (const exit of area.exits ?? []) {
       const t = exit.trigger;
       if (!area.markers.some((m) => m.id === exit.markerId)) problems.push(`exit ${exit.id}: marker ${exit.markerId} is missing`);
@@ -266,6 +266,30 @@ function checkConditionalObstacles(area, data) {
       problems.push(`obstacle ${area.id}/${obstacle.id}: no event sets flag ${flagId}`);
     }
   }
+  return problems;
+}
+
+/**
+ * decor showWhenFlag / hideWhenFlag (0037 item 4) name a flag that some event sets; otherwise the item
+ * could never change. At most one of the two per item. The renderer only reads them: they change nothing
+ * about movement or rules.
+ */
+function checkConditionalDecor(area, data) {
+  const problems = [];
+  (area.decor ?? []).forEach((item, index) => {
+    if (item.showWhenFlag !== undefined && item.hideWhenFlag !== undefined) {
+      problems.push(`decor ${area.id}#${index}: use showWhenFlag or hideWhenFlag, not both`);
+    }
+    for (const field of ["showWhenFlag", "hideWhenFlag"]) {
+      if (item[field] === undefined) continue;
+      const flagId = item[field];
+      if (typeof flagId !== "string" || !Object.hasOwn(data.flags ?? {}, flagId)) {
+        problems.push(`decor ${area.id}#${index}: ${field} flag ${flagId} is missing`);
+      } else if (!Object.values(data.events ?? {}).some((event) => event.onComplete?.setFlags?.includes(flagId))) {
+        problems.push(`decor ${area.id}#${index}: no event sets ${field} flag ${flagId}`);
+      }
+    }
+  });
   return problems;
 }
 

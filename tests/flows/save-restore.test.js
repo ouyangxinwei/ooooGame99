@@ -11,7 +11,7 @@ const data = loadGameData();
 const KEY = "silent-realm.save";
 const FIXTURE_V1 = readFileSync(new URL("../fixtures/saves/v1-ch01-cp02.json", import.meta.url), "utf8");
 const FIXTURE_V2 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp02.json", import.meta.url), "utf8");
-const MAX_STEPS = 60 * 60;
+const MAX_STEPS = 60 * 240; // the full run now ends in A05 (0037)
 
 function newController({ storage = createFakeStorage(), logger = createRecordingLogger() } = {}) {
   let clock = 0;

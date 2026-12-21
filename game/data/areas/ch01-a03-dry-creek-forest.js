@@ -13,8 +13,8 @@
  * kept free for the forest encounter (0036, data/ch01-encounters), turns north and east into a rock corridor; a
  * fallen barrier closes the corridor (the maintenance entrance); its lever stands just south-west of the
  * corridor, in sight of the barrier and linked to it by a drawn cable; past the barrier the path reaches
- * the exit to the old waterway on the east edge. A short side path leads south to animal tracks
- * (skippable, display only).
+ * the exit to the old waterway on the east edge, which since 0037 moves the player into A04. A short side
+ * path leads south to animal tracks (skippable, display only).
  */
 export const AREA_CH01_A03 = {
   id: "CH01-A03",
@@ -73,9 +73,14 @@ export const AREA_CH01_A03 = {
       id: "CH01-A03-EXIT-RUINS",
       markerId: "CH01-A03-EXIT-RUINS",
       trigger: { x: 928, y: 120, w: 32, h: 40 },
-      // 0035 decision 4: the end of this build; 0036 also requires the forest encounter to be done.
+      // 0035 needs the gate open, 0036 also the forest encounter done. 0037: no longer the end of the
+      // build; the exit moves the player into A04 (stage forest_exit_reached and CH01-OBJ-A03-DONE retired).
       requiresFlags: ["ch01_forest_encounter_done", "ch01_forest_gate_open"],
-      onReach: { stage: "forest_exit_reached", objectiveId: "CH01-OBJ-A03-DONE" },
+      onReach: {
+        stage: "waterway_ruins",
+        objectiveId: "CH01-OBJ-SEARCH-RUINS",
+        transition: { areaId: "CH01-A04", position: { x: 30, y: 270 }, facing: "east" },
+      },
     },
   ],
 };
