@@ -345,10 +345,9 @@ export const EVENTS = [
 ];
 
 /**
- * Placeholder dialogue confirmed by the producer for 0031 (content summaries, not final lines).
- * Sources: registry CH01-E002; A01 area design "establish the dry riverbed investigation goal";
- * character arcs chapter 1 "confirm the maintenance arrangement before leaving". To be replaced as a
- * whole by the dialogue task; only this text changes, not rules or saves.
+ * Dialogue and observation content. CH01-PERC-001, CH01-DLG-002 and CH01-CLUE-003 use the approved
+ * A04/A06 copy from work-order 0077. Other entries marked 【占位】 remain provisional; this data-only
+ * content layer does not own story rules or save structure.
  */
 export const DIALOGUES = [
   {
