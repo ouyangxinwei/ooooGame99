@@ -10,7 +10,8 @@ on:
       - "experiments/0096-visual-combat-slice/tools/generate-scene-coordinate-overlay.py"
       - "experiments/0096-visual-combat-slice/tools/generate-scene-coordinate-review-panels.py"
       - "experiments/0096-visual-combat-slice/tools/generate-north-south-exit-review-crops.py"
-      - "experiments/0096-visual-combat-slice/tools/generate-exit-pixel-evidence.py"\n      - "experiments/0096-visual-combat-slice/tools/generate-exit-measurement-panels.py"
+      - "experiments/0096-visual-combat-slice/tools/generate-exit-pixel-evidence.py"
+      - "experiments/0096-visual-combat-slice/tools/generate-exit-measurement-panels.py"
 
 permissions:
   contents: write
@@ -44,6 +45,9 @@ jobs:
       - name: Export native-pixel exit evidence
         run: python experiments/0096-visual-combat-slice/tools/generate-exit-pixel-evidence.py
 
+      - name: Generate nearest-neighbour measurement panels
+        run: python experiments/0096-visual-combat-slice/tools/generate-exit-measurement-panels.py
+
       - name: Commit generated overlay
         run: |
           git config user.name "github-actions[bot]"
@@ -59,7 +63,8 @@ jobs:
           git add experiments/0096-visual-combat-slice/docs/0099-north-mouth-zoom-v0.1.jpg
           git add experiments/0096-visual-combat-slice/docs/0099-south-mouth-zoom-v0.1.jpg
           git add experiments/0096-visual-combat-slice/docs/0101-*-mouth-*.png
-          git add experiments/0096-visual-combat-slice/docs/0101-*-scanlines-*.csv\n          git add experiments/0096-visual-combat-slice/docs/0101-*-measurement-panel-*.png
+          git add experiments/0096-visual-combat-slice/docs/0101-*-scanlines-*.csv
+          git add experiments/0096-visual-combat-slice/docs/0101-*-measurement-panel-*.png
           if git diff --cached --quiet; then
             echo "Overlay is unchanged; no commit required."
             exit 0
