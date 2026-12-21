@@ -31,7 +31,7 @@
 - 日期：2026-12-21
 - 分类：游戏玩法研究 / 通用机制库 / 多引擎技术积累
 - 来源：制作人提出，希望将恶魔城、光之继承者、波斯王子等经典动作冒险游戏中的解谜环节作为研究灵感，并为每个开发阶段积累 Godot、Unity、Unreal Engine 对应的基础实现代码与常见问题。
-- 状态：待制作人决定（S0 框架已整理）
+- 状态：研究中（S1：C01 规格初稿完成，待审查）
 - 关联：[解谜机制研究与多引擎技术积累规划 V0.1](../06-engineering/puzzle-mechanics-cross-engine-study-plan-v0.1.md)；[解谜机制研究资料库](../06-engineering/puzzle-study/README.md)；当前不创建 Work Order，不启动引擎开发。
 - 制作人原始表达（整理转述）：
   - 希望在许愿池中引入一个较大的解谜研究主题，参考恶魔城、光之继承者、波斯王子等游戏的解谜环节。
@@ -46,3 +46,4 @@
 - 备注：
   - 已于 2026-12-21 整理形成研究规划 V0.1，明确机制分类、标准研究卡、跨引擎样例要求、阶段路线、成熟度标记、原创性隔离和启动条件。
   - 已建立 S0 资料：[P01–P10 通用机制目录](../06-engineering/puzzle-study/mechanism-catalog-v0.1.md)、[统一研究卡模板](../06-engineering/puzzle-study/templates/mechanism-study-card-template-v0.1.md)、[首批候选机制清单](../06-engineering/puzzle-study/initial-candidate-mechanisms-v0.1.md)。当前完成的是分类与研究框架，不代表具体机制研究、三引擎代码或实际运行验证已开始。是否进入 S1、启动引擎样例或转为正式游戏设计，仍由制作人分别决定。
+  - 制作人已确认推进 S1 的首个候选 C01；已建立[压力板触发石门机制研究卡 V0.1](../06-engineering/puzzle-study/mechanisms/C01-pressure-plate-stone-gate-study-card-v0.1.md)，当前为引擎无关规格初稿（L1），待审查。此确认不包含 S2 三引擎样例、正式 Design、Work Order 或第一章开发授权。
