@@ -2,7 +2,7 @@
 
 ## 0. 任务元数据
 - 任务编号：0096
-- 状态：进行中（美术方向、首版资源—运行时接口及第一批美术资源交付规范已建立；程序可用占位资源先行，美术按批次准备）
+- 状态：进行中（美术方向、首版资源—运行时接口及第一批美术资源交付规范已建立；第一轮程序已用占位资源在隔离目录 experiments/0096-visual-combat-slice/ 跑通；美术样张接入、性能测量与制作人试玩待进行）
 - 路线：A线（第一章范围内的技术/视觉垂直切片；不改变 MPG 主线优先级）
 - 所属阶段/章节/功能：第一章 / 网页视觉表现 / 单画面基础战斗原型
 - 专业领域/部门：程序、2D 美术/动画、特效、QA
@@ -185,6 +185,22 @@
 - 资源来源/许可证证据：未采用任何素材。
 - Commit SHA / PR / GitHub 链接：提交后补充。
 - 执行者自检结论：仅文档草案已形成，不能视为原型已实现。
+
+### 6.1 第一轮程序开发记录（2026-12-21，Claude Code）
+- 依据工程规范版本：software-development-standard-v0.1。
+- 实验目录：`experiments/0096-visual-combat-slice/`（新建顶层 `experiments/`，见 `experiments/README.md`）。理由：`prototype/` 只读；`game/` 一级目录受规范 3.1 限制且会被部署；`experiments/**` 不在部署 workflow 触发路径中。实验单向只读导入 `game/` 纯函数，`game/` 未作任何修改。
+- 本地启动：仓库根目录 `python -m http.server 8000`，打开 `http://localhost:8000/experiments/0096-visual-combat-slice/`。
+- 复用（只读导入，不复制）：`game/rules/movement`（移动/碰撞/朝向）、`game/rules/combat` 的 `playerAttackRect`/`isBodyInTelegraph`（命中几何）、`game/rules/checkpoints` 的 `isInsideRect`、`game/rules/constants`（固定步长）、`game/app/step-scheduler`、`game/app/viewport`、`game/core/logger`、`game/core/freeze`。未复用正式遭遇流程 `updateEncounter`（绑定剧情事件/检查点/存档，且无技能），实验战斗规则单独实现并标为实验规则。
+- 新增模块：资源清单（ID 与路径分离）、资源目录（加载/缓存/并发共享/缺图占位/可选资源跳过/按场景释放）、动画播放（朝向镜像、动作回退、帧索引、低帧率显示）、实验规则（玩家移动/普通攻击/技能/受击/倒下，怪物待机/追击/预警/出招/收招/受击/击败，场景出口）、视图模型、渲染器（底图、预警圈、按 y 排序角色与阴影、特效、天气、光照层、淡入淡出）、键盘输入、HUD、app 组装；原创占位图生成脚本（Node 内置模块，无第三方素材）。
+- 实际完成：中央小视口（窗口 60% 内 16:9 等比，外围留白）；占位玩家/怪物；真实移动与碰撞；怪物基础行为；普通攻击与技能真实命中、HP 变化、受击、击败/倒下；动画按规则状态切换；第二场景切换（共享角色资源复用缓存）；缺图回退；低/标准/高画质；落叶/薄雾天气；R 重开。
+- 自动化测试：`node --test "experiments/0096-visual-combat-slice/tests/*.test.js"` 19 通过 / 0 失败；根目录 `npm test` 284 通过 / 0 失败（正式游戏回归，未受影响）。
+- 浏览器运行（Claude 桌面应用内置浏览器 / Chromium 内核，本机 Windows 11，python http.server）：页面启动、13 张资源加载、无控制台错误；键盘事件驱动移动、攻击、技能直至怪物 HP 6→0 胜利；站立不动被怪物预警攻击至 HP 0 显示倒下提示；R 重开状态完整重置；穿过东侧小路切换到遗迹场景（新加载 2 张、复用 11 张、释放 2 张）；画质切换内部分辨率 480×270 / 960×540 / 1440×810、粒子 0 / 28 / 70；临时移除 `player/walk.png` 后显示洋红 MISSING 占位、HUD 提示并记 WARN，恢复文件后正常；窄窗口下视口保持 16:9 居中留白。说明：内置浏览器窗格处于后台时 requestAnimationFrame 不触发，验证时在控制台临时以定时器代替 rAF（未改代码）。
+- 未执行：性能测量（Mac mini M2、集显 Windows）、Firefox 对照、手机横屏、制作人试玩、正式美术替换、录屏。显示的 FPS 数字来自后台窗格，不作为性能数据。
+- 美术需求：[0096 美术资源需求清单 V0.1](./0096-art-asset-requirements-v0.1.md)。
+- 与第一批交接规范对齐：技能特效 ID 采用规范中的 `effect.player.skill01`；方向 down/up/side 对应程序 south/north/east。仓库 `asset/` 中的 4 个 P0 静态样张本轮未接入（尺寸与当前像素密度约定不符、许可登记未完成），接入待办见需求清单 §7。
+- TODO：本轮未新增 TODO 标签。
+- 部署：未修改部署 workflow，未部署；`experiments/` 不会被 Pages 发布。
+- Commit SHA：见提交记录（本节随提交写入）。
 
 ## 7. 审查、测试与验收记录
 - 参谋初审：通过（仅限构想、范围与项目边界）。

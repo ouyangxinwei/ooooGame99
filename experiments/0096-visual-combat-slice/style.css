@@ -1,0 +1,95 @@
+/* 0096 slice: a small centred game view with deliberate empty margin around it. */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #eceae4;
+  color: #3a3d3a;
+  font-family: system-ui, "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+.slice-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+}
+
+.slice-title { margin: 0; font-size: 13px; color: #6d716b; }
+
+.slice-frame {
+  position: relative;
+  /* width/height set by app/slice-app (uniform 16:9 fit); these are the pre-script fallback. */
+  width: 60vw;
+  aspect-ratio: 16 / 9;
+  background: #1b2320;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 8px 28px rgba(30, 35, 30, 0.25);
+}
+
+.slice-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.hud-bar {
+  position: absolute;
+  top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 30%;
+  font-size: 11px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+.hud-player { left: 8px; }
+.hud-monster { right: 8px; align-items: flex-end; }
+.hud-track {
+  display: block;
+  width: 100%;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.hud-fill { display: block; height: 100%; transition: width 0.15s; }
+.hud-fill-player { background: #5fd18a; }
+.hud-fill-monster { background: #e0664f; margin-left: auto; }
+
+.hud-scene, .hud-skill {
+  position: absolute;
+  bottom: 6px;
+  font-size: 11px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+.hud-scene { left: 8px; }
+.hud-skill { right: 8px; color: #c9c9c9; }
+.hud-skill.is-ready { color: #ffe58a; }
+
+.slice-status { margin: 0; min-height: 1.4em; font-size: 13px; }
+
+.slice-quality { display: flex; gap: 6px; align-items: center; font-size: 12px; }
+.slice-quality button {
+  border: 1px solid #b9bcb5;
+  background: #fff;
+  border-radius: 4px;
+  padding: 2px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.slice-quality button.is-active { background: #3a6e5e; color: #fff; border-color: #3a6e5e; }
+
+.slice-controls, .slice-debug { margin: 0; font-size: 12px; color: #7a7e77; text-align: center; }
+.slice-debug { font-family: ui-monospace, monospace; font-size: 11px; }

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>0096 视觉与战斗实验切片（原型）</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="slice-page">
+    <p class="slice-title" data-hud="title"></p>
+    <div class="slice-frame" data-slice="frame">
+      <canvas class="slice-canvas" data-slice="canvas" aria-label="游戏画面"></canvas>
+      <div class="hud-bar hud-player">
+        <span class="hud-label" data-hud="player-label"></span>
+        <span class="hud-track"><span class="hud-fill hud-fill-player" data-hud="player-fill"></span></span>
+      </div>
+      <div class="hud-bar hud-monster">
+        <span class="hud-label" data-hud="monster-label"></span>
+        <span class="hud-track"><span class="hud-fill hud-fill-monster" data-hud="monster-fill"></span></span>
+      </div>
+      <span class="hud-scene" data-hud="scene"></span>
+      <span class="hud-skill" data-hud="skill"></span>
+    </div>
+    <p class="slice-status" data-hud="status" aria-live="polite"></p>
+    <div class="slice-quality" data-hud="quality"></div>
+    <p class="slice-controls" data-hud="controls"></p>
+    <p class="slice-debug" data-hud="debug"></p>
+  </main>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
