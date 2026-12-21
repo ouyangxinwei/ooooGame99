@@ -28,7 +28,7 @@
 ## 3. 执行者开始前必须阅读
 - `AGENTS.md`；`production/06-engineering/README.md`。
 - `production/06-engineering/software-development-standard-v0.1.md`：§3.2、§4.1–4.4、§5.1–5.3、§6、§7、§8、§10、§13.2、§15。
-- `production/06-engineering/reusable-system-registry-and-impact-analysis-v0.1.md`、`system-capability-index.md)。
+- `production/06-engineering/reusable-system-registry-and-impact-analysis-v0.1.md`、`system-capability-index.md`。
 - 0056、0057、0058；`game/rules/story.js`、`game/data/ch01-story.js`、A04 区域数据、故事/交互测试、存档测试。
 
 ## 4. 执行指令（可直接复制给 AI/开发者）
