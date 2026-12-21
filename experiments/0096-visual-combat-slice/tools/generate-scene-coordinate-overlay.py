@@ -8,7 +8,7 @@ and broad visual review labels. Requires Pillow: python -m pip install Pillow
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[3]
 SOURCE = ROOT / "asset" / "create-a-high-quality-pixel-art-game-background-fo.webp"
 OUTPUT = Path(__file__).resolve().parents[1] / "docs" / "0097-scene-coordinate-overlay-v0.1.png"
 WORLD_W, WORLD_H = 480, 270
