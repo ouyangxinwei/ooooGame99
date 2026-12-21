@@ -9,7 +9,7 @@ on:
       - "asset/create-a-high-quality-pixel-art-game-background-fo.webp"
       - "experiments/0096-visual-combat-slice/tools/generate-scene-coordinate-overlay.py"
       - "experiments/0096-visual-combat-slice/tools/generate-scene-coordinate-review-panels.py"
-      - "experiments/0096-visual-combat-slice/tools/generate-north-south-exit-review-crops.py"
+      - "experiments/0096-visual-combat-slice/tools/generate-north-south-exit-review-crops.py"\n      - "experiments/0096-visual-combat-slice/tools/generate-exit-pixel-evidence.py"
 
 permissions:
   contents: write
@@ -40,7 +40,7 @@ jobs:
       - name: Generate north and south exit review crops
         run: python experiments/0096-visual-combat-slice/tools/generate-north-south-exit-review-crops.py
 
-      - name: Commit generated overlay
+      - name: Export native-pixel exit evidence\n        run: python experiments/0096-visual-combat-slice/tools/generate-exit-pixel-evidence.py\n\n      - name: Commit generated overlay
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -53,7 +53,7 @@ jobs:
           git add experiments/0096-visual-combat-slice/docs/0099-north-exit-coordinate-review-v0.2.jpg
           git add experiments/0096-visual-combat-slice/docs/0099-south-exit-coordinate-review-v0.2.jpg
           git add experiments/0096-visual-combat-slice/docs/0099-north-mouth-zoom-v0.1.jpg
-          git add experiments/0096-visual-combat-slice/docs/0099-south-mouth-zoom-v0.1.jpg
+          git add experiments/0096-visual-combat-slice/docs/0099-south-mouth-zoom-v0.1.jpg\n          git add experiments/0096-visual-combat-slice/docs/0101-*-mouth-*.png\n          git add experiments/0096-visual-combat-slice/docs/0101-*-scanlines-*.csv
           if git diff --cached --quiet; then
             echo "Overlay is unchanged; no commit required."
             exit 0
