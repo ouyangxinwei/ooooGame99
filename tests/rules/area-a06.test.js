@@ -3,11 +3,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { deepFreeze } from "../../game/core/freeze.js";
+import { createController } from "../../game/app/controller.js";
+import { createSaveStore } from "../../game/app/save-store.js";
+import { AUTOPILOT_PHASE, STEP_MS } from "../../game/rules/constants.js";
 import { createAdvanceDialogueIntent, createInteractIntent } from "../../game/rules/intents.js";
 import { isDecorShown, isResultStage } from "../../game/rules/queries.js";
 import { stepGame } from "../../game/rules/step.js";
 import { validateSave } from "../../game/save/save-validation.js";
-import { loadGameData } from "../fixtures/game-data.js";
+import { createFakeStorage, createRecordingLogger, loadGameData } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 const fixture = (id) => JSON.parse(readFileSync(new URL(`../fixtures/saves/v2-ch01-${id}.json`, import.meta.url), "utf8"));
@@ -85,4 +88,22 @@ test("CP08 and CP09 saves match their bound plan steps and reject contradictory 
   invalid.state.flags.ch01_completed = true;
   invalid.state.progress.quests["CH01-Q005"] = "completed";
   assert.throws(() => validateSave(invalid, data), /Story state is inconsistent/);
+});
+
+test("reimporting CP09 does not repeat the return event or start Q005 again", () => {
+  const logger = createRecordingLogger();
+  const controller = createController({
+    data, checkpointId: "CH01-CP01", seed: data.config.defaultSeed,
+    logger, saveStore: createSaveStore(createFakeStorage()),
+  });
+  const text = JSON.stringify(fixture("cp09"));
+  for (let i = 0; i < 2; i += 1) assert.deepEqual(controller.importSave(text), { ok: true, persisted: true });
+  for (let i = 0; controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.COMPLETED; i += 1) {
+    assert.ok(i < 60 * 120, "restored epilogue did not finish");
+    controller.advance(STEP_MS);
+  }
+  const completed = logger.entries.filter((e) => e.event === "event.completed").map((e) => e.context.eventId);
+  assert.deepEqual(completed, ["CH01-E009", "CH01-E010"]);
+  assert.ok(!logger.entries.some((e) => e.event === "quest.started" && e.context.questId === "CH01-Q005"));
+  assert.equal(controller.getSnapshot().state.progress.stage, "chapter_complete");
 });
