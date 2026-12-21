@@ -60,6 +60,14 @@ node --test c01-reference-model.test.mjs
 
 发现差异时先记录“规格缺口 / 实现缺口 / 测试缺口”，不要静默修改规格或扩大范围。任何规则变化都应先更新 C01 规格，再同步模型和测试。
 
+## 7. 初步审查与复测记录
+
+- 静态对照发现原 T09 只断言了错误 areaId 的 Exit，未同时覆盖规格要求的错误 areaId Enter；原 T14 只发送旧场景 Enter，未覆盖旧场景 Exit 与 Invalidated；原 T10 未在卸载后继续发送事件以断言入口已关闭。
+- 已补强同一组 T09、T10、T14 测试，不增加测试编号、不改变 C01 机制规则：T09 现在分别检查错误区域 Enter/Exit；T10 在卸载后发送迟到 Enter；T14 分别发送旧场景 Enter/Exit/Invalidated 并检查三次均被拒绝。
+- 补强后的 18 项测试已在 Node.js v22.16.0 下重新运行：18 tests、18 pass、0 fail。
+- Node.js 26 基线复测仍待执行。当前执行容器只有 Node.js v22.16.0，且无法连接 nodejs.org 下载 Node.js 26；没有把 v22 结果冒充为 v26。
+- 本次静态检查不覆盖真实引擎回调、异步事件队列、物理碰撞或场景生命周期；T18 仅验证同步 dispatch 调用顺序，不是并发/调度器测试。
+
 ## 5. 明确不在本轮范围内
 
 - 不选择 Godot、Unity 或 Unreal Engine 作为正式游戏引擎。
