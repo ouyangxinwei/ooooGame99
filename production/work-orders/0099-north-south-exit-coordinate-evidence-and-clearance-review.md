@@ -81,3 +81,12 @@
 - [南侧精细坐标审查图 V0.2](../../experiments/0096-visual-combat-slice/docs/0099-south-exit-coordinate-review-v0.2.png)
 - [Actions Run #6](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50908850208)；[Actions Run #7](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50908857925)。
 - 当前尚未取得精确坐标读数；图像已生成，但当前执行环境未能可靠读取 PNG 像素细节，因此坐标判读仍待人工/可视化像素测量。未修改配置，未运行原型测试或浏览器验收。
+
+
+## 9. 可视化复核文件补充（2026-12-22）
+
+为便于在移动端和轻量查看器中检查原图像素，生成脚本同时输出原尺寸 JPEG 轻量版：
+- `0099-north-exit-coordinate-review-v0.2.jpg`
+- `0099-south-exit-coordinate-review-v0.2.jpg`
+
+JPEG 与 PNG 使用相同 2 世界单位细网格、10 世界单位主网格；JPEG 仅作为快速视觉复核副本，像素坐标最终仍以原始 WEBP 为准。不得因 JPEG 压缩伪影改变道路边界判读。
