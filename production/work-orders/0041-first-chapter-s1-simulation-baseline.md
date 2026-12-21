@@ -3,7 +3,7 @@
 ## 0. 任务元数据
 
 - 任务编号：0041
-- 状态：Ready（只读基线核对）；实际测试待执行
+- 状态：只读基线采集已完成；全量实际测试待执行
 - 路线：A 线（当前实际产品开发）
 - 所属阶段/章节/功能：0039 / 第一章 CH01-A01～A06 / S1-01
 - 专业领域/部门：程序、QA、集成
@@ -90,15 +90,39 @@
 
 - 执行者/角色：待填写
 - 开始与结束日期：待填写
-- 结果：待执行
-- 实际完成内容：任务基线与只读范围已定义；仓库入口初步定位如下：根目录 package.json 声明 Node 26.x，test 命令为 node --test "tests/**/*.test.js"；tests/flows/ 已存在 autopilot-run、mainline、encounter-failure、save-restore 等测试；game/input/ 当前目录清单显示 autopilot.js。
-- 未完成内容与原因：尚未完成全量测试内容审查、自动驾驶调用链审查和 Actions 运行记录核对。
+- 结果：只读基线采集完成；全量实际测试待执行
+- 实际完成内容：已核对当前 main SHA、Node 26 测试命令、29 个测试文件、自动驾驶调用链、A01～A06 主线测试、失败恢复/存档恢复测试及 CI 触发边界；详见第 6.1 节。
+- 未完成内容与原因：当前 main 的 npm test 尚未重新执行；全量游戏测试的手动 workflow 会继续部署 Pages，本轮未触发。
 - 修改文件：仅本 Work Order 与总索引（任务建立时）。
-- 实际执行的检查及结果：任务创建前读取了 package.json、测试目录清单、game/input/ 目录清单及 C01 Reference Model 工作流定义；这些是文件/目录静态读取，不是运行测试。
+- 实际执行的检查及结果：读取当前 main SHA、package.json、测试目录、自动驾驶/控制器/关键测试、工作流定义、Actions 运行记录及历史全量测试日志；属于仓库静态检查和历史 CI 证据核对。
 - 未执行的测试：npm test、单项主线/自动驾驶/失败恢复/存档恢复测试均尚未执行。
-- 已知问题、风险和假设：C01 Reference Model 工作流只测试独立参考模型，不可直接代表游戏全量测试；是否存在覆盖游戏测试的其他工作流仍待完整核对。
+- 已知问题、风险和假设：当前没有独立的“只运行正式游戏全量测试、不部署 Pages”手动工作流；自动驾驶固定路线无通用寻路/重规划，受阻会进入 STUCK，S1 需验证现有路线稳定性。
 - Commit SHA / PR / GitHub 链接：任务建立提交后补充。
-- 执行者自检结论：未完成。
+- 执行者自检结论：只读基线采集完成；可进入 S1-02 全量测试执行准备和 S1-03 自动驾驶主线验证。
+
+### 6.1 S1-01 只读基线采集结果（2026-12-21）
+
+- 当前 main HEAD：e4a38a64699d0a9ec228fb15ffbe7828657ecb01。
+- package.json：Node 26.x；npm test -> node --test "tests/**/*.test.js"。
+- 测试文件：29 个；app 4、core 3、data 2、flows 5、input 2、rules 10、save 2、tests 根目录 1。
+- 自动驾驶数据位于 game/data/autopilot-routes.js，同一文件导出 AUTOPILOT_ROUTES 和 AUTOPILOT_PLANS；不存在独立 autopilot-plans.js。
+- game/app/controller.js 的 stepOnce() 每个逻辑步调用 planAutopilot(state, data)，再将返回意图交给 stepGame()；自动驾驶产生意图，规则层推进状态。
+- tests/flows/mainline.test.js 已覆盖新游戏从 A01 经 A02/A03/A04/A05 到 A06，断言 chapter_complete、CP09、关键 flags/events/quests 与最终出口位置。
+- tests/flows/encounter-failure.test.js 覆盖失败后最近存档恢复、重复失败不软锁、暂停后恢复、失败后继续通关等；tests/flows/save-restore.test.js 覆盖存档恢复/导入/导出/损坏存档等。
+- tests/flows/autopilot-run.test.js 单独覆盖开场路径、确定性和受阻后 STUCK；完整 A01～A06 自动驾驶流程主要由 mainline.test.js 覆盖。
+- Deploy Game Site 工作流有 workflow_dispatch，会运行 Node 26 和 npm test，但测试通过后继续部署 Pages；本轮未触发，避免无必要部署。
+- C01 Reference Model 工作流有 workflow_dispatch，但仅运行 C01 专项测试，不是游戏全量测试入口。
+- 历史全量 CI：[Deploy Game Site #16](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50713177923)，提交 e479d0cccf5999d4444b80db0c0d1a39f79ac73c；Job 日志确认 npm test 为 245 tests / 245 pass / 0 fail，随后 Pages 部署成功。它不是本次重新运行。
+- 历史 C01 CI：[C01 Reference Model - Node 26 #1](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50726368971)，提交 0ac1d19cea1e22f0ab94683a3bac41f0d528318b；仅证明 C01 专项测试成功。
+- 从 e479d0c 到当前 main 的后续提交为工程/任务文档变更；本次读取的游戏控制器、自动驾驶、主线及存档测试文件仍处于该代码基线。但当前 main 并未因此获得一次新的 npm test 结果。
+- 本轮未执行 npm test、未修改 game/、tests/、package.json 或工作流，也未启动部署。
+
+### 6.2 下一步执行顺序
+
+1. S1-02：取得一个不产生部署副作用的全量 npm test 执行结果；可在本地 Node 26 环境运行，或另行批准建立 test-only workflow。
+2. S1-03：复核完整自动驾驶主线从 A01 到 A06 的状态、日志和终态，复用 mainline.test.js，不重复编写同类测试。
+3. S1-04～S1-05：针对关键状态、失败恢复、存档恢复及重复触发边界检查现有测试是否充分；只对真实缺口补测。
+4. S1-06：汇总阻断问题与回归结果；任何游戏代码修复另建/更新对应任务并遵守工程规范。
 
 ## 7. 审查、测试与验收记录
 
