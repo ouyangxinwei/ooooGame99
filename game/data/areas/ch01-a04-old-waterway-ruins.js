@@ -16,6 +16,10 @@
  * south, afterwards into the branch leading east to the node (A05). Decor with showWhenFlag/hideWhenFlag
  * (0037 item 4) draws the water from the real ch01_diversion_aligned flag; the sluice gate opens on the
  * same flag. No water is created: only the direction of the existing faint flow changes.
+ * Optional maintenance side room (0058-0061, layout from 0084/0086 checked against this map): tool tray
+ * and positioning mechanism north of the walkway, sealed cabinet south of it. Their pictures are plain
+ * decor groups switched by the three side-room flags; none is solid and none touches the walkway
+ * (y 258-282), the core plinth, the valve, the gate, the walls or the exit.
  */
 export const AREA_CH01_A04 = {
   id: "CH01-A04",
@@ -44,6 +48,25 @@ export const AREA_CH01_A04 = {
     // Cable from the valve to the sluice gate: shows which mechanism moves which obstacle.
     { kind: "cable", x: 570, y: 372, w: 202, h: 3, label: "" },
     { kind: "cable", x: 769, y: 286, w: 3, h: 89, label: "" },
+    // Tool tray (E015): light tray with two slots; the orange pin lies in the lower slot until taken.
+    { kind: "facility", x: 76, y: 178, w: 64, h: 36, label: "" },
+    { kind: "channel", x: 84, y: 186, w: 48, h: 6, label: "" },
+    { kind: "channel", x: 84, y: 200, w: 48, h: 6, label: "" },
+    { kind: "cable", x: 90, y: 201, w: 30, h: 4, label: "", hideWhenFlag: "ch01_a04_limit_pin_obtained" },
+    // Positioning mechanism (E016): base with an empty slot and a loose, offset catch; once locked the
+    // pin sits in the slot and the catch lines up with the base.
+    { kind: "ruin", x: 304, y: 178, w: 64, h: 36, label: "" },
+    { kind: "gate", x: 330, y: 182, w: 12, h: 28, label: "" },
+    { kind: "rock", x: 348, y: 176, w: 14, h: 24, label: "", hideWhenFlag: "ch01_a04_positioning_mechanism_locked" },
+    { kind: "rock", x: 346, y: 184, w: 14, h: 24, label: "", showWhenFlag: "ch01_a04_positioning_mechanism_locked" },
+    { kind: "cable", x: 334, y: 184, w: 4, h: 24, label: "", showWhenFlag: "ch01_a04_positioning_mechanism_locked" },
+    // Sealed cabinet (E017): larger dark body. Drawn in order: open interior and swung door (after E016),
+    // the record inside (until E017), then the closed door on top (until E016).
+    { kind: "gate", x: 78, y: 298, w: 60, h: 50, label: "" },
+    { kind: "ruinfloor", x: 84, y: 304, w: 48, h: 38, label: "", showWhenFlag: "ch01_a04_positioning_mechanism_locked" },
+    { kind: "log", x: 138, y: 300, w: 10, h: 46, label: "", showWhenFlag: "ch01_a04_positioning_mechanism_locked" },
+    { kind: "clue", x: 98, y: 314, w: 20, h: 16, label: "", hideWhenFlag: "ch01_a04_maintenance_record_found" },
+    { kind: "log", x: 82, y: 302, w: 52, h: 42, label: "", hideWhenFlag: "ch01_a04_positioning_mechanism_locked" },
   ],
   obstacles: [
     // Opens when CH01-E006 sets ch01_diversion_aligned (0037 item 3).
@@ -62,6 +85,10 @@ export const AREA_CH01_A04 = {
   markers: [
     { id: "CH01-A04-CORE", kind: "core", x: 240, y: 204, label: "源流核心" },
     { id: "CH01-A04-VALVE", kind: "lever", x: 560, y: 364, label: "导流阀" },
+    // 0058-0060 side room markers: 34 from the walkway centre (y 270) for the tray and the mechanism.
+    { id: "CH01-A04-TOOL-TRAY", kind: "clue", x: 108, y: 236, label: "工具托盘" },
+    { id: "CH01-A04-POSITIONING-LOCK", kind: "lever", x: 336, y: 236, label: "定位机构" },
+    { id: "CH01-A04-SEALED-CABINET", kind: "clue", x: 108, y: 372, label: "封存柜" },
     { id: "CH01-A04-EXIT-NODE", kind: "exit", x: 944, y: 270, label: "通往源流节点" },
   ],
   exits: [

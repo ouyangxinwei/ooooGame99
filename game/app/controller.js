@@ -53,12 +53,20 @@ export const NOTICE = Object.freeze({
   IMPORT_REJECTED: "import_rejected",
   // 0036: shown after the automatic restart that follows a failed encounter.
   ENCOUNTER_RESTARTED: "encounter_restarted",
+  // 0083 decision B: the hint of a refused interaction (A04 positioning mechanism without the limit pin);
+  // code is the event id, message the event's own hint text.
+  INTERACTION_HINT: "interaction_hint",
 });
+
+/** The same hint is not shown again while the last one is still on screen (about 5 s of steps). */
+const HINT_REPEAT_STEPS = Math.round(5000 / STEP_MS);
 
 /**
  * @param {{ data: object, checkpointId: string, seed: number, logger: object,
- *   saveStore?: { read(): string|null, write(text: string): void }|null, now?: () => string }} options
+ *   saveStore?: { read(): string|null, write(text: string): void }|null, now?: () => string,
+ *   planInput?: (state: object, data: object) => { intents: object[], autopilot: object } }} options
  *   saveStore defaults to none (every save is session only); now returns an ISO time for createdAt.
+ *   planInput defaults to the autopilot; tests pass another input source (the game has no other yet).
  * @throws {FatalError} When the initial state cannot be built from data.
  */
 export function createController({
@@ -68,6 +76,7 @@ export function createController({
   logger,
   saveStore = null,
   now = () => new Date().toISOString(),
+  planInput = planAutopilot,
 }) {
   const scheduler = createStepScheduler({ stepMs: STEP_MS, maxStepsPerFrame: MAX_STEPS_PER_FRAME });
   let state = openingState();
@@ -79,6 +88,8 @@ export function createController({
   let currentSave = null;
   let notice = null;
   let noticeId = 0;
+  let stepCount = 0;
+  let hintShownAtStep = -Infinity;
   let restartPending = false;
   loadLocalSave();
 
@@ -147,9 +158,17 @@ export function createController({
     setNotice(NOTICE.ENCOUNTER_RESTARTED);
   }
 
-  function setNotice(kind, code = null) {
+  function setNotice(kind, code = null, message = null) {
     noticeId += 1;
-    notice = Object.freeze({ id: noticeId, kind, code });
+    notice = Object.freeze(message === null ? { id: noticeId, kind, code } : { id: noticeId, kind, code, message });
+  }
+
+  /** A refused interaction whose rule event names a hint (0083 decision B); nothing else changes. */
+  function showInteractionHint(eventId) {
+    const repeated = notice?.kind === NOTICE.INTERACTION_HINT && notice.code === eventId && stepCount - hintShownAtStep < HINT_REPEAT_STEPS;
+    if (repeated) return;
+    hintShownAtStep = stepCount;
+    setNotice(NOTICE.INTERACTION_HINT, eventId, data.events[eventId].missingFlagHint.text);
   }
 
   /** At creation: adopt a valid local save as the session save; report an unusable one. */
@@ -311,15 +330,17 @@ export function createController({
 
   function stepOnce() {
     try {
-      const plan = planAutopilot(state, data);
+      const plan = planInput(state, data);
       const result = stepGame(state, plan, data);
       state = deepFreeze(result.state);
+      stepCount += 1;
       let saveDue = false;
       for (const event of result.events) {
         logEvent(event);
         if (event.type === RULE_EVENT.CHECKPOINT_REACHED && event.context.saveable) saveDue = true;
         // Rules report a failure once; it is acted on before the next logic step.
         if (event.type === RULE_EVENT.ENCOUNTER_FAILED) restartPending = true;
+        if (event.type === RULE_EVENT.INTERACTION_REJECTED && event.context.hintEventId) showInteractionHint(event.context.hintEventId);
       }
       // Save the state of exactly this step, before the next step of the same frame runs.
       if (saveDue) saveAtCheckpoint();
@@ -342,7 +363,7 @@ export function createController({
   /**
    * @returns {{ state: object, runStatus: string, versionStatus: object, failure: object|null,
    *   save: { checkpointId: string, createdAt: string, schemaVersion: number, persisted: boolean }|null,
-   *   notice: { id: number, kind: string, code: string|null }|null, restartPending: boolean }}
+   *   notice: { id: number, kind: string, code: string|null, message?: string }|null, restartPending: boolean }}
    *   Frozen; state is the deep-frozen current GameState.
    */
   function getSnapshot() {

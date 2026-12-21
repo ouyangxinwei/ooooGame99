@@ -120,6 +120,37 @@ export const INTERACTABLES = [
     eventId: "CH01-E006",
   },
   {
+    // 0058: optional A04 maintenance side room, north of the walkway. Investigating the tool tray gives the
+    // limit pin, held only as the flag ch01_a04_limit_pin_obtained (no inventory).
+    id: "CH01-OBS-A04-TOOL-TRAY",
+    kind: "observable",
+    name: "工具托盘",
+    areaId: "CH01-A04",
+    markerId: "CH01-A04-TOOL-TRAY",
+    interactRadius: 40,
+    eventId: "CH01-E015",
+  },
+  {
+    // 0059: one interact with the limit pin locks the positioning mechanism, which opens the cabinet.
+    id: "CH01-MECH-A04-POSITIONING-LOCK",
+    kind: "mechanism",
+    name: "定位机构",
+    areaId: "CH01-A04",
+    markerId: "CH01-A04-POSITIONING-LOCK",
+    interactRadius: 40,
+    eventId: "CH01-E016",
+  },
+  {
+    // 0060: the sealed cabinet south of the walkway; readable once the mechanism is locked.
+    id: "CH01-OBS-A04-SEALED-CABINET",
+    kind: "observable",
+    name: "封存柜",
+    areaId: "CH01-A04",
+    markerId: "CH01-A04-SEALED-CABINET",
+    interactRadius: 40,
+    eventId: "CH01-E017",
+  },
+  {
     // The node is restored by a normal interaction in its range (0037 section 13.2), operated at once.
     id: "CH01-MECH-SOURCE-NODE",
     kind: "mechanism",
@@ -143,6 +174,11 @@ export const FLAGS = [
   { id: "ch01_forest_gate_open", label: "维护入口已打开" },
   { id: "ch01_perception_tutorial_done", label: "首次感知完成" },
   { id: "ch01_diversion_aligned", label: "导流结构有效" },
+  // 0058-0060: optional A04 maintenance side room; each set only by its own event, nothing on the main
+  // line requires them.
+  { id: "ch01_a04_limit_pin_obtained", label: "已取得限位销" },
+  { id: "ch01_a04_positioning_mechanism_locked", label: "定位机构已卡止" },
+  { id: "ch01_a04_maintenance_record_found", label: "已阅读维护记录" },
   { id: "ch01_node_stabilized", label: "源流节点局部稳定" },
   { id: "ch01_returned_to_village", label: "已返回村庄" },
   { id: "ch01_epilogue_talk_done", label: "伊芙结尾对话完成" },
@@ -357,6 +393,60 @@ export const EVENTS = [
     },
   },
   {
+    // 0058: optional; the limit pin is obtained when the clue has been read, not when it starts.
+    id: "CH01-E015",
+    name: "工具托盘调查",
+    kind: "observe",
+    targetId: "CH01-OBS-A04-TOOL-TRAY",
+    dialogueId: "CH01-CLUE-005",
+    requires: {
+      quests: {},
+      flags: [],
+      flagsNot: [],
+    },
+    onComplete: {
+      setFlags: ["ch01_a04_limit_pin_obtained"],
+    },
+  },
+  {
+    // 0059: optional; needs the limit pin, locks at once (the pin is not used up). Success is shown by the
+    // picture only (0081 success line kept for later: operate events have no lines).
+    // missingFlagHint (0083 decision B, producer 2026-12-21): the one player-visible hint for a refused
+    // interaction, shown only when exactly this flag is the missing requirement.
+    id: "CH01-E016",
+    name: "定位机构卡止",
+    kind: "operate",
+    targetId: "CH01-MECH-A04-POSITIONING-LOCK",
+    requires: {
+      quests: {},
+      flags: ["ch01_a04_limit_pin_obtained"],
+      flagsNot: [],
+    },
+    missingFlagHint: {
+      flag: "ch01_a04_limit_pin_obtained",
+      text: "定位机构仍有些松动。缺少合适的限位销，无法将它固定。",
+    },
+    onComplete: {
+      setFlags: ["ch01_a04_positioning_mechanism_locked"],
+    },
+  },
+  {
+    // 0060: optional one-time reading once the cabinet is open; no reward, quest or objective.
+    id: "CH01-E017",
+    name: "封存柜维护记录阅读",
+    kind: "observe",
+    targetId: "CH01-OBS-A04-SEALED-CABINET",
+    dialogueId: "CH01-CLUE-006",
+    requires: {
+      quests: {},
+      flags: ["ch01_a04_positioning_mechanism_locked"],
+      flagsNot: [],
+    },
+    onComplete: {
+      setFlags: ["ch01_a04_maintenance_record_found"],
+    },
+  },
+  {
     // 0037 section 13.2: the only gameplay requirement is a working diversion (CH01-E006).
     id: "CH01-E007",
     name: "节点恢复",
@@ -469,6 +559,32 @@ export const DIALOGUES = [
       {
         speaker: "观察",
         text: "石台边缘留有测水刻度，旁边刻着旧水道维护标记。这里曾有人定期记录水位并巡查水道；刻度上的旧水痕已经停在很低的位置。",
+      },
+    ],
+  },
+  {
+    // 0058 (producer 2026-12-21): the tool tray; what the pin is for, no inventory wording.
+    id: "CH01-CLUE-005",
+    style: "observation",
+    lines: [
+      {
+        speaker: "观察",
+        text: "托盘里留着一枚旧式维护限位销，销体上的刻痕与定位槽的形状相合。它应该能用来固定定位机构。",
+      },
+    ],
+  },
+  {
+    // 0060: the maintenance record, 0057 section 2.2 content draft (title as speaker, subtitle first).
+    id: "CH01-CLUE-006",
+    style: "observation",
+    lines: [
+      {
+        speaker: "旧水道维护记录",
+        text: "入口维护室 · 维修交接摘录。定位机构检修记录：限位销为本机构专用固定件。重新装配时，应确认销体完全卡入定位槽，再检查机构是否稳固。",
+      },
+      {
+        speaker: "旧水道维护记录",
+        text: "检修完成后，记录当前状态并将工具归回托盘。若定位件缺失或无法卡止，不得强行操作导流装置。",
       },
     ],
   },

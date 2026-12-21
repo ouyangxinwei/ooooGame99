@@ -87,19 +87,12 @@ export function startInteraction(story, player, data) {
   const problem = targetId ? explainInteraction(story, player, targetId, data) : { code: "no_target", detail: "" };
   if (problem) {
     const eventId = nearest?.target.eventId ?? null;
-    return {
-      story,
-      events: [
-        ruleEvent(RULE_EVENT.INTERACTION_REJECTED, "INFO", {
-          areaId,
-          targetId,
-          targetKind,
-          eventId,
-          reason: problem.code,
-          detail: problem.detail,
-        }),
-      ],
-    };
+    const context = { areaId, targetId, targetKind, eventId, reason: problem.code, detail: problem.detail };
+    // 0083 decision B: only an event with missingFlagHint, refused for exactly that missing flag, names
+    // a hint for the player; every other refusal stays as it was (log only).
+    const hint = eventId ? data.events[eventId].missingFlagHint : undefined;
+    if (hint && problem.code === "precondition" && problem.detail === missingFlagDetail(hint.flag)) context.hintEventId = eventId;
+    return { story, events: [ruleEvent(RULE_EVENT.INTERACTION_REJECTED, "INFO", context)] };
   }
   const event = data.events[nearest.target.eventId];
   const started = ruleEvent(RULE_EVENT.EVENT_STARTED, "INFO", { areaId, eventId: event.id, targetId, targetKind, from: "not_started", to: EVENT_STATUS.IN_PROGRESS, cause: "interact" });
@@ -290,12 +283,16 @@ function missingRequirement(story, requires = {}) {
     if ((story.progress.quests[questId] ?? "inactive") !== status) return `quest ${questId} is not ${status}`;
   }
   for (const flagId of requires.flags ?? []) {
-    if (story.flags[flagId] !== true) return `flag ${flagId} is not set`;
+    if (story.flags[flagId] !== true) return missingFlagDetail(flagId);
   }
   for (const flagId of requires.flagsNot ?? []) {
     if (story.flags[flagId] === true) return `flag ${flagId} is already set`;
   }
   return null;
+}
+
+function missingFlagDetail(flagId) {
+  return `flag ${flagId} is not set`;
 }
 
 function ruleEvent(type, level, context) {

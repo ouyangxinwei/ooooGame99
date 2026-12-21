@@ -60,6 +60,12 @@ export function checkStoryData(data, routeCrosses, growByBody) {
       for (const flagId of [...(requires.flags ?? []), ...(requires.flagsNot ?? [])]) {
         if (!has("flags", flagId)) problems.push(`event ${event.id}: required flag ${flagId} is missing`);
       }
+      // 0083 decision B: a hint names one of the event's own required flags and has text to show.
+      const hint = event.missingFlagHint;
+      if (hint !== undefined) {
+        if (!(requires.flags ?? []).includes(hint?.flag)) problems.push(`event ${event.id}: missingFlagHint flag ${hint?.flag} is not a required flag`);
+        if (typeof hint?.text !== "string" || hint.text.trim() === "") problems.push(`event ${event.id}: missingFlagHint has no text`);
+      }
     } else {
       problems.push(`event ${event.id}: unknown kind ${event.kind}`);
     }

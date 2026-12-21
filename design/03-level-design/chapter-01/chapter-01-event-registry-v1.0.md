@@ -37,9 +37,9 @@
 | CH01-E012 | 发现道路障碍（A03，0035） | `CH01-Q002` 进行中，观察堵住的维护入口 | 获得局部线索 `CH01-CLUE-002`；设置 `ch01_forest_barrier_found`；`CH01-Q002` 完成、`CH01-Q003` 开始 |
 | CH01-E013 | 旧设施记录观察（A02，0046；已实现） | `CH01-Q002` 进行中，与 `CH01-OBS-OLD-FACILITY-RECORD` 交互 | `dialogueId=CH01-CLUE-004`；设置 `ch01_old_facility_observed`；非主线前置；Q002 完成后不再开放 |
 | CH01-E014 | 动物痕迹观察（A03，0069；已实现） | 在 A03 与 `CH01-OBS-ANIMAL-TRACKS` 交互；不绑定任务 | `dialogueId=CH01-CLUE-007`；不设旗标、任务或目标；非主线前置 |
-| CH01-E015 | A04 工具托盘取得限位销（0058；已批准、待实现） | 与 `CH01-OBS-A04-TOOL-TRAY` 交互 | `dialogueId=CH01-CLUE-005`；设置 `ch01_a04_limit_pin_obtained`；非主线前置 |
-| CH01-E016 | A04 定位机构卡止（0059；已批准、待实现） | `ch01_a04_limit_pin_obtained` 为 true，与 `CH01-MECH-A04-POSITIONING-LOCK` 交互 | 一次 `operate` 完成；设置 `ch01_a04_positioning_mechanism_locked`；非主线前置 |
-| CH01-E017 | A04 封存柜维护记录阅读（0060；已批准、待实现） | `ch01_a04_positioning_mechanism_locked` 为 true，与 `CH01-OBS-A04-SEALED-CABINET` 交互 | `dialogueId=CH01-CLUE-006`；设置 `ch01_a04_maintenance_record_found`；一次性阅读；非主线前置 |
+| CH01-E015 | A04 工具托盘取得限位销（0058；已实现 2026-12-21） | 与 `CH01-OBS-A04-TOOL-TRAY` 交互 | `dialogueId=CH01-CLUE-005`；设置 `ch01_a04_limit_pin_obtained`；非主线前置 |
+| CH01-E016 | A04 定位机构卡止（0059；已实现 2026-12-21） | `ch01_a04_limit_pin_obtained` 为 true，与 `CH01-MECH-A04-POSITIONING-LOCK` 交互 | 一次 `operate` 完成；设置 `ch01_a04_positioning_mechanism_locked`；非主线前置 |
+| CH01-E017 | A04 封存柜维护记录阅读（0060；已实现 2026-12-21） | `ch01_a04_positioning_mechanism_locked` 为 true，与 `CH01-OBS-A04-SEALED-CABINET` 交互 | `dialogueId=CH01-CLUE-006`；设置 `ch01_a04_maintenance_record_found`；一次性阅读；非主线前置 |
 
 ## 3. 候选状态键（不是代码契约）
 | 语义 | 候选键 | 存档关注 |
@@ -49,9 +49,9 @@
 | 接触源流核心并首次感知教学完成 | ch01_perception_tutorial_done | 是（已在代码中使用，0037；只能来自已完成的 `CH01-E003`，可跳过） |
 | 已观察枯溪水痕 | ch01_creek_trace_observed | 是（已在代码中使用） |
 | 已调查 A02 旧设施记录（0046，设计待实施） | ch01_old_facility_observed | 是；候选状态键，实施前须核对现有 flag 白名单/codec；旧存档缺失按 false 处理 |
-| A04 已取得旧式维护限位销（0058，已批准、待实现） | ch01_a04_limit_pin_obtained | 是；仅由 E015 设置，旧存档缺失按 false 处理 |
-| A04 定位机构已卡止（0059，已批准、待实现） | ch01_a04_positioning_mechanism_locked | 是；仅由 E016 设置，旧存档缺失按 false 处理 |
-| A04 已阅读维护记录（0060，已批准、待实现） | ch01_a04_maintenance_record_found | 是；仅由 E017 设置，旧存档缺失按 false 处理 |
+| A04 已取得旧式维护限位销（0058，已实现） | ch01_a04_limit_pin_obtained | 是；仅由 E015 设置，旧存档缺失按 false 处理 |
+| A04 定位机构已卡止（0059，已实现） | ch01_a04_positioning_mechanism_locked | 是；仅由 E016 设置，旧存档缺失按 false 处理 |
+| A04 已阅读维护记录（0060，已实现） | ch01_a04_maintenance_record_found | 是；仅由 E017 设置，旧存档缺失按 false 处理 |
 | 森林遭遇完成/解除 | ch01_forest_encounter_done | 是（已在代码中使用，0036；只能来自已完成的 `CH01-E004`） |
 | 已发现堵住的维护入口 | ch01_forest_barrier_found | 是（已在代码中使用，0035） |
 | 道路机关开启 | ch01_forest_gate_open | 是（已在代码中使用，0035；障碍是否挡路由此推导，不另存） |
@@ -130,3 +130,5 @@ CH01-E008、E009、E010、Q005、ch01_returned_to_village、ch01_epilogue_talk_d
 - 文本：`CH01-DLG-001`、`CH01-CLUE-001` 按 0090 §3 同步；`CH01-CLUE-002` 按制作人修订改为描述倒下的木头和石块。`CH01-PERC-001`、`CH01-DLG-002`、`CH01-CLUE-003` 未改动。
 - 敌人 `CH01-ENEMY-MELEE` 显示名改为“林间袭击者”，ID 与数值不变。
 - 存档：schema v2 不变，无迁移；旧存档缺少新事件/旗标时按未调查读取。
+
+- `CH01-E015`/`E016`/`E017` 已实现（0058–0061，2026-12-21）：对象、marker、线索与旗标同上表；E016 带缺限位销专用提示（`missingFlagHint`，0083 决策 B），只在缺 `ch01_a04_limit_pin_obtained` 时显示；E016 成功无文字，靠画面表现。三者都不进入任何出口、主线事件或自动跑图前置。schema v2 不变。

@@ -16,7 +16,7 @@ export function createNoticeBanner(host, text, { durationMs = 5000 } = {}) {
   let timer = null;
   host.hidden = true;
 
-  /** @param {{ id: number, kind: string, code: string|null }|null} notice Shown once per id. */
+  /** @param {{ id: number, kind: string, code: string|null, message?: string }|null} notice Shown once per id. */
   function show(notice) {
     if (!notice || notice.id === shownId) return;
     shownId = notice.id;
@@ -31,6 +31,8 @@ export function createNoticeBanner(host, text, { durationMs = 5000 } = {}) {
   }
 
   function describe(notice) {
+    // 0083 decision B: an interaction hint carries its own text from story data.
+    if (notice.kind === "interaction_hint") return notice.message;
     const base = text.notices[notice.kind] ?? notice.kind;
     if (notice.kind !== "import_rejected") return base;
     return `${base}${text.importReasons[notice.code] ?? text.importReasons.default}`;
