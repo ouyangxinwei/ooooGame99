@@ -14,6 +14,7 @@
 | 当前制作重点与许愿池 | [第一章当前唯一重点制作规则](production/00-governance/chapter-1-first-priority-policy-v0.1.md) · [许愿池](production/00-governance/wish-pool.md) |
 | 设计基线、故事、玩法与关卡 | [Design 文档入口](design/README.md) |
 | 设计主题的权威文件及相互关系 | [权威设计文档关系索引](design/00-overview/authoritative-design-document-index-v0.1.md) |
+| 新任务设计一致性与变更审核 | [设计基线与任务卡变更审核规范](production/00-governance/design-baseline-and-work-order-change-review-v0.1.md) |
 | 开发路线、制作计划、工程与资源管理 | [Production 文档入口](production/README.md) |
 | Production 文档职责和权威来源 | [Production 权威文档关系索引](production/production-document-index-v0.1.md) |
 | 任务队列、执行记录和验收状态 | [Work Orders 任务中心](production/work-orders/README.md) |
@@ -54,6 +55,7 @@
 3. 任务执行和验收状态以对应 Work Order 的最新记录为准。计划、代码提交、测试通过和制作人验收是不同状态。
 4. 历史资料用于追溯，不自动覆盖当前有效基线；第三方作品研究与原创项目内容保持隔离。
 5. 当前目录结构和维护边界以各子目录 README 及权威索引为准。新增或移动文件时同步更新相关索引与链接。
+6. 新建正式任务应按[设计基线与任务卡变更审核规范](production/00-governance/design-baseline-and-work-order-change-review-v0.1.md)检查设计一致性；未经制作人批准的设计变更不得进入正式开发。
 
 ---
 
