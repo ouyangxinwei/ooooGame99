@@ -35,6 +35,7 @@
 | CH01-E010 | 第一章完成 | E009 完成，交互观察方向标记 | 设置 ch01_completed，完成 Q005 |
 | CH01-E011 | 观察枯溪异常水痕（A02） | `CH01-Q002` 进行中，与异常水痕交互 | 获得局部线索 `CH01-CLUE-001`；设置 `ch01_creek_trace_observed`；非主线前置 |
 | CH01-E012 | 发现道路障碍（A03，0035） | `CH01-Q002` 进行中，观察堵住的维护入口 | 获得局部线索 `CH01-CLUE-002`；设置 `ch01_forest_barrier_found`；`CH01-Q002` 完成、`CH01-Q003` 开始 |
+| CH01-E013 | 旧设施记录观察（A02，0046；设计待实施） | `CH01-Q002` 进行中，与 `CH01-OBS-OLD-FACILITY-RECORD` 交互 | `dialogueId=CH01-CLUE-004`；设置 `ch01_old_facility_observed`；非主线前置；Q002 完成后不再开放 |
 
 ## 3. 候选状态键（不是代码契约）
 | 语义 | 候选键 | 存档关注 |
@@ -43,6 +44,7 @@
 | 调查目标已建立 | ch01_investigation_started | 是 |
 | 接触源流核心并首次感知教学完成 | ch01_perception_tutorial_done | 是（已在代码中使用，0037；只能来自已完成的 `CH01-E003`，可跳过） |
 | 已观察枯溪水痕 | ch01_creek_trace_observed | 是（已在代码中使用） |
+| 已调查 A02 旧设施记录（0046，设计待实施） | ch01_old_facility_observed | 是；候选状态键，实施前须核对现有 flag 白名单/codec；旧存档缺失按 false 处理 |
 | 森林遭遇完成/解除 | ch01_forest_encounter_done | 是（已在代码中使用，0036；只能来自已完成的 `CH01-E004`） |
 | 已发现堵住的维护入口 | ch01_forest_barrier_found | 是（已在代码中使用，0035） |
 | 道路机关开启 | ch01_forest_gate_open | 是（已在代码中使用，0035；障碍是否挡路由此推导，不另存） |
@@ -72,3 +74,12 @@
 ## 0038 实现记录
 
 CH01-E008、E009、E010、Q005、ch01_returned_to_village、ch01_epilogue_talk_done、ch01_completed 已在代码使用。E008 为 A06 进入事件，E009 为普通伊芙交互，E010 为方向标记普通观察。Q005 由 A05→A06 出口开始，只由 E010 完成。E009 不完成任务。CH01-DLG-002 和 CH01-CLUE-003 为占位文本。
+
+## 0046 设计登记补充（2026-12-21；待实施）
+
+- 新增候选对象：`CH01-OBS-OLD-FACILITY-RECORD`，A02，引用现有 marker `CH01-A02-LOOKOUT`，类型 `observable`。
+- 新增候选事件：`CH01-E013`，类型 `observe`，`targetId=CH01-OBS-OLD-FACILITY-RECORD`，`dialogueId=CH01-CLUE-004`，完成时设置 `ch01_old_facility_observed`。
+- 新增候选线索：`CH01-CLUE-004`，必须沿用现有 `DIALOGUES` 中 `style: observation` 与 `lines` 的数据结构；不得新建对白/线索模型。
+- 前置：仅 `CH01-Q002=active`。E012 完成 Q002 后返回 A02，E013 仍不可触发；不重开 Q002，不影响 A02→A03 主线出口。
+- 交互规则：先选最近对象，再判断完成状态和前置条件；不会跳过最近但不可用对象。E011 与 lookout 位置预期互不抢占，仍待实施后定向验证；E013 重复交互应被拒绝为 already_completed。
+- 以上 ID/字段目前是设计登记，不表示代码已实现。存档兼容需在实施前按当前 schema v2 白名单/codec 核对，不得绕过校验。
