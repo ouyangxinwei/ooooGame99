@@ -404,3 +404,5 @@ work-orders/
 - 许愿池条目只有在制作人批准并满足任务定义要求后，才可转为 Work Order；许愿池记录本身不是任务。
 
 本节是当前排期约束，不改变既有任务编号、历史交付记录或设计内容。
+
+- [0097 背景坐标叠图生成脚本](../../experiments/0096-visual-combat-slice/tools/generate-scene-coordinate-overlay.py)：从原始背景程序化生成 480×270 坐标网格审查图。
