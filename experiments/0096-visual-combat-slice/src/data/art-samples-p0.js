@@ -9,7 +9,7 @@
  *
  * The original files are referenced in place (../../asset/...) and never copied or modified. Crop
  * rectangles and anchors were measured from the decoded pixels (runtime/image-stats, 2026-12-21).
- * Draw heights are REVIEW CANDIDATES (world px of the cropped frame), not approved specs.
+ * The third-round producer decision fixes the monster sample display height at 44 world px; the player display-height presets remain review candidates.
  * Source/licence fields record only what the files and repository show (embedded metadata read
  * 2026-12-21); everything else is "待确认".
  */
@@ -51,9 +51,9 @@ export const P0_SAMPLES = [
 
 /** World-pixel height of the cropped sample frame per review size; width follows the image aspect. */
 export const P0_SIZE_PRESETS = {
-  s: { "actor.player": 32, "actor.monster001": 32 },
-  m: { "actor.player": 40, "actor.monster001": 40 },
-  l: { "actor.player": 48, "actor.monster001": 52 },
+  s: { "actor.player": 32, "actor.monster001": 44 },
+  m: { "actor.player": 40, "actor.monster001": 44 },
+  l: { "actor.player": 48, "actor.monster001": 44 },
 };
 
 export const P0_DEFAULT_SIZE = "m";
