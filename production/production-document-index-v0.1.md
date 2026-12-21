@@ -33,6 +33,7 @@
 | 开发方法与成熟度 | [开发推进方法与成熟度标准](01-roadmap/development-approach-and-maturity-standard-v0.1.md) | 说明阶段成熟度和垂直切片方法。 |
 | 历史设计—开发同步计划 | [设计与开发同步计划](01-roadmap/next-phase-design-and-development-sync-plan-v0.1.md) | 保留模块01–14设计推进与早期交接背景；当前阶段以总路线图为准。 |
 | 最小灰盒原型计划 | [最小灰盒原型计划](01-roadmap/minimum-greybox-prototype-plan-v0.1.md) | 原型范围和验证目标。 |
+| 浏览器高品质视觉目标与单画面最小原型 | [浏览器视觉目标 V0.1](01-roadmap/browser-visual-quality-target-and-minimal-scene-prototype-v0.1.md) | 记录本机浏览器的高品质 2D/2.5D 表现目标与单画面战斗原型构想；不改变当前美术基线或 MPG 顺序。 |
 
 ## 4. 专项制作准备
 
