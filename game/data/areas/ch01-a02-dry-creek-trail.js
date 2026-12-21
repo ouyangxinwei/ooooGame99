@@ -11,7 +11,8 @@
  * Same units as A01 (960x540). Coordinates are greybox values and are expected to change after playtests.
  * Layout: entry on the west edge (from the village's east exit); the trail runs east along the north bank
  * of the dry creek bed; a fallen log blocks the straight trail and the trail visibly bends south around it;
- * a short side path leads north to an old facility lookout (skippable, not interactive in 0032); the
+ * a short side path leads north to an old facility lookout (skippable; since 0046 its record can be
+ * observed, CH01-E013); the
  * abnormal water trace sits on the bank beside the trail; the exit to the deep forest is on the east edge
  * and, since 0035, moves the player into A03.
  */

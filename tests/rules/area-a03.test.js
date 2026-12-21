@@ -362,3 +362,105 @@ test("data checks find bad conditional obstacles, routes through a closed gate, 
     assert.ok(problems.some((p) => p.includes(expected)), `expected "${expected}" in ${JSON.stringify(problems)}`);
   }
 });
+
+// --- 0069: optional animal tracks side path (CH01-E014) ---
+
+const TRACKS = A03.markers.find((m) => m.id === "CH01-A03-TRACKS");
+const RESERVED = A03.reservedSpaces[0];
+const TRIGGER = data.encounters["CH01-ENC-FOREST"].trigger;
+// 0065/0069: turn-off on the main path west of the encounter space, down x 180, east along the creek's
+// south bank (y 448 here, the centre of the 0069 path decor) to below the tracks.
+const TURN_OFF = { x: 180, y: 300 };
+const AT_TRACKS = { x: 380, y: 448 };
+const insideRect = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+
+/** Move along one axis until the player centre reaches `to`; checks every step stays out of the encounter. */
+function walkAxisA03(state, axis, to) {
+  let current = state;
+  for (let i = 0; i < 600 && current.player[axis] !== to; i += 1) {
+    const sign = Math.sign(to - current.player[axis]);
+    const before = current.player[axis];
+    const next = step(current, [axis === "x" ? createMoveIntent(sign, 0) : createMoveIntent(0, sign)]).state;
+    const overshot = Math.sign(to - next.player[axis]) !== sign && next.player[axis] !== to;
+    current = overshot ? deepFreeze({ ...next, player: { ...next.player, [axis]: to } }) : next;
+    assert.notEqual(current.player[axis], before, `blocked at (${current.player.x}, ${current.player.y})`);
+    assert.equal(insideRect(current.player, RESERVED), false, `entered the encounter space at (${current.player.x}, ${current.player.y})`);
+    assert.equal(current.events["CH01-E004"], undefined, "the side path never starts the forest encounter");
+  }
+  assert.equal(current.player[axis], to);
+  return current;
+}
+
+test("the side path decor stays outside the encounter space and replaces the old x 372 path (0069)", () => {
+  const paths = A03.decor.filter((d) => d.kind === "sidepath");
+  assert.ok(paths.length > 0);
+  for (const d of paths) {
+    const overlaps = d.x < RESERVED.x + RESERVED.w && d.x + d.w > RESERVED.x && d.y < RESERVED.y + RESERVED.h && d.y + d.h > RESERVED.y;
+    assert.equal(overlaps, false, `sidepath at (${d.x}, ${d.y}) overlaps the encounter space`);
+  }
+  assert.equal(paths.some((d) => d.x === 372 && d.y === 312), false);
+  assert.deepEqual({ x: TRACKS.x, y: TRACKS.y }, { x: 380, y: 420 }, "the tracks marker keeps its place");
+});
+
+test("from CP04 the side path reaches the tracks and returns to the main path without starting the encounter", () => {
+  let state = inA03({ x: 106, y: 300 });
+  state = walkAxisA03(state, "x", TURN_OFF.x);
+  state = walkAxisA03(state, "y", AT_TRACKS.y);
+  state = walkAxisA03(state, "x", AT_TRACKS.x);
+  assert.ok(Math.hypot(TRACKS.x - state.player.x, TRACKS.y - state.player.y) <= 40);
+  assert.equal(insideRect(state.player, TRIGGER), false);
+  state = walkAxisA03(state, "x", TURN_OFF.x);
+  state = walkAxisA03(state, "y", TURN_OFF.y);
+  assert.deepEqual(state.events, CP04.events, "the round trip starts no event");
+});
+
+test("observing the tracks starts CH01-E014 with CH01-CLUE-007 and completes without any flag, quest or objective", () => {
+  const started = step(inA03(AT_TRACKS), [createInteractIntent()]);
+  assert.deepEqual(started.state.events["CH01-E014"], { status: "in_progress", dialogueId: "CH01-CLUE-007", lineIndex: 0 });
+  const done = step(started.state, [createAdvanceDialogueIntent()]);
+  assert.deepEqual(done.state.events["CH01-E014"], { status: "completed" });
+  assert.deepEqual(done.state.flags, CP04.flags);
+  assert.deepEqual(done.state.progress.quests, CP04.progress.quests);
+  assert.equal(done.state.progress.objectiveId, CP04.progress.objectiveId);
+  assert.deepEqual(types(done.events), [RULE_EVENT.EVENT_COMPLETED]);
+});
+
+test("the tracks stay open after the barrier, the gate and the encounter, and cannot be observed twice", () => {
+  for (const changes of [FOUND, OPENED_FOUGHT]) {
+    const started = step(inA03(AT_TRACKS, changes), [createInteractIntent()]);
+    assert.equal(started.state.events["CH01-E014"]?.status, "in_progress");
+  }
+  const again = step(inA03(AT_TRACKS, { events: { "CH01-E014": { status: "completed" } } }), [createInteractIntent()]);
+  assert.equal(again.events[0].context.targetId, "CH01-OBS-ANIMAL-TRACKS");
+  assert.equal(again.events[0].context.reason, "already_completed");
+});
+
+test("while the forest encounter runs, interacting at the tracks is busy and changes nothing", () => {
+  let fighting = inA03({ x: 270, y: 300 });
+  for (let i = 0; i < 60 && fighting.events["CH01-E004"] === undefined; i += 1) fighting = step(fighting, [createMoveIntent(1, 0)]).state;
+  assert.equal(fighting.events["CH01-E004"].status, "in_progress");
+  const there = deepFreeze({ ...fighting, player: { ...fighting.player, ...AT_TRACKS } });
+  const result = step(there, [createInteractIntent()]);
+  assert.equal(result.events.find((e) => e.type === RULE_EVENT.INTERACTION_REJECTED)?.context.reason, "busy");
+  assert.equal(result.state.events["CH01-E014"], undefined);
+});
+
+test("the tracks are out of reach of every A03 autopilot waypoint, so the main run never takes the side path", () => {
+  for (const route of Object.values(data.autopilotRoutes).filter((r) => r.areaId === "CH01-A03")) {
+    for (const waypoint of route.waypoints) {
+      assert.ok(Math.hypot(TRACKS.x - waypoint.x, TRACKS.y - waypoint.y) > 40, `${route.id} (${waypoint.x}, ${waypoint.y})`);
+    }
+  }
+});
+
+test("saves holding the optional observations are valid under schema 2; a flag without E013 is not", () => {
+  const save = (changes) => structuredClone({ ...JSON.parse(FIXTURE_CP04), state: inA03(CP04.player, changes) });
+  assert.doesNotThrow(() => validateSave(save({ events: { "CH01-E014": { status: "completed" } } }), data));
+  assert.doesNotThrow(() =>
+    validateSave(save({ flags: { ch01_old_facility_observed: true }, events: { "CH01-E013": { status: "completed" }, "CH01-E014": { status: "completed" } } }), data),
+  );
+  assert.throws(
+    () => validateSave(save({ flags: { ch01_old_facility_observed: true } }), data),
+    (error) => error.code === SAVE_ERROR.STORY_INCONSISTENT && error.context.what === "flag_without_event",
+  );
+});

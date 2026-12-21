@@ -185,6 +185,8 @@ test("a new game runs: village, Eve, A02, A03 (encounter, barrier, mechanism), A
     "dialogue.advanced:CH01-E009#0",
     "dialogue.advanced:CH01-E009#1",
     "dialogue.advanced:CH01-E009#2",
+    // 0088: the approved epilogue CH01-DLG-002 has four lines.
+    "dialogue.advanced:CH01-E009#3",
     "event.completed:CH01-E009",
     "event.started:CH01-E010",
     "dialogue.advanced:CH01-E010#0",

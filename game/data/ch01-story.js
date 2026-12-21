@@ -58,6 +58,28 @@ export const INTERACTABLES = [
     eventId: "CH01-E011",
   },
   {
+    // 0046: optional old facility record on the existing A02 lookout marker. Skippable: no quest,
+    // objective, exit or later event requires it.
+    id: "CH01-OBS-OLD-FACILITY-RECORD",
+    kind: "observable",
+    name: "旧设施记录",
+    areaId: "CH01-A02",
+    markerId: "CH01-A02-LOOKOUT",
+    interactRadius: 40,
+    eventId: "CH01-E013",
+  },
+  {
+    // 0069: optional animal tracks on the existing A03 marker, reached by the side path that skirts the
+    // encounter space (0050/0065). Skippable: no quest, objective, exit or later event requires it.
+    id: "CH01-OBS-ANIMAL-TRACKS",
+    kind: "observable",
+    name: "动物痕迹",
+    areaId: "CH01-A03",
+    markerId: "CH01-A03-TRACKS",
+    interactRadius: 40,
+    eventId: "CH01-E014",
+  },
+  {
     // 0035 decision 1: the barrier and its lever together are the road mechanism; finding the barrier
     // (with the lever in sight) is "finding the road mechanism" that starts CH01-Q003.
     id: "CH01-OBS-FOREST-BARRIER",
@@ -114,6 +136,8 @@ export const FLAGS = [
   { id: "ch01_intro_talk_done", label: "伊芙开场对话完成" },
   { id: "ch01_investigation_started", label: "调查目标已建立" },
   { id: "ch01_creek_trace_observed", label: "已观察枯溪水痕" },
+  // 0046: optional, set only by CH01-E013; nothing requires it.
+  { id: "ch01_old_facility_observed", label: "已观察旧设施记录" },
   { id: "ch01_forest_encounter_done", label: "森林遭遇已处理" },
   { id: "ch01_forest_barrier_found", label: "已发现堵住的维护入口" },
   { id: "ch01_forest_gate_open", label: "维护入口已打开" },
@@ -217,6 +241,38 @@ export const EVENTS = [
     },
     onComplete: {
       setFlags: ["ch01_creek_trace_observed"],
+    },
+  },
+  {
+    // 0046: optional A02 observation. Open only while CH01-Q002 is active (always the case in A02, whose
+    // only exit leads on to A03); sets its own flag and nothing else.
+    id: "CH01-E013",
+    name: "旧设施记录观察",
+    kind: "observe",
+    targetId: "CH01-OBS-OLD-FACILITY-RECORD",
+    dialogueId: "CH01-CLUE-004",
+    requires: {
+      quests: { "CH01-Q002": "active" },
+      flags: [],
+      flagsNot: ["ch01_old_facility_observed"],
+    },
+    onComplete: {
+      setFlags: ["ch01_old_facility_observed"],
+    },
+  },
+  {
+    // 0069 (producer decision 2026-12-21: new event, no flag): optional A03 observation, open whenever the
+    // player is in A03 (not bound to CH01-Q002/Q003, so seeing the barrier first cannot close it). Its own
+    // completed entry stops a repeat; it sets no flag, quest or objective.
+    id: "CH01-E014",
+    name: "动物痕迹观察",
+    kind: "observe",
+    targetId: "CH01-OBS-ANIMAL-TRACKS",
+    dialogueId: "CH01-CLUE-007",
+    requires: {
+      quests: {},
+      flags: [],
+      flagsNot: [],
     },
   },
   {
@@ -346,8 +402,11 @@ export const EVENTS = [
 
 /**
  * Dialogue and observation content. CH01-PERC-001, CH01-DLG-002 and CH01-CLUE-003 use the approved
- * A04/A06 copy from work-order 0077. Other entries marked 【占位】 remain provisional; this data-only
- * content layer does not own story rules or save structure.
+ * A04/A06 copy from work-order 0077 (synced by 0088). CH01-DLG-001, CH01-CLUE-001 and CH01-CLUE-002
+ * use the approved A01-A03 copy from work-order 0090 (synced by 0091; CH01-CLUE-002 names the fallen
+ * timber and stone the greybox draws). This data-only content layer does not own story rules or save
+ * structure. CH01-CLUE-004 (0046) and CH01-CLUE-007 (0069) are optional observation clues; CH01-CLUE-005
+ * and CH01-CLUE-006 stay reserved for the A04 side room (0057).
  */
 export const DIALOGUES = [
   {
@@ -369,22 +428,60 @@ export const DIALOGUES = [
     id: "CH01-DLG-001",
     style: "dialogue",
     lines: [
-      { speaker: "伊芙", text: "【占位】伊芙告知：上游流下的水量持续下降。" },
-      { speaker: "伊芙", text: "【占位】伊芙提出：需要沿干涸的河道前往上游调查原因。" },
-      { speaker: "伊芙", text: "【占位】伊芙表示：自己留在村庄，负责维护水道。" },
+      {
+        speaker: "伊芙",
+        text: "最近从上游流下来的水越来越少。村里的水渠和农田都受到了影响，再这样下去，大家的日常用水也会越来越困难。",
+      },
+      { speaker: "伊芙", text: "你沿着干涸的河道往上游走，看看水是从哪里开始变少的。也许能找到问题的源头。" },
+      {
+        speaker: "伊芙",
+        text: "我留在村里检查水渠和取水点，尽量维持现有的供水。等你查明上游的情况，再回来告诉我。",
+      },
     ],
   },
   {
     // Observation clue (0032 decision 4): only what can be seen; no Sourceflow ability, no numbers.
     id: "CH01-CLUE-001",
     style: "observation",
-    lines: [{ speaker: "观察", text: "【占位】观察：湿润的石面上留有水痕，痕迹指向上游的森林深处。" }],
+    lines: [
+      {
+        speaker: "观察",
+        text: "河床已经干涸，岸边的石面上却还留着一片湿痕。痕迹沿着枯溪朝林间延伸，像是有水曾从这里经过。",
+      },
+    ],
   },
   {
     // 0035 decision 1: names the barrier and the device next to it; only what can be seen.
     id: "CH01-CLUE-002",
     style: "observation",
-    lines: [{ speaker: "观察", text: "【占位】观察：倒下的木石堵住了维护入口，附近似乎有可以操作的装置。" }],
+    lines: [
+      {
+        speaker: "观察",
+        text: "前方的岩石通道被倒下的木头和石块堵住。不远处有一处操作装置，一条连接线从装置延伸至堵塞处。",
+      },
+    ],
+  },
+  {
+    // 0046 section 11.2: only the site's past use; no cause of the drought, no A04 answer.
+    id: "CH01-CLUE-004",
+    style: "observation",
+    lines: [
+      {
+        speaker: "观察",
+        text: "石台边缘留有测水刻度，旁边刻着旧水道维护标记。这里曾有人定期记录水位并巡查水道；刻度上的旧水痕已经停在很低的位置。",
+      },
+    ],
+  },
+  {
+    // 0069 section 4.2 (from 0068): what can be seen, then a hedged guess; no species, cause or A04 hint.
+    id: "CH01-CLUE-007",
+    style: "observation",
+    lines: [
+      {
+        speaker: "观察",
+        text: "泥地上留着几道浅浅的痕迹，旁边的草叶也被反复压低。痕迹在干涸的溪床边缘变得明显，随后又断断续续地散向林间。看来，曾有动物来这里活动，像是在寻找水源。",
+      },
+    ],
   },
   {
     // 0037 section 13.1: the scripted first perception (placeholder, no formal staging). Only a local clue

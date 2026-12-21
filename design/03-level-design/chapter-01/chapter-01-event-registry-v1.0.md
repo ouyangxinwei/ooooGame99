@@ -35,7 +35,8 @@
 | CH01-E010 | 第一章完成 | E009 完成，交互观察方向标记 | 设置 ch01_completed，完成 Q005 |
 | CH01-E011 | 观察枯溪异常水痕（A02） | `CH01-Q002` 进行中，与异常水痕交互 | 获得局部线索 `CH01-CLUE-001`；设置 `ch01_creek_trace_observed`；非主线前置 |
 | CH01-E012 | 发现道路障碍（A03，0035） | `CH01-Q002` 进行中，观察堵住的维护入口 | 获得局部线索 `CH01-CLUE-002`；设置 `ch01_forest_barrier_found`；`CH01-Q002` 完成、`CH01-Q003` 开始 |
-| CH01-E013 | 旧设施记录观察（A02，0046；设计待实施） | `CH01-Q002` 进行中，与 `CH01-OBS-OLD-FACILITY-RECORD` 交互 | `dialogueId=CH01-CLUE-004`；设置 `ch01_old_facility_observed`；非主线前置；Q002 完成后不再开放 |
+| CH01-E013 | 旧设施记录观察（A02，0046；已实现） | `CH01-Q002` 进行中，与 `CH01-OBS-OLD-FACILITY-RECORD` 交互 | `dialogueId=CH01-CLUE-004`；设置 `ch01_old_facility_observed`；非主线前置；Q002 完成后不再开放 |
+| CH01-E014 | 动物痕迹观察（A03，0069；已实现） | 在 A03 与 `CH01-OBS-ANIMAL-TRACKS` 交互；不绑定任务 | `dialogueId=CH01-CLUE-007`；不设旗标、任务或目标；非主线前置 |
 | CH01-E015 | A04 工具托盘取得限位销（0058；已批准、待实现） | 与 `CH01-OBS-A04-TOOL-TRAY` 交互 | `dialogueId=CH01-CLUE-005`；设置 `ch01_a04_limit_pin_obtained`；非主线前置 |
 | CH01-E016 | A04 定位机构卡止（0059；已批准、待实现） | `ch01_a04_limit_pin_obtained` 为 true，与 `CH01-MECH-A04-POSITIONING-LOCK` 交互 | 一次 `operate` 完成；设置 `ch01_a04_positioning_mechanism_locked`；非主线前置 |
 | CH01-E017 | A04 封存柜维护记录阅读（0060；已批准、待实现） | `ch01_a04_positioning_mechanism_locked` 为 true，与 `CH01-OBS-A04-SEALED-CABINET` 交互 | `dialogueId=CH01-CLUE-006`；设置 `ch01_a04_maintenance_record_found`；一次性阅读；非主线前置 |
@@ -120,3 +121,12 @@ CH01-E008、E009、E010、Q005、ch01_returned_to_village、ch01_epilogue_talk_d
 - E015–E017 全部是可选支线，不得成为主线出口、检查点、任务完成或 A05 节点恢复的前置条件。
 - 实施任务：0058（地图对象与取得）、0059（机关一次操作）、0060（封存柜记录）、0061（集成与定向验证）。
 - 代码状态：以上 ID/键名已获批准并登记，仍待对应任务实施；不代表已在 `game/data/ch01-story.js` 中生效。
+
+## 2026-12-21 集中开发记录（0091 + 0046 + 0069）
+
+- 代码：`game/data/ch01-story.js`、`game/data/ch01-encounters.js`、`game/data/areas/ch01-a02-dry-creek-trail.js`、`game/data/areas/ch01-a03-dry-creek-forest.js`。
+- `CH01-E013` 已实现：对象 `CH01-OBS-OLD-FACILITY-RECORD`（marker `CH01-A02-LOOKOUT`），线索 `CH01-CLUE-004`，旗标 `ch01_old_facility_observed`，仅 `CH01-Q002` 进行中开放。
+- `CH01-E014` 已实现（0057 留给 A03 动物痕迹的编号）：对象 `CH01-OBS-ANIMAL-TRACKS`（marker `CH01-A03-TRACKS`），线索 `CH01-CLUE-007`；不绑定任务，不设旗标，靠事件完成状态防止重复。`CH01-CLUE-005/006` 继续留给 A04 维护侧室（0057）。
+- 文本：`CH01-DLG-001`、`CH01-CLUE-001` 按 0090 §3 同步；`CH01-CLUE-002` 按制作人修订改为描述倒下的木头和石块。`CH01-PERC-001`、`CH01-DLG-002`、`CH01-CLUE-003` 未改动。
+- 敌人 `CH01-ENEMY-MELEE` 显示名改为“林间袭击者”，ID 与数值不变。
+- 存档：schema v2 不变，无迁移；旧存档缺少新事件/旗标时按未调查读取。

@@ -14,7 +14,9 @@
  * fallen barrier closes the corridor (the maintenance entrance); its lever stands just south-west of the
  * corridor, in sight of the barrier and linked to it by a drawn cable; past the barrier the path reaches
  * the exit to the old waterway on the east edge, which since 0037 moves the player into A04. A short side
- * path leads south to animal tracks (skippable, display only).
+ * path (0069) leaves the main path west of the encounter space, runs south along its west side and east
+ * along the south bank of the creek bed to the animal tracks (skippable, observable since 0069, CH01-E014),
+ * and is walked back the same way. It never enters the encounter space.
  */
 export const AREA_CH01_A03 = {
   id: "CH01-A03",
@@ -32,8 +34,20 @@ export const AREA_CH01_A03 = {
     { kind: "trail", x: 508, y: 128, w: 452, h: 24, label: "" },
     // Short path to the lever, off the main path.
     { kind: "trail", x: 628, y: 140, w: 24, h: 70, label: "" },
-    // Skippable side path to the animal tracks.
-    { kind: "sidepath", x: 372, y: 312, w: 16, h: 96, label: "" },
+    // 0069: skippable side path to the animal tracks, 40 wide (0065), kept outside the encounter space
+    // (x 260..480, y 220..380): down its west side at x 160..200, across the creek bed, then east along
+    // the creek's south bank at y 438..458 to below the tracks. Replaces the old x 372 path that crossed the
+    // encounter space. Decor only: the player may walk anywhere that is not an obstacle.
+    { kind: "sidepath", x: 160, y: 312, w: 40, h: 146, label: "" },
+    { kind: "sidepath", x: 160, y: 438, w: 240, h: 20, label: "" },
+    // Shallow tracks: a few small marks near the turn-off, fading towards the observation point (0069 WP-B,
+    // evidence A). Same decor kind as the path; no new decor type.
+    { kind: "sidepath", x: 206, y: 318, w: 6, h: 4, label: "" },
+    { kind: "sidepath", x: 214, y: 330, w: 5, h: 4, label: "" },
+    { kind: "sidepath", x: 204, y: 346, w: 6, h: 4, label: "" },
+    { kind: "sidepath", x: 300, y: 462, w: 6, h: 4, label: "" },
+    { kind: "sidepath", x: 336, y: 466, w: 5, h: 4, label: "" },
+    { kind: "sidepath", x: 404, y: 462, w: 5, h: 4, label: "" },
     // Cable from the lever to the barrier: shows which mechanism moves which obstacle (0035 item 10).
     { kind: "cable", x: 652, y: 214, w: 120, h: 3, label: "" },
     { kind: "cable", x: 769, y: 162, w: 3, h: 55, label: "" },

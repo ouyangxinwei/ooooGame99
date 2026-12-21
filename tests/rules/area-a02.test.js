@@ -165,3 +165,64 @@ test("standing inside a closed A02 exit (e.g. after a restore) the autopilot rep
   }
   assert.equal(state.autopilot.stuckReason, `${STUCK_REASON.EXIT_BLOCKED}:quest_missing CH01-Q002 active`);
 });
+
+// --- 0046: optional old facility record (CH01-E013) ---
+
+const LOOKOUT = data.areas["CH01-A02"].markers.find((m) => m.id === "CH01-A02-LOOKOUT");
+const AT_LOOKOUT = { x: 648, y: 72 };
+
+/** Move along one axis until the player centre reaches `to` on that axis; fails if the player stops. */
+function walkAxis(state, axis, to) {
+  let current = state;
+  for (let i = 0; i < 600 && current.player[axis] !== to; i += 1) {
+    const sign = Math.sign(to - current.player[axis]);
+    const before = current.player[axis];
+    const next = step(current, [axis === "x" ? createMoveIntent(sign, 0) : createMoveIntent(0, sign)]).state;
+    // Land exactly on the target when the last step would overshoot it.
+    const overshot = Math.sign(to - next.player[axis]) !== sign && next.player[axis] !== to;
+    current = overshot ? deepFreeze({ ...next, player: { ...next.player, [axis]: to } }) : next;
+    assert.notEqual(current.player[axis], before, `blocked at (${current.player.x}, ${current.player.y})`);
+  }
+  assert.equal(current.player[axis], to);
+  return current;
+}
+
+test("the lookout side path is walkable from the main path to the record and back (0046)", () => {
+  let state = inA02({ x: 648, y: 130 });
+  state = walkAxis(state, "y", AT_LOOKOUT.y);
+  assert.ok(Math.hypot(LOOKOUT.x - state.player.x, LOOKOUT.y - state.player.y) <= 40);
+  state = walkAxis(state, "y", 130);
+  assert.deepEqual(state.events, CP03.events, "walking the side path starts no event");
+});
+
+test("observing the old facility record starts CH01-E013 with CH01-CLUE-004 and completes with its flag only", () => {
+  const started = step(inA02(AT_LOOKOUT), [createInteractIntent()]);
+  assert.deepEqual(started.state.events["CH01-E013"], { status: "in_progress", dialogueId: "CH01-CLUE-004", lineIndex: 0 });
+  const done = step(started.state, [createAdvanceDialogueIntent()]);
+  assert.deepEqual(done.state.events["CH01-E013"], { status: "completed" });
+  assert.equal(done.state.flags.ch01_old_facility_observed, true);
+  assert.deepEqual(done.state.progress.quests, CP03.progress.quests, "observing does not change quests");
+  assert.equal(done.state.progress.objectiveId, CP03.progress.objectiveId);
+  assert.deepEqual(types(done.events), [RULE_EVENT.EVENT_COMPLETED, RULE_EVENT.FLAG_SET]);
+});
+
+test("the record cannot be observed twice, nor once CH01-Q002 is completed (0046 section 11.2)", () => {
+  const observed = { flags: { ch01_old_facility_observed: true }, events: { "CH01-E013": { status: "completed" } } };
+  const again = step(inA02(AT_LOOKOUT, observed), [createInteractIntent()]);
+  assert.equal(again.events[0].type, RULE_EVENT.INTERACTION_REJECTED);
+  assert.equal(again.events[0].context.reason, "already_completed");
+  const q002Done = { progress: { quests: { ...CP03.progress.quests, "CH01-Q002": "completed" } } };
+  const closed = step(inA02(AT_LOOKOUT, q002Done), [createInteractIntent()]);
+  assert.equal(closed.events[0].context.targetId, "CH01-OBS-OLD-FACILITY-RECORD");
+  assert.equal(closed.events[0].context.reason, "precondition");
+});
+
+test("the record is out of reach of the main path and of every A02 autopilot waypoint, so it never takes E011's place", () => {
+  for (const route of Object.values(data.autopilotRoutes).filter((r) => r.areaId === "CH01-A02")) {
+    for (const waypoint of route.waypoints) {
+      assert.ok(Math.hypot(LOOKOUT.x - waypoint.x, LOOKOUT.y - waypoint.y) > 40, `${route.id} (${waypoint.x}, ${waypoint.y})`);
+    }
+  }
+  const atTrace = step(inA02(NEAR_TRACE), [createInteractIntent()]);
+  assert.equal(atTrace.state.events["CH01-E011"].status, "in_progress");
+});

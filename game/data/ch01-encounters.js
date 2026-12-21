@@ -24,8 +24,9 @@
 export const ENEMY_TYPES = [
   {
     id: "CH01-ENEMY-MELEE",
-    // Neutral placeholder name (0036: no final enemy names).
-    name: "基础近战敌人（占位）",
+    // Player-facing name approved in 0090 section 3.5 (synced by 0091); the id and every number below
+    // stay as 0036 set them.
+    name: "林间袭击者",
     hp: 3,
     speed: 60,
     halfSize: 10,
