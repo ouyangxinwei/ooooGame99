@@ -45,13 +45,19 @@ test("T08 invalidated player is removed and gate closes", () => {
   const m = make(); enter(m); m.dispatch({ type: "INVALIDATED", sceneId: "scene-A", actorId: "player-1" });
   state(m, initial); assert.equal(m.emitted().length, 4);
 });
-test("T09 other area events do not affect this plate", () => {
-  const m = make(); enter(m); m.dispatch({ type: "EXIT", sceneId: "scene-A", areaId: "other-area", actorId: "player-1" });
-  assert.equal(m.snapshot().gateTarget, "OPEN"); assert.ok(m.diagnostics().includes("WRONG_AREA"));
+test("T09 other area enter and exit events do not affect this plate", () => {
+  const m = make(); enter(m);
+  m.dispatch({ type: "ENTER", sceneId: "scene-A", areaId: "other-area", actorId: "player-2", actorType: "player" });
+  m.dispatch({ type: "EXIT", sceneId: "scene-A", areaId: "other-area", actorId: "player-1" });
+  assert.deepEqual(m.snapshot().occupantIds, ["player-1"]);
+  assert.equal(m.snapshot().gateTarget, "OPEN");
+  assert.equal(m.diagnostics().filter((d) => d === "WRONG_AREA").length, 2);
 });
 test("T10 unloading current scene closes event gate and clears temporary state", () => {
   const m = make(); enter(m); m.dispatch({ type: "SCENE_UNLOADED", sceneId: "scene-A" });
+  m.dispatch({ type: "ENTER", sceneId: "scene-A", areaId: "plate-A", actorId: "player-1", actorType: "player" });
   assert.deepEqual(m.snapshot(), { ...initial, sceneActive: false });
+  assert.ok(m.diagnostics().includes("STALE_SCENE_EVENT"));
 });
 test("T11 enter-exit-enter-exit sequence maintains invariants after each event", () => {
   const m = make();
@@ -69,10 +75,13 @@ test("T13 invalidation for unknown actor leaves active player untouched", () => 
   const m = make(); enter(m); m.dispatch({ type: "INVALIDATED", sceneId: "scene-A", actorId: "ghost" });
   assert.deepEqual(m.snapshot().occupantIds, ["player-1"]); assert.equal(m.snapshot().gateTarget, "OPEN");
 });
-test("T14 late events from old scene cannot mutate current scene", () => {
+test("T14 late enter, exit and invalidation events from old scene cannot mutate current scene", () => {
   const next = createC01ReferenceModel({ sceneId: "scene-B", areaId: "plate-A" });
   next.dispatch({ type: "ENTER", sceneId: "scene-A", areaId: "plate-A", actorId: "player-1", actorType: "player" });
+  next.dispatch({ type: "EXIT", sceneId: "scene-A", areaId: "plate-A", actorId: "player-1" });
+  next.dispatch({ type: "INVALIDATED", sceneId: "scene-A", actorId: "player-1" });
   assert.deepEqual(next.snapshot(), { sceneId: "scene-B", sceneActive: true, occupantIds: [], plateActive: false, gateTarget: "CLOSED" });
+  assert.equal(next.diagnostics().filter((d) => d === "STALE_SCENE_EVENT").length, 3);
 });
 test("T15 player can exit and re-enter", () => {
   const m = make(); enter(m); exit(m); enter(m);
