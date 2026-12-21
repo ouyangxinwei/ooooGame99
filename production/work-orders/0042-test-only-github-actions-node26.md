@@ -100,7 +100,7 @@
 - 实际执行的检查及结果：静态核对 package.json、工程规范、现有部署 workflow 与 C01 workflow；本任务 workflow 的实际 GitHub Actions run 尚未发生。
 - 未执行的测试：当前 main 的 npm test；主线/自动驾驶/失败恢复/存档恢复单项测试。
 - 已知问题、风险和假设：GitHub Actions 的手动 Run workflow 需要对仓库有写权限；workflow_dispatch 文件必须已存在于默认分支才会显示手动运行入口。
-- Commit SHA / PR / GitHub 链接：工作流提交后补充；任务与索引提交后补充。
+- Commit SHA / PR / GitHub 链接：工作流提交 `bd129b03b1cd6cf820bc05a4ae924df1ad2ea15a`；任务初始提交 `15546e8fb7fbb31204418fccc06d3cc9c0565167`；总索引提交 `182f48900b5fa8c7316fe17e6fa89953630e1303`。工作流文件：[test-game-node26.yml](../../.github/workflows/test-game-node26.yml)。
 - 执行者自检结论：工作流定义符合只测试、不部署边界；待首次实际运行确认。
 
 ## 7. 审查、测试与验收记录
