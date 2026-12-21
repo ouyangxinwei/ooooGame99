@@ -85,7 +85,7 @@
 - **代码入口：** `game/app/game-data.js`、`game/rules/story.js`、`game/rules/step.js`、`game/data/areas/ch01-a01-border-village.js`、`game/data/areas/ch01-a02-dry-creek-trail.js`。
 - **测试入口：** 直接/流程：`tests/flows/mainline.test.js`、`tests/rules/area-a02.test.js`、`tests/data/game-data.test.js`；覆盖 A01→A02 同步切换和 A02 终点结果，不覆盖 A02→A03。
 - **验证证据：** 自动化：有；本地浏览器：有（0032）；线上：有（0032 A02 跑通）；真机：待制作人验收。
-- **适用范围与限制：** 目前装配 A01–A05 五张地图（0037）。A03 出口进入 A04，A04 出口（要求 `ch01_diversion_aligned`）进入 A05 并开始 Q004；A05 出口（要求 `ch01_node_stabilized`）是当前版本终点，只设置结果阶段 `node_restored`；区域可登记 `reservedSpaces`（留给后续任务的空间，数据检查保证其中没有障碍、标记和检查点）。新区域需同时补充区域数据、连接、路线/计划和数据检查。
+- **适用范围与限制：** 目前装配 A01–A06 六个逻辑区域（0038），A06 复用 A01 障碍和基础装饰。A03 出口进入 A04，A04 出口（要求 `ch01_diversion_aligned`）进入 A05 并开始 Q004；A05 出口要求 `ch01_node_stabilized`，进入 A06 并开始 Q005；A06 结果出口要求 `ch01_completed`；区域可登记 `reservedSpaces`（留给后续任务的空间，数据检查保证其中没有障碍、标记和检查点）。新区域需同时补充区域数据、连接、路线/计划和数据检查。
 - **最近变更：** 0035，提交 [31421e8](https://github.com/ouyangxinwei/ooooGame99/commit/31421e8)。
 
 ### SYS-INTERACT｜交互
@@ -121,7 +121,7 @@
 - **代码入口：** `game/rules/story.js`、`game/rules/step.js`、`game/rules/queries.js`、`game/data/ch01-story.js`。
 - **测试入口：** 直接：`tests/rules/story.test.js`；间接：`tests/flows/mainline.test.js`、`tests/flows/save-restore.test.js`；A02 专项：`tests/rules/area-a02.test.js`。
 - **验证证据：** 自动化：有；本地浏览器：有（A01 主线及 A02 观察）；线上：有（0031/0032）；真机：待制作人验收。
-- **适用范围与限制：** 代码包含 E001、E002、E011、E004（0036）、E012、E005、E003、E006、E007（0037）及 Q001–Q004；E008–E010、Q005 尚未实现（0038）。事件进行中分两种：对话/观察（有 `dialogueId`，主角停住、接受推进意图，`hasDialogueInProgress`）和遭遇（无 `dialogueId`，主角可移动）；两者都让检查点不可存档。当前目标是独立于任务的流程提示。
+- **适用范围与限制：** 代码包含 E001、E002、E011、E004（0036）、E012、E005、E003、E006、E007（0037）及 Q001–Q004；E008–E010、Q005 已实现（0038）。事件进行中分两种：对话/观察（有 `dialogueId`，主角停住、接受推进意图，`hasDialogueInProgress`）和遭遇（无 `dialogueId`，主角可移动）；两者都让检查点不可存档。当前目标是独立于任务的流程提示。
 - **最近变更：** 0036，提交见 [0036 执行记录](../work-orders/0036-a03-forest-encounter-minimum-combat.md)（`rules/story.js` 导出 `completeEvent`、新增 `hasDialogueInProgress`；`data/ch01-story.js` 新增 E004 与旗标）；0035，提交 [31421e8](https://github.com/ouyangxinwei/ooooGame99/commit/31421e8)。
 
 ### SYS-CHECKPOINT｜检查点
@@ -145,7 +145,7 @@
 - **代码入口：** `game/input/autopilot.js`、`game/data/autopilot-routes.js`、`game/data/checkpoints.js`、`game/app/controller.js`。
 - **测试入口：** 直接：`tests/input/autopilot-plan.test.js`、`tests/input/autopilot-combat.test.js`（0036）；流程：`tests/flows/autopilot-run.test.js`、`tests/flows/mainline.test.js`。
 - **验证证据：** 自动化：有；本地浏览器：有（A01→A02 自动跑通）；线上：有（0032 A02 跑通）；真机：待制作人验收。
-- **适用范围与限制：** 计划已覆盖 A01–A05（0037：A04 计划主动完成 E003 再操作导流阀）。只有已定义路线和计划；不做通用寻路、不重新规划、不支持玩家手动输入。路线被阻塞时报告卡住，不自动绕行未知障碍。战斗打法只针对单个近战敌人。
+- **适用范围与限制：** 计划已覆盖 A01–A06（0037：A04 计划主动完成 E003 再操作导流阀）。只有已定义路线和计划；不做通用寻路、不重新规划、不支持玩家手动输入。路线被阻塞时报告卡住，不自动绕行未知障碍。战斗打法只针对单个近战敌人。
 - **最近变更：** 0036，提交见 [0036 执行记录](../work-orders/0036-a03-forest-encounter-minimum-combat.md)（战斗步骤）；0032，提交 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)。
 
 ### SYS-SAVE｜存档
@@ -169,7 +169,7 @@
 - **代码入口：** `game/app/session.js`、`game/app/game-data.js`、`game/rules/data-check.js`、`game/rules/data-check-story.js`、`game/rules/data-check-combat.js`（0036）。
 - **测试入口：** 直接：`tests/data/game-data.test.js`、`tests/data/combat-data.test.js`（0036）；间接：`tests/flows/mainline.test.js` 启动会话时调用校验。数据校验通过不代表运行流程通过。
 - **验证证据：** 自动化：有；本地浏览器：有（启动成功）；线上：有（部署后正常启动）；真机：待制作人验收。
-- **适用范围与限制：** 当前装配 A01–A05 数据。0037 新增：装饰 `showWhenFlag`/`hideWhenFlag` 的旗标必须存在且由事件设置，同一项不能两者同时使用。0035 新增：条件障碍引用的旗标必须存在且由事件设置；计划中的路线和衔接段只有在设置该旗标的交互步骤之后才能穿过条件障碍；操作事件只能对应机关且不带对话；非初始任务只能有一个来源；预留空间中不能有障碍、标记和检查点。限制：不被任何计划引用的路线不检查条件障碍（目前所有路线都被引用）。新增地图、计划、ID、出口和状态时必须补齐对应检查和负向测试。0036 新增：战斗配置与敌人数值为正/正整数；遭遇触发区和敌人起点在预留空间内、起点不被挡、朝向合法、触发区内没有检查点；遭遇事件存在、类型正确且设置旗标；战斗步骤引用的遭遇和事件一致；检查点 `requiresFlags` 的旗标存在；可赢性：预警时长足够退出范围、敌人冷却长于主角整次攻击、敌人收招长于主角起手。
+- **适用范围与限制：** 当前装配 A01–A06 数据。0037 新增：装饰 `showWhenFlag`/`hideWhenFlag` 的旗标必须存在且由事件设置，同一项不能两者同时使用。0035 新增：条件障碍引用的旗标必须存在且由事件设置；计划中的路线和衔接段只有在设置该旗标的交互步骤之后才能穿过条件障碍；操作事件只能对应机关且不带对话；非初始任务只能有一个来源；预留空间中不能有障碍、标记和检查点。限制：不被任何计划引用的路线不检查条件障碍（目前所有路线都被引用）。新增地图、计划、ID、出口和状态时必须补齐对应检查和负向测试。0036 新增：战斗配置与敌人数值为正/正整数；遭遇触发区和敌人起点在预留空间内、起点不被挡、朝向合法、触发区内没有检查点；遭遇事件存在、类型正确且设置旗标；战斗步骤引用的遭遇和事件一致；检查点 `requiresFlags` 的旗标存在；可赢性：预警时长足够退出范围、敌人冷却长于主角整次攻击、敌人收招长于主角起手。
 - **最近变更：** 0036，提交见 [0036 执行记录](../work-orders/0036-a03-forest-encounter-minimum-combat.md)；0035，提交 [31421e8](https://github.com/ouyangxinwei/ooooGame99/commit/31421e8)。
 
 ### SYS-COMBAT｜战斗与遭遇
@@ -224,7 +224,7 @@
 | A04 | 感知意图、局部线索反馈与首次教学（CH01-E003） | **已实现（0037）**：按制作人决定用普通 interact 触发剧情化首次感知（观察事件 + 占位线索）；专用感知意图仍不存在（后续独立感知动作未实现）。以下依据栏为 0034 登记时的情况 | [A04 区域设计](../../design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md)、[事件登记表](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md)；当前 `game/rules/intents.js` 无感知意图，`game/data/ch01-story.js` 无 E003 |
 | A04 | 导流设施状态与有效反馈（CH01-E006） | **已实现（0037）**：机关 `operate` + 旗标 `ch01_diversion_aligned` + 条件障碍（闸门）+ 按旗标显示的水流装饰；未用 `world`。以下依据栏为 0034 登记时的情况 | [A04 区域设计](../../design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md)、[事件登记表](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md)；当前 `world` 为空，且存档校验要求为空（`game/save/save-validation.js:37-38`），如需用 `world` 记录设施状态须先升级 schema（工程规范 §7 存档实现、§13.2 结构变更须先提案） |
 | A05 | 节点状态转换、恢复条件和环境反馈（CH01-E007） | **已实现（0037）**：机关 `operate` + 旗标 `ch01_node_stabilized`（唯一前置 `ch01_diversion_aligned`）+ 按旗标显示的出水渠/设施灯；无音频。以下依据栏为 0034 登记时的情况 | [A05 区域设计](../../design/03-level-design/chapter-01/areas/05-sourceflow-node.md)；当前代码无节点恢复模块或对应事件数据 |
-| A06 | 返回路线、恢复后村庄状态复用、结尾对话与章节完成（CH01-E008–E010） | **已确认缺失**：当前只装配 A01/A02；没有 A06 路线、恢复后世界状态和章节完成事件 | [A06 区域设计](../../design/03-level-design/chapter-01/areas/06-return-to-village.md)；`game/app/game-data.js` 只装配 A01/A02 |
+| A06 | 返回路线、恢复后村庄状态复用、结尾对话与章节完成 | **已实现（0038）**：独立区域复用 A01 几何，E008–E010、Q005 与结果出口已接通。 | [A06 区域设计](../../design/03-level-design/chapter-01/areas/06-return-to-village.md)；[0038 记录](../work-orders/0038-a06-return-to-village-and-chapter1-ending.md) |
 | 通用 | 真人键盘/触屏/虚拟摇杆输入 | **已确认缺失**：当前 `game/input/` 只有自动驾驶模块 | [AGENTS.md](../../AGENTS.md) §3；当前代码树无键盘/触屏输入模块 |
 | 通用 | 滚动摄像机 | **当前无需求**：A01/A02 均为单屏 960×540，A03–A06 当前设计未要求超过单屏的地图 | [A03](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md)–[A06](../../design/03-level-design/chapter-01/areas/06-return-to-village.md) 区域设计；当前视口固定 16:9 |
 | 通用 | 音频播放与事件接入 | **待设计决定**：已有音频方向设计，但 MPG 第一阶段何时接入尚未确定 | [设计—开发同步登记册](../03-progress-records/design-development-sync-register-v0.1.md) 音频模块；[A05 区域设计](../../design/03-level-design/chapter-01/areas/05-sourceflow-node.md)“事件与反馈”要求设施、水流、环境和视听反馈由节点状态驱动；当前 `game/` 无音频模块 |
@@ -232,7 +232,7 @@
 
 ### 4.1 A04–A06 当前推进建议（自动跑通优先）
 
-本节用于记录 2026-12-20 制作人确认的阶段优先级方向。A04/A05 已由 0037 实现（见第 4 节）；A06 仍未实现。
+本节用于记录 2026-12-20 制作人确认的阶段优先级方向。A04/A05 由 0037 实现，A06 由 0038 实现。
 
 **总原则：** 当前优先让第一章主线通过脚本驱动的自动驾驶真实跑通。自动驾驶必须只产生正常游戏意图，并由现有规则层推进移动、交互、事件、旗标、任务、区域和存档状态；不得直接写入最终结果，不得用预录视频或预设动画冒充流程。真人键盘/触屏输入、真机操作和战斗手感测试暂不作为 A04–A06 开发的前置条件。
 
@@ -297,3 +297,11 @@
 | 2026-12-20 | 按 0035 回写：SYS-MOVEMENT（条件障碍）、SYS-AREA（A03、预留空间）、SYS-INTERACT（机关与立即完成的操作事件，更新原“交互只启动事件”的边界）、SYS-STORY（事件开始任务、E012/E005、Q003）、SYS-SAVE（CP04 样例、按存档旗标校验位置）、SYS-DATA-CHECK（0035 新检查）；第 3 节扩展点与第 4 节 A03 缺口。 | 0035；提交 31421e8。 |
 | 2026-12-20 | 按 0036 回写：新增 SYS-COMBAT；更新 SYS-RUN-CONTROL（失败自动重开）、SYS-VIEWPORT-RENDER（遭遇绘制）、SYS-STORY（遭遇事件、对话与遭遇的区分）、SYS-CHECKPOINT（CP05、`requiresFlags`、遭遇中不可存档）、SYS-AUTOPILOT（战斗步骤、`encounter_not_finished`）、SYS-SAVE（CP05 样例、检查点旗标校验）、SYS-DATA-CHECK（战斗检查）、SYS-DEBUG-LOG（战斗状态行）；第 3 节扩展点与第 4 节 A03 遭遇缺口。 | 0036。 |
 | 2026-12-21 | 按 0037 回写：SYS-VIEWPORT-RENDER（遗迹地面、按旗标显示装饰、核心/节点画法）、SYS-AREA（A04/A05、A03 出口改为切换）、SYS-INTERACT、SYS-STORY（E003/E006/E007、Q004、新阶段，废弃 `forest_exit_reached`/`CH01-OBJ-A03-DONE`）、SYS-CHECKPOINT（CP06/CP07）、SYS-AUTOPILOT（A04/A05 计划）、SYS-SAVE（CP06/CP07 样例）、SYS-DATA-CHECK（装饰旗标检查）；第 3 节扩展点与第 4 节 A04/A05 缺口。 | 0037。 |
+
+
+## 0038 当前能力
+
+- 区域与绘制覆盖 A01–A06。A06 的障碍和基础装饰在 app 装配时复用 A01；恢复后水渠、取水和农田由节点旗标驱动。
+- 故事与交互覆盖 E008–E010。Q005 由 A05 出口开始，仅由 E010 完成。结果出口只改变阶段与目标。
+- 检查点和自动驾驶覆盖 CP08/CP09、A06 计划；存档 schema 仍为 2，world 不持久化。样例见 tests/fixtures/saves/v2-ch01-cp08.json 和 cp09 样例。
+- 存档语义校验核对已完成事件的旗标和任务前置。测试入口 tests/rules/area-a06.test.js、tests/flows/mainline.test.js。
