@@ -2,7 +2,7 @@
  * @module input/autopilot
  * Responsibility: follow the current autopilot plan step by step and produce the intents of one logic step.
  * Owns state: none (pure function; its state lives in GameState.autopilot, standard 5.3).
- * Public API: planAutopilot(snapshot, data) -> { intents, autopilot }
+ * Public API: planAutopilot(snapshot, data, { route }?) -> { intents, autopilot }
  * Depends on: rules/combat, rules/constants, rules/intents, rules/story
  *
  * The autopilot never changes coordinates, flags, events or quests: it only returns intents and its own
@@ -10,22 +10,26 @@
  * state in the snapshot, never from "the intent was sent" (0031 section 4.4):
  * - walk: all waypoints reached, or rules have set progress.stage to untilStage;
  * - interact: the event is completed (it was started by rules after one interact intent);
- * - combat (0036): the encounter's event is completed (rules completed it when the enemy fell).
+ * - combat (0036): the encounter's event is completed (rules completed it when the enemy fell);
+ * - probe (0093): one interact was sent, its event did not start, and the short wait is over.
+ * route (0093): "main" skips the steps marked detour; "full" follows them too. The route is not part of
+ * GameState: the same state is valid under either route.
  * When the last step is done and the plan names a next plan, the autopilot moves on to it only once
  * rules have put the player in that plan's area (0032); otherwise the run is completed.
  * No pathfinding and no re-planning: being stuck ends the run until a restart.
  */
 import { ENCOUNTER_STATUS, ENEMY_PHASE, getActiveEncounter, isBodyInTelegraph, isEnemyInAttackRange, isPlayerAttacking } from "../rules/combat.js";
-import { AUTOPILOT_PHASE, EVENT_STATUS, STUCK_REASON } from "../rules/constants.js";
+import { AUTOPILOT_PHASE, AUTOPILOT_ROUTE, EVENT_STATUS, STUCK_REASON } from "../rules/constants.js";
 import { createAdvanceDialogueIntent, createAttackIntent, createInteractIntent, createMoveIntent } from "../rules/intents.js";
 import { explainExit, explainInteraction } from "../rules/story.js";
 
 /**
  * @param {object} snapshot Frozen GameState.
  * @param {object} data Frozen game data.
+ * @param {{ route?: "main"|"full" }} [options] route defaults to the main line.
  * @returns {{ intents: object[], autopilot: object }}
  */
-export function planAutopilot(snapshot, data) {
+export function planAutopilot(snapshot, data, { route = AUTOPILOT_ROUTE.MAIN } = {}) {
   const autopilot = snapshot.autopilot;
   if (
     autopilot.phase === AUTOPILOT_PHASE.COMPLETED ||
@@ -34,11 +38,38 @@ export function planAutopilot(snapshot, data) {
   ) {
     return { intents: [], autopilot };
   }
-  const plan = data.autopilotPlans[autopilot.planId];
+  const plan = { ...data.autopilotPlans[autopilot.planId], route };
   const step = plan.steps[autopilot.stepIndex];
   if (step.kind === "walk") return walkStep(snapshot, autopilot, plan, step, data);
   if (step.kind === "combat") return combatStep(snapshot, autopilot, plan, step, data);
+  if (step.kind === "probe") return probeStep(snapshot, autopilot, plan, step, data);
   return interactStep(snapshot, autopilot, plan, step, data);
+}
+
+/**
+ * 0093: try an interaction that rules should refuse, so its refusal (and hint) is seen; then wait as long
+ * as a dialogue line is read and move on. Nothing to show (the event is done, or would now start, e.g.
+ * restored from a save that already holds its requirement): the probe is skipped and never sent. Out of
+ * reach or busy: stuck, the plan is wrong. Started after all: stuck.
+ */
+function probeStep(snapshot, autopilot, plan, step, data) {
+  if (!autopilot.actionSent) {
+    const problem = explainInteraction(snapshot, snapshot.player, step.targetId, data);
+    if (!problem || problem.code === "already_completed") return nextStep(snapshot, autopilot, plan, data);
+    if (problem.code !== "precondition") return stuck(autopilot, {}, `${STUCK_REASON.INTERACTION_REJECTED}:${problem.code} ${problem.detail}`.trim());
+    return { intents: [createInteractIntent()], autopilot: { ...autopilot, phase: AUTOPILOT_PHASE.RUNNING, actionSent: true, waitSteps: 0 } };
+  }
+  if (snapshot.events[step.eventId]) return stuck(autopilot, {}, `${STUCK_REASON.PROBE_NOT_REFUSED}:${step.eventId}`);
+  const waitSteps = autopilot.waitSteps + 1;
+  if (waitSteps >= data.config.autopilot.dialogueReadSteps) return nextStep(snapshot, autopilot, plan, data);
+  return { intents: [], autopilot: { ...autopilot, phase: AUTOPILOT_PHASE.RUNNING, waitSteps } };
+}
+
+/** The index of the next step to follow from fromIndex on: on the main route, detour steps are skipped. */
+function followingStep(plan, fromIndex) {
+  let index = fromIndex;
+  while (plan.route !== AUTOPILOT_ROUTE.FULL && index < plan.steps.length && plan.steps[index].detour) index += 1;
+  return index;
 }
 
 /**
@@ -163,13 +194,14 @@ function interactStep(snapshot, autopilot, plan, step, data) {
 
 function nextStep(snapshot, autopilot, plan, data) {
   let planId = autopilot.planId;
-  let stepIndex = autopilot.stepIndex + 1;
+  let stepIndex = followingStep(plan, autopilot.stepIndex + 1);
   if (stepIndex >= plan.steps.length) {
     if (!plan.next) return { intents: [], autopilot: { ...autopilot, phase: AUTOPILOT_PHASE.COMPLETED } };
     const nextPlan = data.autopilotPlans[plan.next];
     if (snapshot.progress.areaId !== nextPlan.areaId) {
       return stuck(autopilot, {}, `${STUCK_REASON.PLAN_AREA_MISMATCH}:${snapshot.progress.areaId} != ${nextPlan.areaId}`);
     }
+    // A plan's first step is never a detour (data-check), so step 0 holds on either route.
     plan = nextPlan;
     planId = nextPlan.id;
     stepIndex = 0;

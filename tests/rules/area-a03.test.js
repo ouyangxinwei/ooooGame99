@@ -12,7 +12,7 @@ import { isBodyBlocked, isObstacleOpen, moveBody } from "../../game/rules/moveme
 import { stepGame } from "../../game/rules/step.js";
 import { SAVE_ERROR } from "../../game/save/save-errors.js";
 import { validateSave } from "../../game/save/save-validation.js";
-import { createFakeStorage, createRecordingLogger, loadGameData, withChanges } from "../fixtures/game-data.js";
+import { createFakeStorage, createRecordingLogger, loadGameData, mainRoutes, withChanges } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 const FIXTURE_CP04 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp04.json", import.meta.url), "utf8");
@@ -242,7 +242,7 @@ test("the A03 exit needs the won encounter and the open gate, then moves the pla
 
 test("the autopilot moves on to the A03 plan only after rules have moved the player into A03", () => {
   const plan = data.autopilotPlans["CH01-A02-PLAN"];
-  const lastStep = { planId: plan.id, stepIndex: 2, routeId: "CH01-A02-R02", waypointIndex: 3, phase: AUTOPILOT_PHASE.RUNNING };
+  const lastStep = { planId: plan.id, stepIndex: plan.steps.length - 1, routeId: "CH01-A02-R02", waypointIndex: 3, phase: AUTOPILOT_PHASE.RUNNING };
   const stillInA02 = inA03({ x: 912, y: 130 }, {
     progress: { areaId: "CH01-A02", enteredAreaId: "CH01-A02" },
     autopilot: lastStep,
@@ -445,8 +445,9 @@ test("while the forest encounter runs, interacting at the tracks is busy and cha
   assert.equal(result.state.events["CH01-E014"], undefined);
 });
 
-test("the tracks are out of reach of every A03 autopilot waypoint, so the main run never takes the side path", () => {
-  for (const route of Object.values(data.autopilotRoutes).filter((r) => r.areaId === "CH01-A03")) {
+test("the tracks are out of reach of every A03 main-route waypoint, so the main run never takes the side path", () => {
+  // 0093: the full-content demo's detour walks there on purpose; the main route never does.
+  for (const route of mainRoutes("CH01-A03")) {
     for (const waypoint of route.waypoints) {
       assert.ok(Math.hypot(TRACKS.x - waypoint.x, TRACKS.y - waypoint.y) > 40, `${route.id} (${waypoint.x}, ${waypoint.y})`);
     }

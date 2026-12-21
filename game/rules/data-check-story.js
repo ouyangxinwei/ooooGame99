@@ -127,52 +127,71 @@ export function checkStoryData(data, routeCrosses, growByBody) {
     }
     if (!Array.isArray(plan.steps) || plan.steps.length === 0) problems.push(`plan ${plan.id}: has no steps`);
     problems.push(...checkPlanNext(plan, area, data));
-    // Flags set by the plan's interact steps so far: a walk may cross an obstacle only once it is open.
-    const flagsSoFar = new Set();
-    (plan.steps ?? []).forEach((step, index) => {
-      const where = `plan ${plan.id} step ${index}`;
-      if (step.kind === "interact") {
-        for (const flagId of data.events?.[step.eventId]?.onComplete?.setFlags ?? []) flagsSoFar.add(flagId);
-      }
-      if (step.kind === "walk") {
-        const route = data.autopilotRoutes?.[step.routeId];
-        if (!route || route.areaId !== plan.areaId) {
-          problems.push(`${where}: route ${step.routeId} is missing or in another area`);
-          return;
-        }
-        for (const obstacle of area.obstacles) {
-          if (obstacle.openWhenFlag === undefined || flagsSoFar.has(obstacle.openWhenFlag)) continue;
-          if (routeCrosses(route, growByBody(obstacle))) {
-            problems.push(`${where}: route ${route.id} crosses ${obstacle.id} before ${obstacle.openWhenFlag} is set`);
-          }
-        }
-        if (step.untilStage !== undefined) {
-          const exit = (area.exits ?? []).find((e) => e.onReach?.stage === step.untilStage);
-          const last = route.waypoints.at(-1);
-          if (!exit) problems.push(`${where}: no exit reaches stage ${step.untilStage}`);
-          else if (!isInsideRect(last.x, last.y, exit.trigger)) problems.push(`${where}: route ${route.id} must end inside exit ${exit.id}`);
-          else if (!routeCrosses(route, exit.trigger)) problems.push(`${where}: route ${route.id} does not cross exit ${exit.id}`);
-        }
-      } else if (step.kind === "interact") {
-        const npc = has("interactables", step.targetId) ? data.interactables[step.targetId] : null;
-        if (!npc || npc.areaId !== plan.areaId) problems.push(`${where}: target ${step.targetId} is missing or in another area`);
-        if (npc && npc.eventId !== step.eventId) problems.push(`${where}: event ${step.eventId} is not the target's event`);
-        // The interact step starts where the previous walk ended: that point must be within reach.
-        const previous = plan.steps[index - 1];
-        const route = previous?.kind === "walk" ? data.autopilotRoutes?.[previous.routeId] : null;
-        const marker = npc ? area.markers.find((m) => m.id === npc.markerId) : null;
-        const end = route?.waypoints.at(-1);
-        if (!end || !marker) {
-          problems.push(`${where}: must follow a walk step ending near the target`);
-        } else if (Math.hypot(marker.x - end.x, marker.y - end.y) + end.tolerance > npc.interactRadius) {
-          problems.push(`${where}: route ${route.id} ends outside the interaction radius of ${npc.id}`);
-        }
-      } else if (step.kind !== "combat") {
-        // combat steps (0036) are checked in rules/data-check-combat.
-        problems.push(`${where}: unknown kind ${step.kind}`);
-      }
+    // 0093: a detour step never starts or ends a plan, never reaches a stage, and a probe is always one.
+    const steps = plan.steps ?? [];
+    if (steps[0]?.detour) problems.push(`plan ${plan.id}: the first step must not be a detour`);
+    if (steps.at(-1)?.detour) problems.push(`plan ${plan.id}: the last step must not be a detour`);
+    steps.forEach((step, index) => {
+      if (step.detour && step.untilStage !== undefined) problems.push(`plan ${plan.id} step ${index}: a detour must not reach a stage`);
+      if (step.kind === "probe" && !step.detour) problems.push(`plan ${plan.id} step ${index}: a probe must be a detour`);
     });
+    // Both routes must work: every step (full), and the main line with the detours left out.
+    for (const route of [steps, steps.filter((step) => !step.detour)]) {
+      for (const problem of checkPlanRoute(plan, area, route, data, routeCrosses, growByBody)) if (!problems.includes(problem)) problems.push(problem);
+    }
   }
+  return problems;
+}
+
+/** The steps of one route of a plan, in order; messages name each step by its index in the plan. */
+function checkPlanRoute(plan, area, route, data, routeCrosses, growByBody) {
+  const problems = [];
+  const has = (kind, id) => Object.hasOwn(data[kind] ?? {}, id);
+  // Flags set by the route's interact steps so far: a walk may cross an obstacle only once it is open.
+  const flagsSoFar = new Set();
+  route.forEach((step, position) => {
+    const where = `plan ${plan.id} step ${plan.steps.indexOf(step)}`;
+    if (step.kind === "interact") {
+      for (const flagId of data.events?.[step.eventId]?.onComplete?.setFlags ?? []) flagsSoFar.add(flagId);
+    }
+    if (step.kind === "walk") {
+      const walk = data.autopilotRoutes?.[step.routeId];
+      if (!walk || walk.areaId !== plan.areaId) {
+        problems.push(`${where}: route ${step.routeId} is missing or in another area`);
+        return;
+      }
+      for (const obstacle of area.obstacles) {
+        if (obstacle.openWhenFlag === undefined || flagsSoFar.has(obstacle.openWhenFlag)) continue;
+        if (routeCrosses(walk, growByBody(obstacle))) {
+          problems.push(`${where}: route ${walk.id} crosses ${obstacle.id} before ${obstacle.openWhenFlag} is set`);
+        }
+      }
+      if (step.untilStage !== undefined) {
+        const exit = (area.exits ?? []).find((e) => e.onReach?.stage === step.untilStage);
+        const last = walk.waypoints.at(-1);
+        if (!exit) problems.push(`${where}: no exit reaches stage ${step.untilStage}`);
+        else if (!isInsideRect(last.x, last.y, exit.trigger)) problems.push(`${where}: route ${walk.id} must end inside exit ${exit.id}`);
+        else if (!routeCrosses(walk, exit.trigger)) problems.push(`${where}: route ${walk.id} does not cross exit ${exit.id}`);
+      }
+    } else if (step.kind === "interact" || step.kind === "probe") {
+      const npc = has("interactables", step.targetId) ? data.interactables[step.targetId] : null;
+      if (!npc || npc.areaId !== plan.areaId) problems.push(`${where}: target ${step.targetId} is missing or in another area`);
+      if (npc && npc.eventId !== step.eventId) problems.push(`${where}: event ${step.eventId} is not the target's event`);
+      // The step starts where the previous walk of this route ended: that point must be within reach.
+      const previous = route[position - 1];
+      const walk = previous?.kind === "walk" ? data.autopilotRoutes?.[previous.routeId] : null;
+      const marker = npc ? area.markers.find((m) => m.id === npc.markerId) : null;
+      const end = walk?.waypoints.at(-1);
+      if (!end || !marker) {
+        problems.push(`${where}: must follow a walk step ending near the target`);
+      } else if (Math.hypot(marker.x - end.x, marker.y - end.y) + end.tolerance > npc.interactRadius) {
+        problems.push(`${where}: route ${walk.id} ends outside the interaction radius of ${npc.id}`);
+      }
+    } else if (step.kind !== "combat") {
+      // combat steps (0036) are checked in rules/data-check-combat.
+      problems.push(`${where}: unknown kind ${step.kind}`);
+    }
+  });
   return problems;
 }
 

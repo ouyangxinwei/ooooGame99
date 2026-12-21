@@ -24,6 +24,14 @@ export const AUTOPILOT_PHASE = Object.freeze({
   STUCK: "stuck",
 });
 
+/** 0093: which steps the autopilot follows; chosen at startup, never saved. */
+export const AUTOPILOT_ROUTE = Object.freeze({
+  // The main line only (the default): detour steps are skipped.
+  MAIN: "main",
+  // The full-content demo: the main line plus every detour step (optional content).
+  FULL: "full",
+});
+
 /** Phases a schema 2 GameState may hold. */
 export const LIVE_AUTOPILOT_PHASES = Object.freeze(["idle", "running", "completed", "stuck"]);
 
@@ -43,6 +51,8 @@ export const STUCK_REASON = Object.freeze({
   PLAN_AREA_MISMATCH: "plan_area_mismatch",
   // 0036: a combat step ran longer than config.autopilot.encounterStuckSteps.
   ENCOUNTER_NOT_FINISHED: "encounter_not_finished",
+  // 0093: a probe step's interact was not refused (its event started).
+  PROBE_NOT_REFUSED: "probe_not_refused",
 });
 
 /** Event types returned by rules/step; the debug panel's "recent events" shows only these. */

@@ -52,3 +52,19 @@ export function createFakeStorage(initial = {}) {
     },
   };
 }
+
+/** 0093: the index of the step that walks routeId in a plan (plans hold detour steps too). */
+export function stepOf(planId, routeId) {
+  const index = loadGameData().autopilotPlans[planId].steps.findIndex((step) => step.routeId === routeId);
+  if (index < 0) throw new Error(`no step walks ${routeId} in ${planId}`);
+  return index;
+}
+
+/** 0093: the routes the main route walks in an area (detour steps left out). */
+export function mainRoutes(areaId) {
+  const data = loadGameData();
+  const ids = Object.values(data.autopilotPlans)
+    .filter((plan) => plan.areaId === areaId)
+    .flatMap((plan) => plan.steps.filter((step) => step.kind === "walk" && !step.detour).map((step) => step.routeId));
+  return ids.map((id) => data.autopilotRoutes[id]);
+}

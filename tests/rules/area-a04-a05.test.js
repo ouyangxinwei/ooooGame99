@@ -16,7 +16,7 @@ import { getObservedMarkerIds, isDecorShown, isResultStage } from "../../game/ru
 import { stepGame } from "../../game/rules/step.js";
 import { SAVE_ERROR } from "../../game/save/save-errors.js";
 import { validateSave } from "../../game/save/save-validation.js";
-import { createFakeStorage, createRecordingLogger, loadGameData, withChanges } from "../fixtures/game-data.js";
+import { createFakeStorage, createRecordingLogger, loadGameData, stepOf, withChanges } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 const FIXTURE_CP05 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp05.json", import.meta.url), "utf8");
@@ -192,7 +192,7 @@ test("without the diversion the A04 exit stays closed and the walk to it cannot 
   const blocked = step(at(CP06, { x: 927, y: 270 }), [createMoveIntent(1, 0)]);
   assert.equal(blocked.state.progress.areaId, "CH01-A04");
   assert.ok(blocked.events.some((e) => e.type === RULE_EVENT.EXIT_BLOCKED && e.context.detail === "ch01_diversion_aligned"));
-  let state = at(CP06, NEAR_VALVE, { autopilot: { stepIndex: 4, routeId: "CH01-A04-R03", waypointIndex: 0, bestDistance: null, stallSteps: 0, phase: AUTOPILOT_PHASE.RUNNING } });
+  let state = at(CP06, NEAR_VALVE, { autopilot: { stepIndex: stepOf("CH01-A04-PLAN", "CH01-A04-R03"), routeId: "CH01-A04-R03", waypointIndex: 0, bestDistance: null, stallSteps: 0, phase: AUTOPILOT_PHASE.RUNNING } });
   for (let i = 0; state.autopilot.phase !== AUTOPILOT_PHASE.STUCK; i += 1) {
     assert.ok(i < 60 * 30, "never reported stuck");
     state = tick(state).state;
@@ -368,7 +368,7 @@ test("data checks reject decor flags that are missing, never set by an event, or
     [(c) => { c.areas["CH01-A05"].decor[0].hideWhenFlag = "nope"; }, "hideWhenFlag flag nope is missing"],
     [(c) => { c.flags.ch01_unused = { id: "ch01_unused", label: "x" }; c.areas["CH01-A04"].decor[0].showWhenFlag = "ch01_unused"; }, "no event sets showWhenFlag flag ch01_unused"],
     [(c) => { Object.assign(c.areas["CH01-A04"].decor[0], { showWhenFlag: "ch01_diversion_aligned", hideWhenFlag: "ch01_diversion_aligned" }); }, "not both"],
-    [(c) => { c.autopilotPlans["CH01-A04-PLAN"].steps.splice(3, 1); }, "route CH01-A04-R03 crosses CH01-A04-SLUICE before ch01_diversion_aligned is set"],
+    [(c) => { const steps = c.autopilotPlans["CH01-A04-PLAN"].steps; steps.splice(steps.findIndex((s) => s.eventId === "CH01-E006"), 1); }, "route CH01-A04-R03 crosses CH01-A04-SLUICE before ch01_diversion_aligned is set"],
     [(c) => { c.areas["CH01-A04"].exits[0].onReach.startQuests = []; c.events["CH01-E006"].onComplete.startQuests = ["CH01-Q004"]; c.events["CH01-E003"].onComplete.startQuests = ["CH01-Q004"]; }, "quest CH01-Q004: started by more than one source"],
   ];
   for (const [mutate, expected] of cases) {
@@ -378,7 +378,8 @@ test("data checks reject decor flags that are missing, never set by an event, or
 
 test("the autopilot takes the first perception in A04 before the valve, all from real state", () => {
   const plan = data.autopilotPlans["CH01-A04-PLAN"];
-  assert.deepEqual(plan.steps.map((s) => s.eventId ?? s.routeId), ["CH01-A04-R01", "CH01-E003", "CH01-A04-R02", "CH01-E006", "CH01-A04-R03"]);
+  // 0093: the main route; the side room steps are detours of the full-content demo only.
+  assert.deepEqual(plan.steps.filter((s) => !s.detour).map((s) => s.eventId ?? s.routeId), ["CH01-A04-R01", "CH01-E003", "CH01-A04-R02", "CH01-E006", "CH01-A04-R03"]);
   let state = deepFreeze(CP06);
   const seen = [];
   for (let i = 0; i < 60 * 60 && state.progress.areaId === "CH01-A04"; i += 1) {

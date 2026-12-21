@@ -26,6 +26,8 @@ export const UI_TEXT = {
     recentEvents: "最近事件",
     quest: "任务状态",
     autoMode: "自动模式",
+    // 0093: shown with the auto mode when the run follows ?route=full.
+    fullRoute: "全内容演示",
     system: "系统状态",
     lastIssue: "最近警告/错误",
     none: "无",
@@ -98,7 +100,7 @@ export const UI_TEXT = {
     completed: "已完成",
     stuck: "卡住",
   },
-  stepKind: { walk: "移动", interact: "交互", combat: "战斗" },
+  stepKind: { walk: "移动", interact: "交互", combat: "战斗", probe: "尝试交互" },
   // Kinds of interactable objects, shown with the current target.
   interactableKind: { npc: "人物", observable: "可观察物", mechanism: "机关", enemy: "敌人" },
   questStatus: { active: "进行中", completed: "已完成" },
@@ -110,6 +112,7 @@ export const UI_TEXT = {
     exit_blocked: "出口未开放",
     plan_area_mismatch: "下一段计划与当前区域不符",
     encounter_not_finished: "遭遇未结束",
+    probe_not_refused: "尝试交互未被拒绝",
   },
   versionStatus: {
     ok: "资源已是最新",

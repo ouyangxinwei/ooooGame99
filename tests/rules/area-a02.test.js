@@ -6,7 +6,7 @@ import { planAutopilot } from "../../game/input/autopilot.js";
 import { AUTOPILOT_PHASE, RULE_EVENT, STUCK_REASON } from "../../game/rules/constants.js";
 import { createAdvanceDialogueIntent, createInteractIntent, createMoveIntent } from "../../game/rules/intents.js";
 import { stepGame } from "../../game/rules/step.js";
-import { loadGameData, withChanges } from "../fixtures/game-data.js";
+import { loadGameData, mainRoutes, stepOf, withChanges } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 const CP03 = JSON.parse(readFileSync(new URL("../fixtures/saves/v2-ch01-cp03.json", import.meta.url), "utf8")).state;
@@ -155,7 +155,7 @@ test("a rejected observation makes the autopilot stuck once with the reason", ()
 test("standing inside a closed A02 exit (e.g. after a restore) the autopilot reports the reason", () => {
   let state = inA02({ x: 944, y: 130 }, {
     progress: { quests: { "CH01-Q001": "completed" } },
-    autopilot: { stepIndex: 2, routeId: "CH01-A02-R02", waypointIndex: 3, phase: AUTOPILOT_PHASE.RUNNING },
+    autopilot: { stepIndex: stepOf("CH01-A02-PLAN", "CH01-A02-R02"), routeId: "CH01-A02-R02", waypointIndex: 3, phase: AUTOPILOT_PHASE.RUNNING },
   });
   let steps = 0;
   while (state.autopilot.phase !== AUTOPILOT_PHASE.STUCK) {
@@ -217,8 +217,9 @@ test("the record cannot be observed twice, nor once CH01-Q002 is completed (0046
   assert.equal(closed.events[0].context.reason, "precondition");
 });
 
-test("the record is out of reach of the main path and of every A02 autopilot waypoint, so it never takes E011's place", () => {
-  for (const route of Object.values(data.autopilotRoutes).filter((r) => r.areaId === "CH01-A02")) {
+test("the record is out of reach of the main path and of every A02 main-route waypoint, so it never takes E011's place", () => {
+  // 0093: the full-content demo's detour walks there on purpose; the main route never does.
+  for (const route of mainRoutes("CH01-A02")) {
     for (const waypoint of route.waypoints) {
       assert.ok(Math.hypot(LOOKOUT.x - waypoint.x, LOOKOUT.y - waypoint.y) > 40, `${route.id} (${waypoint.x}, ${waypoint.y})`);
     }

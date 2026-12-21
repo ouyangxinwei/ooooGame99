@@ -55,6 +55,9 @@ export function validateGameData(data) {
       problems.push(`checkpoint ${checkpoint.id}: plan step ${checkpoint.planId}#${checkpoint.planStepIndex} is missing`);
     } else if (step.kind !== "walk") {
       problems.push(`checkpoint ${checkpoint.id}: plan step ${checkpoint.planStepIndex} must be a walk step`);
+    } else if (step.detour) {
+      // 0093: the main route skips detours, so it would never take this checkpoint's save.
+      problems.push(`checkpoint ${checkpoint.id}: plan step ${checkpoint.planStepIndex} must not be a detour`);
     } else if (plan.areaId !== checkpoint.areaId) {
       problems.push(`plan ${plan.id} belongs to ${plan.areaId}, not ${checkpoint.areaId}`);
     }
@@ -144,17 +147,20 @@ function checkRouteJoins(data, half) {
       problems.push(`checkpoint ${checkpoint.id}: the move to route ${route.id} crosses an obstacle`);
     }
   }
-  for (const plan of Object.values(data.autopilotPlans ?? {})) {
+  // 0093: both routes are walked: every step (full), and the main line with the detours left out.
+  const routesOf = (plan) => [plan.steps ?? [], (plan.steps ?? []).filter((step) => !step.detour)];
+  for (const [plan, steps] of Object.values(data.autopilotPlans ?? {}).flatMap((p) => routesOf(p).map((s) => [p, s]))) {
     let end = null;
     // Same rule as the plan's walks in data-check-story: an obstacle opened by an earlier step's flag is passable.
     const flagsSoFar = {};
-    for (const step of plan.steps ?? []) {
+    for (const step of steps) {
       if (step.kind === "interact") {
         for (const flagId of data.events?.[step.eventId]?.onComplete?.setFlags ?? []) flagsSoFar[flagId] = true;
       }
       const route = step.kind === "walk" ? routeOf(step) : null;
       if (!route?.waypoints?.length) continue;
-      if (crosses(end, route.waypoints[0], plan.areaId, flagsSoFar)) problems.push(`plan ${plan.id}: the move into route ${route.id} crosses an obstacle`);
+      const message = `plan ${plan.id}: the move into route ${route.id} crosses an obstacle`;
+      if (crosses(end, route.waypoints[0], plan.areaId, flagsSoFar) && !problems.includes(message)) problems.push(message);
       end = route.waypoints.at(-1);
     }
     const next = data.autopilotPlans?.[plan.next];
@@ -162,6 +168,7 @@ function checkRouteJoins(data, half) {
     const exit = Object.values(data.areas ?? {}).flatMap((a) => a.exits ?? []).find((e) => e.onReach?.stage === lastStep?.untilStage);
     const transition = exit?.onReach?.transition;
     const nextRoute = routeOf(firstWalk(next, 0));
+    if (steps !== plan.steps) continue;
     if (transition && nextRoute && crosses(transition.position, nextRoute.waypoints?.[0], transition.areaId)) {
       problems.push(`plan ${next.id}: the move from the ${exit.id} spawn to route ${nextRoute.id} crosses an obstacle`);
     }

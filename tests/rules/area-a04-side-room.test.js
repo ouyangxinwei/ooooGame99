@@ -15,7 +15,7 @@ import { findNearestInteractable } from "../../game/rules/story.js";
 import { deserializeSave, serializeSave } from "../../game/save/save-codec.js";
 import { SAVE_ERROR } from "../../game/save/save-errors.js";
 import { validateSave } from "../../game/save/save-validation.js";
-import { createRecordingLogger, loadGameData, withChanges } from "../fixtures/game-data.js";
+import { createRecordingLogger, loadGameData, mainRoutes, withChanges } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 const FIXTURE_CP06 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp06.json", import.meta.url), "utf8");
@@ -158,7 +158,8 @@ test("no two interaction circles overlap, so the core and the valve keep their r
 test("where the autopilot interacts in A04 its own target stays the nearest; no waypoint is in side room reach", () => {
   assert.equal(findNearestInteractable("CH01-A04", { x: 240, y: 236 }, data).target.id, "CH01-OBS-SOURCE-CORE");
   assert.equal(findNearestInteractable("CH01-A04", { x: 560, y: 332 }, data).target.id, "CH01-MECH-DIVERSION-VALVE");
-  for (const route of Object.values(data.autopilotRoutes).filter((r) => r.areaId === "CH01-A04")) {
+  // 0093: only the main route; the full-content demo's detours stop there on purpose.
+  for (const route of mainRoutes("CH01-A04")) {
     const last = route.waypoints.at(-1);
     for (const m of [TRAY, LOCK, CABINET]) {
       assert.ok(Math.hypot(m.x - last.x, m.y - last.y) > 40, `${route.id} stops in reach of ${m.id}`);
@@ -313,8 +314,9 @@ test("nothing on the main line requires the side room", () => {
       assert.equal(SIDE_FLAGS.includes(flagId), false, event.id);
     }
   }
+  // 0093: side room steps exist only as detours of the full-content demo, which the main route skips.
   for (const plan of Object.values(data.autopilotPlans)) {
-    for (const s of plan.steps) assert.equal(SIDE_EVENTS.includes(s.eventId), false, plan.id);
+    for (const s of plan.steps) if (SIDE_EVENTS.includes(s.eventId)) assert.equal(s.detour, true, plan.id);
   }
 });
 

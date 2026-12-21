@@ -10,6 +10,7 @@
  */
 import { configureLogging, createLogger, getRecentLogs } from "../core/logger.js";
 import { RUN_STATUS } from "../core/run-status.js";
+import { AUTOPILOT_ROUTE } from "../rules/constants.js";
 import { GAME_VERSION } from "../core/version.js";
 import { UI_TEXT } from "../data/ui-text.js";
 import { createCanvasRenderer } from "../render/canvas-renderer.js";
@@ -44,7 +45,11 @@ export function bootstrap(win) {
 
   try {
     const data = buildGameData();
+    // 0093: ?route=full runs the full-content demo (main line plus optional content); anything else the main line.
+    const autopilotRoute = params.get("route") === AUTOPILOT_ROUTE.FULL ? AUTOPILOT_ROUTE.FULL : AUTOPILOT_ROUTE.MAIN;
+    log.info("app.autopilot.route", { route: autopilotRoute });
     const session = createGameSession({
+      autopilotRoute,
       data,
       logger: createLogger("app/controller"),
       saveStore: createSaveStore(localStorageOrNull(win, log)),

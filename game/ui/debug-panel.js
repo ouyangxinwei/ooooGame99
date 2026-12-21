@@ -88,7 +88,8 @@ export function createDebugPanel(host, { getSnapshot, getRecentLogs, data, onErr
     values.behavior.textContent = `${player.moving ? text.behavior.moving : text.behavior.still} · ${text.autopilotPhase[autopilot.phase]}`;
     const objective = getObjective(state, data);
     values.target.textContent = `${objective ? `${text.panel.objective}：${objective.label} · ` : ""}${describeTarget(target)}`;
-    values.autoMode.textContent = describeAutoMode(runStatus, autopilot, getAutopilotStep(state, data));
+    const mode = describeAutoMode(runStatus, autopilot, getAutopilotStep(state, data));
+    values.autoMode.textContent = snapshot.autopilotRoute === "full" ? `${text.panel.fullRoute} · ${mode}` : mode;
     const quests = getQuestList(state, data);
     values.quest.textContent =
       quests.length > 0

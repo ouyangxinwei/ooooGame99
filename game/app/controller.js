@@ -28,7 +28,7 @@ import { deepFreeze } from "../core/freeze.js";
 import { RUN_STATUS } from "../core/run-status.js";
 import { GAME_VERSION } from "../core/version.js";
 import { planAutopilot } from "../input/autopilot.js";
-import { RULE_EVENT, STEP_MS } from "../rules/constants.js";
+import { AUTOPILOT_ROUTE, RULE_EVENT, STEP_MS } from "../rules/constants.js";
 import { createInitialState } from "../rules/state.js";
 import { stepGame } from "../rules/step.js";
 import {
@@ -64,9 +64,12 @@ const HINT_REPEAT_STEPS = Math.round(5000 / STEP_MS);
 /**
  * @param {{ data: object, checkpointId: string, seed: number, logger: object,
  *   saveStore?: { read(): string|null, write(text: string): void }|null, now?: () => string,
+ *   autopilotRoute?: "main"|"full",
  *   planInput?: (state: object, data: object) => { intents: object[], autopilot: object } }} options
  *   saveStore defaults to none (every save is session only); now returns an ISO time for createdAt.
- *   planInput defaults to the autopilot; tests pass another input source (the game has no other yet).
+ *   autopilotRoute (0093) defaults to the main line; "full" also follows the detours (optional content).
+ *   planInput defaults to the autopilot on that route; tests pass another input source (the game has no
+ *   other yet).
  * @throws {FatalError} When the initial state cannot be built from data.
  */
 export function createController({
@@ -76,7 +79,8 @@ export function createController({
   logger,
   saveStore = null,
   now = () => new Date().toISOString(),
-  planInput = planAutopilot,
+  autopilotRoute = AUTOPILOT_ROUTE.MAIN,
+  planInput = (state, gameData) => planAutopilot(state, gameData, { route: autopilotRoute }),
 }) {
   const scheduler = createStepScheduler({ stepMs: STEP_MS, maxStepsPerFrame: MAX_STEPS_PER_FRAME });
   let state = openingState();
@@ -363,14 +367,15 @@ export function createController({
   /**
    * @returns {{ state: object, runStatus: string, versionStatus: object, failure: object|null,
    *   save: { checkpointId: string, createdAt: string, schemaVersion: number, persisted: boolean }|null,
-   *   notice: { id: number, kind: string, code: string|null, message?: string }|null, restartPending: boolean }}
+   *   notice: { id: number, kind: string, code: string|null, message?: string }|null, restartPending: boolean,
+   *   autopilotRoute: "main"|"full" }}
    *   Frozen; state is the deep-frozen current GameState.
    */
   function getSnapshot() {
     const save = currentSave
       ? Object.freeze({ ...summarizeSave(currentSave.save), persisted: currentSave.persisted })
       : null;
-    return Object.freeze({ state, runStatus, versionStatus, failure, save, notice, restartPending });
+    return Object.freeze({ state, runStatus, versionStatus, failure, save, notice, restartPending, autopilotRoute });
   }
 
   /** @param {{ status: "ok"|"mismatch"|"unknown", serverVersion: string|null }} result */

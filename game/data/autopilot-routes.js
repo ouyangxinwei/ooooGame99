@@ -197,6 +197,96 @@ export const AUTOPILOT_ROUTES = [
     targetMarkerId: "CH01-A06-EXIT-UPSTREAM",
     waypoints: [{ x: 45, y: 315, tolerance: 4 }, { x: 16, y: 315, tolerance: 4 }],
   },
+  // 0093: detour routes of the full-content demo route; the main route never walks them.
+  {
+    // From the creek trace round the fallen log, up the side path to below the old facility record.
+    id: "CH01-A02-X01",
+    areaId: "CH01-A02",
+    targetLabel: "旧设施观察点",
+    targetMarkerId: "CH01-A02-LOOKOUT",
+    waypoints: [
+      { x: 392, y: 195, tolerance: 6 },
+      { x: 508, y: 195, tolerance: 6 },
+      { x: 508, y: 130, tolerance: 6 },
+      { x: 648, y: 130, tolerance: 6 },
+      { x: 648, y: 76, tolerance: 4 },
+    ],
+  },
+  {
+    // Back the same way to where the main route CH01-A02-R02 starts (a straight line would cut the log).
+    id: "CH01-A02-X02",
+    areaId: "CH01-A02",
+    targetLabel: "通往枯溪深林",
+    targetMarkerId: "CH01-A02-EXIT-DEEP-FOREST",
+    waypoints: [
+      { x: 648, y: 130, tolerance: 6 },
+      { x: 508, y: 130, tolerance: 6 },
+      { x: 508, y: 195, tolerance: 6 },
+      { x: 392, y: 195, tolerance: 6 },
+    ],
+  },
+  {
+    // After the gate is open (the encounter is over): south past the encounter space, to the tracks.
+    id: "CH01-A03-X01",
+    areaId: "CH01-A03",
+    targetLabel: "动物痕迹",
+    targetMarkerId: "CH01-A03-TRACKS",
+    waypoints: [
+      { x: 640, y: 250, tolerance: 6 },
+      { x: 520, y: 250, tolerance: 6 },
+      { x: 520, y: 448, tolerance: 6 },
+      { x: 380, y: 448, tolerance: 4 },
+    ],
+  },
+  {
+    // Back to the opened gate, where the main route CH01-A03-R04 starts.
+    id: "CH01-A03-X02",
+    areaId: "CH01-A03",
+    targetLabel: "通往旧水道",
+    targetMarkerId: "CH01-A03-EXIT-RUINS",
+    waypoints: [
+      { x: 520, y: 448, tolerance: 6 },
+      { x: 520, y: 250, tolerance: 6 },
+      { x: 640, y: 250, tolerance: 6 },
+      { x: 640, y: 140, tolerance: 6 },
+    ],
+  },
+  {
+    // Side room (0058-0061): from below the core onto the walkway, to the positioning mechanism.
+    id: "CH01-A04-X01",
+    areaId: "CH01-A04",
+    targetLabel: "定位机构",
+    targetMarkerId: "CH01-A04-POSITIONING-LOCK",
+    waypoints: [
+      { x: 240, y: 262, tolerance: 6 },
+      { x: 336, y: 262, tolerance: 4 },
+    ],
+  },
+  {
+    // West along the walkway to the tool tray, stopping east of the CH01-CP06 trigger (x 100-112).
+    id: "CH01-A04-X02",
+    areaId: "CH01-A04",
+    targetLabel: "工具托盘",
+    targetMarkerId: "CH01-A04-TOOL-TRAY",
+    waypoints: [{ x: 124, y: 262, tolerance: 4 }],
+  },
+  {
+    id: "CH01-A04-X03",
+    areaId: "CH01-A04",
+    targetLabel: "定位机构",
+    targetMarkerId: "CH01-A04-POSITIONING-LOCK",
+    waypoints: [{ x: 336, y: 262, tolerance: 4 }],
+  },
+  {
+    id: "CH01-A04-X04",
+    areaId: "CH01-A04",
+    targetLabel: "封存柜",
+    targetMarkerId: "CH01-A04-SEALED-CABINET",
+    waypoints: [
+      { x: 240, y: 310, tolerance: 6 },
+      { x: 142, y: 372, tolerance: 4 },
+    ],
+  },
 ];
 
 /**
@@ -207,6 +297,11 @@ export const AUTOPILOT_ROUTES = [
  *   is completed.
  * - combat (0036): fight encounterId with move and attack intents under the same rules as a player;
  *   done when eventId (the encounter's event) is completed.
+ * - probe (0093): send one interact intent at targetId that rules are expected to refuse (to show the
+ *   refusal and its hint); done after a short wait if eventId has not started.
+ * detour: true (0093) marks a step of the full-content demo route (?route=full) only: the main route
+ *   skips it. A detour never holds a checkpoint, never starts or ends a plan, and the main route's steps
+ *   must work with every detour left out.
  * next: the plan that follows once this one is done; the autopilot switches to it only after rules have
  *   moved the player into that plan's area.
  */
@@ -227,6 +322,10 @@ export const AUTOPILOT_PLANS = [
     steps: [
       { kind: "walk", routeId: "CH01-A02-R01" },
       { kind: "interact", targetId: "CH01-OBS-CREEK-TRACE", eventId: "CH01-E011" },
+      // 0093 detour: the optional old facility record (0046).
+      { kind: "walk", routeId: "CH01-A02-X01", detour: true },
+      { kind: "interact", targetId: "CH01-OBS-OLD-FACILITY-RECORD", eventId: "CH01-E013", detour: true },
+      { kind: "walk", routeId: "CH01-A02-X02", detour: true },
       { kind: "walk", routeId: "CH01-A02-R02", untilStage: "forest_deep" },
     ],
     next: "CH01-A03-PLAN",
@@ -243,6 +342,10 @@ export const AUTOPILOT_PLANS = [
       { kind: "interact", targetId: "CH01-OBS-FOREST-BARRIER", eventId: "CH01-E012" },
       { kind: "walk", routeId: "CH01-A03-R03" },
       { kind: "interact", targetId: "CH01-MECH-FOREST-GATE", eventId: "CH01-E005" },
+      // 0093 detour: the optional animal tracks (0069), after CH01-CP05 so no checkpoint step moves.
+      { kind: "walk", routeId: "CH01-A03-X01", detour: true },
+      { kind: "interact", targetId: "CH01-OBS-ANIMAL-TRACKS", eventId: "CH01-E014", detour: true },
+      { kind: "walk", routeId: "CH01-A03-X02", detour: true },
       { kind: "walk", routeId: "CH01-A03-R04", untilStage: "waterway_ruins" },
     ],
     next: "CH01-A04-PLAN",
@@ -255,6 +358,16 @@ export const AUTOPILOT_PLANS = [
     steps: [
       { kind: "walk", routeId: "CH01-A04-R01" },
       { kind: "interact", targetId: "CH01-OBS-SOURCE-CORE", eventId: "CH01-E003" },
+      // 0093 detour: the side room (0058-0061). The mechanism is tried first without the pin, to show
+      // the refusal hint, then the tray, the mechanism and the cabinet in order.
+      { kind: "walk", routeId: "CH01-A04-X01", detour: true },
+      { kind: "probe", targetId: "CH01-MECH-A04-POSITIONING-LOCK", eventId: "CH01-E016", detour: true },
+      { kind: "walk", routeId: "CH01-A04-X02", detour: true },
+      { kind: "interact", targetId: "CH01-OBS-A04-TOOL-TRAY", eventId: "CH01-E015", detour: true },
+      { kind: "walk", routeId: "CH01-A04-X03", detour: true },
+      { kind: "interact", targetId: "CH01-MECH-A04-POSITIONING-LOCK", eventId: "CH01-E016", detour: true },
+      { kind: "walk", routeId: "CH01-A04-X04", detour: true },
+      { kind: "interact", targetId: "CH01-OBS-A04-SEALED-CABINET", eventId: "CH01-E017", detour: true },
       { kind: "walk", routeId: "CH01-A04-R02" },
       { kind: "interact", targetId: "CH01-MECH-DIVERSION-VALVE", eventId: "CH01-E006" },
       { kind: "walk", routeId: "CH01-A04-R03", untilStage: "source_node" },

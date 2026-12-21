@@ -142,8 +142,9 @@
 - **职责边界 / 关联系统：** 只生成意图和自动驾驶状态，不直接移动坐标或设置剧情结果。与 SYS-MOVEMENT、SYS-INTERACT、SYS-DIALOGUE、SYS-AREA、SYS-CHECKPOINT 关联。
 - **成熟度：** 已实现（A01–A02 当前计划范围内已验证）。
 - **权威依据：** [0029](../work-orders/0029-mpg-runtime-foundation-and-first-village-scene.md)、[0031](../work-orders/0031-eve-dialogue-and-mainline-entry.md)、[0032](../work-orders/0032-a02-dry-creek-trail-and-water-trace-observation.md)。
+- **0093 全内容演示路线：** 计划步骤可标 `detour: true`（只在 `?route=full` 时执行，主线路线跳过）；新增 `probe` 步骤（尝试一次预期被拒绝的交互以展示提示，无可展示时跳过）。路线选择不写入存档；绕行步骤不得承载检查点、不得作为计划首尾或到达阶段，数据检查对“全部步骤”和“去掉绕行的主线”两条路线分别校验。
 - **代码入口：** `game/input/autopilot.js`、`game/data/autopilot-routes.js`、`game/data/checkpoints.js`、`game/app/controller.js`。
-- **测试入口：** 直接：`tests/input/autopilot-plan.test.js`、`tests/input/autopilot-combat.test.js`（0036）；流程：`tests/flows/autopilot-run.test.js`、`tests/flows/mainline.test.js`。
+- **测试入口：** 直接：`tests/input/autopilot-plan.test.js`、`tests/input/autopilot-combat.test.js`（0036）；流程：`tests/flows/autopilot-run.test.js`、`tests/flows/mainline.test.js`、`tests/flows/full-route.test.js`（0093）。
 - **验证证据：** 自动化：有；本地浏览器：有（A01→A02 自动跑通）；线上：有（0032 A02 跑通）；真机：待制作人验收。
 - **适用范围与限制：** 计划已覆盖 A01–A06（0037：A04 计划主动完成 E003 再操作导流阀）。只有已定义路线和计划；不做通用寻路、不重新规划、不支持玩家手动输入。路线被阻塞时报告卡住，不自动绕行未知障碍。战斗打法只针对单个近战敌人。
 - **最近变更：** 0036，提交见 [0036 执行记录](../work-orders/0036-a03-forest-encounter-minimum-combat.md)（战斗步骤）；0032，提交 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)。
