@@ -131,3 +131,13 @@
 - 当前仅建立判读底稿；由于尚未完成对原图高分辨率局部像素的可靠复核，北/南出口的精确坐标仍为空，不以缩略图估算替代证据。
 - 西南装饰路径继续禁止配置出口触发器；ruins 西侧返回 clearing 的既有出口保持不变。
 - 未修改 `slice-config.js`，未运行测试或浏览器验证；未触碰正式 `game/**`、存档或部署流程。
+
+
+## 10. 北/南出口裁剪图生成完成与实施任务交接（2026-12-22）
+
+- [北侧出口专用裁剪图](../../experiments/0096-visual-combat-slice/docs/0097-north-exit-coordinate-review-v0.1.png) 与 [南侧出口专用裁剪图](../../experiments/0096-visual-combat-slice/docs/0097-south-exit-coordinate-review-v0.1.png) 已由 GitHub Actions 生成并提交。
+- 工作流 [Run #5](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50906575188) 状态为 completed / success；生成裁剪图、提交生成文件步骤均成功。
+- 当前 `slice-config.js` 仍是旧东侧单出口配置，尚未改动。
+- 新建 [0098 第一场景碰撞、出生点与双出口配置实施](0098-first-scene-collision-spawn-and-dual-exit-implementation.md)，接续坐标判读与配置实施。
+- 坐标门禁仍有效：必须先从原图/专用裁剪图核实原图像素范围、世界坐标、触发区和玩家 halfSize=6 净空；未达到高置信度不得写入配置。
+- 本次交接未运行 `npm test`，未做浏览器验证，未触碰正式 `game/**`、存档或部署流程。
