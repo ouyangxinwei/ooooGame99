@@ -1,7 +1,7 @@
 # 0099｜北/南出口精细坐标证据提取与通行净空判读
 
 - 日期：2026-12-22
-- 状态：进行中（精细坐标图生成脚本与工作流已提交；图像生成待 Action 执行；坐标判读未完成）
+- 状态：进行中（精细坐标图已生成并提交；坐标判读未完成）
 - 优先级：P0
 - 任务性质：0098 实施前置调查与测量，不修改游戏规则/配置
 - 交付责任人：参谋/执行 AI
@@ -76,5 +76,8 @@
 ## 8. 当前进度记录
 
 - 2026-12-22：只读核对 0096 出口规则与身体碰撞规则，确认出口检测玩家位置点、移动按完整 halfSize=6 碰撞框检测。
-- 2026-12-22：新增精细网格脚本，生成 2 世界单位细网格与 10 世界单位主网格；GitHub Actions 将在提交后自动生成并提交审查图。
-- 当前尚未取得精确坐标读数，未修改配置，未运行原型测试或浏览器验收。
+- 2026-12-22：新增精细网格脚本，生成 2 世界单位细网格与 10 世界单位主网格；GitHub Actions #6、#7 均 completed / success，精细审查图已生成并提交。
+- [北侧精细坐标审查图 V0.2](../../experiments/0096-visual-combat-slice/docs/0099-north-exit-coordinate-review-v0.2.png)
+- [南侧精细坐标审查图 V0.2](../../experiments/0096-visual-combat-slice/docs/0099-south-exit-coordinate-review-v0.2.png)
+- [Actions Run #6](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50908850208)；[Actions Run #7](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50908857925)。
+- 当前尚未取得精确坐标读数；图像已生成，但当前执行环境未能可靠读取 PNG 像素细节，因此坐标判读仍待人工/可视化像素测量。未修改配置，未运行原型测试或浏览器验收。
