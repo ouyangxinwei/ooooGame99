@@ -3,7 +3,7 @@
  * Responsibility: interaction (NPCs, observable things and mechanisms), events, dialogue and clues,
  *   quests, flags and exits, including the move into another area (pure state transitions).
  * Owns state: none (pure functions over plain state parts).
- * Public API: findNearestInteractable, explainInteraction, startInteraction, advanceDialogue,
+ * Public API: findNearestInteractable, explainInteraction, isHintedRefusal, startInteraction, advanceDialogue,
  *   completeAreaEnterEvents, completeEvent, hasEventInProgress, hasDialogueInProgress,
  *   getDialogueInProgress, checkExit, explainExit
  * Depends on: rules/constants, rules/checkpoints
@@ -73,6 +73,12 @@ export function explainInteraction(story, player, targetId, data) {
   return missing ? { code: "precondition", detail: missing } : null;
 }
 
+/** Whether a refusal is the one the event has a player hint for (0083 decision B). */
+export function isHintedRefusal(problem, event) {
+  const hint = event.missingFlagHint;
+  return hint !== undefined && problem.code === "precondition" && problem.detail === missingFlagDetail(hint.flag);
+}
+
 /**
  * Apply an interact intent on the nearest interactable object, or report why not. An NPC or observable
  * thing starts its event (a dialogue or clue to read); a mechanism's "operate" event has no lines and is
@@ -90,8 +96,7 @@ export function startInteraction(story, player, data) {
     const context = { areaId, targetId, targetKind, eventId, reason: problem.code, detail: problem.detail };
     // 0083 decision B: only an event with missingFlagHint, refused for exactly that missing flag, names
     // a hint for the player; every other refusal stays as it was (log only).
-    const hint = eventId ? data.events[eventId].missingFlagHint : undefined;
-    if (hint && problem.code === "precondition" && problem.detail === missingFlagDetail(hint.flag)) context.hintEventId = eventId;
+    if (eventId && isHintedRefusal(problem, data.events[eventId])) context.hintEventId = eventId;
     return { story, events: [ruleEvent(RULE_EVENT.INTERACTION_REJECTED, "INFO", context)] };
   }
   const event = data.events[nearest.target.eventId];

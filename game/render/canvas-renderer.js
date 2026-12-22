@@ -4,16 +4,19 @@
  *   Canvas 2D context.
  * Owns state: canvas size and scale (presentation only, never saved).
  * Public API: createCanvasRenderer(canvas, data) -> { resize(cssWidth, cssHeight, pixelRatio), draw(snapshot) }
- * Depends on: rules/queries, rules/movement, render/backdrop-layer, render/combat-layer
+ * Depends on: core/control-mode, rules/queries, rules/movement, render/backdrop-layer, render/combat-layer
  */
 import { isObstacleOpen } from "../rules/movement.js";
 import { getArea, getCurrentTarget, getEncounterView, getObservedMarkerIds, getPlayer, isDecorShown } from "../rules/queries.js";
-import { drawBackdropDecor } from "./backdrop-layer.js";
+import { CONTROL_MODE } from "../core/control-mode.js";
+import { drawBackdropDecor, drawOccluders } from "./backdrop-layer.js";
 import { drawEncounterBodies, drawEncounterGround } from "./combat-layer.js";
 
 // Labels never render smaller than this many CSS pixels, so they stay readable on small phone views.
 const MIN_LABEL_CSS_PX = 11;
 const BASE_LABEL_UNITS = 13;
+// Drawn upwards from the feet, which stand on the player position.
+const PLAYER_SPRITE = Object.freeze({ halfWidth: 24, height: 48 });
 
 const COLORS = Object.freeze({
   ground: "#6f7d55",
@@ -118,7 +121,7 @@ export function createCanvasRenderer(canvas, data) {
     labelUnits = cssScale > 0 ? Math.max(BASE_LABEL_UNITS, MIN_LABEL_CSS_PX / cssScale) : BASE_LABEL_UNITS;
   }
 
-  /** @param {{ state: object }} snapshot */
+  /** @param {{ state: object, controlMode?: string }} snapshot */
   function draw(snapshot) {
     const state = snapshot.state;
     const area = getArea(state, data);
@@ -156,12 +159,19 @@ export function createCanvasRenderer(canvas, data) {
       }
     }
     const observed = getObservedMarkerIds(state, data);
-    for (const marker of area.markers) drawMarker(marker, observed.has(marker.id));
+    const player = getPlayer(state);
+    // A character further south stands in front of the player and is drawn after them.
+    const inFront = (marker) => marker.sprite !== undefined && marker.y > player.y;
+    for (const marker of area.markers) if (!inFront(marker)) drawMarker(marker, observed.has(marker.id));
     const encounter = getEncounterView(state, data);
     drawEncounterGround(context, encounter);
-    drawTarget(getCurrentTarget(state, data));
-    const player = getPlayer(state);
+    // The cross marks where the autopilot is heading; a keyboard run has no such target.
+    if (snapshot.controlMode !== CONTROL_MODE.MANUAL) drawTarget(getCurrentTarget(state, data));
     drawPlayer(player, area);
+    if (useVillageBackground) {
+      drawOccluders(context, { image: villageBackground, area, player, sprite: PLAYER_SPRITE });
+    }
+    for (const marker of area.markers) if (inFront(marker)) drawMarker(marker, observed.has(marker.id));
     drawEncounterBodies(context, encounter, player, { playerHalfSize, labelUnits, area, text: data.text.combat });
   }
 
@@ -345,7 +355,7 @@ export function createCanvasRenderer(canvas, data) {
       // Frame zero is the idle pose; moving cycles through all four frames.
       const frameDurationMs = 140;
       const column = player.moving ? Math.floor(Date.now() / frameDurationMs) % 4 : 0;
-      drawSpriteCell(playerSpriteSheet, column, row, player.x - 24, player.y - 48, 48, 48);
+      drawSpriteCell(playerSpriteSheet, column, row, player.x - PLAYER_SPRITE.halfWidth, player.y - PLAYER_SPRITE.height, PLAYER_SPRITE.halfWidth * 2, PLAYER_SPRITE.height);
       return;
     }
     const size = playerHalfSize * 2;

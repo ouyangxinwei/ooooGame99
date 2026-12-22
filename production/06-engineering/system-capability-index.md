@@ -136,6 +136,14 @@
 - **适用范围与限制：** 当前 A01 的 CP01/CP02、A02 的 CP03、A03 的 CP04/CP05（0036）、A04 的 CP06、A05 的 CP07（0037，要求 `ch01_diversion_aligned`）；对跨多步事件期间的存档安全有规则约束；遭遇进行中或已失败未重开时不可存档（0036）。检查点可登记 `requiresFlags`（该检查点的存档必须含这些旗标，由数据检查和存档校验核对；CP05 要求 `ch01_forest_encounter_done`）。旗标未满足时该检查点不算到达，满足后再经过才到达并存档（`rules/checkpoints.js`）。检查点与存档位置距离未做额外校验（0032 已记录此限制）。
 - **最近变更：** 0036，提交见 [0036 执行记录](../work-orders/0036-a03-forest-encounter-minimum-combat.md)（新增 CP05 与 `requiresFlags`，`rules/checkpoints.js` 旗标判断，`rules/step.js` 可存档判断）；0032，提交 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)（`data/checkpoints.js` 新增 CP03、`rules/step.js`）；`rules/checkpoints.js` 自 0030 [38aa696](https://github.com/ouyangxinwei/ooooGame99/commit/38aa696) 未变。
 
+
+### SYS-KEYBOARD 键盘输入（0040）
+
+- **能力：** WASD、E、空格、J 转成与自动驾驶相同的意图；Esc 暂停/继续；开始界面选择键盘操作或自动演示，运行中锁定。
+- **代码入口：** `game/input/keyboard.js`、`game/core/control-mode.js`、`game/ui/control-hints.js`、`game/app/controller.js`（来源选择）、`game/rules/state.js`（`createCheckpointAutopilot`，键盘存档的自动计划位置）。
+- **测试入口：** `tests/input/keyboard.test.js`、`tests/flows/keyboard-run.test.js`。
+- **限制：** 不支持改键、触屏和手柄；新增检查点触发区时，该区域到下一路径点必须畅通（已有测试检查）。
+
 ### SYS-AUTOPILOT｜自动跑图
 
 - **能力摘要：** 按数据计划执行走路（walk）、交互（interact）和战斗（combat，0036）三种步骤，对话进行中自动发送推进意图（这是交互步骤内的行为，不是独立步骤）；以规则层真实状态判定步骤完成；检测无进展、交互拒绝、对话不推进、出口未开放、计划区域不匹配和遭遇超时（卡住原因：`no_progress`、`interaction_rejected`、`dialogue_not_advancing`、`exit_blocked`、`plan_area_mismatch`、`encounter_not_finished`）。战斗步骤只按当前快照产生移动和攻击意图：敌人预警/出招且主角在范围内时退出范围，敌人收招时能打中就攻击、否则上前，其余时间保持在 `keepDistance` 内。
@@ -146,7 +154,7 @@
 - **代码入口：** `game/input/autopilot.js`、`game/data/autopilot-routes.js`、`game/data/checkpoints.js`、`game/app/controller.js`。
 - **测试入口：** 直接：`tests/input/autopilot-plan.test.js`、`tests/input/autopilot-combat.test.js`（0036）；流程：`tests/flows/autopilot-run.test.js`、`tests/flows/mainline.test.js`、`tests/flows/full-route.test.js`（0093）。
 - **验证证据：** 自动化：有；本地浏览器：有（A01→A02 自动跑通）；线上：有（0032 A02 跑通）；真机：待制作人验收。
-- **适用范围与限制：** 计划已覆盖 A01–A06（0037：A04 计划主动完成 E003 再操作导流阀）。只有已定义路线和计划；不做通用寻路、不重新规划、不支持玩家手动输入。路线被阻塞时报告卡住，不自动绕行未知障碍。战斗打法只针对单个近战敌人。
+- **适用范围与限制：** 计划已覆盖 A01–A06（0037：A04 计划主动完成 E003 再操作导流阀）。只有已定义路线和计划；不做通用寻路、不重新规划、玩家手动输入见“键盘输入”条目。路线被阻塞时报告卡住，不自动绕行未知障碍。战斗打法只针对单个近战敌人。
 - **最近变更：** 0036，提交见 [0036 执行记录](../work-orders/0036-a03-forest-encounter-minimum-combat.md)（战斗步骤）；0032，提交 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)。
 
 ### SYS-SAVE｜存档
@@ -226,7 +234,7 @@
 | A04 | 导流设施状态与有效反馈（CH01-E006） | **已实现（0037）**：机关 `operate` + 旗标 `ch01_diversion_aligned` + 条件障碍（闸门）+ 按旗标显示的水流装饰；未用 `world`。以下依据栏为 0034 登记时的情况 | [A04 区域设计](../../design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md)、[事件登记表](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md)；当前 `world` 为空，且存档校验要求为空（`game/save/save-validation.js:37-38`），如需用 `world` 记录设施状态须先升级 schema（工程规范 §7 存档实现、§13.2 结构变更须先提案） |
 | A05 | 节点状态转换、恢复条件和环境反馈（CH01-E007） | **已实现（0037）**：机关 `operate` + 旗标 `ch01_node_stabilized`（唯一前置 `ch01_diversion_aligned`）+ 按旗标显示的出水渠/设施灯；无音频。以下依据栏为 0034 登记时的情况 | [A05 区域设计](../../design/03-level-design/chapter-01/areas/05-sourceflow-node.md)；当前代码无节点恢复模块或对应事件数据 |
 | A06 | 返回路线、恢复后村庄状态复用、结尾对话与章节完成 | **已实现（0038）**：独立区域复用 A01 几何，E008–E010、Q005 与结果出口已接通。 | [A06 区域设计](../../design/03-level-design/chapter-01/areas/06-return-to-village.md)；[0038 记录](../work-orders/0038-a06-return-to-village-and-chapter1-ending.md) |
-| 通用 | 真人键盘/触屏/虚拟摇杆输入 | **已确认缺失**：当前 `game/input/` 只有自动驾驶模块 | [AGENTS.md](../../AGENTS.md) §3；当前代码树无键盘/触屏输入模块 |
+| 通用 | 触屏/虚拟摇杆/手柄输入 | **已确认缺失**：键盘已实现（0040，SYS-KEYBOARD），其余输入设备未实现 | [0040 执行记录](../work-orders/0040-first-chapter-keyboard-input-and-playable-loop.md) §12 |
 | 通用 | 滚动摄像机 | **当前无需求**：A01/A02 均为单屏 960×540，A03–A06 当前设计未要求超过单屏的地图 | [A03](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md)–[A06](../../design/03-level-design/chapter-01/areas/06-return-to-village.md) 区域设计；当前视口固定 16:9 |
 | 通用 | 音频播放与事件接入 | **待设计决定**：已有音频方向设计，但 MPG 第一阶段何时接入尚未确定 | [设计—开发同步登记册](../03-progress-records/design-development-sync-register-v0.1.md) 音频模块；[A05 区域设计](../../design/03-level-design/chapter-01/areas/05-sourceflow-node.md)“事件与反馈”要求设施、水流、环境和视听反馈由节点状态驱动；当前 `game/` 无音频模块 |
 

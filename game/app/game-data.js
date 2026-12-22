@@ -61,7 +61,7 @@ function assembleReturnVillage() {
     }
     return [item];
   });
-  return { ...AREA_CH01_A06, obstacles: AREA_CH01_A01.obstacles, decor: [...decor, ...AREA_CH01_A06.decor] };
+  return { ...AREA_CH01_A06, obstacles: AREA_CH01_A01.obstacles, occluders: AREA_CH01_A01.occluders, decor: [...decor, ...AREA_CH01_A06.decor] };
 }
 
 function indexById(items) {

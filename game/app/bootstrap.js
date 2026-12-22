@@ -5,15 +5,18 @@
  *   save download, show the error screen.
  * Owns state: references to the controller, renderer and UI objects of the page; last frame time.
  * Public API: bootstrap(win)
- * Depends on: core/*, data/ui-text, app/game-data, app/save-store, app/session, app/version-check, app/viewport,
+ * Depends on: core/*, data/ui-text, input/keyboard, app/game-data, app/save-store, app/session, app/version-check, app/viewport,
  *   render/canvas-renderer, ui/*
  */
+import { CONTROL_MODE } from "../core/control-mode.js";
 import { configureLogging, createLogger, getRecentLogs } from "../core/logger.js";
 import { RUN_STATUS } from "../core/run-status.js";
 import { AUTOPILOT_ROUTE } from "../rules/constants.js";
 import { GAME_VERSION } from "../core/version.js";
 import { UI_TEXT } from "../data/ui-text.js";
+import { createKeyboardInput } from "../input/keyboard.js";
 import { createCanvasRenderer } from "../render/canvas-renderer.js";
+import { createControlHints } from "../ui/control-hints.js";
 import { createControls } from "../ui/controls.js";
 import { createDebugPanel } from "../ui/debug-panel.js";
 import { showErrorScreen } from "../ui/error-screen.js";
@@ -48,8 +51,19 @@ export function bootstrap(win) {
     // 0093: ?route=full runs the full-content demo (main line plus optional content); anything else the main line.
     const autopilotRoute = params.get("route") === AUTOPILOT_ROUTE.FULL ? AUTOPILOT_ROUTE.FULL : AUTOPILOT_ROUTE.MAIN;
     log.info("app.autopilot.route", { route: autopilotRoute });
+    let controller = null;
+    let togglePause = null;
+    const keyboard = createKeyboardInput({
+      isActive: () => {
+        const snapshot = controller?.getSnapshot();
+        return snapshot?.controlMode === CONTROL_MODE.MANUAL && snapshot.runStatus === RUN_STATUS.RUNNING;
+      },
+      onPauseToggle: () => togglePause?.() === true,
+    });
     const session = createGameSession({
       autopilotRoute,
+      controlMode: initialControlMode(win, autopilotRoute),
+      manualInput: keyboard,
       data,
       logger: createLogger("app/controller"),
       saveStore: createSaveStore(localStorageOrNull(win, log)),
@@ -59,7 +73,9 @@ export function bootstrap(win) {
       showErrorScreen(root, UI_TEXT, session.error);
       return;
     }
-    startPage(win, root, data, session.controller, log);
+    controller = session.controller;
+    togglePause = startPage(win, root, data, controller, log);
+    keyboard.attach(win);
     log.info("app.boot.completed", { version: GAME_VERSION });
   } catch (error) {
     log.error("app.boot.failed", { stage: "page" }, error);
@@ -67,6 +83,16 @@ export function bootstrap(win) {
   }
 }
 
+/**
+ * Keyboard play by default (0040 section 3.2). The autopilot is preselected for the full-content demo link
+ * and on touch-only devices, which cannot play with a keyboard; the start screen can change either.
+ */
+function initialControlMode(win, autopilotRoute) {
+  const touchOnly = win.matchMedia?.("(any-pointer: coarse)").matches && !win.matchMedia("(any-pointer: fine)").matches;
+  return autopilotRoute === AUTOPILOT_ROUTE.FULL || touchOnly ? CONTROL_MODE.AUTOPILOT : CONTROL_MODE.MANUAL;
+}
+
+/** @returns {() => boolean} The pause key's command: pause or resume; false when neither applies. */
 function startPage(win, root, data, controller, log) {
   const shell = createGameShell(root);
   const renderer = createCanvasRenderer(shell.canvas, data);
@@ -74,6 +100,7 @@ function startPage(win, root, data, controller, log) {
   let controls = null;
   const notices = createNoticeBanner(shell.noticeHost, data.text);
   const story = createStoryOverlay(shell.storyHost, data);
+  const hints = createControlHints(shell.hintHost, data);
   let stopped = false;
 
   // Any error escaping a frame, layout or panel refresh is unrecoverable: log ERROR, stop, show the
@@ -89,7 +116,7 @@ function startPage(win, root, data, controller, log) {
 
   const refreshControls = () => {
     const snapshot = controller.getSnapshot();
-    controls.update({ runStatus: snapshot.runStatus, panelVisible: panel.isVisible(), hasSave: snapshot.save !== null });
+    controls.update({ runStatus: snapshot.runStatus, panelVisible: panel.isVisible(), hasSave: snapshot.save !== null, controlMode: snapshot.controlMode });
     notices.show(snapshot.notice);
     panel.refresh();
   };
@@ -107,6 +134,12 @@ function startPage(win, root, data, controller, log) {
     pause: guard("pause", () => { controller.pause(); refreshControls(); }),
     resume: guard("resume", () => { controller.resume(); refreshControls(); }),
     restart: guard("restart", () => { controller.restart(); refreshControls(); }),
+    returnToStart: guard("return", () => { controller.returnToStart(); refreshControls(); }),
+    toggleControlMode: guard("mode", () => {
+      const manual = controller.getSnapshot().controlMode === CONTROL_MODE.MANUAL;
+      controller.setControlMode(manual ? CONTROL_MODE.AUTOPILOT : CONTROL_MODE.MANUAL);
+      refreshControls();
+    }),
     restoreSave: guard("restore", () => { controller.restoreFromSave(); refreshControls(); }),
     exportSave: guard("export", () => {
       const exported = controller.exportSave();
@@ -171,6 +204,7 @@ function startPage(win, root, data, controller, log) {
       }
       renderer.draw(snapshot);
       story.update(snapshot);
+      hints.update(snapshot);
       if (snapshot.notice !== lastNotice || (snapshot.save !== null) !== hadSave) {
         // A checkpoint save happened during this frame: refresh buttons and show its notice.
         lastNotice = snapshot.notice;
@@ -184,6 +218,13 @@ function startPage(win, root, data, controller, log) {
     win.requestAnimationFrame(frame);
   };
   win.requestAnimationFrame(frame);
+
+  return () => {
+    const { runStatus } = controller.getSnapshot();
+    if (stopped || (runStatus !== RUN_STATUS.RUNNING && runStatus !== RUN_STATUS.PAUSED)) return false;
+    commands[runStatus === RUN_STATUS.RUNNING ? "pause" : "resume"]();
+    return true;
+  };
 }
 
 /** localStorage may be missing or throw (privacy modes); the game then keeps session-only saves. */

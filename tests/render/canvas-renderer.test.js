@@ -4,12 +4,13 @@ import { buildGameData } from "../../game/app/game-data.js";
 import { createCanvasRenderer } from "../../game/render/canvas-renderer.js";
 
 function createHarness({ imagesLoaded = true } = {}) {
-  const calls = { drawImage: [], fillRect: [], fillText: [], ellipse: [] };
+  const calls = { drawImage: [], fillRect: [], fillText: [], ellipse: [], strokes: [] };
   const context = new Proxy({}, {
     get(target, key) {
       if (key === "drawImage") return (...args) => calls.drawImage.push(args);
       if (key === "fillText") return (...args) => calls.fillText.push(args);
       if (key === "ellipse") return (...args) => calls.ellipse.push(args);
+      if (key === "stroke") return () => calls.strokes.push(target.strokeStyle);
       if (key === "fillRect") return (...args) => calls.fillRect.push(args);
       if (!(key in target)) target[key] = () => {};
       return target[key];
@@ -37,7 +38,7 @@ function snapshot(areaId, facing = "south", moving = false, flags = {}) {
     progress: { areaId },
     flags,
     events: {},
-    player: { x: 540, y: 270, facing, moving },
+    player: { x: 540, y: 370, facing, moving },
     autopilot: { planId: null, stepIndex: 0, waypointIndex: 0, phase: "completed" },
     world: { encounter: null },
   } };
@@ -120,4 +121,28 @@ test("areas without a backdrop keep the greybox and the plain player marker", ()
   renderer.draw(snapshot("CH01-A02"));
   assert.equal(calls.drawImage.length, 0);
   assert.ok(calls.fillRect.length > 1);
+});
+
+test("a character behind the tree crown or north of Eve is drawn before them", () => {
+  const drawAt = (x, y) => {
+    const { renderer, calls, images } = createHarness();
+    const view = snapshot("CH01-A01");
+    view.state.player = { x, y, facing: "south", moving: false };
+    renderer.draw(view);
+    return calls.drawImage.map(([image]) => ["background", "player", "eve"][images.indexOf(image)]);
+  };
+  assert.deepEqual(drawAt(440, 180), ["background", "player", "background", "eve"], "the crown is drawn again over the player");
+  assert.deepEqual(drawAt(540, 370), ["background", "eve", "player"], "in front of everything");
+});
+
+test("the autopilot's target cross is not drawn in a keyboard run", () => {
+  const crosses = (controlMode) => {
+    const { renderer, calls } = createHarness();
+    const view = snapshot("CH01-A02");
+    view.state.autopilot = { planId: "CH01-A02-PLAN", stepIndex: 0, waypointIndex: 0, phase: "running" };
+    renderer.draw({ ...view, controlMode });
+    return calls.strokes.filter((style) => style === "#e8e04a").length;
+  };
+  assert.equal(crosses("autopilot"), 1);
+  assert.equal(crosses("manual"), 0);
 });

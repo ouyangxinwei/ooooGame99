@@ -80,6 +80,25 @@ body {
   display: none;
 }
 
+.hints {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  max-width: 96%;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: rgba(16, 20, 16, 0.78);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+}
+
+.hints[hidden] {
+  display: none;
+}
+
 .story-speaker {
   color: #f0d78a;
   font-size: 13px;

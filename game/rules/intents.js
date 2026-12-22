@@ -6,7 +6,7 @@
  *   createAttackIntent()
  * Depends on: none
  *
- * Every input source (autopilot now, keyboard/touch later) must produce only these objects.
+ * Every input source (autopilot, keyboard, touch later) must produce only these objects.
  * Rules never look at which source produced an intent.
  */
 export const INTENT_TYPE = Object.freeze({

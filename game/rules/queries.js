@@ -4,12 +4,12 @@
  * Owns state: none.
  * Public API: getArea, getPlayer, getAutopilot, getCurrentTarget, getAutopilotStep, getQuestList,
  *   getObjective, getActiveDialogue, getStage, isResultStage, getObservedMarkerIds, getEncounterView,
- *   isDecorShown
+ *   isDecorShown, getInteractionPrompt
  * Depends on: rules/combat, rules/constants, rules/story
  */
 import { ENEMY_PHASE, PLAYER_ATTACK_PHASE, playerAttackRect } from "./combat.js";
 import { AUTOPILOT_PHASE, EVENT_STATUS } from "./constants.js";
-import { getDialogueInProgress } from "./story.js";
+import { explainInteraction, findNearestInteractable, getDialogueInProgress, isHintedRefusal } from "./story.js";
 
 /** @returns {object|null} Static data of the current area. */
 export function getArea(state, data) {
@@ -99,6 +99,19 @@ export function getObjective(state, data) {
 /** @returns {{ eventId, dialogueId, style, lineIndex, lineCount, speaker, text } | null} */
 export function getActiveDialogue(state, data) {
   return getDialogueInProgress(state.events, data);
+}
+
+/**
+ * What an interact intent would act on now, by the same rule that applies it; also when it would only
+ * show a hint. Null when nothing would happen.
+ * @returns {{ targetId: string, name: string, kind: "npc"|"observable"|"mechanism" } | null}
+ */
+export function getInteractionPrompt(state, data) {
+  const target = findNearestInteractable(state.progress.areaId, state.player, data)?.target;
+  if (!target) return null;
+  const problem = explainInteraction(state, state.player, target.id, data);
+  if (problem && !isHintedRefusal(problem, data.events[target.eventId])) return null;
+  return { targetId: target.id, name: target.name, kind: target.kind };
 }
 
 /** @returns {string} progress.stage. */

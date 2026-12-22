@@ -1,0 +1,45 @@
+/**
+ * @module ui/control-hints
+ * Responsibility: one line over the bottom of the view telling the player what they can do now: the
+ *   interaction in reach, the fight keys, or the objective and all keys; which mode a new run will use.
+ * Owns state: the text currently shown (interface state only, never saved).
+ * Public API: createControlHints(host, data) -> { update(snapshot) }
+ * Depends on: core/control-mode, core/run-status, rules/queries
+ *
+ * Hidden while the story overlay uses the same place, and in a running autopilot demo.
+ */
+import { CONTROL_MODE } from "../core/control-mode.js";
+import { RUN_STATUS } from "../core/run-status.js";
+import { getActiveDialogue, getEncounterView, getInteractionPrompt, getObjective, isResultStage } from "../rules/queries.js";
+
+/**
+ * @param {HTMLElement} host Element inside the stage.
+ * @param {object} data Frozen game data.
+ */
+export function createControlHints(host, data) {
+  const text = data.text.hints;
+  let shown = null;
+
+  /** @param {{ state: object, runStatus: string, controlMode: string }} snapshot */
+  function update(snapshot) {
+    const line = describe(snapshot);
+    if (line === shown) return;
+    shown = line;
+    host.textContent = line;
+    host.hidden = line === "";
+  }
+
+  function describe({ state, runStatus, controlMode }) {
+    const manual = controlMode === CONTROL_MODE.MANUAL;
+    if (runStatus === RUN_STATUS.NOT_STARTED) return manual ? text.keys : text.autopilot;
+    if (!manual || getActiveDialogue(state, data) || isResultStage(state, data)) return "";
+    if (runStatus === RUN_STATUS.PAUSED) return text.paused;
+    if (getEncounterView(state, data)?.status === "active") return text.combat;
+    const prompt = getInteractionPrompt(state, data);
+    if (prompt) return `${text.interactKey} ${text.interact[prompt.kind]}：${prompt.name}`;
+    const objective = getObjective(state, data);
+    return `${objective ? `${text.objective}：${objective.label}　` : ""}${text.keys}`;
+  }
+
+  return Object.freeze({ update });
+}

@@ -1,9 +1,10 @@
 /**
  * @module render/backdrop-layer
  * Responsibility: draw state changes on top of an area's background picture (0124): shallow water in the
- *   canal, filled buckets and new shoots. Which items show is decided by the caller from the real flags.
+ *   canal, filled buckets and new shoots, which the caller chooses from the real flags; and draw the
+ *   picture's tall things again over a character standing behind them (0040).
  * Owns state: none.
- * Public API: drawBackdropDecor(context, item)
+ * Public API: drawBackdropDecor(context, item), drawOccluders(context, options)
  * Depends on: none
  */
 const COLORS = Object.freeze({
@@ -14,7 +15,11 @@ const COLORS = Object.freeze({
   dampSoil: "rgba(74, 44, 20, 0.3)",
   sprout: "#5fae3a",
   sproutLight: "#a6d957",
+  hiddenRing: "rgba(244, 239, 224, 0.75)",
 });
+// The character stays visible behind a crown or roof, with a ring at their feet: dark clothes on dark
+// leaves would otherwise be lost.
+const OCCLUDER_ALPHA = 0.55;
 const RIPPLE_SPACING = 46;
 const RIPPLE_UNITS_PER_MS = 0.012;
 
@@ -28,11 +33,49 @@ export function drawBackdropDecor(context, item) {
   if (item.kind === "sprouts") drawSprouts(context, item.points);
 }
 
-function drawShallowWater(context, points) {
-  context.save();
+/**
+ * @param {CanvasRenderingContext2D} context Already scaled to logical units.
+ * @param {{ image: object, area: { width: number, height: number, occluders?: object[] },
+ *   player: { x: number, y: number }, sprite: { halfWidth: number, height: number } }} options The
+ *   picture, and the character's sprite size, drawn upwards from its feet at the player position.
+ */
+export function drawOccluders(context, { image, area, player, sprite }) {
+  let hidden = false;
+  for (const { baseY, points } of area.occluders ?? []) {
+    if (player.y >= baseY) continue;
+    const xs = points.map(([x]) => x);
+    const ys = points.map(([, y]) => y);
+    const apart =
+      player.x + sprite.halfWidth <= Math.min(...xs) ||
+      player.x - sprite.halfWidth >= Math.max(...xs) ||
+      player.y <= Math.min(...ys) ||
+      player.y - sprite.height >= Math.max(...ys);
+    if (apart) continue;
+    context.save();
+    tracePolygon(context, points);
+    context.clip();
+    context.globalAlpha = OCCLUDER_ALPHA;
+    context.drawImage(image, 0, 0, area.width, area.height);
+    context.restore();
+    hidden = true;
+  }
+  if (!hidden) return;
+  context.strokeStyle = COLORS.hiddenRing;
+  context.lineWidth = 1.5;
+  context.beginPath();
+  context.ellipse(player.x, player.y - 1, 11, 4.5, 0, 0, Math.PI * 2);
+  context.stroke();
+}
+
+function tracePolygon(context, points) {
   context.beginPath();
   points.forEach(([x, y], index) => (index === 0 ? context.moveTo(x, y) : context.lineTo(x, y)));
   context.closePath();
+}
+
+function drawShallowWater(context, points) {
+  context.save();
+  tracePolygon(context, points);
   context.fillStyle = COLORS.water;
   context.fill();
   context.strokeStyle = COLORS.shore;

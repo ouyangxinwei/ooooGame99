@@ -4,11 +4,12 @@
  * Owns state: visibility and refresh timer (interface state only, never saved).
  * Public API: createDebugPanel(host, { getSnapshot, getRecentLogs, data, onError, refreshMs }) ->
  *   { setVisible(visible), isVisible(), refresh(), dispose() }
- * Depends on: core/version, rules/constants, rules/queries
+ * Depends on: core/control-mode, core/version, rules/constants, rules/queries
  *
  * Read-only: it reads frozen snapshots and recent logs and never changes game state or writes
  * business logs (standard 8.7). It refreshes at most every refreshMs (default 200 ms, i.e. 5 Hz).
  */
+import { CONTROL_MODE } from "../core/control-mode.js";
 import { GAME_VERSION } from "../core/version.js";
 import { RULE_EVENT } from "../rules/constants.js";
 import {
@@ -80,16 +81,21 @@ export function createDebugPanel(host, { getSnapshot, getRecentLogs, data, onErr
     const area = getArea(state, data);
     const player = getPlayer(state);
     const autopilot = getAutopilot(state);
-    const target = getCurrentTarget(state, data);
+    // A keyboard run does not follow the autopilot: its target, phase and step mean nothing there.
+    const manual = snapshot.controlMode === CONTROL_MODE.MANUAL;
+    const target = manual ? null : getCurrentTarget(state, data);
     const logs = getRecentLogs(ISSUE_SEARCH_COUNT);
 
     values.area.textContent = area ? `${area.name}（${area.id}）` : text.panel.none;
     values.position.textContent = `${player.x.toFixed(1)}, ${player.y.toFixed(1)} · ${text.facing[player.facing] ?? player.facing}`;
-    values.behavior.textContent = `${player.moving ? text.behavior.moving : text.behavior.still} · ${text.autopilotPhase[autopilot.phase]}`;
+    values.behavior.textContent = `${player.moving ? text.behavior.moving : text.behavior.still}${manual ? "" : ` · ${text.autopilotPhase[autopilot.phase]}`}`;
     const objective = getObjective(state, data);
-    values.target.textContent = `${objective ? `${text.panel.objective}：${objective.label} · ` : ""}${describeTarget(target)}`;
-    const mode = describeAutoMode(runStatus, autopilot, getAutopilotStep(state, data));
-    values.autoMode.textContent = snapshot.autopilotRoute === "full" ? `${text.panel.fullRoute} · ${mode}` : mode;
+    const objectiveText = objective ? `${text.panel.objective}：${objective.label}` : "";
+    values.target.textContent = manual ? objectiveText || text.panel.none : `${objectiveText ? `${objectiveText} · ` : ""}${describeTarget(target)}`;
+    const mode = manual
+      ? `${text.controlMode.manual} · ${text.runStatus[runStatus]}`
+      : `${text.controlMode.autopilot} · ${describeAutoMode(runStatus, autopilot, getAutopilotStep(state, data))}`;
+    values.autoMode.textContent = !manual && snapshot.autopilotRoute === "full" ? `${text.panel.fullRoute} · ${mode}` : mode;
     const quests = getQuestList(state, data);
     values.quest.textContent =
       quests.length > 0

@@ -5,10 +5,11 @@
  *   下一区域未实现"), over the bottom of the game view.
  * Owns state: the text currently shown (interface state only, never saved).
  * Public API: createStoryOverlay(host, data) -> { update(snapshot) }
- * Depends on: rules/queries
+ * Depends on: core/control-mode, rules/queries
  *
  * Read-only: it reads the frozen snapshot through rules/queries and never changes game state.
  */
+import { CONTROL_MODE } from "../core/control-mode.js";
 import { getActiveDialogue, getObjective, isResultStage } from "../rules/queries.js";
 
 /**
@@ -27,7 +28,7 @@ export function createStoryOverlay(host, data) {
   host.hidden = true;
   let shown = "";
 
-  /** @param {{ state: object }} snapshot */
+  /** @param {{ state: object, controlMode?: string }} snapshot */
   function update(snapshot) {
     const dialogue = getActiveDialogue(snapshot.state, data);
     let key = "";
@@ -36,7 +37,8 @@ export function createStoryOverlay(host, data) {
       if (key !== shown) {
         speaker.textContent = dialogue.speaker;
         line.textContent = dialogue.text;
-        counter.textContent = `${dialogue.lineIndex + 1}/${dialogue.lineCount}`;
+        const next = snapshot.controlMode === CONTROL_MODE.MANUAL ? ` · ${data.text.hints.advance}` : "";
+        counter.textContent = `${dialogue.lineIndex + 1}/${dialogue.lineCount}${next}`;
       }
     } else if (isResultStage(snapshot.state, data)) {
       const objective = getObjective(snapshot.state, data);
