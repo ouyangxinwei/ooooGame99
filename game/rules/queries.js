@@ -4,8 +4,8 @@
  * Owns state: none.
  * Public API: getArea, getPlayer, getAutopilot, getCurrentTarget, getAutopilotStep, getQuestList,
  *   getObjective, getActiveDialogue, getStage, isResultStage, getObservedMarkerIds, isPickupThere, getEncounterView,
- *   isDecorShown, getInteractionPrompt, getFightActions
- * Depends on: rules/combat, rules/constants, rules/enemy-behaviours, rules/item-effects, rules/player-stats, rules/shops,
+ *   isDecorShown, getPuzzleParts, getInteractionPrompt, getFightActions
+ * Depends on: rules/combat, rules/constants, rules/enemy-behaviours, rules/item-effects, rules/player-stats, rules/puzzles, rules/shops,
  *   rules/skill-tree, rules/stamina, rules/story
  */
 import { ENEMY_PHASE, PLAYER_ATTACK_PHASE, getActionStats, playerAttackRect } from "./combat.js";
@@ -13,6 +13,7 @@ import { getForm, getPhaseSteps, isExposed } from "./enemy-behaviours.js";
 import { isStanding } from "./enemy-turns.js";
 import { AUTOPILOT_PHASE, EVENT_STATUS } from "./constants.js";
 import { findUsableItem } from "./item-effects.js";
+import { getPuzzlePlaces } from "./puzzles.js";
 import { getShopInReach } from "./shops.js";
 import { getFightSkills } from "./skill-tree.js";
 import { getStamina } from "./stamina.js";
@@ -49,7 +50,7 @@ export function getAutopilotStep(state, data) {
  * Where the autopilot is heading now: the current waypoint of a walk step, the NPC or observable thing of
  * an interact step, or, once the plan is completed, the final route's destination marker.
  * @returns {{ x: number, y: number, index: number, count: number, isFinal: boolean, arrived: boolean,
- *   label: string, kind: "waypoint"|"npc"|"observable"|"mechanism"|"destination" } | null}
+ *   label: string, kind: "waypoint"|"npc"|"observable"|"mechanism"|"puzzle"|"destination" } | null}
  */
 export function getCurrentTarget(state, data) {
   const autopilot = state.autopilot;
@@ -70,7 +71,7 @@ export function getCurrentTarget(state, data) {
     if (!enemy) return null;
     return { x: round(enemy.x), y: round(enemy.y), index: 0, count: 1, isFinal: true, arrived: false, label: enemy.name, kind: "enemy" };
   }
-  if (step?.kind === "interact") {
+  if (step?.kind === "interact" || step?.kind === "operate") {
     const target = data.interactables[step.targetId];
     const marker = area?.markers.find((m) => m.id === target?.markerId);
     if (!marker) return null;
@@ -112,7 +113,7 @@ export function getActiveDialogue(state, data) {
 /**
  * What an interact intent would act on now, by the same rule that applies it; also when it would only
  * show a hint. Null when nothing would happen.
- * @returns {{ targetId: string, name: string, kind: "npc"|"observable"|"mechanism"|"shop"|"review" } | null}
+ * @returns {{ targetId: string, name: string, kind: "npc"|"observable"|"mechanism"|"puzzle"|"shop"|"review" } | null}
  */
 export function getInteractionPrompt(state, data) {
   const target = findNearestInteractable(state.progress.areaId, state.player, data)?.target;
@@ -177,6 +178,20 @@ export function getObservedMarkerIds(state, data) {
  */
 export function isPickupThere({ eventId }, state) {
   return state.events[eventId]?.status !== EVENT_STATUS.COMPLETED;
+}
+
+/**
+ * How the parts of the puzzles stand (0149), by marker. The thing that puts a puzzle back has the one position 0.
+ * @returns {Map<string, { key: string, position: number, positions: number }>}
+ */
+export function getPuzzleParts(state, data) {
+  const parts = new Map();
+  for (const { kind, areaId, markerId, puzzleId, partId } of Object.values(data.interactables)) {
+    if (kind !== "puzzle" || areaId !== state.progress.areaId) continue;
+    const puzzle = data.puzzles[puzzleId];
+    parts.set(markerId, partId === undefined ? { key: puzzleId, position: 0, positions: 1 } : { key: `${puzzleId}/${partId}`, position: getPuzzlePlaces(puzzle, state.puzzles)[partId], positions: puzzle.parts[partId].positions });
+  }
+  return parts;
 }
 
 /**

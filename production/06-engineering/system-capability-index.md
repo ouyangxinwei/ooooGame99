@@ -229,6 +229,13 @@
 - **代码入口：** `game/rules/item-effects.js`、`game/rules/skill-effects.js`、`game/rules/skill-tree.js`、`game/rules/stamina.js`、`game/rules/shops.js`、`game/app/page-menus.js`、`game/app/page-sound.js`、`game/app/sound-player.js`、`game/app/sound-watcher.js`、`game/ui/shop-panel.js`；数据在 `game/data/` 的 items、skills、skill-tree、shops、sounds、trial。
 - **测试入口：** `tests/rules/fight-actions.test.js`、`tests/rules/skill-tree.test.js`、`tests/rules/shops.test.js`、`tests/app/sound-player.test.js`、`tests/app/sound-watcher.test.js`。
 
+### SYS-PUZZLE｜水路谜题（0149）
+
+- **能力摘要：** 一套规则管所有谜题：操作部件、按部件位置算出旗标、判断解开、复位、保存。谜题用数据描述；水面、可通行的路、提示都跟着旗标走。主角站的地方会被挡住或淹没时，操作不生效并说明原因。
+- **代码入口：** `game/rules/puzzles.js`、`game/rules/data-check-puzzles.js`、`game/render/puzzle-layer.js`、`game/data/trial-puzzles.js`；自动演示的步骤类型 `operate`。
+- **测试入口：** `tests/rules/puzzles.test.js`。
+- **适用范围与限制：** 目前只用在 `?trial=puzzles`；第一章的导流仍是普通机关事件。谜题旗标会熄灭，不能当作事件、出口或检查点的条件，那里用谜题事件设置的旗标。
+
 ### SYS-DEBUG-LOG｜调试面板与日志
 
 - **能力摘要：** 结构化分级日志、500 条内存环形缓冲、控制台输出、规则事件记录、运行状态/目标/任务/战斗状态（0036）/存档/版本状态面板。

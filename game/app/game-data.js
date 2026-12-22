@@ -32,12 +32,13 @@ import { SOUNDS, SOUND_CUES, SOUND_LOOPS } from "../data/sounds.js";
 import { TRIALS } from "../data/trial.js";
 import { TRIAL_BOSS } from "../data/trial-boss.js";
 import { TRIAL_ENEMIES } from "../data/trial-enemies.js";
+import { TRIAL_PUZZLES } from "../data/trial-puzzles.js";
 import { UI_TEXT } from "../data/ui-text.js";
 import { WEAPONS } from "../data/weapons.js";
 import { WORLD_MAPS } from "../data/world-map.js";
 
 /** Trials with a place of their own, by the name in ?trial=. */
-const TRIAL_PLACES = { enemies: TRIAL_ENEMIES, boss: TRIAL_BOSS };
+const TRIAL_PLACES = { enemies: TRIAL_ENEMIES, boss: TRIAL_BOSS, puzzles: TRIAL_PUZZLES };
 /** Every name of ?trial=. */
 export const TRIAL_NAMES = Object.freeze([...Object.keys(TRIALS), ...Object.keys(TRIAL_PLACES)]);
 
@@ -45,7 +46,7 @@ export const TRIAL_NAMES = Object.freeze([...Object.keys(TRIALS), ...Object.keys
  * @param {{ trial?: string|null }} [options] A name of TRIAL_NAMES; an unknown one changes nothing.
  * @returns {{ areas, checkpoints, autopilotRoutes, autopilotPlans, interactables, flags, quests, objectives,
  *   events, dialogues, encounters, enemyTypes: object, stages: string[], stageInfo: object, weapons: object, equipment: object,
- *   equipmentSlots: string[], levels: object[], items: object, rewards: object, skills: object, skillTree: object[], shops: object, sounds: object, soundCues: object[], soundLoops: object, assets: object, config: object, text: object }}
+ *   equipmentSlots: string[], levels: object[], items: object, rewards: object, skills: object, skillTree: object[], shops: object, sounds: object, soundCues: object[], soundLoops: object, puzzles: object, assets: object, config: object, text: object }}
  *   Deep-frozen; every collection except stages (stage ids in run order) is keyed by id. Object key order is data order, which
  *   rules rely on for "definition order" (standard 5.5.4).
  * @throws {FatalError} On a duplicate id.
@@ -79,7 +80,7 @@ export function buildGameData({ trial = null } = {}) {
     sounds: indexById(SOUNDS),
     soundCues: SOUND_CUES,
     soundLoops: indexById(SOUND_LOOPS),
-    // None yet (0149); saves already have a place for them.
+    // None in chapter 1 (0149).
     puzzles: {},
     worldMaps: indexById(WORLD_MAPS),
     assets: indexById(ASSETS),
@@ -113,6 +114,7 @@ function moveToTrialPlace(data, place) {
     enemyTypes: { ...data.enemyTypes, ...table("enemyTypes") },
     objectives: table("objectives"),
     dialogues: table("dialogues"),
+    puzzles: table("puzzles"),
     quests: {},
     worldMaps: {},
     flags: { ...data.flags, ...table("flags") },

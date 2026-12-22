@@ -4,7 +4,7 @@
  * Owns state: none.
  * Public API: validateGameData(data) -> void
  * Depends on: core/errors, rules/checkpoints, rules/data-check-assets, rules/data-check-build,
- *   rules/data-check-combat, rules/data-check-sounds, rules/data-check-story, rules/geometry, rules/movement
+ *   rules/data-check-combat, rules/data-check-puzzles, rules/data-check-sounds, rules/data-check-story, rules/geometry, rules/movement
  *
  * Called once at startup by app/ and by tests/data; never per frame (standard 6.6).
  */
@@ -13,6 +13,7 @@ import { isInsideRect } from "./checkpoints.js";
 import { checkAssetData } from "./data-check-assets.js";
 import { checkBuildData } from "./data-check-build.js";
 import { checkCombatData } from "./data-check-combat.js";
+import { checkPuzzleData, createPlanFlags } from "./data-check-puzzles.js";
 import { checkSoundData } from "./data-check-sounds.js";
 import { checkStoryData } from "./data-check-story.js";
 import { segmentIntersectsRect } from "./geometry.js";
@@ -101,8 +102,12 @@ export function validateGameData(data) {
     });
   }
 
-  problems.push(...checkRouteJoins(data, half));
-  problems.push(...checkStoryData(data, (route, rect) => routeCrosses(route, rect), (rect) => grow(rect, half)));
+  const puzzleProblems = checkPuzzleData(data);
+  problems.push(...puzzleProblems);
+  // The plans are followed through the puzzles, which must be sound for that.
+  const followed = puzzleProblems.length === 0 ? data : { ...data, puzzles: {} };
+  problems.push(...checkRouteJoins(followed, half));
+  problems.push(...checkStoryData(followed, (route, rect) => routeCrosses(route, rect), (rect) => grow(rect, half)));
   problems.push(...checkCombatData(data));
   problems.push(...checkAssetData(data));
   problems.push(...checkBuildData(data));
@@ -155,11 +160,9 @@ function checkRouteJoins(data, half) {
   for (const [plan, steps] of Object.values(data.autopilotPlans ?? {}).flatMap((p) => routesOf(p).map((s) => [p, s]))) {
     let end = null;
     // Same rule as the plan's walks in data-check-story: an obstacle opened by an earlier step's flag is passable.
-    const flagsSoFar = {};
+    const { flags: flagsSoFar, follow } = createPlanFlags(data);
     for (const step of steps) {
-      if (step.kind === "interact") {
-        for (const flagId of data.events?.[step.eventId]?.onComplete?.setFlags ?? []) flagsSoFar[flagId] = true;
-      }
+      follow(step);
       const route = step.kind === "walk" ? routeOf(step) : null;
       if (!route?.waypoints?.length) continue;
       const message = `plan ${plan.id}: the move into route ${route.id} crosses an obstacle`;

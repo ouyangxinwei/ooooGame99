@@ -1,0 +1,279 @@
+// 0149: the rules all puzzles share, on the rooms of ?trial=puzzles.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { buildGameData } from "../../game/app/game-data.js";
+import { deepFreeze } from "../../game/core/freeze.js";
+import { PUZZLE_PARTS, createPuzzleLayer } from "../../game/render/puzzle-layer.js";
+import { LOOKS } from "../../game/render/ruins-layer.js";
+import { planAutopilot } from "../../game/input/autopilot.js";
+import { RULE_EVENT } from "../../game/rules/constants.js";
+import { validateGameData } from "../../game/rules/data-check.js";
+import { createInteractIntent, createMoveIntent } from "../../game/rules/intents.js";
+import { isBodyBlocked } from "../../game/rules/movement.js";
+import { getInteractionPrompt, getPuzzleParts } from "../../game/rules/queries.js";
+import { createInitialState } from "../../game/rules/state.js";
+import { stepGame } from "../../game/rules/step.js";
+import { readSaveText, saveToText, serializeSave } from "../../game/save/save-codec.js";
+import { loadGameData } from "../fixtures/game-data.js";
+
+const data = buildGameData({ trial: "puzzles" });
+const SPLIT = "TRIAL-PUZZLE-SPLIT";
+const LEVEL = "TRIAL-PUZZLE-LEVEL";
+const META = { createdAt: "2026-12-22T00:00:00.000Z", gameVersion: "test" };
+
+const newRun = () => createInitialState({ data, checkpointId: data.config.startCheckpointId, seed: 1 });
+const step = (state, ...intents) => stepGame(deepFreeze(state), { intents, autopilot: state.autopilot }, data);
+
+/** The state with the player beside a thing, as if they had walked there. */
+function beside(state, targetId, { dx = 0, dy = 24 } = {}) {
+  const { areaId, markerId } = data.interactables[targetId];
+  const marker = data.areas[areaId].markers.find(({ id }) => id === markerId);
+  const stage = data.stages.find((id) => data.stageInfo[id].areaId === areaId);
+  return { ...state, player: { ...state.player, x: marker.x + dx, y: marker.y + dy }, progress: { ...state.progress, areaId, enteredAreaId: areaId, stage } };
+}
+const operate = (state, targetId, place) => step(beside(state, targetId, place), createInteractIntent());
+const typesOf = ({ events }) => events.map(({ type }) => type);
+
+/** Every state of places reachable by operating the things of a puzzle, with the shortest way to each. */
+function explore(targetIds, start = newRun()) {
+  const keyOf = (state) => JSON.stringify([...getPuzzleParts(state, data)]);
+  const found = new Map([[keyOf(start), { state: start, way: [] }]]);
+  for (const { state, way } of found.values()) {
+    for (const id of targetIds) {
+      const { state: next } = operate(state, id);
+      if (!found.has(keyOf(next))) found.set(keyOf(next), { state: next, way: [...way, id] });
+    }
+  }
+  return [...found.values()];
+}
+
+test("a new game already has the water where the parts let it go; chapter 1 has no puzzle and no such flag", () => {
+  const { flags } = newRun();
+  assert.equal(flags.puzzle_split_right_share_3, true);
+  assert.equal(flags.puzzle_split_left_leaks, true);
+  assert.equal(flags.puzzle_level_mid, true);
+  assert.equal(flags.puzzle_level_low, undefined);
+  const chapter = loadGameData();
+  assert.deepEqual(createInitialState({ data: chapter, checkpointId: chapter.config.startCheckpointId, seed: 1 }).flags, {});
+});
+
+test("dividing the water: 12 states, one of them enough for both sides, and only visible water changes with the parts", () => {
+  const parts = ["GATE", "BOARD-WEST", "BOARD-EAST"].map((name) => `${SPLIT}-${name}`);
+  const all = explore(parts);
+  const solved = all.filter(({ state }) => state.events["TRIAL-PUZZLES-E-SPLIT"]);
+  assert.equal(solved.length, 1);
+  // From a state before the last one every other combination can still be reached; 12 in all.
+  assert.equal(all.length, 12);
+  assert.deepEqual(solved[0].state.puzzles["puzzle.trial-split"], { gate: 1, west: 1, east: 1 });
+  for (const { state } of all) {
+    const shown = (name) => [1, 2, 3].filter((n) => state.flags[`puzzle_split_${name}_${n}`]);
+    // No water comes from nowhere: what both sides are sent is always four.
+    assert.equal(shown("left_share")[0] + shown("right_share")[0], 4);
+    assert.ok(shown("left_net").length <= 1 && shown("right_net").length <= 1);
+  }
+});
+
+test("solved, the event is completed once, the parts stay where they are and the reset does nothing", () => {
+  let state = newRun();
+  for (const name of ["GATE", "BOARD-WEST"]) ({ state } = operate(state, `${SPLIT}-${name}`));
+  const last = operate(state, `${SPLIT}-BOARD-EAST`);
+  assert.deepEqual(last.events.filter(({ type }) => type === RULE_EVENT.EVENT_COMPLETED).map(({ context }) => context.cause), ["puzzle_solved"]);
+  assert.equal(last.state.flags.trial_puzzle_split_done, true);
+  assert.equal(last.state.progress.objectiveId, "TRIAL-PUZZLES-OBJ-ON");
+  for (const name of ["GATE", "BOARD-WEST", "RESET"]) {
+    const again = operate(last.state, `${SPLIT}-${name}`);
+    assert.deepEqual(again.state.puzzles, last.state.puzzles);
+    assert.deepEqual(typesOf(again), [RULE_EVENT.INTERACTION_REJECTED]);
+    assert.equal(getInteractionPrompt(beside(last.state, `${SPLIT}-${name}`), data), null);
+  }
+});
+
+test("before that, the reset puts everything back, also the flags", () => {
+  const start = newRun();
+  let state = start;
+  for (const name of ["GATE", "GATE", "BOARD-EAST"]) ({ state } = operate(state, `${SPLIT}-${name}`));
+  assert.notDeepEqual(state.flags, start.flags);
+  const back = operate(state, `${SPLIT}-RESET`);
+  assert.deepEqual(back.state.flags, start.flags);
+  assert.equal(back.state.events["TRIAL-PUZZLES-E-SPLIT"], undefined);
+  assert.ok(typesOf(back).includes(RULE_EVENT.PUZZLE_RESET));
+});
+
+test("water level: the way over is open only when the water stands right, and is never opened or closed under the player", () => {
+  const spots = { tunnel: { x: 370, y: 320 }, bridge: { x: 670, y: 220 } };
+  const free = ({ flags }, { x, y }) => !isBodyBlocked(x, y, data.config.playerHalfSize, data.areas[LEVEL], flags);
+  const at = (level) => ({ ...newRun(), puzzles: { "puzzle.trial-level": { level } }, flags: { [["puzzle_level_low", "puzzle_level_mid", "puzzle_level_high"][level]]: true } });
+  assert.deepEqual([0, 1, 2].map((level) => [free(at(level), spots.tunnel), free(at(level), spots.bridge)]), [[true, false], [false, false], [false, true]]);
+
+  // Standing on the last stair, still in reach of the wheel.
+  const onStair = operate(at(0), `${LEVEL}-WHEEL-EAST`, { dx: -28, dy: -24 });
+  assert.equal(onStair.state.puzzles["puzzle.trial-level"].level, 0);
+  const refused = onStair.events.find(({ type }) => type === RULE_EVENT.PUZZLE_REJECTED);
+  assert.equal(refused.context.reason, "in_the_way");
+  assert.equal(refused.context.hint, data.text.puzzles.in_the_way);
+  assert.equal(operate(at(0), `${LEVEL}-WHEEL-EAST`).state.puzzles["puzzle.trial-level"].level, 2);
+});
+
+test("water level: from every bank, at every level, the wheels there lead to the outlet and back", () => {
+  // The three banks, and which wheel is on which; walking changes bank where the way is open.
+  const ways = { 0: [["west", "middle"]], 1: [], 2: [["middle", "east"]] };
+  const wheels = { west: `${LEVEL}-WHEEL-WEST`, middle: `${LEVEL}-WHEEL-EAST` };
+  const turn = (level, targetId) => {
+    const flag = ["puzzle_level_low", "puzzle_level_mid", "puzzle_level_high"][level];
+    return operate({ ...newRun(), puzzles: { "puzzle.trial-level": { level } }, flags: { [flag]: true } }, targetId).state.puzzles["puzzle.trial-level"].level;
+  };
+  const reach = (start) => {
+    const seen = new Map([[start, 0]]);
+    for (const [key, steps] of seen) {
+      const [bank, level] = key.split(" ");
+      const next = ways[level].filter((way) => way.includes(bank)).map(([a, b]) => `${bank === a ? b : a} ${level}`);
+      if (wheels[bank]) next.push(`${bank} ${turn(Number(level), wheels[bank])}`);
+      for (const one of next) if (!seen.has(one)) seen.set(one, steps + 1);
+    }
+    return seen;
+  };
+  const all = reach("west 1");
+  assert.ok(![...all.keys()].includes("east 1") && ![...all.keys()].includes("east 0"));
+  // Four, and the outlet itself is the fifth.
+  assert.equal(all.get("east 2"), 4);
+  for (const key of all.keys()) {
+    const from = reach(key);
+    assert.ok(from.has("east 2") && from.has("west 1"), `stuck at ${key}`);
+  }
+});
+
+test("the water level still answers after the outlet was reached, so that the player can walk back", () => {
+  const done = { ...newRun(), puzzles: { "puzzle.trial-level": { level: 2 } }, events: { "TRIAL-PUZZLES-E-LEVEL": { status: "completed" } }, flags: { puzzle_level_high: true, trial_puzzle_level_done: true } };
+  assert.equal(operate(done, `${LEVEL}-WHEEL-EAST`).state.puzzles["puzzle.trial-level"].level, 1);
+  assert.deepEqual(typesOf(operate(done, `${LEVEL}-RESET`)), [RULE_EVENT.INTERACTION_REJECTED]);
+});
+
+test("the autopilot solves every room and ends the trial", () => {
+  let state = newRun();
+  for (let i = 0; i < 20000 && state.autopilot.phase !== "completed"; i += 1) {
+    const result = stepGame(deepFreeze(state), planAutopilot(state, data), data);
+    state = result.state;
+    assert.notEqual(state.autopilot.phase, "stuck", state.autopilot.stuckReason);
+    if (!typesOf(result).includes(RULE_EVENT.CHECKPOINT_REACHED)) continue;
+    // A save of a solved room reads back as it was.
+    assert.deepEqual(readSaveText(saveToText(serializeSave(state, META)), data).state, structuredClone(state));
+  }
+  assert.deepEqual(Object.keys(state.events).sort(), Object.keys(data.events).sort());
+  assert.equal(state.progress.objectiveId, "TRIAL-PUZZLES-OBJ-DONE");
+});
+
+test("an operate step that never gets there ends the autopilot's run with the reason", () => {
+  const broken = structuredClone(data);
+  broken.autopilotPlans["TRIAL-PUZZLES-P-SPLIT"].steps[1].to = 7;
+  let state = newRun();
+  for (let i = 0; i < 3000 && state.autopilot.phase !== "stuck"; i += 1) ({ state } = stepGame(deepFreeze(state), planAutopilot(state, broken), broken));
+  assert.match(state.autopilot.stuckReason, /^puzzle_not_moving:/);
+});
+
+test("a save keeps the parts; the water follows them, whatever the save says about it", () => {
+  let { state } = operate(newRun(), `${SPLIT}-GATE`);
+  state = { ...state, player: { ...state.player, x: 40, y: 402 } };
+  const text = saveToText(serializeSave(state, META));
+  assert.deepEqual(readSaveText(text, data).state, structuredClone(state));
+  const forged = JSON.parse(text);
+  forged.state.flags = { puzzle_split_solved: true, puzzle_level_high: true };
+  assert.deepEqual(readSaveText(JSON.stringify(forged), data).state.flags, { ...state.flags });
+  // Solved by its parts, but its event is missing, or the other way round.
+  const solved = JSON.parse(text);
+  solved.state.puzzles["puzzle.trial-split"] = { gate: 1, west: 1, east: 1 };
+  assert.throws(() => readSaveText(JSON.stringify(solved), data), { code: "save.story_inconsistent" });
+  const unsolved = JSON.parse(text);
+  unsolved.state.events["TRIAL-PUZZLES-E-SPLIT"] = { status: "completed" };
+  unsolved.state.flags.trial_puzzle_split_done = true;
+  assert.throws(() => readSaveText(JSON.stringify(unsolved), data), { code: "save.story_inconsistent" });
+});
+
+test("a position under water is refused in a save", () => {
+  const state = { ...beside(newRun(), `${LEVEL}-WHEEL-WEST`), puzzles: { "puzzle.trial-level": { level: 0 } } };
+  const save = JSON.parse(saveToText(serializeSave({ ...state, progress: { ...state.progress, checkpointId: "TRIAL-PUZZLES-CP05", objectiveId: "TRIAL-PUZZLES-OBJ-LEVEL" }, autopilot: { ...state.autopilot, planId: "TRIAL-PUZZLES-P-LEVEL", routeId: "TRIAL-PUZZLES-R-LEVEL-1" } }, META)));
+  Object.assign(save.state.player, { x: 370, y: 320 });
+  assert.equal(readSaveText(JSON.stringify(save), data).state.flags.puzzle_level_low, true);
+  save.state.puzzles["puzzle.trial-level"].level = 2;
+  save.state.flags = { puzzle_level_low: true };
+  assert.throws(() => readSaveText(JSON.stringify(save), data), { code: "save.position_blocked" });
+});
+
+test("every part has a picture, and its place is told by marker", () => {
+  for (const area of Object.values(data.areas)) {
+    for (const item of [...area.decor, ...area.obstacles]) assert.ok(item.look === undefined || Object.hasOwn(LOOKS, item.look), item.look);
+    for (const marker of area.markers) if (marker.kind === "puzzle") assert.ok(Object.hasOwn(PUZZLE_PARTS, marker.look), marker.look);
+  }
+  const { state } = operate(newRun(), `${SPLIT}-GATE`);
+  const parts = getPuzzleParts(state, data);
+  assert.deepEqual(parts.get(`${SPLIT}-GATE`), { key: "puzzle.trial-split/gate", position: 1, positions: 3 });
+  assert.equal(parts.has(`${LEVEL}-WHEEL-WEST`), false);
+});
+
+test("a part is seen moving from where it was to where it is, also back to a lower position", () => {
+  const draw = (look, from, to, at) => {
+    let now = 0;
+    const layer = createPuzzleLayer(() => now);
+    layer.handleEvents([{ type: RULE_EVENT.PUZZLE_MOVED, context: { puzzleId: "p", partId: "a", from, to } }]);
+    now = at;
+    const heights = [];
+    const context = new Proxy({}, { get: (_, name) => (...args) => { if (name === "fillRect") heights.push(args[1]); }, set: () => true });
+    layer.drawPart(context, { x: 0, y: 0, look }, { key: "p/a", position: to, positions: look === "board" ? 2 : 3 }, now);
+    return heights;
+  };
+  // The board's bar (drawn last): beside the leak at 0, in it at 1.
+  const bar = (from, to, at) => draw("board", from, to, at).at(-1);
+  const [away, closed] = [bar(1, 0, 1000), bar(0, 1, 1000)];
+  assert.ok(away < closed);
+  for (const [from, to] of [[0, 1], [1, 0]]) {
+    const seen = [0, 60, 140, 220, 1000].map((at) => bar(from, to, at));
+    assert.equal(seen[0], from ? closed : away);
+    assert.ok(seen.every((y, i) => i === 0 || (to ? y >= seen[i - 1] : y <= seen[i - 1])), String(seen));
+  }
+});
+
+test("the data checks find puzzles that cannot work", () => {
+  const wrong = [
+    [/nothing moves part west/, (d) => { delete d.interactables[`${SPLIT}-BOARD-WEST`]; }],
+    [/nothing puts it back/, (d) => { delete d.interactables[`${SPLIT}-RESET`]; }],
+    [/cannot be solved/, (d) => { d.puzzles["puzzle.trial-split"].flags.at(-1).when[0].flagsNot = ["puzzle_split_left_net_2"]; }],
+    [/is solved from the start/, (d) => { d.puzzles["puzzle.trial-split"].flags.at(-1).when.push({ at: { gate: [0] } }); }],
+    [/a start among them/, (d) => { d.puzzles["puzzle.trial-level"].parts.level.start = 3; }],
+    [/a flag not worked out before it/, (d) => { d.puzzles["puzzle.trial-split"].flags.reverse(); }],
+    [/a sum without a limit/, (d) => { d.puzzles["puzzle.trial-split"].flags[0].when = [{ sum: { gate: 1 } }]; }],
+    [/cycle must name/, (d) => { d.interactables[`${LEVEL}-WHEEL-WEST`].cycle = [1, 5]; }],
+    [/belongs to more than one/, (d) => { d.events["TRIAL-PUZZLES-E-SPLIT"].onComplete.setFlags.push("puzzle_level_low"); }],
+    [/can go out again/, (d) => { d.areas[SPLIT].exits[0].requiresFlags = ["puzzle_split_solved"]; }],
+    [/without solvedWhen it needs/, (d) => { delete d.puzzles["puzzle.trial-split"].solvedWhen; }],
+    [/crosses level-pool-west-way before/, (d) => { d.autopilotPlans["TRIAL-PUZZLES-P-LEVEL"].steps[1].to = 1; }],
+    [/keepsMoving is only for/, (d) => { d.puzzles["puzzle.trial-split"].keepsMoving = true; }],
+    [/not its puzzle event in the same area/, (d) => { d.events["TRIAL-PUZZLES-E-SPLIT"].areaId = LEVEL; }],
+    [/needs an operate step/, (d) => { Object.assign(d.autopilotPlans["TRIAL-PUZZLES-P-SPLIT"].steps[1], { kind: "interact", to: undefined }); }],
+    [/unknown field keepMoving/, (d) => { d.puzzles["puzzle.trial-level"].keepMoving = true; }],
+    [/cannot require anything/, (d) => { d.events["TRIAL-PUZZLES-E-SPLIT"].requires = {}; }],
+    [/not linked to it/, (d) => { d.events.OTHER = { ...d.events["TRIAL-PUZZLES-E-SPLIT"], id: "OTHER" }; }],
+    ...[{ sum: { gate: 1 }, min: NaN }, { at: {} }, { sum: {}, min: 1 }, { flags: [] }, { at: { gate: [0] }, plus: 1 }].map((condition) => (
+      [/unknown or empty part/, (d) => { d.puzzles["puzzle.trial-split"].flags[0].when = [condition]; }]
+    )),
+    ...[(p) => { p.parts.gate = null; }, (p) => { p.flags = {}; }, (p) => { p.flags[0].when = { at: {} }; }, (p) => { p.flags[0].when = [null]; }, (p) => { p.flags[0].when = [{ flags: 3 }]; }, (p) => { p.flags[0].when = [{ at: null }]; }].map((change) => (
+      [/are not written as/, (d) => change(d.puzzles["puzzle.trial-split"])]
+    )),
+    [/puzzle constructor is missing/, (d) => { d.interactables[`${SPLIT}-GATE`].puzzleId = "constructor"; }],
+    [/marker .* is missing/, (d) => { d.areas[SPLIT].markers.shift(); }],
+    [/cannot be brought to 2/, (d) => { d.autopilotPlans["TRIAL-PUZZLES-P-LEVEL"].steps[1].to = 2; }],
+  ];
+  for (const [message, change] of wrong) {
+    const copy = structuredClone(data);
+    change(copy);
+    // Checked where parts are missing too: a problem is told, never thrown as another error.
+    assert.throws(() => validateGameData(copy), (error) => error.code === "data.invalid" && message.test(error.message), String(message));
+  }
+  assert.doesNotThrow(() => validateGameData(data));
+});
+
+test("walking in the rooms with a move and an operation in the same step keeps the player out of the water", () => {
+  let state = beside({ ...newRun(), puzzles: { "puzzle.trial-level": { level: 0 } }, flags: { puzzle_level_low: true } }, `${LEVEL}-WHEEL-WEST`, { dx: 14, dy: -34 });
+  for (let i = 0; i < 40; i += 1) {
+    ({ state } = step(state, createMoveIntent(1, 0), createInteractIntent()));
+    assert.equal(isBodyBlocked(state.player.x, state.player.y, data.config.playerHalfSize, data.areas[LEVEL], state.flags), false);
+  }
+});

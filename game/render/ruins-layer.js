@@ -5,11 +5,13 @@
  * Owns state: the drawn ground of the last area shown (a cache only).
  * Public API: LOOKS, createRuinsLayer(canvas) -> { drawGround(context, area), drawItem(context, item, area) -> boolean,
  *   drawSluice(context, gate, opening) }, drawSource(context, marker, done, turned)
- * Depends on: none
+ * Depends on: render/puzzle-layer
  *
  * An item is drawn by its look, or by its kind when it has none; what is in neither list is left to the caller.
  * Nothing here moves an edge: every shape stays inside its item, so what is solid looks solid.
  */
+import { PUZZLE_LOOKS } from "./puzzle-layer.js";
+
 const COLORS = Object.freeze({
   dirt: "#3b3a35",
   slab: "#4b4a44",
@@ -55,6 +57,7 @@ export const LOOKS = Object.freeze({
   clue: drawPaper,
   lamp: (context, item) => drawLamp(context, item, false),
   lampLit: (context, item) => drawLamp(context, item, true),
+  ...PUZZLE_LOOKS,
 });
 
 /** @param {HTMLCanvasElement} canvas The game's canvas; its document makes the one for the cached ground. */

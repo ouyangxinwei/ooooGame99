@@ -7,11 +7,11 @@
  *   handleEvents(events) }
  * Depends on: core/control-mode, core/run-status, rules/queries, rules/movement, render/asset-store, render/backdrop-layer,
  *   render/combat-layer, render/combat-sprites, render/flow-effects, render/greybox-layer, render/guardian-figure, render/marker-layer,
- *   render/npc-facing, render/perception-layer, render/pickup-marks, render/ruins-layer, render/scene-marks, rules/perception
+ *   render/npc-facing, render/perception-layer, render/pickup-marks, render/puzzle-layer, render/ruins-layer, render/scene-marks, rules/perception
  */
 import { isObstacleOpen } from "../rules/movement.js";
 import { getPerceivedPaths } from "../rules/perception.js";
-import { getArea, getCurrentTarget, getEncounterView, getInteractionPrompt, getObservedMarkerIds, getPlayer, isDecorShown } from "../rules/queries.js";
+import { getArea, getCurrentTarget, getEncounterView, getInteractionPrompt, getObservedMarkerIds, getPlayer, getPuzzleParts, isDecorShown } from "../rules/queries.js";
 import { CONTROL_MODE } from "../core/control-mode.js";
 import { RUN_STATUS } from "../core/run-status.js";
 import { createAssetStore, drawFrame, pickClip, pickFrame } from "./asset-store.js";
@@ -22,6 +22,7 @@ import { GUARDIAN_HEIGHT, createGuardianFigure } from "./guardian-figure.js";
 import { drawCreekDetail, drawDecorBlock, drawGroundBlock, drawObstacleBlock } from "./greybox-layer.js";
 import { drawPerception } from "./perception-layer.js";
 import { createPickupMarks } from "./pickup-marks.js";
+import { createPuzzleLayer } from "./puzzle-layer.js";
 import { drawLever, drawSocket, drawSourceMarker, drawTrace } from "./marker-layer.js";
 import { createNpcFacing } from "./npc-facing.js";
 import { createRuinsLayer, drawSource } from "./ruins-layer.js";
@@ -75,6 +76,7 @@ export function createCanvasRenderer(canvas, data) {
   const pickups = createPickupMarks();
   const ruins = createRuinsLayer(canvas);
   const flows = createFlowEffects(() => readClock());
+  const puzzles = createPuzzleLayer(() => readClock());
   // The clock of every picture movement stands still while the game is paused.
   let clock = Date.now();
   let clockRead = clock;
@@ -170,6 +172,7 @@ export function createCanvasRenderer(canvas, data) {
     }
     drawPerception(context, getPerceivedPaths(state, data));
     const observed = getObservedMarkerIds(state, data);
+    const parts = getPuzzleParts(state, data);
     const player = getPlayer(state);
     // A character further south stands in front of the player and is drawn after them.
     const inFront = (marker) => marker.sprite !== undefined && marker.y > player.y;
@@ -184,7 +187,7 @@ export function createCanvasRenderer(canvas, data) {
     const inReach = quiet ? data.interactables[getInteractionPrompt(state, data)?.targetId]?.markerId : null;
     const showMarker = (marker, done) => {
       if (marker.id === inReach) drawReachRing(context, marker, now);
-      drawMarker(marker, done, { quiet, now, player, drawName: isNear(marker) ? drawLabel : () => {} });
+      drawMarker(marker, done, { quiet, now, player, part: parts.get(marker.id), drawName: isNear(marker) ? drawLabel : () => {} });
     };
     pickups.draw(context, area, state, now);
     for (const marker of area.markers) if (!inFront(marker) && !hidden(marker)) showMarker(marker, isMoved(marker));
@@ -262,7 +265,12 @@ export function createCanvasRenderer(canvas, data) {
     drawObstacleBlock(context, obstacle, open, opening);
   }
 
-  function drawMarker(marker, observed, { quiet, now, player, drawName: drawLabel }) {
+  function drawMarker(marker, observed, { quiet, now, player, part, drawName: drawLabel }) {
+    if (part) {
+      puzzles.drawPart(context, marker, part, now);
+      drawLabel(marker.label, marker.x, marker.y + 28, COLORS.labelLight);
+      return;
+    }
     if (marker.kind === "trace") {
       drawTrace(context, marker, observed, drawLabel);
       return;
@@ -373,6 +381,7 @@ export function createCanvasRenderer(canvas, data) {
 
   function handleEvents(events) {
     flows.handleEvents(events);
+    puzzles.handleEvents(events);
     guardian.handleEvents(events);
     enemySprite.handleEvents(events);
     pickups.handleEvents(events, data, readClock());

@@ -5,10 +5,11 @@
  *   0032 section 4.7, 0035 section 4 item 9, 0036 section 4 item 9).
  * Owns state: none.
  * Public API: validateStory(state, data, reject) -> void
- * Depends on: save/save-errors
+ * Depends on: rules/puzzles, save/save-errors
  *
  * reject is save-errors' rejectSave, passed in so both validation modules raise the same errors.
  */
+import { isPuzzleFlag } from "../rules/puzzles.js";
 import { SAVE_ERROR } from "./save-errors.js";
 
 /**
@@ -78,7 +79,11 @@ export function validateStory(state, data, reject) {
       inconsistent("event_quests", event.id);
     }
   }
+  for (const { eventId, solvedWhen } of Object.values(data.puzzles)) {
+    if (solvedWhen && (flags[solvedWhen] === true) !== (events[eventId]?.status === "completed")) inconsistent("puzzle_solved", eventId);
+  }
   for (const flagId of Object.keys(flags)) {
+    if (isPuzzleFlag(flagId, data)) continue;
     if (!completed.some((event) => event.onComplete?.setFlags?.includes(flagId))) inconsistent("flag_without_event", flagId);
   }
   for (const [questId, status] of Object.entries(progress.quests)) {

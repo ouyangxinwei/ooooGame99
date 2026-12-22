@@ -5,7 +5,7 @@
  * Owns state: none (pure function).
  * Public API: stepGame(state, { intents, autopilot }, data) -> { state, events }
  * Depends on: core/errors, rules/checkpoints, rules/combat, rules/constants, rules/intents, rules/movement,
- *   rules/item-effects, rules/perception, rules/player-build, rules/player-stats, rules/rewards, rules/shops,
+ *   rules/item-effects, rules/perception, rules/player-build, rules/player-stats, rules/puzzles, rules/rewards, rules/shops,
  *   rules/skill-tree, rules/story, rules/weapon-upgrades
  *
  * Fixed order inside one logic step (0031 section 4.3, 0036 section 4 item 1):
@@ -34,6 +34,7 @@ import { facingFor, moveBody } from "./movement.js";
 import { perceive, revealWaterways, updatePerception } from "./perception.js";
 import { equip } from "./player-build.js";
 import { getPlayerStats } from "./player-stats.js";
+import { findPuzzleTarget, operatePuzzle } from "./puzzles.js";
 import { grantRewards } from "./rewards.js";
 import { getShopInReach, trade } from "./shops.js";
 import { changeSkills, getFightSkills } from "./skill-tree.js";
@@ -80,6 +81,7 @@ export function stepGame(state, input, data) {
   // 1. Intents, in production order.
   let player = { ...state.player, moving: false };
   let world = updatePerception(state.world);
+  let puzzles = state.puzzles;
   let action = null;
   let direction = null;
   for (const intent of intents) {
@@ -109,7 +111,9 @@ export function stepGame(state, input, data) {
       ({ player } = collect(changeSkills(player, intent, { fighting: getActiveEncounter(world) !== null }, data), events));
     } else if (intent.type === INTENT_TYPE.INTERACT) {
       const shop = getShopInReach({ story, world, player }, data);
+      const part = findPuzzleTarget({ story, player }, data);
       if (shop) events.push({ type: RULE_EVENT.SHOP_OPENED, level: "INFO", context: { areaId, shopId: shop.id } });
+      else if (part) ({ story, puzzles } = collect(operatePuzzle({ story, player, puzzles }, part, data), events));
       else {
         ({ story } = collect(startInteraction(story, player, data), events));
         const started = events.find((event) => event.type === RULE_EVENT.EVENT_STARTED);
@@ -191,6 +195,7 @@ export function stepGame(state, input, data) {
       flags: story.flags,
       events: story.events,
       world,
+      puzzles,
       autopilot: { ...nextAutopilot },
     },
     events,

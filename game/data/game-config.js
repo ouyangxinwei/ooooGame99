@@ -29,6 +29,8 @@ export const GAME_CONFIG = {
     // A line still shown after this many steps means the dialogue is not advancing: "stuck".
     // Three times the reading time (6 s), so a normal line (120 steps) is never judged stuck.
     dialogueStuckSteps: 360,
+    // How long the autopilot looks at what a part of a puzzle has changed (0149, 1 s).
+    operatePauseSteps: 60,
     // A combat step still unfinished after this many logic steps is "stuck" (encounter_not_finished, 30 s).
     encounterStuckSteps: 1800,
     // Extra distance kept outside an enemy's attack area when stepping out of it.

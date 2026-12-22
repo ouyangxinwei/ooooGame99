@@ -35,7 +35,7 @@
 | [02-gameplay/character-build-items-and-trade-v0.1.md](../../design/02-gameplay/character-build-items-and-trade-v0.1.md) | 已对齐 |  |
 | [02-gameplay/combat-enemy-and-boss-design-v0.1.md](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 有缺口 | 第二至四章未做 |
 | [02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md](../../design/02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md) | 已对齐 | 连接部分属第二至四章，未做 |
-| [02-gameplay/puzzle-design-v0.1.md](../../design/02-gameplay/puzzle-design-v0.1.md) | 未做 | G39；从第二章开始使用 |
+| [02-gameplay/puzzle-design-v0.1.md](../../design/02-gameplay/puzzle-design-v0.1.md) | 有缺口 | G39：还差断渠拼接、找真水路、双节点平衡；正式谜题从第二章开始 |
 | [02-gameplay/sourceflow-rules-v0.1.md](../../design/02-gameplay/sourceflow-rules-v0.1.md) | 已对齐 | 连接能力未做 |
 | [03-level-design/README.md](../../design/03-level-design/README.md) | 索引 |  |
 | [03-level-design/chapter-01-level-design-v0.1.md](../../design/03-level-design/chapter-01-level-design-v0.1.md) | 不作依据 | 旧版，以第一章主设计为准 |
@@ -126,6 +126,7 @@
 | [data/sounds.js](../../game/data/sounds.js) | 有缺口 | G09 |
 | [data/trial.js](../../game/data/trial.js) | 已对齐 |  |
 | [data/trial-boss.js](../../game/data/trial-boss.js) | 已对齐 |  |
+| [data/trial-puzzles.js](../../game/data/trial-puzzles.js) | 已对齐 |  |
 | [data/trial-enemies.js](../../game/data/trial-enemies.js) | 已对齐 |  |
 | [data/ui-text.js](../../game/data/ui-text.js) | 已对齐 |  |
 | [data/world-map.js](../../game/data/world-map.js) | 已对齐 | |
@@ -147,6 +148,7 @@
 | [render/combat-sprites.js](../../game/render/combat-sprites.js) | 有缺口 | M04 |
 | [render/perception-layer.js](../../game/render/perception-layer.js) | 已对齐 | |
 | [render/pickup-marks.js](../../game/render/pickup-marks.js) | 已对齐 |  |
+| [render/puzzle-layer.js](../../game/render/puzzle-layer.js) | 已对齐 |  |
 | [render/scene-marks.js](../../game/render/scene-marks.js) | 已对齐 | |
 | [render/map-layer.js](../../game/render/map-layer.js) | 已对齐 | |
 | [app/player-notices.js](../../game/app/player-notices.js) | 已对齐 | |
@@ -166,6 +168,7 @@
 | [rules/data-check-assets.js](../../game/rules/data-check-assets.js) | 纯技术 |  |
 | [rules/data-check-build.js](../../game/rules/data-check-build.js) | 纯技术 |  |
 | [rules/data-check-combat.js](../../game/rules/data-check-combat.js) | 纯技术 |  |
+| [rules/data-check-puzzles.js](../../game/rules/data-check-puzzles.js) | 纯技术 |  |
 | [rules/data-check-sounds.js](../../game/rules/data-check-sounds.js) | 纯技术 |  |
 | [rules/data-check-story.js](../../game/rules/data-check-story.js) | 纯技术 |  |
 | [rules/data-check.js](../../game/rules/data-check.js) | 纯技术 |  |
@@ -180,6 +183,7 @@
 | [rules/player-build.js](../../game/rules/player-build.js) | 已对齐 |  |
 | [rules/player-items.js](../../game/rules/player-items.js) | 已对齐 |  |
 | [rules/player-stats.js](../../game/rules/player-stats.js) | 已对齐 |  |
+| [rules/puzzles.js](../../game/rules/puzzles.js) | 已对齐 |  |
 | [rules/queries.js](../../game/rules/queries.js) | 已对齐 |  |
 | [rules/rewards.js](../../game/rules/rewards.js) | 已对齐 |  |
 | [rules/shops.js](../../game/rules/shops.js) | 已对齐 |  |

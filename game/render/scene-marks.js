@@ -102,7 +102,7 @@ export function drawReachRing(context, marker, now) {
 }
 
 /** Water running along its channel: south or east, the way every channel of the ruins falls. */
-export function drawFlowingWater(context, { x, y, w, h }, now) {
+export function drawFlowingWater(context, { x, y, w, h, flow }, now) {
   context.fillStyle = COLORS.water;
   context.fillRect(x, y, w, h);
   const down = h > w;
@@ -112,8 +112,9 @@ export function drawFlowingWater(context, { x, y, w, h }, now) {
   context.beginPath();
   const run = now * CREST_UNITS_PER_MS;
   const passed = Math.floor(run / CREST_GAP);
-  for (let at = run % CREST_GAP; at < length - 6; at += CREST_GAP) {
-    const side = 2 + (Math.abs(Math.floor(at / CREST_GAP) - passed) % 2) * 3;
+  for (let along = run % CREST_GAP; along < length - 6; along += CREST_GAP) {
+    const side = 2 + (Math.abs(Math.floor(along / CREST_GAP) - passed) % 2) * 3;
+    const at = flow === "west" ? length - 6 - along : along;
     if (down) {
       context.moveTo(x + side, y + at);
       context.lineTo(x + side, y + at + 6);

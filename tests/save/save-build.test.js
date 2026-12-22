@@ -118,7 +118,7 @@ test("learned skills and the one taken along survive saving and loading", () => 
 
 test("a puzzle state must name a known puzzle, all of its parts and places they can stand in", () => {
   const withPuzzle = structuredClone(data);
-  withPuzzle.puzzles = { "puzzle.test": { id: "puzzle.test", parts: { gate: { positions: 3 }, valve: { positions: 2 } } } };
+  withPuzzle.puzzles = { "puzzle.test": { id: "puzzle.test", parts: { gate: { positions: 3, start: 0 }, valve: { positions: 2, start: 0 } }, flags: [] } };
   const saveWith = (puzzles) => {
     const state = createInitialState({ data: withPuzzle, checkpointId: "CH01-CP01", seed: 7 });
     return saveToText(serializeSave({ ...state, puzzles }, META));

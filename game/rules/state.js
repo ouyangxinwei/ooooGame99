@@ -4,7 +4,7 @@
  * Owns state: none (returns new plain data).
  * Public API: createInitialState({ data, checkpointId, seed }) -> GameState,
  *   createCheckpointAutopilot(checkpoint, data) -> autopilot partition
- * Depends on: core/errors, core/rng, rules/constants, rules/geometry
+ * Depends on: core/errors, core/rng, rules/constants, rules/geometry, rules/puzzles
  *
  * GameState top-level partitions (standard 5.1) and their fields (save schema 4):
  * - progress: chapterId, areaId, enteredAreaId (null before the first step), checkpointId,
@@ -12,7 +12,7 @@
  * - player: x, y, facing, moving, build ({ weaponId, equipment: { slot: pieceId }, level, exp,
  *   weaponLevels, learnedSkills, carriedSkillId }; see data/game-config), items ({ id: count }; what the player
  *   owns, worn pieces included) (0132, 0152)
- * - flags: { flagId: true } (only flags set by events)
+ * - flags: { flagId: true } (set by events, or following the parts of a puzzle)
  * - events: { eventId: { status: "completed" } | { status: "in_progress", dialogueId, lineIndex, replies? } }
  * - world: {} in a save; the running encounter and what is perceived now live here
  * - puzzles: { puzzleId: { partId: position } }, only for puzzles the player has touched (0152)
@@ -25,6 +25,7 @@ import { FatalError } from "../core/errors.js";
 import { createRngState } from "../core/rng.js";
 import { AUTOPILOT_PHASE } from "./constants.js";
 import { segmentIntersectsRect } from "./geometry.js";
+import { withPuzzleFlags } from "./puzzles.js";
 
 /**
  * The autopilot state of a run standing at a checkpoint: on the plan step the checkpoint is bound to,
@@ -104,7 +105,7 @@ export function createInitialState({ data, checkpointId, seed }) {
       build: structuredClone(data.config.startBuild),
       items: { ...data.config.startItems },
     },
-    flags: {},
+    flags: withPuzzleFlags({}, {}, data),
     events: {},
     world: {},
     // Where the movable parts of each puzzle stand (0149): puzzle id -> { part id: position }.

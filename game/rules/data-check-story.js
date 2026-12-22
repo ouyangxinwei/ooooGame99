@@ -5,11 +5,14 @@
  *   rules/data-check to keep files small).
  * Owns state: none.
  * Public API: checkStoryData(data, routeCrosses, growByBody) -> string[] problems
- * Depends on: rules/checkpoints, rules/movement, rules/perception
+ * Depends on: rules/checkpoints, rules/data-check-puzzles, rules/movement, rules/perception, rules/puzzles, rules/story
  */
 import { isInsideRect } from "./checkpoints.js";
+import { createPlanFlags } from "./data-check-puzzles.js";
 import { isBodyBlocked } from "./movement.js";
 import { PATH_END } from "./perception.js";
+import { isPuzzleFlag } from "./puzzles.js";
+import { findNearestInteractable } from "./story.js";
 
 const TARGET_EVENT_KIND = Object.freeze({ npc: "npc_dialogue", observable: "observe", mechanism: "operate" });
 const DIALOGUE_STYLES = new Set(["dialogue", "observation"]);
@@ -32,7 +35,8 @@ export function checkStoryData(data, routeCrosses, growByBody) {
   for (const target of Object.values(data.interactables ?? {})) {
     const area = data.areas?.[target.areaId];
     const kind = TARGET_EVENT_KIND[target.kind];
-    if (!kind) problems.push(`interactable ${target.id}: unknown kind ${target.kind}`);
+    // The parts of puzzles: rules/data-check-puzzles.
+    if (!kind && target.kind !== "puzzle") problems.push(`interactable ${target.id}: unknown kind ${target.kind}`);
     if (!area?.markers.some((m) => m.id === target.markerId)) problems.push(`interactable ${target.id}: marker ${target.markerId} is missing`);
     if (!(target.interactRadius > 0)) problems.push(`interactable ${target.id}: interactRadius must be positive`);
     if (target.reviewUntilFlag !== undefined && !has("flags", target.reviewUntilFlag)) problems.push(`interactable ${target.id}: reviewUntilFlag ${target.reviewUntilFlag} is missing`);
@@ -42,8 +46,8 @@ export function checkStoryData(data, routeCrosses, growByBody) {
   for (const event of Object.values(data.events ?? {})) {
     if (event.kind === "area_enter") {
       if (!data.areas?.[event.areaId]) problems.push(`event ${event.id}: area ${event.areaId} is missing`);
-    } else if (event.kind === "encounter") {
-      // Linked to its encounter in rules/data-check-combat (0036); it happens in its own area.
+    } else if (event.kind === "encounter" || event.kind === "puzzle") {
+      // Linked in rules/data-check-combat (0036) and rules/data-check-puzzles (0149); it happens in its own area.
       if (!data.areas?.[event.areaId]) problems.push(`event ${event.id}: area ${event.areaId} is missing`);
     } else if (event.kind === "npc_dialogue" || event.kind === "observe" || event.kind === "operate") {
       const target = has("interactables", event.targetId) ? data.interactables[event.targetId] : null;
@@ -166,12 +170,10 @@ function checkPlanRoute(plan, area, route, data, routeCrosses, growByBody) {
   const problems = [];
   const has = (kind, id) => Object.hasOwn(data[kind] ?? {}, id);
   // Flags set by the route's interact steps so far: a walk may cross an obstacle only once it is open.
-  const flagsSoFar = new Set();
+  const { flags: flagsSoFar, follow } = createPlanFlags(data);
   route.forEach((step, position) => {
     const where = `plan ${plan.id} step ${plan.steps.indexOf(step)}`;
-    if (step.kind === "interact") {
-      for (const flagId of data.events?.[step.eventId]?.onComplete?.setFlags ?? []) flagsSoFar.add(flagId);
-    }
+    follow(step);
     if (step.kind === "walk") {
       const walk = data.autopilotRoutes?.[step.routeId];
       if (!walk || walk.areaId !== plan.areaId) {
@@ -179,7 +181,7 @@ function checkPlanRoute(plan, area, route, data, routeCrosses, growByBody) {
         return;
       }
       for (const obstacle of area.obstacles) {
-        if (obstacle.openWhenFlag === undefined || flagsSoFar.has(obstacle.openWhenFlag)) continue;
+        if (obstacle.openWhenFlag === undefined || flagsSoFar[obstacle.openWhenFlag] === true) continue;
         if (routeCrosses(walk, growByBody(obstacle))) {
           problems.push(`${where}: route ${walk.id} crosses ${obstacle.id} before ${obstacle.openWhenFlag} is set`);
         }
@@ -191,7 +193,7 @@ function checkPlanRoute(plan, area, route, data, routeCrosses, growByBody) {
         else if (!isInsideRect(last.x, last.y, exit.trigger)) problems.push(`${where}: route ${walk.id} must end inside exit ${exit.id}`);
         else if (!routeCrosses(walk, exit.trigger)) problems.push(`${where}: route ${walk.id} does not cross exit ${exit.id}`);
       }
-    } else if (step.kind === "interact" || step.kind === "probe") {
+    } else if (step.kind === "interact" || step.kind === "probe" || step.kind === "operate") {
       const npc = has("interactables", step.targetId) ? data.interactables[step.targetId] : null;
       if (!npc || npc.areaId !== plan.areaId) problems.push(`${where}: target ${step.targetId} is missing or in another area`);
       if (npc && npc.eventId !== step.eventId) problems.push(`${where}: event ${step.eventId} is not the target's event`);
@@ -204,6 +206,13 @@ function checkPlanRoute(plan, area, route, data, routeCrosses, growByBody) {
         problems.push(`${where}: must follow a walk step ending near the target`);
       } else if (Math.hypot(marker.x - end.x, marker.y - end.y) + end.tolerance > npc.interactRadius) {
         problems.push(`${where}: route ${walk.id} ends outside the interaction radius of ${npc.id}`);
+      }
+      if (npc?.kind === "puzzle" && step.kind !== "operate") problems.push(`${where}: ${step.targetId} is part of a puzzle and needs an operate step`);
+      if (step.kind === "operate") {
+        const part = Object.hasOwn(data.puzzles ?? {}, String(npc?.puzzleId)) ? data.puzzles[npc.puzzleId].parts[npc.partId] : null;
+        if (!part || part.fallsBack || !(npc.cycle ?? [...Array(part.positions).keys()]).includes(step.to)) problems.push(`${where}: ${step.targetId} cannot be brought to ${step.to}`);
+        const allPlaced = Object.values(data.interactables).every((one) => one.areaId !== plan.areaId || area.markers.some((m) => m.id === one.markerId));
+        if (end && allPlaced && findNearestInteractable(plan.areaId, end, data)?.target.id !== step.targetId) problems.push(`${where}: something else is nearer than ${step.targetId}`);
       }
     } else if (step.kind !== "combat") {
       // combat steps (0036) are checked in rules/data-check-combat.
@@ -309,6 +318,11 @@ function checkPickups(area, data) {
   return problems;
 }
 
+/** By an event, or by the parts of a puzzle. */
+function canBeSet(flagId, data) {
+  return Object.values(data.events ?? {}).some((event) => event.onComplete?.setFlags?.includes(flagId)) || isPuzzleFlag(flagId, data);
+}
+
 /** openWhenFlag names a flag that some event sets; otherwise the obstacle could never open. */
 function checkConditionalObstacles(area, data) {
   const problems = [];
@@ -317,7 +331,7 @@ function checkConditionalObstacles(area, data) {
     const flagId = obstacle.openWhenFlag;
     if (typeof flagId !== "string" || !Object.hasOwn(data.flags ?? {}, flagId)) {
       problems.push(`obstacle ${area.id}/${obstacle.id}: flag ${flagId} is missing`);
-    } else if (!Object.values(data.events ?? {}).some((event) => event.onComplete?.setFlags?.includes(flagId))) {
+    } else if (!canBeSet(flagId, data)) {
       problems.push(`obstacle ${area.id}/${obstacle.id}: no event sets flag ${flagId}`);
     }
   }
@@ -350,7 +364,7 @@ function checkConditionalDecor(area, data) {
       const flagId = item[field];
       if (typeof flagId !== "string" || !Object.hasOwn(data.flags ?? {}, flagId)) {
         problems.push(`decor ${area.id}#${index}: ${field} flag ${flagId} is missing`);
-      } else if (!Object.values(data.events ?? {}).some((event) => event.onComplete?.setFlags?.includes(flagId))) {
+      } else if (!canBeSet(flagId, data)) {
         problems.push(`decor ${area.id}#${index}: no event sets ${field} flag ${flagId}`);
       }
     }

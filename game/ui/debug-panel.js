@@ -184,7 +184,7 @@ export function createDebugPanel(host, { getSnapshot, getRecentLogs, data, onErr
 function formatEntry(entry) {
   const time = typeof entry.time === "string" ? `${entry.time.slice(11, 19)} ` : "";
   const area = entry.context?.areaId ? ` ${entry.context.areaId}` : "";
-  const change = entry.context?.to ? ` ${entry.context.from}→${entry.context.to}` : "";
+  const change = (entry.context?.to ?? "") !== "" ? ` ${entry.context.from}→${entry.context.to}` : "";
   return `${time}${entry.event}${change}${area}`;
 }
 

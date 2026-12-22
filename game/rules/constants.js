@@ -53,6 +53,8 @@ export const STUCK_REASON = Object.freeze({
   ENCOUNTER_NOT_FINISHED: "encounter_not_finished",
   // 0093: a probe step's interact was not refused (its event started).
   PROBE_NOT_REFUSED: "probe_not_refused",
+  // 0149: a part never reached the position its operate step names.
+  PUZZLE_NOT_MOVING: "puzzle_not_moving",
 });
 
 /** Event types returned by rules/step; the debug panel's "recent events" shows only these. */
@@ -111,5 +113,10 @@ export const RULE_EVENT = Object.freeze({
   SKILL_TREE_REJECTED: "skill.tree.rejected",
   // 0173: a plain attack begins (DEBUG).
   ATTACK_STARTED: "attack.started",
+  // 0149 (rules/puzzles): a part moved, all put back, refused; a flag that follows the parts went out.
+  PUZZLE_MOVED: "puzzle.moved",
+  PUZZLE_RESET: "puzzle.reset",
+  PUZZLE_REJECTED: "puzzle.rejected",
+  FLAG_CLEARED: "flag.cleared",
   ENEMY_PHASE_CHANGED: "combat.enemy.phase.changed",
 });

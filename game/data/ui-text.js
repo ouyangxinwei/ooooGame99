@@ -65,7 +65,7 @@ export const UI_TEXT = {
     advanceButton: "继续",
     autopilot: "自动演示：程序会按主线路线自己走完",
     autopilotFull: "自动演示：程序会走完主线和全部可选内容",
-    interact: { npc: "交谈", observable: "查看", mechanism: "操作", shop: "交易", review: "再看一次" },
+    interact: { npc: "交谈", observable: "查看", mechanism: "操作", puzzle: "操作", shop: "交易", review: "再看一次" },
     objective: "目标",
   },
   panel: {
@@ -94,6 +94,11 @@ export const UI_TEXT = {
     encounter: "战斗状态",
     enemy: "敌人",
     playerHp: "主角生命",
+  },
+  // 0149: why a part of a puzzle did not move, by the reasons of rules/puzzles.
+  puzzles: {
+    in_the_way: "水位一变，你站的地方就过不去了。先走开再操作。",
+    fell_back: "闸门抬起一点，又落了回去。这条水路没有水过来。",
   },
   // 0036 combat: panel names.
   combat: {
@@ -215,15 +220,16 @@ export const UI_TEXT = {
     completed: "已完成",
     stuck: "卡住",
   },
-  stepKind: { walk: "移动", interact: "交互", combat: "战斗", probe: "尝试交互" },
+  stepKind: { walk: "移动", interact: "交互", operate: "操作机关", combat: "战斗", probe: "尝试交互" },
   // Kinds of interactable objects, shown with the current target.
-  interactableKind: { npc: "人物", observable: "可观察物", mechanism: "机关", enemy: "敌人" },
+  interactableKind: { npc: "人物", observable: "可观察物", mechanism: "机关", puzzle: "谜题机关", enemy: "敌人" },
   questStatus: { active: "进行中", completed: "已完成" },
   // Readable stuck reasons by code (the part before ":" in autopilot.stuckReason).
   stuckReasons: {
     no_progress: "无法接近路径点",
     interaction_rejected: "交互被拒绝",
     dialogue_not_advancing: "对话未推进",
+    puzzle_not_moving: "谜题机关没有到位",
     exit_blocked: "出口未开放",
     plan_area_mismatch: "下一段计划与当前区域不符",
     encounter_not_finished: "遭遇未结束",

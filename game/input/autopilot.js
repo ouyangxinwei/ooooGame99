@@ -3,13 +3,14 @@
  * Responsibility: follow the current autopilot plan step by step and produce the intents of one logic step.
  * Owns state: none (pure function; its state lives in GameState.autopilot, standard 5.3).
  * Public API: planAutopilot(snapshot, data, { route }?) -> { intents, autopilot }
- * Depends on: rules/combat, rules/constants, rules/enemy-turns, rules/intents, rules/story
+ * Depends on: rules/combat, rules/constants, rules/enemy-turns, rules/intents, rules/puzzles, rules/story
  *
  * The autopilot never changes coordinates, flags, events or quests: it only returns intents and its own
  * next state, which rules/step writes into GameState.autopilot. Every step is judged done from the real
  * state in the snapshot, never from "the intent was sent" (0031 section 4.4):
  * - walk: all waypoints reached, or rules have set progress.stage to untilStage;
  * - interact: the event is completed (it was started by rules after one interact intent);
+ * - operate (0149): the part of a puzzle stands in the position "to"; until then one interact after another;
  * - combat (0036): the encounter's event is completed (rules completed it when the enemy fell);
  * - probe (0093): one interact was sent, its event did not start, and the short wait is over.
  * route (0093): "main" skips the steps marked detour; "full" follows them too. The route is not part of
@@ -22,6 +23,7 @@ import { ENCOUNTER_STATUS, ENEMY_PHASE, getActiveEncounter, isBodyInTelegraph, i
 import { AUTOPILOT_PHASE, AUTOPILOT_ROUTE, EVENT_STATUS, STUCK_REASON } from "../rules/constants.js";
 import { isStanding } from "../rules/enemy-turns.js";
 import { createAdvanceDialogueIntent, createAttackIntent, createInteractIntent, createMoveIntent } from "../rules/intents.js";
+import { getPuzzlePlaces } from "../rules/puzzles.js";
 import { explainExit, explainInteraction } from "../rules/story.js";
 
 /**
@@ -43,6 +45,7 @@ export function planAutopilot(snapshot, data, { route = AUTOPILOT_ROUTE.MAIN } =
   const step = plan.steps[autopilot.stepIndex];
   if (step.kind === "walk") return walkStep(snapshot, autopilot, plan, step, data);
   if (step.kind === "combat") return combatStep(snapshot, autopilot, plan, step, data);
+  if (step.kind === "operate") return operateStep(snapshot, autopilot, plan, step, data);
   if (step.kind === "probe") return probeStep(snapshot, autopilot, plan, step, data);
   return interactStep(snapshot, autopilot, plan, step, data);
 }
@@ -64,6 +67,21 @@ function probeStep(snapshot, autopilot, plan, step, data) {
   const waitSteps = autopilot.waitSteps + 1;
   if (waitSteps >= data.config.autopilot.dialogueReadSteps) return nextStep(snapshot, autopilot, plan, data);
   return { intents: [], autopilot: { ...autopilot, phase: AUTOPILOT_PHASE.RUNNING, waitSteps } };
+}
+
+/** One interact at a time, each followed by a pause in which its effect can be seen. */
+function operateStep(snapshot, autopilot, plan, step, data) {
+  const { puzzleId, partId } = data.interactables[step.targetId];
+  const puzzle = data.puzzles[puzzleId];
+  const { operatePauseSteps } = data.config.autopilot;
+  const { waitSteps } = autopilot;
+  const next = { ...autopilot, phase: AUTOPILOT_PHASE.RUNNING, waitSteps: waitSteps + 1 };
+  if (waitSteps % operatePauseSteps !== 0) return { intents: [], autopilot: next };
+  if (getPuzzlePlaces(puzzle, snapshot.puzzles)[partId] === step.to) return nextStep(snapshot, autopilot, plan, data);
+  const problem = explainInteraction(snapshot, snapshot.player, step.targetId, data);
+  if (problem) return stuck(autopilot, {}, `${STUCK_REASON.INTERACTION_REJECTED}:${problem.code} ${problem.detail}`.trim());
+  if (waitSteps >= operatePauseSteps * puzzle.parts[partId].positions) return stuck(autopilot, {}, `${STUCK_REASON.PUZZLE_NOT_MOVING}:${puzzleId}/${partId}`);
+  return { intents: [createInteractIntent()], autopilot: next };
 }
 
 /** The index of the next step to follow from fromIndex on: on the main route, detour steps are skipped. */

@@ -3,12 +3,13 @@
  * Responsibility: complete structural and semantic validation of a current-version save.
  * Owns state: none.
  * Public API: validateSave(saveObject, data) -> void
- * Depends on: rules/constants, rules/movement, save/save-errors, save/save-migrations, save/save-validation-build, save/save-validation-story
+ * Depends on: rules/constants, rules/movement, rules/puzzles, save/save-errors, save/save-migrations, save/save-validation-build, save/save-validation-story
  *
  * Called on every external save (import, localStorage) before any state is replaced (standard 9.2).
  */
 import { AUTOPILOT_PHASE } from "../rules/constants.js";
 import { isBodyBlocked } from "../rules/movement.js";
+import { withPuzzleFlags } from "../rules/puzzles.js";
 import { SAVE_ERROR, rejectSave } from "./save-errors.js";
 import { SAVE_SCHEMA_VERSION } from "./save-migrations.js";
 import { validateBuild } from "./save-validation-build.js";
@@ -120,10 +121,10 @@ export function validateSave(saveObject, data) {
     rejectSave(SAVE_ERROR.AREA_UNKNOWN, `Unknown area ${progress.areaId}`, { areaId: progress.areaId });
   }
   // With the save's own flags: an obstacle opened by a flag (0035) does not block a saved position.
-  if (isBodyBlocked(player.x, player.y, data.config.playerHalfSize, area, state.flags)) {
+  if (isBodyBlocked(player.x, player.y, data.config.playerHalfSize, area, withPuzzleFlags(state.flags, state.puzzles, data))) {
     rejectSave(SAVE_ERROR.POSITION_BLOCKED, "Saved position is blocked", { areaId: area.id });
   }
-  validateStory(state, data, rejectSave);
+  validateStory({ ...state, flags: withPuzzleFlags(state.flags, state.puzzles, data) }, data, rejectSave);
   validateAutopilot(autopilot, data, area.id, checkpoint);
 }
 

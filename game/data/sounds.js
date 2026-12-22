@@ -102,5 +102,9 @@ export const SOUND_CUES = [
   { event: "objective.changed", sound: "sound.objective" },
   { event: "event.completed", when: { eventId: "CH01-E006" }, sound: "sound.water-turned" },
   { event: "event.completed", when: { eventId: "CH01-E007" }, sound: "sound.node-restored" },
+  { event: "event.completed", when: { cause: "puzzle_solved" }, sound: "sound.water-turned" },
+  { event: "puzzle.moved", sound: "sound.mechanism" },
+  { event: "puzzle.reset", sound: "sound.mechanism" },
+  { event: "puzzle.rejected", sound: "sound.refused" },
   { event: "event.completed", when: { targetKind: "mechanism" }, sound: "sound.mechanism" },
 ];

@@ -65,12 +65,20 @@ export function explainInteraction(story, player, targetId, data) {
     return { code: "too_far", detail: `${round(distance)} > ${target.interactRadius}` };
   }
   if (hasEventInProgress(story.events)) return { code: "busy", detail: "" };
+  // Operated by rules/puzzles, without an event of its own.
+  if (target.kind === "puzzle") return isPuzzleLocked(target, story.events, data) ? { code: "already_completed", detail: target.puzzleId } : null;
   const event = data.events[target.eventId];
   if (story.events[event.id]?.status === EVENT_STATUS.COMPLETED) {
     return { code: "already_completed", detail: event.id };
   }
   const missing = missingRequirement(story, event.requires);
   return missing ? { code: "precondition", detail: missing } : null;
+}
+
+/** Whether operating this thing of a puzzle does nothing any more, because the puzzle is solved (0149). */
+function isPuzzleLocked({ puzzleId, partId }, events, data) {
+  const puzzle = data.puzzles[puzzleId];
+  return events[puzzle.eventId]?.status === EVENT_STATUS.COMPLETED && !(puzzle.keepsMoving && partId !== undefined);
 }
 
 /**

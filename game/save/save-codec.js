@@ -4,11 +4,12 @@
  * Owns state: none.
  * Public API: serializeSave(state, { createdAt, gameVersion }), saveToText(saveObject),
  *   parseSaveText(text), deserializeSave(saveObject, data), readSaveText(text, data), summarizeSave(saveObject)
- * Depends on: rules/rewards, save/save-errors, save/save-migrations, save/save-validation
+ * Depends on: rules/puzzles, rules/rewards, save/save-errors, save/save-migrations, save/save-validation
  *
  * Save object (schemaVersion 4): { schemaVersion, createdAt, gameVersion, checkpointId, state }, where
  * state is the complete GameState (all eight partitions, including autopilot and rng).
  */
+import { withPuzzleFlags } from "../rules/puzzles.js";
 import { raiseLevel } from "../rules/rewards.js";
 import { SAVE_ERROR, rejectSave } from "./save-errors.js";
 import { SAVE_SCHEMA_VERSION, migrateSave } from "./save-migrations.js";
@@ -87,7 +88,8 @@ function readSave(saveObject, data) {
   validateSave(migrated, data);
   // Levels added to the game later (0152): what the player has gained already counts for them.
   const player = raiseLevel(migrated.state.player, data);
-  const save = { ...migrated, state: { ...migrated.state, player } };
+  // What the water does follows from the parts, never from what the save says about it (0149).
+  const save = { ...migrated, state: { ...migrated.state, player, flags: withPuzzleFlags(migrated.state.flags, migrated.state.puzzles, data) } };
   return { save, state: structuredClone(save.state), migratedFrom };
 }
 
