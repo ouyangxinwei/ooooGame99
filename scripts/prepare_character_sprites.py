@@ -34,6 +34,15 @@ def remove_border_connected_green(image):
         add(x, 0); add(x, h - 1)
     for y in range(h):
         add(0, y); add(w - 1, y)
+    # Each cell is enclosed by a dark guide border, so seed its green
+    # background independently at four inset corners.
+    cell_w, cell_h = w // 4, h // 4
+    for row in range(4):
+        for col in range(4):
+            x0, y0 = col * cell_w, row * cell_h
+            for sx, sy in ((12, 12), (cell_w - 13, 12),
+                           (12, cell_h - 13), (cell_w - 13, cell_h - 13)):
+                add(x0 + sx, y0 + sy)
 
     while q:
         x, y = q.popleft()
