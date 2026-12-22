@@ -42,6 +42,12 @@ export const AREA_CH01_A02 = {
     { kind: "sidepath", x: 640, y: 48, w: 16, h: 72, label: "" },
     { kind: "wetstone", x: 288, y: 210, w: 34, h: 18, label: "" },
   ],
+  // Not in the picture yet (0172): the last water in the bed, and the gauge the record speaks of. The gauge
+  // stands on the solid shape of the lookout wall.
+  backdropDecor: [
+    { kind: "puddles", points: [[258, 273, 15], [418, 262, 11], [742, 279, 17], [905, 274, 10]] },
+    { kind: "gaugestone", x: 634, y: 12, w: 54, h: 22 },
+  ],
   // Aligned with the picture (0126): solid where it shows woods, rocks, wall remains or the log.
   obstacles: [
     { id: "woods-north-west", kind: "hedge", x: 0, y: 0, w: 392, h: 100 },
@@ -72,7 +78,7 @@ export const AREA_CH01_A02 = {
   ],
   markers: [
     { id: "CH01-A02-TRACE", kind: "trace", x: 305, y: 220, label: "异常水痕" },
-    { id: "CH01-A02-LOOKOUT", kind: "clue", x: 648, y: 40, label: "旧设施观察点" },
+    { id: "CH01-A02-LOOKOUT", kind: "clue", x: 648, y: 40, label: "旧设施观察点", labelX: 746 },
     { id: "CH01-A02-EXIT-DEEP-FOREST", kind: "exit", x: 944, y: 130, label: "通往森林深处" },
   ],
   exits: [

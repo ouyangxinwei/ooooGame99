@@ -144,6 +144,7 @@
 | [render/perception-layer.js](../../game/render/perception-layer.js) | 已对齐 | |
 | [render/scene-marks.js](../../game/render/scene-marks.js) | 已对齐 | |
 | [render/map-layer.js](../../game/render/map-layer.js) | 已对齐 | |
+| [render/ruins-layer.js](../../game/render/ruins-layer.js) | 有缺口 | 临时画面，正式画面见 M05 |
 | [render/marker-layer.js](../../game/render/marker-layer.js) | 已对齐 |  |
 | [rules/checkpoints.js](../../game/rules/checkpoints.js) | 已对齐 |  |
 | [rules/combat.js](../../game/rules/combat.js) | 已对齐 |  |

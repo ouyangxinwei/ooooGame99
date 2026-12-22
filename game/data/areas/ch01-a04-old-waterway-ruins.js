@@ -1,10 +1,10 @@
 /**
  * @module data/areas/ch01-a04-old-waterway-ruins
- * Responsibility: greybox layout of chapter 1 area CH01-A04 (old waterway ruins: entrance maintenance
- *   room and diversion channel), L1 placeholder geometry.
+ * Responsibility: layout of chapter 1 area CH01-A04 (old waterway ruins: entrance maintenance
+ *   room and diversion channel), drawn by the program.
  * Owns state: none (static content; frozen by app/ at startup).
  * Public API: AREA_CH01_A04
- * Depends on: none
+ * Depends on: none (look: how render/ruins-layer draws an item)
  *
  * Source: design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md and work order 0037. Same
  * units as A01-A03 (960x540, one screen). Coordinates are greybox values.
@@ -42,12 +42,14 @@ export const AREA_CH01_A04 = {
     { kind: "channel", x: 644, y: 188, w: 316, h: 24, label: "" },
     { kind: "water", x: 636, y: 196, w: 324, h: 8, label: "", showWhenFlag: "ch01_diversion_aligned", appearFrom: "west", appearMs: 1600, appearDelayMs: 500 },
     // The branch board (E020): blocks the branch short of the sluice gate until it is raised.
-    { kind: "gate", x: 686, y: 182, w: 8, h: 36, label: "", hideWhenFlag: "ch01_a04_branch_board_raised" },
-    { kind: "gate", x: 686, y: 158, w: 8, h: 26, label: "", showWhenFlag: "ch01_a04_branch_board_raised", appearFrom: "south", appearMs: 400 },
+    { kind: "gate", look: "board", x: 686, y: 182, w: 8, h: 36, label: "", hideWhenFlag: "ch01_a04_branch_board_raised" },
+    { kind: "gate", look: "board", x: 686, y: 158, w: 8, h: 26, label: "", showWhenFlag: "ch01_a04_branch_board_raised", appearFrom: "south", appearMs: 400 },
     { kind: "label", x: 686, y: 460, w: 0, h: 0, label: "水流流入废弃支渠", hideWhenFlag: "ch01_diversion_aligned" },
     { kind: "label", x: 870, y: 160, w: 0, h: 0, label: "水流导向节点", showWhenFlag: "ch01_diversion_aligned" },
     // The walkway, drawn over the channel where it crosses it (a small bridge).
-    { kind: "ruin", x: 0, y: 258, w: 960, h: 24, label: "" },
+    { kind: "ruin", look: "walkway", x: 0, y: 258, w: 960, h: 24, label: "" },
+    // The stone the valve stands on.
+    { kind: "facility", x: 549, y: 364, w: 22, h: 12, label: "" },
     // Cable from the valve to the sluice gate: shows which mechanism moves which obstacle.
     { kind: "cable", x: 570, y: 372, w: 202, h: 3, label: "" },
     { kind: "cable", x: 769, y: 286, w: 3, h: 89, label: "" },
@@ -55,14 +57,14 @@ export const AREA_CH01_A04 = {
     { kind: "facility", x: 76, y: 178, w: 64, h: 36, label: "" },
     { kind: "channel", x: 84, y: 186, w: 48, h: 6, label: "" },
     { kind: "channel", x: 84, y: 200, w: 48, h: 6, label: "" },
-    { kind: "cable", x: 90, y: 201, w: 30, h: 4, label: "", hideWhenFlag: "ch01_a04_limit_pin_obtained" },
+    { kind: "cable", look: "pin", x: 90, y: 201, w: 30, h: 4, label: "", hideWhenFlag: "ch01_a04_limit_pin_obtained" },
     // Positioning mechanism (E016): base with an empty slot and a loose, offset catch; once locked the
     // pin sits in the slot and the catch lines up with the base.
-    { kind: "ruin", x: 304, y: 178, w: 64, h: 36, label: "" },
-    { kind: "gate", x: 330, y: 182, w: 12, h: 28, label: "" },
-    { kind: "rock", x: 348, y: 176, w: 14, h: 24, label: "", hideWhenFlag: "ch01_a04_positioning_mechanism_locked" },
-    { kind: "rock", x: 346, y: 184, w: 14, h: 24, label: "", showWhenFlag: "ch01_a04_positioning_mechanism_locked" },
-    { kind: "cable", x: 334, y: 184, w: 4, h: 24, label: "", showWhenFlag: "ch01_a04_positioning_mechanism_locked" },
+    { kind: "ruin", look: "block", x: 304, y: 178, w: 64, h: 36, label: "" },
+    { kind: "gate", look: "slot", x: 330, y: 182, w: 12, h: 28, label: "" },
+    { kind: "rock", look: "catch", x: 348, y: 176, w: 14, h: 24, label: "", hideWhenFlag: "ch01_a04_positioning_mechanism_locked" },
+    { kind: "rock", look: "catch", x: 346, y: 184, w: 14, h: 24, label: "", showWhenFlag: "ch01_a04_positioning_mechanism_locked" },
+    { kind: "cable", look: "pin", x: 334, y: 184, w: 4, h: 24, label: "", showWhenFlag: "ch01_a04_positioning_mechanism_locked" },
     // Sealed cabinet (E017): larger dark body. Drawn in order: open interior and swung door (after E016),
     // the record inside (until E017), then the closed door on top (until E016).
     { kind: "gate", x: 78, y: 298, w: 60, h: 50, label: "" },
@@ -91,7 +93,7 @@ export const AREA_CH01_A04 = {
     // Walls on both sides of the sluice gate: the gate is the only way east.
     { id: "wall-north", kind: "ruin", x: 740, y: 0, w: 60, h: 254 },
     { id: "wall-south", kind: "ruin", x: 740, y: 286, w: 60, h: 254 },
-    { id: "core-plinth", kind: "ruin", x: 226, y: 178, w: 28, h: 20 },
+    { id: "core-plinth", kind: "ruin", look: "block", x: 226, y: 178, w: 28, h: 20 },
     { id: "room-wall-north", kind: "ruin", x: 0, y: 136, w: 416, h: 14 },
     { id: "room-wall-south", kind: "ruin", x: 0, y: 390, w: 416, h: 14 },
     { id: "rubble-01", kind: "rock", x: 300, y: 330, w: 34, h: 24 },

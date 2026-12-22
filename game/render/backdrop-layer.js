@@ -1,7 +1,8 @@
 /**
  * @module render/backdrop-layer
- * Responsibility: draw state changes on top of an area's background picture (0124): shallow water in the
- *   canal, filled buckets and new shoots, which the caller chooses from the real flags; and draw the
+ * Responsibility: draw on top of an area's background picture what changes with the state (0124): shallow
+ *   water in the canal, filled buckets and new shoots, which the caller chooses from the real flags; what the
+ *   picture lacks until it is redrawn (0172): puddles and the old water gauge; and draw the
  *   picture's tall things again over a character standing behind them (0040).
  * Owns state: none.
  * Public API: drawBackdropDecor(context, item, now), drawOccluders(context, options),
@@ -18,6 +19,13 @@ const COLORS = Object.freeze({
   dampSoil: "rgba(74, 44, 20, 0.3)",
   sprout: "#5fae3a",
   sproutLight: "#a6d957",
+  puddle: "rgba(74, 128, 142, 0.72)",
+  puddleEdge: "rgba(70, 46, 26, 0.55)",
+  stone: "#a8a294",
+  stoneLight: "#c9c3b2",
+  stoneFace: "#7c776a",
+  stoneEdge: "#3f3b33",
+  carved: "#2f2c26",
   dust: "rgba(190, 164, 122, 0.8)",
   hiddenRing: "rgba(244, 239, 224, 0.75)",
 });
@@ -36,6 +44,8 @@ export function drawBackdropDecor(context, item, now) {
   if (item.kind === "shallowwater") drawShallowWater(context, item.points, now);
   if (item.kind === "fullbuckets") drawFullBuckets(context, item.points);
   if (item.kind === "sprouts") drawSprouts(context, item.points);
+  if (item.kind === "puddles") drawPuddles(context, item.points, now);
+  if (item.kind === "gaugestone") drawGaugeStone(context, item);
 }
 
 /**
@@ -117,6 +127,53 @@ function tracePolygon(context, points) {
   context.beginPath();
   points.forEach(([x, y], index) => (index === 0 ? context.moveTo(x, y) : context.lineTo(x, y)));
   context.closePath();
+}
+
+/** The little water left in a dry bed: it stands still, only the light on it moves. [x, y, half width] each. */
+function drawPuddles(context, points, now) {
+  for (const [x, y, half] of points) {
+    for (const [color, grow] of [[COLORS.puddleEdge, 2.5], [COLORS.puddle, 0]]) {
+      context.fillStyle = color;
+      for (const [dx, dy, part] of [[0, 0, 1], [half * 0.6, 1.5, 0.55], [-half * 0.55, -1, 0.5]]) {
+        context.beginPath();
+        context.ellipse(x + dx, y + dy, half * part + grow, half * part * 0.28 + grow * 0.7, 0, 0, Math.PI * 2);
+        context.fill();
+      }
+    }
+    context.strokeStyle = COLORS.ripple;
+    context.lineWidth = 1;
+    context.beginPath();
+    const glint = Math.sin(now / 900 + x) * 2;
+    context.moveTo(x - half * 0.4 + glint, y - 1);
+    context.lineTo(x + half * 0.15 + glint, y - 1);
+    context.stroke();
+  }
+}
+
+/** The old gauge: a stone table with water marks along its front, an old low waterline and a carved sign. */
+function drawGaugeStone(context, { x, y, w, h }) {
+  const fill = (color, left, top, width, height) => {
+    context.fillStyle = color;
+    context.fillRect(left, top, width, height);
+  };
+  const top = Math.round(h * 0.4);
+  fill(COLORS.stoneEdge, x, y, w, h);
+  fill(COLORS.stone, x + 1, y + 1, w - 2, top - 1);
+  fill(COLORS.stoneLight, x + 1, y + 1, w - 2, 1);
+  fill(COLORS.stoneFace, x + 1, y + top + 1, w - 2, h - top - 2);
+  // The marks stand on a paler strip; every third one is longer.
+  const strip = x + w * 0.62;
+  fill(COLORS.stoneLight, strip, y + top + 1, 12, h - top - 2);
+  for (let mark = y + top + 2, i = 0; mark < y + h - 1; mark += 2, i += 1) fill(COLORS.carved, strip + 1, mark, i % 3 === 0 ? 9 : 5, 1);
+  fill(COLORS.puddle, x + 1, y + h - 4, w - 2, 1);
+  // The sign of the waterway's keepers: a ring with its channel.
+  context.strokeStyle = COLORS.carved;
+  context.lineWidth = 1;
+  context.beginPath();
+  context.arc(x + w * 0.3, y + top + (h - top) * 0.45, 3.2, 0, Math.PI * 2);
+  context.moveTo(x + w * 0.3 - 7, y + top + (h - top) * 0.45);
+  context.lineTo(x + w * 0.3 + 7, y + top + (h - top) * 0.45);
+  context.stroke();
 }
 
 function drawShallowWater(context, points, now) {

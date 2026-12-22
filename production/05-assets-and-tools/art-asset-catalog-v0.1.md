@@ -192,4 +192,4 @@ Match the attached forest map in scale, colors and light.
 
 ## 4. 还没有图片的内容
 
-A04、A05 的背景、闸门、源流核心、节点和水流仍是灰盒，制作时在清单和本文件各加一条。声音目前没有接口。
+A04、A05 的背景、闸门、源流核心、节点和水流由程序绘制（`game/render/ruins-layer.js`），制作时在清单和本文件各加一条。声音目前没有接口。

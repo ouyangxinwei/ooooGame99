@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildGameData } from "../../game/app/game-data.js";
 import { withChanges } from "../fixtures/game-data.js";
+import { LOOKS } from "../../game/render/ruins-layer.js";
 import { createCanvasRenderer } from "../../game/render/canvas-renderer.js";
 
-function createHarness({ imagesLoaded = true, data = buildGameData() } = {}) {
+function createHarness({ imagesLoaded = true, data = buildGameData(), cached = false } = {}) {
   const calls = { drawImage: [], fillRect: [], fillText: [], ellipse: [], strokes: [] };
   const context = new Proxy({}, {
     get(target, key) {
@@ -23,6 +24,8 @@ function createHarness({ imagesLoaded = true, data = buildGameData() } = {}) {
   const document = {
     baseURI: "https://example.test/game/index.html",
     createElement(tag) {
+      // Without a second canvas the ground is drawn directly, so its shapes can be checked.
+      if (tag === "canvas") return { getContext: () => (cached ? context : null) };
       assert.equal(tag, "img");
       // Real picture sizes: the renderer refuses files smaller than their entry in data/assets.
       const size = () => {
@@ -129,7 +132,18 @@ test("A02 draws its own picture, the player sprite and its labels, with no greyb
   renderer.draw(snapshot("CH01-A02"));
   assert.deepEqual(calls.drawImage.map(([image]) => image), [images.creek, images.player]);
   assert.deepEqual(calls.drawImage[0].slice(1), [0, 0, 960, 540]);
-  assert.equal(calls.fillRect.length, 0);
+  const gauge = buildGameData().areas["CH01-A02"].backdropDecor.find(({ kind }) => kind === "gaugestone");
+  assert.ok(calls.fillRect.length > 0 && calls.fillRect.every(([x, y, w, h]) => x >= gauge.x && y >= gauge.y && x + w <= gauge.x + gauge.w && y + h <= gauge.y + gauge.h), "nothing but the gauge");
+});
+
+test("the gauge of A02 stands on solid ground and its puddles lie in the creek", () => {
+  const area = buildGameData().areas["CH01-A02"];
+  const inside = (rect, x, y) => x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h;
+  const [puddles, gauge] = area.backdropDecor;
+  const wall = area.obstacles.find(({ id }) => id === "lookout-wall");
+  assert.ok(inside(wall, gauge.x, gauge.y) && inside(wall, gauge.x + gauge.w, gauge.y + gauge.h));
+  const creek = area.decor.filter(({ kind }) => kind === "creek");
+  for (const [x, y, half] of puddles.points) assert.ok(creek.some((bed) => inside(bed, x - half, y) && inside(bed, x + half, y)), String(x));
 });
 
 test("on a picture a thing is named only near it, with a ring under the one in reach; the debug panel shows all", () => {
@@ -143,10 +157,10 @@ test("on a picture a thing is named only near it, with a ring under the one in r
   };
   const far = draw("CH01-A02", { x: 540, y: 370 });
   assert.ok(!far.texts.includes("异常水痕") && !far.texts.includes("通往森林深处"));
-  assert.equal(far.rings, 0);
+  // The puddles of A02 are ellipses too.
   const near = draw("CH01-A02", { x: 305, y: 240 });
   assert.ok(near.texts.includes("异常水痕"));
-  assert.equal(near.rings, 1);
+  assert.equal(near.rings, far.rings + 1);
   assert.ok(draw("CH01-A02", { x: 850, y: 130 }).texts.includes("通往森林深处"));
   const all = draw("CH01-A02", { x: 540, y: 370 }, { showSymbols: true });
   for (const name of ["异常水痕", "旧设施观察点", "通往森林深处"]) assert.ok(all.texts.includes(name), name);
@@ -178,6 +192,66 @@ test("in the ruins the walls and the walkway cover the water, and the cable lies
   assert.ok(at(636, 196, 324) >= 0 && at(636, 196, 324) < at(740, 0, 60), "water under the north wall");
   assert.ok(at(620, 212, 24) < at(0, 258, 960), "channel under the walkway");
   assert.ok(at(769, 286, 3) > at(740, 286, 60), "cable over the south wall");
+});
+
+test("every look in the ruins is known, and a channel that enters a wall has a mouth on either side", () => {
+  const data = buildGameData();
+  for (const area of Object.values(data.areas).filter(({ ground }) => ground === "ruins")) {
+    for (const item of [...area.decor, ...area.obstacles]) assert.ok(item.look === undefined || Object.hasOwn(LOOKS, item.look), item.look);
+  }
+  const { renderer, calls } = createHarness();
+  renderer.draw(snapshot("CH01-A04"));
+  const has = (rect) => calls.fillRect.some((drawn) => drawn.join() === rect.join());
+  assert.ok(has([740, 192, 8, 16]) && has([792, 192, 8, 16]));
+});
+
+test("the node is drawn in both states without its old dot, and its lamps open when it is stable", () => {
+  const draw = (flags, events = {}) => {
+    const { renderer, calls } = createHarness();
+    const view = snapshot("CH01-A05", "south", false, flags);
+    view.state.events = events;
+    renderer.draw(view);
+    return { texts: shownTexts(calls), rects: calls.fillRect.map((rect) => rect.join()) };
+  };
+  const before = draw({});
+  assert.ok(before.texts.includes("源流节点（未恢复）"));
+  assert.ok(before.rects.includes("380,314,12,3"));
+  const after = draw({ ch01_node_stabilized: true }, { "CH01-E007": { status: "completed" } });
+  assert.ok(after.texts.includes("源流节点（局部稳定）"));
+  assert.ok(before.rects.includes("380,314,12,3") && after.rects.includes("380,310,12,3"), "the cap stands higher");
+});
+
+test("the sluice covers the way while shut, slides up when its flag is set, and leaves the way free", (t) => {
+  let now = 1000;
+  t.mock.method(Date, "now", () => now);
+  const { renderer, calls } = createHarness();
+  const gate = buildGameData().areas["CH01-A04"].obstacles.find(({ id }) => id === "CH01-A04-SLUICE");
+  // The height of the leaf: the last tall dark shape as wide as the gate.
+  const leaf = (flags) => {
+    calls.fillRect.length = 0;
+    renderer.draw(snapshot("CH01-A04", "south", false, flags));
+    return Math.max(...calls.fillRect.filter(([x, y, w]) => x === gate.x && y === gate.y && w === gate.w).map(([, , , h]) => h));
+  };
+  assert.equal(leaf({}), gate.h);
+  renderer.handleEvents([{ type: "flag.set", context: { flagId: "ch01_diversion_aligned" } }]);
+  now += 250;
+  assert.equal(leaf({ ch01_diversion_aligned: true }), gate.h / 2);
+  now += 500;
+  assert.ok(leaf({ ch01_diversion_aligned: true }) <= 6);
+  const across = calls.fillRect.filter(([x, y, w, h]) => w < 8 && w > 2 && h >= gate.h && x >= gate.x - 6 && x <= gate.x + gate.w + 6 && y >= gate.y - 2 && y + h <= gate.y + gate.h + 4);
+  assert.deepEqual(across, [], "no post stands across the walkway");
+});
+
+test("the ground of the ruins is painted once for each area", () => {
+  const { renderer, calls } = createHarness({ cached: true });
+  const cost = (areaId) => {
+    calls.fillRect.length = 0;
+    renderer.draw(snapshot(areaId));
+    return calls.fillRect.length;
+  };
+  const first = cost("CH01-A04");
+  assert.ok(cost("CH01-A04") < first);
+  assert.ok(cost("CH01-A05") > cost("CH01-A05"));
 });
 
 test("the label of an exit at the map edge stays on the picture", () => {

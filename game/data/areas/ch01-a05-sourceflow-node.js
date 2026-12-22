@@ -1,10 +1,10 @@
 /**
  * @module data/areas/ch01-a05-sourceflow-node
- * Responsibility: greybox layout of chapter 1 area CH01-A05 (the source node chamber of the old waterway
- *   ruins), L1 placeholder geometry.
+ * Responsibility: layout of chapter 1 area CH01-A05 (the source node chamber of the old waterway
+ *   ruins), drawn by the program.
  * Owns state: none (static content; frozen by app/ at startup).
  * Public API: AREA_CH01_A05
- * Depends on: none
+ * Depends on: none (look: how render/ruins-layer draws an item)
  *
  * Source: design/03-level-design/chapter-01/areas/05-sourceflow-node.md and work order 0037. Same units
  * as A01-A04 (960x540, one screen). Coordinates are greybox values.
@@ -24,7 +24,8 @@ export const AREA_CH01_A05 = {
   ground: "ruins",
   // Not solid; purely visual, drawn in this order. Water and lamps follow real flags (0037 item 4).
   decor: [
-    { kind: "ruinfloor", x: 300, y: 120, w: 360, h: 300, label: "节点空间" },
+    { kind: "ruinfloor", x: 300, y: 120, w: 360, h: 300, label: "" },
+    { kind: "label", x: 380, y: 126, w: 0, h: 0, label: "节点空间" },
     // Upstream channel: dry in chapter 1 (the node restores only a local loop).
     { kind: "channel", x: 470, y: 0, w: 20, h: 178, label: "" },
     { kind: "label", x: 560, y: 30, w: 0, h: 0, label: "上游水道（仍干涸）" },
@@ -37,12 +38,12 @@ export const AREA_CH01_A05 = {
     { kind: "damp", x: 520, y: 212, w: 400, h: 8, label: "", showWhenFlag: "ch01_node_stabilized", appearMs: 1200, appearDelayMs: 2500 },
     { kind: "sprouts", x: 552, y: 212, w: 364, h: 14, points: [[566, 222], [690, 224], [724, 221], [838, 223], [902, 221]], showWhenFlag: "ch01_node_stabilized", appearMs: 1500, appearDelayMs: 3300 },
     { kind: "label", x: 780, y: 160, w: 0, h: 0, label: "出水渠干涸", hideWhenFlag: "ch01_node_stabilized" },
-    { kind: "ruin", x: 0, y: 260, w: 960, h: 24, label: "" },
-    // Facility lamps around the node: dark until the node is stabilized.
-    { kind: "ruin", x: 380, y: 320, w: 12, h: 12, label: "", hideWhenFlag: "ch01_node_stabilized" },
-    { kind: "ruin", x: 568, y: 320, w: 12, h: 12, label: "", hideWhenFlag: "ch01_node_stabilized" },
-    { kind: "nodeglow", x: 380, y: 320, w: 12, h: 12, label: "", showWhenFlag: "ch01_node_stabilized", appearMs: 500 },
-    { kind: "nodeglow", x: 568, y: 320, w: 12, h: 12, label: "", showWhenFlag: "ch01_node_stabilized", appearMs: 500 },
+    { kind: "ruin", look: "walkway", x: 0, y: 260, w: 960, h: 24, label: "" },
+    // Facility lamps around the node: dark until the node is stabilized; the lit ones then come up over them.
+    { kind: "ruin", look: "lamp", x: 380, y: 320, w: 12, h: 12, label: "" },
+    { kind: "ruin", look: "lamp", x: 568, y: 320, w: 12, h: 12, label: "" },
+    { kind: "nodeglow", look: "lampLit", x: 380, y: 320, w: 12, h: 12, label: "", showWhenFlag: "ch01_node_stabilized", appearMs: 500 },
+    { kind: "nodeglow", look: "lampLit", x: 568, y: 320, w: 12, h: 12, label: "", showWhenFlag: "ch01_node_stabilized", appearMs: 500 },
   ],
   // What the perceive action shows (rules/perception). The upstream channel hardly answers, before and after.
   waterways: {
@@ -55,7 +56,7 @@ export const AREA_CH01_A05 = {
     ],
   },
   obstacles: [
-    { id: "node-plinth", kind: "ruin", x: 462, y: 178, w: 36, h: 52 },
+    { id: "node-plinth", kind: "ruin", look: "block", x: 462, y: 178, w: 36, h: 52 },
     { id: "chamber-wall-north-west", kind: "ruin", x: 300, y: 106, w: 160, h: 14 },
     { id: "chamber-wall-north-east", kind: "ruin", x: 500, y: 106, w: 160, h: 14 },
     { id: "chamber-wall-south", kind: "ruin", x: 300, y: 420, w: 360, h: 14 },
@@ -63,7 +64,7 @@ export const AREA_CH01_A05 = {
     { id: "rubble-02", kind: "rock", x: 820, y: 340, w: 36, h: 24 },
   ],
   markers: [
-    { id: "CH01-A05-NODE", kind: "node", x: 480, y: 240, label: "源流节点" },
+    { id: "CH01-A05-NODE", kind: "node", turnsWith: "ch01_node_stabilized", x: 480, y: 240, label: "源流节点" },
     { id: "CH01-A05-EXIT-RETURN", kind: "exit", x: 944, y: 272, label: "沿水道小路返回村庄" },
   ],
   exits: [

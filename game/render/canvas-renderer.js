@@ -7,7 +7,7 @@
  *   handleEvents(events) }
  * Depends on: core/control-mode, core/run-status, rules/queries, rules/movement, render/asset-store, render/backdrop-layer,
  *   render/combat-layer, render/combat-sprites, render/flow-effects, render/guardian-figure, render/marker-layer,
- *   render/perception-layer, render/scene-marks, rules/perception
+ *   render/perception-layer, render/ruins-layer, render/scene-marks, rules/perception
  */
 import { isObstacleOpen } from "../rules/movement.js";
 import { getPerceivedPaths } from "../rules/perception.js";
@@ -21,6 +21,7 @@ import { createFlowEffects } from "./flow-effects.js";
 import { GUARDIAN_HEIGHT, createGuardianFigure } from "./guardian-figure.js";
 import { drawPerception } from "./perception-layer.js";
 import { drawLever, drawSocket, drawSourceMarker, drawTrace } from "./marker-layer.js";
+import { createRuinsLayer, drawSource } from "./ruins-layer.js";
 import { drawExitHint, drawFlowingWater, drawReachRing, drawTraceMark } from "./scene-marks.js";
 import { createEnemySprite, drawSwing, getPlayerActions, getPlayerPose } from "./combat-sprites.js";
 
@@ -34,6 +35,7 @@ const LABEL_ABOVE_PICTURE = 9;
 const NAME_DISTANCE = 48;
 const EXIT_NAME_DISTANCE = 110;
 const GATE_SLIDE_MS = 500;
+const SOURCE_TURN_MS = 900;
 
 const COLORS = Object.freeze({
   ground: "#6f7d55",
@@ -71,7 +73,6 @@ const COLORS = Object.freeze({
   barrier: "#d07a2c",
   cable: "#d07a2c",
   // Old waterway ruins (0037).
-  ruinsGround: "#4b4a45",
   ruinfloor: "#5d5a52",
   ruin: "#8a8577",
   channel: "#6e6150",
@@ -104,6 +105,7 @@ export function createCanvasRenderer(canvas, data) {
   const pictures = createAssetStore(canvas, data.assets);
   const enemySprite = createEnemySprite();
   const guardian = createGuardianFigure();
+  const ruins = createRuinsLayer(canvas);
   const flows = createFlowEffects(() => readClock());
   // The clock of every picture movement stands still while the game is paused.
   let clock = Date.now();
@@ -170,28 +172,31 @@ export function createCanvasRenderer(canvas, data) {
       }
     } else {
       // Each area gets its own ground tone.
-      context.fillStyle = area.ground === "ruins" ? COLORS.ruinsGround : area.ground === "village" || area.id === "CH01-A01" ? COLORS.ground : COLORS.forestGround;
-      context.fillRect(0, 0, area.width, area.height);
+      if (inRuins) ruins.drawGround(context, area);
+      else {
+        context.fillStyle = area.ground === "village" || area.id === "CH01-A01" ? COLORS.ground : COLORS.forestGround;
+        context.fillRect(0, 0, area.width, area.height);
+      }
       // Water lies in the order of the decor, so that bridges cover it, and under the walls; only a canal that
       // is itself solid carries it on top. Cables lie on the walls they run along.
       const solidCanal = area.obstacles.some((obstacle) => obstacle.kind === "canal");
       const drawnLate = (item) => item.kind === "cable" || (item.kind === "water" && solidCanal);
       // Decor with showWhenFlag/hideWhenFlag follows the real flags, through the same query as tests.
       for (const item of area.decor) {
-        if (isDecorShown(item, state.flags) && !drawnLate(item)) drawDecor(flows.getAppearing(item, now), now);
+        if (isDecorShown(item, state.flags) && !drawnLate(item)) drawDecor(flows.getAppearing(item, now), now, area);
         else if (item.leaveMs) {
           const rest = flows.getLeaving(item, now);
-          if (rest) drawDecor(rest, now);
+          if (rest) drawDecor(rest, now, area);
         }
       }
       // Whether a gate blocks comes from the same rule the movement uses, never from the picture.
-      for (const obstacle of area.obstacles) drawObstacle(obstacle, isObstacleOpen(obstacle, state.flags), flows.getSince(obstacle.openWhenFlag, now) / GATE_SLIDE_MS);
+      for (const obstacle of area.obstacles) drawObstacle(obstacle, isObstacleOpen(obstacle, state.flags), flows.getSince(obstacle.openWhenFlag, now) / GATE_SLIDE_MS, area);
       for (const item of area.decor) {
-        if (drawnLate(item) && isDecorShown(item, state.flags)) drawDecor(item, now);
+        if (drawnLate(item) && isDecorShown(item, state.flags)) drawDecor(item, now, area);
       }
       for (const flow of area.refusalFlows ?? []) {
         const water = flows.getRefused(flow, now);
-        if (water) drawDecor(water, now);
+        if (water) drawDecor(water, now, area);
       }
     }
     drawPerception(context, getPerceivedPaths(state, data));
@@ -258,11 +263,11 @@ export function createCanvasRenderer(canvas, data) {
     return Math.min(1, (now - gatesSeen.get(gate.id)) / openingMs);
   }
 
-  function drawDecor(item, now) {
+  function drawDecor(item, now, area) {
     context.globalAlpha = item.alpha ?? 1;
     if (item.kind === "water") drawFlowingWater(context, item, now);
     else if (item.kind === "sprouts") drawBackdropDecor(context, item, now);
-    else {
+    else if (!inRuins || !ruins.drawItem(context, item, area)) {
       context.fillStyle = COLORS[item.kind] ?? COLORS.yard;
       context.fillRect(item.x, item.y, item.w, item.h);
     }
@@ -273,7 +278,12 @@ export function createCanvasRenderer(canvas, data) {
     }
   }
 
-  function drawObstacle(obstacle, open, opening = 1) {
+  function drawObstacle(obstacle, open, opening = 1, area = null) {
+    if (inRuins) {
+      if (obstacle.kind === "gate") ruins.drawSluice(context, obstacle, open ? Math.min(1, opening) : 0);
+      else ruins.drawItem(context, obstacle, area);
+      return;
+    }
     if (obstacle.kind === "gate") {
       drawGate(obstacle, open, opening);
       return;
@@ -360,7 +370,8 @@ export function createCanvasRenderer(canvas, data) {
       return;
     }
     if (marker.kind === "core" || marker.kind === "node") {
-      drawSourceMarker(context, marker, observed, drawLabel);
+      if (inRuins) drawSource(context, marker, observed, marker.turnsWith && observed ? Math.min(1, flows.getSince(marker.turnsWith, now) / SOURCE_TURN_MS) : Number(observed));
+      drawSourceMarker(context, marker, observed, drawLabel, inRuins);
       return;
     }
     const picture = marker.sprite === undefined ? null : pictures.get(marker.sprite);
@@ -376,7 +387,7 @@ export function createCanvasRenderer(canvas, data) {
     // A figure whose picture is missing still needs its simple shape.
     if ((quiet && !marker.sprite) || marker.trace) {
       if (marker.kind === "exit") drawExitHint(context, marker);
-      drawLabel(marker.label, marker.x, marker.labelBelow ? marker.y + 26 : marker.y - (marker.trace === "sign" ? 36 : 16), COLORS.labelLight);
+      drawLabel(marker.label, marker.labelX ?? marker.x, marker.labelBelow ? marker.y + 26 : marker.y - (marker.trace === "sign" ? 36 : 16), COLORS.labelLight);
       return;
     }
     context.fillStyle = COLORS[marker.kind] ?? COLORS.clue;
@@ -392,8 +403,9 @@ export function createCanvasRenderer(canvas, data) {
       context.arc(marker.x, marker.y, marker.kind === "npc" ? 9 : 5, 0, Math.PI * 2);
     }
     context.fill();
+    // labelX puts a name beside its thing instead of over it.
     // labelBelow keeps two neighbouring labels apart on small screens, where text is relatively larger.
-    drawLabel(marker.label, marker.x, marker.labelBelow ? marker.y + 22 : marker.y - 14, COLORS.labelLight);
+    drawLabel(marker.label, marker.labelX ?? marker.x, marker.labelBelow ? marker.y + 22 : marker.y - 14, COLORS.labelLight);
   }
 
   function drawTarget(target) {

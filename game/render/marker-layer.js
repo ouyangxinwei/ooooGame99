@@ -66,9 +66,15 @@ export function drawLever(context, marker, operated, drawLabel) {
 
 // The source core (CH01-E003) and the node (CH01-E007), from their event's real state: dim before;
 // after it, a bright centre and a ring (the node: "局部稳定").
-export function drawSourceMarker(context, marker, done, drawLabel) {
+// named: the thing itself is already drawn, only its name is wanted.
+export function drawSourceMarker(context, marker, done, drawLabel, named = false) {
   const isNode = marker.kind === "node";
   const radius = isNode ? 10 : 7;
+  const suffix = done ? (isNode ? "（局部稳定）" : "（已感知）") : isNode ? "（未恢复）" : "";
+  if (named) {
+    drawLabel(`${marker.label}${suffix}`, marker.x, marker.y + (isNode ? -4 : 6), COLORS.labelLight);
+    return;
+  }
   context.fillStyle = done ? (isNode ? COLORS.nodeStable : COLORS.coreAwake) : isNode ? COLORS.node : COLORS.core;
   context.beginPath();
   context.arc(marker.x, marker.y, radius, 0, Math.PI * 2);
@@ -80,6 +86,5 @@ export function drawSourceMarker(context, marker, done, drawLabel) {
   context.arc(marker.x, marker.y, radius + 6, 0, Math.PI * 2);
   context.stroke();
   context.setLineDash([]);
-  const suffix = done ? (isNode ? "（局部稳定）" : "（已感知）") : isNode ? "（未恢复）" : "";
   drawLabel(`${marker.label}${suffix}`, marker.x, marker.y - radius - 14, COLORS.labelLight);
 }
