@@ -3,7 +3,7 @@
  * Responsibility: one line over the bottom of the view telling the player what they can do now: the
  *   interaction in reach, the fight keys, or the objective and all keys; which mode a new run will use.
  * Owns state: the text currently shown (interface state only, never saved).
- * Public API: createControlHints(host, data) -> { update(snapshot) }
+ * Public API: createControlHints(host, data) -> { update(snapshot, touch) }
  * Depends on: core/control-mode, core/run-status, rules/queries
  *
  * Hidden while the story overlay uses the same place, and in a running autopilot demo.
@@ -20,25 +20,29 @@ export function createControlHints(host, data) {
   const text = data.text.hints;
   let shown = null;
 
-  /** @param {{ state: object, runStatus: string, controlMode: string }} snapshot */
-  function update(snapshot) {
-    const line = describe(snapshot);
+  /**
+   * @param {{ state: object, runStatus: string, controlMode: string }} snapshot
+   * @param {boolean} touch Whether to name the touch controls instead of the keys.
+   */
+  function update(snapshot, touch) {
+    const line = describe(snapshot, touch);
     if (line === shown) return;
     shown = line;
     host.textContent = line;
     host.hidden = line === "";
   }
 
-  function describe({ state, runStatus, controlMode }) {
+  function describe({ state, runStatus, controlMode }, touch) {
+    const keys = touch ? text.touchKeys : text.keys;
     const manual = controlMode === CONTROL_MODE.MANUAL;
-    if (runStatus === RUN_STATUS.NOT_STARTED) return manual ? text.keys : text.autopilot;
+    if (runStatus === RUN_STATUS.NOT_STARTED) return manual ? keys : text.autopilot;
     if (!manual || getActiveDialogue(state, data) || isResultStage(state, data)) return "";
-    if (runStatus === RUN_STATUS.PAUSED) return text.paused;
-    if (getEncounterView(state, data)?.status === "active") return text.combat;
+    if (runStatus === RUN_STATUS.PAUSED) return touch ? text.touchPaused : text.paused;
+    if (getEncounterView(state, data)?.status === "active") return touch ? text.touchCombat : text.combat;
     const prompt = getInteractionPrompt(state, data);
-    if (prompt) return `${text.interactKey} ${text.interact[prompt.kind]}：${prompt.name}`;
+    if (prompt) return `${touch ? "" : `${text.interactKey} `}${text.interact[prompt.kind]}：${prompt.name}`;
     const objective = getObjective(state, data);
-    return `${objective ? `${text.objective}：${objective.label}　` : ""}${text.keys}`;
+    return `${objective ? `${text.objective}：${objective.label}　` : ""}${keys}`;
   }
 
   return Object.freeze({ update });

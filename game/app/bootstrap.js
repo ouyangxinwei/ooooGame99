@@ -5,7 +5,7 @@
  *   save download, show the error screen.
  * Owns state: references to the controller, renderer and UI objects of the page; last frame time.
  * Public API: bootstrap(win)
- * Depends on: core/*, data/ui-text, input/keyboard, app/game-data, app/save-store, app/session, app/version-check, app/viewport,
+ * Depends on: core/*, data/ui-text, input/keyboard, input/manual-input, input/touch, app/game-data, app/save-store, app/session, app/version-check, app/viewport,
  *   render/canvas-renderer, ui/*
  */
 import { CONTROL_MODE } from "../core/control-mode.js";
@@ -15,6 +15,8 @@ import { AUTOPILOT_ROUTE } from "../rules/constants.js";
 import { GAME_VERSION } from "../core/version.js";
 import { UI_TEXT } from "../data/ui-text.js";
 import { createKeyboardInput } from "../input/keyboard.js";
+import { combineInputs } from "../input/manual-input.js";
+import { createTouchInput } from "../input/touch.js";
 import { createCanvasRenderer } from "../render/canvas-renderer.js";
 import { createControlHints } from "../ui/control-hints.js";
 import { createControls } from "../ui/controls.js";
@@ -23,6 +25,7 @@ import { showErrorScreen } from "../ui/error-screen.js";
 import { createGameShell } from "../ui/game-shell.js";
 import { createNoticeBanner } from "../ui/notice-banner.js";
 import { createStoryOverlay } from "../ui/story-overlay.js";
+import { createTouchControls } from "../ui/touch-controls.js";
 import { buildGameData } from "./game-data.js";
 import { createSaveStore } from "./save-store.js";
 import { createGameSession } from "./session.js";
@@ -53,17 +56,17 @@ export function bootstrap(win) {
     log.info("app.autopilot.route", { route: autopilotRoute });
     let controller = null;
     let togglePause = null;
-    const keyboard = createKeyboardInput({
-      isActive: () => {
-        const snapshot = controller?.getSnapshot();
-        return snapshot?.controlMode === CONTROL_MODE.MANUAL && snapshot.runStatus === RUN_STATUS.RUNNING;
-      },
-      onPauseToggle: () => togglePause?.() === true,
-    });
+    const isActive = () => {
+      const snapshot = controller?.getSnapshot();
+      return snapshot?.controlMode === CONTROL_MODE.MANUAL && snapshot.runStatus === RUN_STATUS.RUNNING;
+    };
+    const keyboard = createKeyboardInput({ isActive, onPauseToggle: () => togglePause?.() === true });
+    const touch = createTouchInput({ isActive });
     const session = createGameSession({
       autopilotRoute,
-      controlMode: initialControlMode(win, autopilotRoute),
-      manualInput: keyboard,
+      // The full-content demo link starts in autopilot mode; the start screen can change it.
+      controlMode: autopilotRoute === AUTOPILOT_ROUTE.FULL ? CONTROL_MODE.AUTOPILOT : CONTROL_MODE.MANUAL,
+      manualInput: combineInputs([keyboard, touch]),
       data,
       logger: createLogger("app/controller"),
       saveStore: createSaveStore(localStorageOrNull(win, log)),
@@ -74,8 +77,10 @@ export function bootstrap(win) {
       return;
     }
     controller = session.controller;
-    togglePause = startPage(win, root, data, controller, log);
+    togglePause = startPage(win, root, data, controller, touch, log);
     keyboard.attach(win);
+    win.addEventListener("blur", touch.clear);
+    doc.addEventListener("visibilitychange", touch.clear);
     log.info("app.boot.completed", { version: GAME_VERSION });
   } catch (error) {
     log.error("app.boot.failed", { stage: "page" }, error);
@@ -83,17 +88,13 @@ export function bootstrap(win) {
   }
 }
 
-/**
- * Keyboard play by default (0040 section 3.2). The autopilot is preselected for the full-content demo link
- * and on touch-only devices, which cannot play with a keyboard; the start screen can change either.
- */
-function initialControlMode(win, autopilotRoute) {
-  const touchOnly = win.matchMedia?.("(any-pointer: coarse)").matches && !win.matchMedia("(any-pointer: fine)").matches;
-  return autopilotRoute === AUTOPILOT_ROUTE.FULL || touchOnly ? CONTROL_MODE.AUTOPILOT : CONTROL_MODE.MANUAL;
+/** A phone or tablet: touch controls from the start, and no debug panel taking the small screen. */
+function isTouchDevice(win) {
+  return win.matchMedia?.("(pointer: coarse)").matches === true;
 }
 
 /** @returns {() => boolean} The pause key's command: pause or resume; false when neither applies. */
-function startPage(win, root, data, controller, log) {
+function startPage(win, root, data, controller, touch, log) {
   const shell = createGameShell(root);
   const renderer = createCanvasRenderer(shell.canvas, data);
   let panel = null;
@@ -101,6 +102,16 @@ function startPage(win, root, data, controller, log) {
   const notices = createNoticeBanner(shell.noticeHost, data.text);
   const story = createStoryOverlay(shell.storyHost, data);
   const hints = createControlHints(shell.hintHost, data);
+  const touchControls = createTouchControls(shell.touchHost, shell.storyHost, touch, data);
+  // The device used last decides which controls are shown, for machines with both.
+  let usesTouch = isTouchDevice(win);
+  const setUsesTouch = (value) => {
+    usesTouch = value;
+    shell.stage.classList.toggle("stage-touch", value);
+  };
+  setUsesTouch(usesTouch);
+  win.addEventListener("pointerdown", (event) => { if (event.pointerType === "touch") setUsesTouch(true); }, true);
+  win.addEventListener("keydown", () => setUsesTouch(false), true);
   let stopped = false;
 
   // Any error escaping a frame, layout or panel refresh is unrecoverable: log ERROR, stop, show the
@@ -162,6 +173,7 @@ function startPage(win, root, data, controller, log) {
     data,
     onError: (error) => fail("panel", error),
   });
+  if (usesTouch) panel.setVisible(false);
   controls = createControls(shell.controlsHost, commands, data.text);
   refreshControls();
 
@@ -203,8 +215,9 @@ function startPage(win, root, data, controller, log) {
         return;
       }
       renderer.draw(snapshot);
-      story.update(snapshot);
-      hints.update(snapshot);
+      story.update(snapshot, usesTouch);
+      hints.update(snapshot, usesTouch);
+      touchControls.update(snapshot, usesTouch);
       if (snapshot.notice !== lastNotice || (snapshot.save !== null) !== hadSave) {
         // A checkpoint save happened during this frame: refresh buttons and show its notice.
         lastNotice = snapshot.notice;

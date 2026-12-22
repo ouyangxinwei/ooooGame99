@@ -1,4 +1,4 @@
-// 0040: chapter 1 played through the real keyboard module, and what a keyboard run saves.
+// 0040, 0125: chapter 1 played through the real keyboard and touch modules, and what a manual run saves.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createController } from "../../game/app/controller.js";
@@ -7,6 +7,8 @@ import { CONTROL_MODE } from "../../game/core/control-mode.js";
 import { RUN_STATUS } from "../../game/core/run-status.js";
 import { planAutopilot } from "../../game/input/autopilot.js";
 import { createKeyboardInput } from "../../game/input/keyboard.js";
+import { combineInputs } from "../../game/input/manual-input.js";
+import { TOUCH_ACTION, createTouchInput } from "../../game/input/touch.js";
 import { STEP_MS } from "../../game/rules/constants.js";
 import { isBodyBlocked } from "../../game/rules/movement.js";
 import { getInteractionPrompt } from "../../game/rules/queries.js";
@@ -19,15 +21,17 @@ const ACTION_KEY = { interact: "KeyE", advance_dialogue: "Space", attack: "KeyJ"
 function makeRun(gameData = data, controlMode = CONTROL_MODE.MANUAL) {
   const logger = createRecordingLogger();
   let controller = null;
+  const isActive = () => controller.getSnapshot().controlMode === CONTROL_MODE.MANUAL && controller.getSnapshot().runStatus === RUN_STATUS.RUNNING;
+  const touch = createTouchInput({ isActive });
   const keyboard = createKeyboardInput({
-    isActive: () => controller.getSnapshot().controlMode === CONTROL_MODE.MANUAL && controller.getSnapshot().runStatus === RUN_STATUS.RUNNING,
+    isActive,
     onPauseToggle: () => controller.pause() || controller.resume(),
   });
   controller = createController({
-    data: gameData, checkpointId: "CH01-CP01", seed: gameData.config.defaultSeed, logger, controlMode, manualInput: keyboard,
+    data: gameData, checkpointId: "CH01-CP01", seed: gameData.config.defaultSeed, logger, controlMode, manualInput: combineInputs([keyboard, touch]),
     saveStore: createSaveStore(createFakeStorage()), now: () => "2026-12-22T00:00:00.000Z",
   });
-  return { controller, keyboard, logger };
+  return { controller, keyboard, touch, logger };
 }
 
 const event = (code) => ({ code, repeat: false, target: null, preventDefault() {} });
@@ -81,6 +85,40 @@ test("chapter 1 can be finished with the keyboard alone; every checkpoint is sav
       auto.advance(STEP_MS);
     }
   }
+});
+
+test("chapter 1 can be finished with the touch stick and buttons alone", () => {
+  const { controller, touch } = makeRun();
+  let plan = createInitialState({ data, checkpointId: "CH01-CP01", seed: 1 }).autopilot;
+  const ACTION = { interact: TOUCH_ACTION.INTERACT, advance_dialogue: TOUCH_ACTION.ADVANCE, attack: TOUCH_ACTION.ATTACK };
+  controller.start();
+  for (let step = 0; controller.getSnapshot().state.progress.stage !== "chapter_complete"; step += 1) {
+    const { state } = controller.getSnapshot();
+    const planned = planAutopilot({ ...state, autopilot: plan }, data);
+    plan = planned.autopilot;
+    assert.ok(step < 60 * 180 && plan.phase !== "stuck", `stopped in ${state.progress.areaId}: ${plan.stuckReason}`);
+    touch.endStick();
+    for (const intent of planned.intents) {
+      if (intent.type !== "move") touch.press(ACTION[intent.type]);
+      else {
+        touch.startStick();
+        touch.moveStick(intent.dx, intent.dy);
+      }
+    }
+    controller.advance(STEP_MS);
+  }
+});
+
+test("stick and keys together move at normal speed", () => {
+  const { controller, keyboard, touch } = makeRun();
+  controller.start();
+  const { x } = controller.getSnapshot().state.player;
+  keyboard.handleKeyDown(event("KeyD"));
+  touch.startStick();
+  touch.moveStick(1, 0);
+  for (let i = 0; i < 20; i += 1) controller.advance(STEP_MS);
+  const moved = controller.getSnapshot().state.player.x - x;
+  assert.ok(moved > 0 && moved <= (data.config.playerSpeed / 60) * 20 + 1e-6, String(moved));
 });
 
 test("the autopilot can go on from every open spot of a checkpoint trigger, wherever a player walked in", () => {

@@ -142,7 +142,14 @@
 - **能力：** WASD、E、空格、J 转成与自动驾驶相同的意图；Esc 暂停/继续；开始界面选择键盘操作或自动演示，运行中锁定。
 - **代码入口：** `game/input/keyboard.js`、`game/core/control-mode.js`、`game/ui/control-hints.js`、`game/app/controller.js`（来源选择）、`game/rules/state.js`（`createCheckpointAutopilot`，键盘存档的自动计划位置）。
 - **测试入口：** `tests/input/keyboard.test.js`、`tests/flows/keyboard-run.test.js`。
-- **限制：** 不支持改键、触屏和手柄；新增检查点触发区时，该区域到下一路径点必须畅通（已有测试检查）。
+- **限制：** 不支持改键和手柄；新增检查点触发区时，该区域到下一路径点必须畅通（已有测试检查）。
+
+### SYS-TOUCH 触屏输入（0125）
+
+- **能力：** 左侧浮动摇杆移动，右侧交互/继续和攻击按钮，点对话框继续；与键盘同属手动操作，可同时使用。
+- **代码入口：** `game/input/touch.js`、`game/input/manual-input.js`、`game/ui/touch-controls.js`。
+- **测试入口：** `tests/input/touch.test.js`、`tests/flows/keyboard-run.test.js`。
+- **限制：** 真机未验收；按钮位置不可自定义。
 
 ### SYS-AUTOPILOT｜自动跑图
 
@@ -234,7 +241,7 @@
 | A04 | 导流设施状态与有效反馈（CH01-E006） | **已实现（0037）**：机关 `operate` + 旗标 `ch01_diversion_aligned` + 条件障碍（闸门）+ 按旗标显示的水流装饰；未用 `world`。以下依据栏为 0034 登记时的情况 | [A04 区域设计](../../design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md)、[事件登记表](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md)；当前 `world` 为空，且存档校验要求为空（`game/save/save-validation.js:37-38`），如需用 `world` 记录设施状态须先升级 schema（工程规范 §7 存档实现、§13.2 结构变更须先提案） |
 | A05 | 节点状态转换、恢复条件和环境反馈（CH01-E007） | **已实现（0037）**：机关 `operate` + 旗标 `ch01_node_stabilized`（唯一前置 `ch01_diversion_aligned`）+ 按旗标显示的出水渠/设施灯；无音频。以下依据栏为 0034 登记时的情况 | [A05 区域设计](../../design/03-level-design/chapter-01/areas/05-sourceflow-node.md)；当前代码无节点恢复模块或对应事件数据 |
 | A06 | 返回路线、恢复后村庄状态复用、结尾对话与章节完成 | **已实现（0038）**：独立区域复用 A01 几何，E008–E010、Q005 与结果出口已接通。 | [A06 区域设计](../../design/03-level-design/chapter-01/areas/06-return-to-village.md)；[0038 记录](../work-orders/0038-a06-return-to-village-and-chapter1-ending.md) |
-| 通用 | 触屏/虚拟摇杆/手柄输入 | **已确认缺失**：键盘已实现（0040，SYS-KEYBOARD），其余输入设备未实现 | [0040 执行记录](../work-orders/0040-first-chapter-keyboard-input-and-playable-loop.md) §12 |
+| 通用 | 手柄输入 | **已确认缺失**：键盘（SYS-KEYBOARD）和触屏（SYS-TOUCH）已实现，手柄未实现 | [0125](../work-orders/0125-chapter1-touch-controls.md) |
 | 通用 | 滚动摄像机 | **当前无需求**：A01/A02 均为单屏 960×540，A03–A06 当前设计未要求超过单屏的地图 | [A03](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md)–[A06](../../design/03-level-design/chapter-01/areas/06-return-to-village.md) 区域设计；当前视口固定 16:9 |
 | 通用 | 音频播放与事件接入 | **待设计决定**：已有音频方向设计，但 MPG 第一阶段何时接入尚未确定 | [设计—开发同步登记册](../03-progress-records/design-development-sync-register-v0.1.md) 音频模块；[A05 区域设计](../../design/03-level-design/chapter-01/areas/05-sourceflow-node.md)“事件与反馈”要求设施、水流、环境和视听反馈由节点状态驱动；当前 `game/` 无音频模块 |
 

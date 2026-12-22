@@ -20,9 +20,16 @@ export const UI_TEXT = {
     showPanel: "显示面板",
     hidePanel: "隐藏面板",
   },
-  controlMode: { manual: "键盘操作", autopilot: "自动演示" },
-  // 0040: the line over the bottom of the view (ui/control-hints).
+  controlMode: { manual: "手动操作", autopilot: "自动演示" },
+  // 0040, 0125: the line over the bottom of the view (ui/control-hints) and the touch buttons.
   hints: {
+    touchKeys: "左侧拖动移动 · 右侧按钮交互和攻击",
+    touchPaused: "已暂停",
+    touchCombat: "点攻击出手 · 拖动躲开红圈",
+    touchAdvance: "点一下继续",
+    interactButton: "交互",
+    attackButton: "攻击",
+    advanceButton: "继续",
     keys: "WASD 移动 · E 交互 · 空格 继续对话 · J 攻击 · Esc 暂停",
     autopilot: "自动演示：程序会按主线路线自己走完",
     paused: "已暂停 · Esc 继续",
