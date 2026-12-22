@@ -165,6 +165,7 @@
 | [rules/data-check-story.js](../../game/rules/data-check-story.js) | 纯技术 |  |
 | [rules/data-check.js](../../game/rules/data-check.js) | 纯技术 |  |
 | [rules/enemy-behaviours.js](../../game/rules/enemy-behaviours.js) | 已对齐 |  |
+| [rules/pursuit.js](../../game/rules/pursuit.js) | 已对齐 |  |
 | [rules/geometry.js](../../game/rules/geometry.js) | 纯技术 |  |
 | [rules/intents.js](../../game/rules/intents.js) | 纯技术 |  |
 | [rules/item-effects.js](../../game/rules/item-effects.js) | 已对齐 |  |

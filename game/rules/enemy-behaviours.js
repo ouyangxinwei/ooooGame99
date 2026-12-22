@@ -3,7 +3,7 @@
  * Responsibility: how enemies act in a running encounter (0036; split from rules/combat by 0131).
  * Owns state: none (pure functions).
  * Public API: ENEMY_PHASE, ENEMY_BEHAVIOURS, getAttack, getPhaseSteps, isExposed, keepInBounds
- * Depends on: rules/constants, rules/geometry, rules/movement
+ * Depends on: rules/constants, rules/geometry, rules/movement, rules/pursuit
  *
  * A new kind of enemy or a boss is a new function in ENEMY_BEHAVIOURS, named by the enemy type's
  * behaviour field. It returns the enemy one logic step later and may use further phases of its own fields:
@@ -16,6 +16,7 @@
 import { STEP_SECONDS } from "./constants.js";
 import { isBodyInTelegraph } from "./geometry.js";
 import { facingFor, moveBody } from "./movement.js";
+import { getNextPoint } from "./pursuit.js";
 
 const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });
 
@@ -80,7 +81,7 @@ export function keepInBounds(enemy, bounds) {
 }
 
 /** The basic melee enemy: approach, windup, strike, recovery. */
-function melee(previous, type, { player, area, flags }) {
+function melee(previous, type, { player, area, flags, bounds }) {
   const enemy = {
     ...previous,
     invulnSteps: countDown(previous.invulnSteps),
@@ -101,11 +102,11 @@ function melee(previous, type, { player, area, flags }) {
       }
       return { enemy, strikes: false };
     default:
-      return { enemy: approach(enemy, type, player, area, flags), strikes: false };
+      return { enemy: approach(enemy, type, { player, area, flags, bounds }), strikes: false };
   }
 }
 
-function approach(enemy, type, player, area, flags) {
+function approach(enemy, type, { player, area, flags, bounds }) {
   const cooldownSteps = countDown(enemy.cooldownSteps);
   const dx = player.x - enemy.x;
   const dy = player.y - enemy.y;
@@ -123,8 +124,11 @@ function approach(enemy, type, player, area, flags) {
       telegraph: { x: enemy.x + fx * type.telegraphOffset, y: enemy.y + fy * type.telegraphOffset, radius: type.telegraphRadius },
     };
   }
+  // Straight on, or round what is in the way (0180); at most as far as the point it walks to.
+  const next = getNextPoint(enemy, player, { near: type.attackStartDistance, halfSize: type.halfSize, area, flags, bounds });
+  const reach = Math.max(Math.hypot(next.x - enemy.x, next.y - enemy.y), type.speed * STEP_SECONDS);
   // The same collision rule as the player (SYS-MOVEMENT), including obstacles opened by flags.
-  const moved = moveBody(enemy, { dx: dx / distance, dy: dy / distance }, { speed: type.speed, stepSeconds: STEP_SECONDS, halfSize: type.halfSize, area, flags });
+  const moved = moveBody(enemy, { dx: (next.x - enemy.x) / reach, dy: (next.y - enemy.y) / reach }, { speed: type.speed, stepSeconds: STEP_SECONDS, halfSize: type.halfSize, area, flags });
   return { ...enemy, cooldownSteps, x: moved.x, y: moved.y, facing: facingFor(dx, dy, enemy.facing) };
 }
 

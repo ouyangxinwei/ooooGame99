@@ -5,6 +5,7 @@ import { deepFreeze } from "../../game/core/freeze.js";
 import { ENCOUNTER_STATUS, ENEMY_PHASE, PLAYER_ATTACK_PHASE, isBodyInTelegraph, isEnemyInAttackRange } from "../../game/rules/combat.js";
 import { RULE_EVENT } from "../../game/rules/constants.js";
 import { createAttackIntent, createMoveIntent } from "../../game/rules/intents.js";
+import { isBodyBlocked } from "../../game/rules/movement.js";
 import { stepGame } from "../../game/rules/step.js";
 import { currentSave, loadGameData, withChanges } from "../fixtures/game-data.js";
 
@@ -180,9 +181,14 @@ test("during recovery the enemy can be hit and does not move; then it approaches
 test("the enemy moves with the shared collision rule and never through an obstacle", () => {
   const walled = withChanges((c) => c.areas["CH01-A03"].obstacles.push({ id: "test-wall", kind: "rock", x: 350, y: 250, w: 10, h: 100 }));
   let state = fighting({ x: 300, y: 300 }, { x: 400 });
-  for (let i = 0; i < 120; i += 1) state = step(state, [], walled).state;
-  const enemy = state.world.encounter.enemy;
-  assert.ok(enemy.x - TYPE.halfSize >= 360, `enemy passed the wall (x ${enemy.x})`);
+  let reached = false;
+  for (let i = 0; i < 400 && !reached; i += 1) {
+    state = step(state, [], walled).state;
+    const { enemy } = state.world.encounter;
+    assert.equal(isBodyBlocked(enemy.x, enemy.y, TYPE.halfSize, walled.areas["CH01-A03"], state.flags), false, `in the wall at ${enemy.x}, ${enemy.y}`);
+    reached = enemy.phase === ENEMY_PHASE.WINDUP;
+  }
+  assert.ok(reached, "it walks round the wall (0180)");
 });
 
 // --- Hits and invulnerability (COMBAT-DEV-02) ---
