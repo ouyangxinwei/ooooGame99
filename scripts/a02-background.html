@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A02 背景合成</title>
+<style>body { margin: 0; background: #222; color: #eee; font: 14px sans-serif; } canvas { width: 100%; display: block; }</style>
+<a id="save" style="color: #9cf">正在合成…</a>
+<script type="module">
+  import { composeBackground } from "./a02-background.js";
+  const canvas = await composeBackground();
+  document.body.append(canvas);
+  canvas.toBlob((blob) => {
+    const link = document.getElementById("save");
+    link.href = URL.createObjectURL(blob);
+    link.download = "ch01-a02-dry-creek-trail.webp";
+    link.textContent = `保存 ${link.download}（${Math.round(blob.size / 1024)} KB）`;
+    window.result = blob;
+  }, "image/webp", 0.92);
+</script>

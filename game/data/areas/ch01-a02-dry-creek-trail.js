@@ -1,14 +1,15 @@
 /**
  * @module data/areas/ch01-a02-dry-creek-trail
  * Responsibility: greybox layout of chapter 1 area CH01-A02 (dry creek entrance and forest trail),
- *   L1 placeholder geometry.
+ *   greybox shapes that match its picture.
  * Owns state: none (static content; frozen by app/ at startup).
  * Public API: AREA_CH01_A02
  * Depends on: none
  *
  * Source: design/03-level-design/chapter-01/areas/02-dry-creek-trail.md, the forest entrance part of
  * design/04-visual-art/chapter1-scene-and-map-overall-design-v0.1.md (section 3) and work order 0032.
- * Same units as A01 (960x540). Coordinates are greybox values and are expected to change after playtests.
+ * Same units as A01 (960x540). Coordinates are greybox values and are expected to change after playtests;
+ * the trail, trace, side path and creek below are also drawn into the picture, so change both together.
  * Layout: entry on the west edge (from the village's east exit); the trail runs east along the north bank
  * of the dry creek bed; a fallen log blocks the straight trail and the trail visibly bends south around it;
  * a short side path leads north to an old facility lookout (skippable; since 0046 its record can be
@@ -22,6 +23,8 @@ export const AREA_CH01_A02 = {
   name: "A02 枯溪入口与林间小径",
   width: 960,
   height: 540,
+  // 0126: scripts/a02-background.js composes the picture on these coordinates.
+  backdrop: "dry-creek",
   // Not solid; purely visual. The creek bed is drawn as a former waterway (cracked, banked), not a road.
   decor: [
     { kind: "creek", x: 0, y: 250, w: 300, h: 40, label: "干涸河床" },
@@ -39,23 +42,33 @@ export const AREA_CH01_A02 = {
     { kind: "sidepath", x: 640, y: 48, w: 16, h: 72, label: "" },
     { kind: "wetstone", x: 288, y: 210, w: 34, h: 18, label: "" },
   ],
+  // Aligned with the picture (0126): solid where it shows woods, rocks, wall remains or the log.
   obstacles: [
-    { id: "fallen-log", kind: "log", x: 420, y: 96, w: 24, h: 82 },
-    { id: "boulder-north", kind: "rock", x: 400, y: 40, w: 70, h: 56 },
-    { id: "rock-01", kind: "rock", x: 150, y: 236, w: 26, h: 16 },
-    { id: "rock-02", kind: "rock", x: 560, y: 278, w: 30, h: 18 },
-    { id: "rock-03", kind: "rock", x: 780, y: 238, w: 28, h: 16 },
-    { id: "tree-01", kind: "tree", x: 40, y: 30, w: 40, h: 40 },
-    { id: "tree-02", kind: "tree", x: 180, y: 40, w: 40, h: 40 },
-    { id: "tree-03", kind: "tree", x: 300, y: 30, w: 40, h: 40 },
-    { id: "tree-04", kind: "tree", x: 560, y: 40, w: 40, h: 40 },
-    { id: "tree-05", kind: "tree", x: 720, y: 40, w: 40, h: 40 },
-    { id: "tree-06", kind: "tree", x: 850, y: 30, w: 40, h: 40 },
-    { id: "tree-07", kind: "tree", x: 100, y: 360, w: 50, h: 50 },
-    { id: "tree-08", kind: "tree", x: 300, y: 380, w: 50, h: 50 },
-    { id: "tree-09", kind: "tree", x: 520, y: 360, w: 50, h: 50 },
-    { id: "tree-10", kind: "tree", x: 700, y: 380, w: 50, h: 50 },
-    { id: "tree-11", kind: "tree", x: 860, y: 360, w: 50, h: 50 },
+    { id: "woods-north-west", kind: "hedge", x: 0, y: 0, w: 392, h: 100 },
+    { id: "boulder-north", kind: "rock", x: 392, y: 0, w: 92, h: 94 },
+    { id: "woods-north-middle", kind: "hedge", x: 484, y: 0, w: 148, h: 100 },
+    { id: "lookout-wall", kind: "rock", x: 632, y: 0, w: 58, h: 34 },
+    { id: "lookout-post", kind: "log", x: 666, y: 34, w: 8, h: 11 },
+    { id: "woods-north-east", kind: "hedge", x: 690, y: 0, w: 270, h: 100 },
+    // The log lies across the old straight trail, from the boulder down to the bend.
+    { id: "fallen-log-top", kind: "log", x: 442, y: 94, w: 26, h: 30 },
+    { id: "fallen-log", kind: "log", x: 426, y: 124, w: 28, h: 28 },
+    { id: "fallen-log-foot", kind: "log", x: 412, y: 152, w: 28, h: 28 },
+    { id: "waterway-wall-west", kind: "rock", x: 30, y: 238, w: 149, h: 15 },
+    { id: "waterway-wall-east", kind: "rock", x: 679, y: 240, w: 162, h: 16 },
+    { id: "rock-bank-middle", kind: "rock", x: 456, y: 220, w: 20, h: 10 },
+    { id: "rock-bank-west", kind: "rock", x: 340, y: 250, w: 20, h: 11 },
+    { id: "rock-bank-east", kind: "rock", x: 857, y: 248, w: 30, h: 13 },
+    { id: "rock-creek-middle", kind: "rock", x: 558, y: 282, w: 34, h: 16 },
+    { id: "rock-creek-east", kind: "rock", x: 680, y: 280, w: 20, h: 11 },
+    { id: "undergrowth-west", kind: "hedge", x: 0, y: 362, w: 195, h: 78 },
+    { id: "boulders-south", kind: "rock", x: 216, y: 408, w: 134, h: 52 },
+    { id: "stump", kind: "log", x: 204, y: 490, w: 76, h: 50 },
+    { id: "bush-south-west", kind: "hedge", x: 312, y: 500, w: 128, h: 40 },
+    { id: "bush-south", kind: "hedge", x: 440, y: 468, w: 72, h: 72 },
+    { id: "bush-south-east", kind: "hedge", x: 512, y: 502, w: 168, h: 38 },
+    { id: "ferns-south-east", kind: "hedge", x: 680, y: 430, w: 92, h: 110 },
+    { id: "undergrowth-east", kind: "hedge", x: 772, y: 368, w: 188, h: 172 },
   ],
   markers: [
     { id: "CH01-A02-TRACE", kind: "trace", x: 305, y: 220, label: "异常水痕" },

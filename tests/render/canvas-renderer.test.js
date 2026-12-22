@@ -8,6 +8,7 @@ function createHarness({ imagesLoaded = true } = {}) {
   const context = new Proxy({}, {
     get(target, key) {
       if (key === "drawImage") return (...args) => calls.drawImage.push(args);
+      if (key === "measureText") return (text) => ({ width: text.length * 13 });
       if (key === "fillText") return (...args) => calls.fillText.push(args);
       if (key === "ellipse") return (...args) => calls.ellipse.push(args);
       if (key === "stroke") return () => calls.strokes.push(target.strokeStyle);
@@ -30,7 +31,8 @@ function createHarness({ imagesLoaded = true } = {}) {
   const canvas = { style: {}, ownerDocument: document, getContext: () => context, width: 960, height: 540 };
   const renderer = createCanvasRenderer(canvas, buildGameData());
   renderer.resize(960, 540, 1);
-  return { renderer, calls, images };
+  const find = (part) => images.find((image) => image.src.includes(part));
+  return { renderer, calls, images: { village: find("isometric"), creek: find("ch01-a02"), player: find("player-sprite"), eve: find("eve-sprite") } };
 }
 
 function snapshot(areaId, facing = "south", moving = false, flags = {}) {
@@ -48,9 +50,9 @@ test("A01 draws the village background and both character sprite sheets", () => 
   const { renderer, calls, images } = createHarness();
   renderer.draw(snapshot("CH01-A01"));
   assert.equal(calls.drawImage.length, 3, "background, Eve and player are drawn");
-  assert.equal(calls.drawImage[0][0], images[0]);
+  assert.equal(calls.drawImage[0][0], images.village);
   assert.deepEqual(calls.drawImage[0].slice(1), [0, 0, 960, 540]);
-  assert.equal(calls.drawImage[1][0], images[2], "Eve uses the NPC sheet");
+  assert.equal(calls.drawImage[1][0], images.eve, "Eve uses the NPC sheet");
   assert.deepEqual(calls.drawImage[1].slice(1, 5), [0, 0, 256, 256]);
   assert.deepEqual(calls.drawImage[2].slice(1, 5), [0, 0, 256, 256]);
   assert.ok(calls.fillText.length > 0, "runtime labels remain");
@@ -83,7 +85,7 @@ const shownTexts = (calls) => calls.fillText.map(([text]) => text);
 test("A06 draws the village background and sprites, with no greybox over them", () => {
   const { renderer, calls, images } = createHarness();
   renderer.draw(snapshot("CH01-A06"));
-  assert.deepEqual(calls.drawImage.map(([image]) => image), [images[0], images[2], images[1]]);
+  assert.deepEqual(calls.drawImage.map(([image]) => image), [images.village, images.eve, images.player]);
   assert.equal(calls.fillRect.length, 0);
 });
 
@@ -116,9 +118,32 @@ test("A06 falls back to its state-aware greybox when images are not loaded", () 
   assert.ok(shownTexts(calls).includes("农田暂时缓解"));
 });
 
-test("areas without a backdrop keep the greybox and the plain player marker", () => {
+test("A02 draws its own picture, the player sprite and its labels, with no greybox over them", () => {
+  const { renderer, calls, images } = createHarness();
+  renderer.draw(snapshot("CH01-A02"));
+  assert.deepEqual(calls.drawImage.map(([image]) => image), [images.creek, images.player]);
+  assert.deepEqual(calls.drawImage[0].slice(1), [0, 0, 960, 540]);
+  assert.equal(calls.fillRect.length, 0);
+  assert.ok(shownTexts(calls).includes("异常水痕"));
+});
+
+test("the label of an exit at the map edge stays on the picture", () => {
   const { renderer, calls } = createHarness();
   renderer.draw(snapshot("CH01-A02"));
+  const [text, x] = calls.fillText.find(([label]) => label === "通往森林深处");
+  assert.ok(x + (text.length * 13) / 2 <= 960, String(x));
+});
+
+test("A02 falls back to its greybox when images are not loaded", () => {
+  const { renderer, calls } = createHarness({ imagesLoaded: false });
+  renderer.draw(snapshot("CH01-A02"));
+  assert.equal(calls.drawImage.length, 0);
+  assert.ok(calls.fillRect.length > 1);
+});
+
+test("areas without a backdrop keep the greybox and the plain player marker", () => {
+  const { renderer, calls } = createHarness();
+  renderer.draw(snapshot("CH01-A03"));
   assert.equal(calls.drawImage.length, 0);
   assert.ok(calls.fillRect.length > 1);
 });
@@ -129,7 +154,7 @@ test("a character behind the tree crown or north of Eve is drawn before them", (
     const view = snapshot("CH01-A01");
     view.state.player = { x, y, facing: "south", moving: false };
     renderer.draw(view);
-    return calls.drawImage.map(([image]) => ["background", "player", "eve"][images.indexOf(image)]);
+    return calls.drawImage.map(([image]) => ({ village: "background", player: "player", eve: "eve" })[Object.keys(images).find((name) => images[name] === image)]);
   };
   assert.deepEqual(drawAt(440, 180), ["background", "player", "background", "eve"], "the crown is drawn again over the player");
   assert.deepEqual(drawAt(540, 370), ["background", "eve", "player"], "in front of everything");
