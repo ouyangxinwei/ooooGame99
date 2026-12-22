@@ -149,7 +149,7 @@ export function createCanvasRenderer(canvas, data) {
     drawEncounterGround(context, encounter);
     drawTarget(getCurrentTarget(state, data));
     const player = getPlayer(state);
-    drawPlayer(player);
+    drawPlayer(player, area.id);
     drawEncounterBodies(context, encounter, player, { playerHalfSize, labelUnits, area, text: data.text.combat });
   }
 
@@ -321,8 +321,8 @@ export function createCanvasRenderer(canvas, data) {
     context.stroke();
   }
 
-  function drawPlayer(player) {
-    if (isImageReady(playerSpriteSheet)) {
+  function drawPlayer(player, areaId) {
+    if (areaId === "CH01-A01" && isImageReady(playerSpriteSheet)) {
       // 4x4 sheet: front, left-facing, right-facing, back. Keep the logical foot point
       // at the existing player position; collision remains the configured 8-unit half-size.
       const row = ({ south: 0, west: 1, east: 2, north: 3 })[player.facing] ?? 0;
