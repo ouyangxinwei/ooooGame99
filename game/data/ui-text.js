@@ -35,7 +35,7 @@ export const UI_TEXT = {
     sound: "声音",
     on: "开",
     off: "关",
-    volume: "音量",
+    volumes: { volume: "总音量", effects: "音效", ambience: "环境声" },
     quieter: "小一点",
     louder: "大一点",
     textSize: "文字",

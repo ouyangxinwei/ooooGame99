@@ -5,11 +5,12 @@
  *   save download, show the error screen.
  * Owns state: references to the controller, renderer and UI objects of the page; last frame time.
  * Public API: bootstrap(win)
- * Depends on: core/*, data/ui-text, input/keyboard, input/manual-input, input/menu-input, input/touch, app/game-data, app/page-menus, app/save-store, app/session, app/sound-player, app/version-check, app/viewport,
+ * Depends on: core/*, data/ui-text, input/keyboard, input/manual-input, input/menu-input, input/touch, app/game-data, app/page-menus, app/save-store, app/session, app/sound-player, app/sound-watcher, app/version-check, app/viewport,
  *   render/canvas-renderer, ui/*
  */
 import { CONTROL_MODE } from "../core/control-mode.js";
 import { DEVICE } from "../core/input-device.js";
+import { SOUND_EVENT } from "../core/sound-event.js";
 import { configureLogging, createLogger, getRecentLogs } from "../core/logger.js";
 import { RUN_STATUS } from "../core/run-status.js";
 import { AUTOPILOT_ROUTE, RULE_EVENT } from "../rules/constants.js";
@@ -41,6 +42,7 @@ import { SAVE_STORAGE_KEY, TRIAL_STORAGE_KEY, createSaveStore } from "./save-sto
 import { createGameSession } from "./session.js";
 import { createSettings } from "./settings.js";
 import { createSoundPlayer } from "./sound-player.js";
+import { createSoundWatcher } from "./sound-watcher.js";
 import { checkServerVersion } from "./version-check.js";
 import { fitViewport } from "./viewport.js";
 
@@ -153,8 +155,11 @@ function startPage(win, root, data, controller, { inputs: { keyboard, touch, men
     loadFile: async (file) => (await win.fetch(new URL(`../${file}`, import.meta.url))).arrayBuffer(),
     logger: createLogger("app/sound-player"),
     muted: !settings.get().sound,
-    volume: settings.get().volume / 100,
+    volumes: getVolumes(settings.get()),
   });
+  const soundWatcher = createSoundWatcher(data);
+  // Nobody hears the game in another tab, and no frame runs there to quieten it.
+  doc.addEventListener("visibilitychange", () => { if (doc.hidden) sound.setLevels(silence(data)); });
   for (const type of ["pointerdown", "keydown"]) win.addEventListener(type, sound.unlock, true);
   // The device used last decides which controls are shown, for machines with both.
   let device = isTouchDevice(win) ? DEVICE.TOUCH : DEVICE.KEYBOARD;
@@ -178,6 +183,7 @@ function startPage(win, root, data, controller, { inputs: { keyboard, touch, men
   const fail = (stage, error) => {
     if (stopped) return;
     stopped = true;
+    sound.setLevels(silence(data));
     panel?.dispose();
     notices.dispose();
     saveNote.dispose();
@@ -244,13 +250,14 @@ function startPage(win, root, data, controller, { inputs: { keyboard, touch, men
     writeSlot: guard("write", (index) => askFirst("overwrite", slots.list()[index] !== null, () => {
       const written = slots.write(index, controller.exportSave().text);
       saveNote.show({ id: `slot-${(slotNotes += 1)}`, kind: written ? "slot_saved" : "slot_failed", code: null });
+      sound.handleEvents([{ type: SOUND_EVENT.SAVED, context: { ok: written } }]);
     })),
     toggleBag: guard("bag", menus.toggleBag),
     toggleMap: guard("map", () => { menus.close(); screens.toggleMap(); }),
     changeSettings: guard("settings", (changes) => {
       settings.set(changes);
       sound.setMuted(!settings.get().sound);
-      sound.setVolume(settings.get().volume / 100);
+      sound.setVolumes(getVolumes(settings.get()));
       shell.stage.classList.toggle("text-large", settings.get().largeText);
       refreshControls();
     }),
@@ -320,12 +327,17 @@ function startPage(win, root, data, controller, { inputs: { keyboard, touch, men
       hints.update(snapshot, device);
       touchControls.update(snapshot, device === DEVICE.TOUCH);
       menus.update(snapshot);
+      const heard = soundWatcher.observe(snapshot, menus.dialog.isOpen() ? 9 : screens.getDepth() + (menus.isOpen() ? 1 : 0));
+      sound.handleEvents(heard.events);
+      sound.setLevels(heard.levels);
       if (snapshot.autoSaveCount !== autoSavesShown) {
         autoSavesShown = snapshot.autoSaveCount;
         saveNote.show({ id: `auto-${autoSavesShown}`, kind: "auto_saved", code: null });
+        sound.handleEvents([{ type: SOUND_EVENT.SAVED, context: { ok: true } }]);
       }
       if (snapshot.notice !== lastNotice || (snapshot.save !== null) !== hadSave) {
         // A checkpoint save happened during this frame: refresh buttons and show its notice.
+        if (snapshot.notice !== lastNotice && snapshot.notice?.kind === "write_failed") sound.handleEvents([{ type: SOUND_EVENT.SAVED, context: { ok: false } }]);
         lastNotice = snapshot.notice;
         hadSave = snapshot.save !== null;
         refreshControls();
@@ -391,6 +403,14 @@ function startPage(win, root, data, controller, { inputs: { keyboard, touch, men
     // The start menu is the last one: there is nothing behind it.
     goBack: () => togglePause(),
   };
+}
+
+function silence(data) {
+  return Object.fromEntries(Object.keys(data.soundLoops).map((id) => [id, 0]));
+}
+
+function getVolumes({ volume, effects, ambience }) {
+  return { master: volume / 100, effects: effects / 100, ambience: ambience / 100 };
 }
 
 /** A page inside another site may be refused the gamepads; the other controls go on working. */

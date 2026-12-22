@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createSoundWatcher, getWaterDistance } from "../../game/app/sound-watcher.js";
+import { loadGameData } from "../fixtures/game-data.js";
+
+const data = loadGameData();
+const at = (areaId, x, y, { flags = {}, runStatus = "running" } = {}) => ({ runStatus, state: { progress: { areaId }, flags, player: { x, y } } });
+const types = ({ events }) => events.map(({ type }) => type);
+
+test("steps are heard along the way, on stone or earth, and not after a change of place", () => {
+  for (const [areaId, ground] of [["CH01-A01", "earth"], ["CH01-A05", "stone"]]) {
+    const watcher = createSoundWatcher(data);
+    const steps = [];
+    for (let x = 100; x <= 260; x += 1.5) steps.push(...watcher.observe(at(areaId, x, 270), 0).events);
+    assert.ok(steps.length >= 5 && steps.length <= 8, String(steps.length));
+    assert.ok(steps.every(({ context }) => context.ground === ground));
+    assert.deepEqual(types(watcher.observe(at(areaId, 600, 270), 0)), []);
+    assert.deepEqual(types(watcher.observe(at("CH01-A06", 603, 270), 0)), []);
+  }
+});
+
+test("standing still and pausing are silent", () => {
+  const watcher = createSoundWatcher(data);
+  for (let i = 0; i < 200; i += 1) assert.deepEqual(types(watcher.observe(at("CH01-A04", 600, 200), 0)), []);
+  assert.ok(watcher.observe(at("CH01-A04", 600, 200), 0).levels["sound.water-near"] > 0.7);
+  assert.equal(watcher.observe(at("CH01-A04", 600, 200, { runStatus: "paused" }), 0).levels["sound.water-near"], 0);
+});
+
+test("a window is heard when it opens and closes, not when the page appears", () => {
+  const watcher = createSoundWatcher(data);
+  const see = (depth) => types(watcher.observe(at("CH01-A01", 100, 100), depth));
+  assert.deepEqual([see(1), see(1), see(2), see(1), see(0)], [[], [], ["window.opened"], ["window.closed"], ["window.closed"]]);
+});
+
+test("water is heard only where it runs now", () => {
+  const distance = (areaId, x, y, flags) => getWaterDistance(at(areaId, x, y, { flags }).state, data);
+  assert.equal(distance("CH01-A01", 300, 430), Infinity, "the canal of the village is dry");
+  assert.equal(distance("CH01-A02", 300, 270), Infinity, "still puddles make no sound");
+  assert.equal(distance("CH01-A06", 300, 430, {}), Infinity);
+  assert.equal(distance("CH01-A06", 300, 430, { ch01_node_stabilized: true }), 0);
+  assert.equal(distance("CH01-A04", 632, 100, {}), 0);
+  assert.ok(distance("CH01-A04", 900, 200, {}) > 200);
+  assert.equal(distance("CH01-A04", 900, 200, { ch01_diversion_aligned: true }), 0);
+});
+
+test("steps are as many on a fast screen, where some frames have no logic step", () => {
+  const count = (repeat) => {
+    const watcher = createSoundWatcher(data);
+    let steps = 0;
+    for (let x = 100; x <= 260; x += 1.5) for (let i = 0; i < repeat; i += 1) steps += watcher.observe(at("CH01-A01", x, 270), 0).events.length;
+    return steps;
+  };
+  assert.ok(count(1) >= 5);
+  assert.equal(count(3), count(1));
+});
+
+test("water is silent behind the bag and the shop, which do not pause the game", () => {
+  assert.equal(createSoundWatcher(data).observe(at("CH01-A04", 632, 100), 1).levels["sound.water-near"], 0);
+});

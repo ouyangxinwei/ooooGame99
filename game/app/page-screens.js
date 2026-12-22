@@ -4,7 +4,7 @@
  *   saves and settings: which one is open, what stands in it, and the way back.
  * Owns state: the window opened over the start or pause menu, and whether closing the map goes on playing
  *   (interface state only, never saved).
- * Public API: createPageScreens(options) -> { render(), back(), toggleMap(), isOpen(), host }
+ * Public API: createPageScreens(options) -> { render(), back(), toggleMap(), isOpen(), getDepth() }
  * Depends on: app/save-slots, app/settings, core/control-mode, core/run-status, render/map-layer, rules/constants,
  *   rules/queries, rules/world-map, ui/menu-window
  *
@@ -146,20 +146,16 @@ export function createPageScreens({ host, data, controller, commands, slots, set
       };
     },
     [SCREEN.SETTINGS]() {
-      const { sound, volume, largeText } = settings.get();
+      const { sound, largeText } = settings.get();
       const change = commands.changeSettings;
       return {
         title: text.settings,
         className: "menu-wide",
         rows: [
           { label: text.sound, buttons: [{ text: text.on, run: () => change({ sound: true }), pressed: sound }, { text: text.off, run: () => change({ sound: false }), pressed: !sound }] },
-          {
-            label: `${text.volume} ${volume}%`,
-            buttons: [
-              { text: text.quieter, run: () => change({ volume: volume - VOLUME_STEP }), disabled: volume <= VOLUME_STEP },
-              { text: text.louder, run: () => change({ volume: volume + VOLUME_STEP }), disabled: volume >= 100 },
-            ],
-          },
+          volumeRow("volume", VOLUME_STEP),
+          volumeRow("effects", 0),
+          volumeRow("ambience", 0),
           { label: text.textSize, buttons: [{ text: text.normal, run: () => change({ largeText: false }), pressed: !largeText }, { text: text.large, run: () => change({ largeText: true }), pressed: largeText }] },
           { text: text.keysTitle },
           ...text.keyLists.map((line) => ({ text: line, dim: true })),
@@ -168,6 +164,15 @@ export function createPageScreens({ host, data, controller, commands, slots, set
       };
     },
   };
+
+  function volumeRow(name, least) {
+    const value = settings.get()[name];
+    const step = (by) => () => commands.changeSettings({ [name]: Math.min(100, Math.max(least, value + by)) });
+    return {
+      label: `${text.volumes[name]} ${value}%`,
+      buttons: [{ text: text.quieter, run: step(-VOLUME_STEP), disabled: value <= least }, { text: text.louder, run: step(VOLUME_STEP), disabled: value >= 100 }],
+    };
+  }
 
   /** Chapter, place and the player's local time. */
   function describeSave({ checkpointId, createdAt }) {
@@ -178,5 +183,13 @@ export function createPageScreens({ host, data, controller, commands, slots, set
     return `${text.chapters[checkpoint.chapterId] ?? checkpoint.chapterId} · ${checkpoint.name}${when}`;
   }
 
-  return Object.freeze({ render, back, toggleMap, isOpen: () => current(controller.getSnapshot()) !== null });
+  /** 0 closed, 1 the start or pause menu or the map over the game, 2 a window over a menu, 3 the map over that. */
+  function getDepth() {
+    if (current(controller.getSnapshot()) === null) return 0;
+    if (opened === null) return 1;
+    if (opened !== SCREEN.MAP) return 2;
+    return resumeAfterMap ? 1 : underMap === null ? 2 : 3;
+  }
+
+  return Object.freeze({ render, back, toggleMap, isOpen: () => current(controller.getSnapshot()) !== null, getDepth });
 }

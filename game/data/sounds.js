@@ -2,14 +2,17 @@
  * @module data/sounds
  * Responsibility: every sound and when it is heard (0142). Pure data.
  * Owns state: none (static content).
- * Public API: SOUNDS, SOUND_CUES
+ * Public API: SOUNDS, SOUND_CUES, SOUND_LOOPS
  * Depends on: none
  *
  * SOUNDS: { id, tones } or { id, file, volume }. tones are played one after another by the browser itself:
- * { from, to, seconds, wave, volume }, pitch in Hz gliding from "from" to "to". They stand in until there
+ * { from, to, seconds, wave, volume, at? }, pitch in Hz gliding from "from" to "to"; wave "noise" is a rush of
+ * air or water around that pitch; at: when it starts, instead of after the one before. They stand in until there
  * are recordings; to replace one, give the entry a file (path from game/) instead of tones and list its
  * source and licence in production/05-assets-and-tools. Nothing else changes.
- * SOUND_CUES: { event, when?, sound }: event is a rule event of rules/constants, when its context values that
+ * SOUND_LOOPS: { id, pitch, volume, range } or { id, file, volume, range }: heard as long as the player is within
+ * range of running water, louder closer by. They belong to the ambience, everything else to the effects.
+ * SOUND_CUES: { event, when?, sound }: event is a rule event of rules/constants or one of core/sound-event, when its context values that
  * must match. The first matching cue is used, so special cases come before general ones.
  */
 export const SOUNDS = [
@@ -27,7 +30,33 @@ export const SOUNDS = [
   // Soft and rising, unlike any answer to an operation.
   { id: "sound.perceive", tones: [{ from: 392, to: 523, seconds: 0.35, wave: "sine", volume: 0.1 }, { from: 523, to: 494, seconds: 0.5, wave: "sine", volume: 0.07 }] },
   { id: "sound.equip", tones: [{ from: 330, to: 300, seconds: 0.05, wave: "square", volume: 0.08 }] },
+  // 0173. The rush of the arm before it lands; short, so quick blows do not pile up.
+  { id: "sound.swing", tones: [{ from: 700, to: 1900, seconds: 0.09, wave: "noise", volume: 0.34 }] },
+  // An enemy draws back: rising, unlike every blow. The red circle always tells the same.
+  { id: "sound.warning", tones: [{ from: 130, to: 210, seconds: 0.16, wave: "sawtooth", volume: 0.11 }, { from: 210, to: 260, seconds: 0.12, wave: "sawtooth", volume: 0.1 }] },
+  { id: "sound.step-earth", tones: [{ from: 420, to: 240, seconds: 0.06, wave: "noise", volume: 0.2 }] },
+  { id: "sound.step-stone", tones: [{ from: 1500, to: 900, seconds: 0.045, wave: "noise", volume: 0.15 }] },
+  { id: "sound.window-open", tones: [{ from: 420, to: 480, seconds: 0.05, wave: "sine", volume: 0.09 }] },
+  { id: "sound.window-close", tones: [{ from: 400, to: 320, seconds: 0.06, wave: "sine", volume: 0.09 }] },
+  { id: "sound.saved", tones: [{ from: 587, to: 587, seconds: 0.07, wave: "sine", volume: 0.07 }, { from: 698, to: 698, seconds: 0.12, wave: "sine", volume: 0.07 }] },
+  { id: "sound.refused", tones: [{ from: 200, to: 170, seconds: 0.16, wave: "triangle", volume: 0.14 }] },
+  { id: "sound.objective", tones: [{ from: 494, to: 494, seconds: 0.1, wave: "sine", volume: 0.1 }, { from: 740, to: 740, seconds: 0.2, wave: "sine", volume: 0.09 }] },
+  // The guide work of the player: the device moves, then the water takes its new way.
+  { id: "sound.water-turned", tones: [{ from: 90, to: 60, seconds: 0.35, wave: "square", volume: 0.12 }, { from: 380, to: 900, seconds: 1.5, wave: "noise", volume: 0.16, at: 0.3 }] },
+  // The ring of the node turns, water runs again, and the place answers. Calm: no charge, no burst.
+  {
+    id: "sound.node-restored",
+    tones: [
+      { from: 80, to: 64, seconds: 0.8, wave: "triangle", volume: 0.2 },
+      { from: 300, to: 800, seconds: 2.4, wave: "noise", volume: 0.18, at: 0.6 },
+      { from: 262, to: 262, seconds: 1.4, wave: "sine", volume: 0.1, at: 0.9 },
+      { from: 392, to: 392, seconds: 1.4, wave: "sine", volume: 0.09, at: 1.3 },
+      { from: 523, to: 523, seconds: 2, wave: "sine", volume: 0.08, at: 1.7 },
+    ],
+  },
 ];
+
+export const SOUND_LOOPS = [{ id: "sound.water-near", pitch: 620, volume: 0.09, range: 230 }];
 
 export const SOUND_CUES = [
   { event: "combat.hit", when: { target: "player" }, sound: "sound.hit-player" },
@@ -42,5 +71,16 @@ export const SOUND_CUES = [
   { event: "trade.done", sound: "sound.gain" },
   { event: "perception.used", sound: "sound.perceive" },
   { event: "equipment.changed", sound: "sound.equip" },
+  { event: "attack.started", sound: "sound.swing" },
+  { event: "combat.enemy.phase.changed", when: { to: "windup" }, sound: "sound.warning" },
+  { event: "player.step", when: { ground: "stone" }, sound: "sound.step-stone" },
+  { event: "player.step", sound: "sound.step-earth" },
+  { event: "window.opened", sound: "sound.window-open" },
+  { event: "window.closed", sound: "sound.window-close" },
+  { event: "save.written", when: { ok: true }, sound: "sound.saved" },
+  { event: "save.written", sound: "sound.refused" },
+  { event: "objective.changed", sound: "sound.objective" },
+  { event: "event.completed", when: { eventId: "CH01-E006" }, sound: "sound.water-turned" },
+  { event: "event.completed", when: { eventId: "CH01-E007" }, sound: "sound.node-restored" },
   { event: "event.completed", when: { targetKind: "mechanism" }, sound: "sound.mechanism" },
 ];

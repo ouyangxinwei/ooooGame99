@@ -9,12 +9,14 @@ const hit = (target) => ({ type: "combat.hit", context: { target } });
 
 /** A stand-in AudioContext that counts what is started. */
 function fakeContext() {
-  const param = () => ({ value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} });
-  const node = (extra) => ({ connect: (next) => next, ...extra });
-  const audio = { currentTime: 0, state: "running", destination: node(), tones: 0, files: [],
-    createGain: () => node({ gain: param() }),
-    createOscillator: () => node({ frequency: param(), start: () => { audio.tones += 1; }, stop() {} }),
-    createBufferSource: () => node({ start() { audio.files.push(this.buffer); } }),
+  const param = () => ({ value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime(value) { this.value = value; } });
+  const node = (extra) => ({ connect: (next) => next, disconnect() { this.cut = true; }, ...extra });
+  const audio = { currentTime: 0, sampleRate: 100, state: "running", destination: node(), tones: 0, files: [], gains: [], starts: [],
+    createGain: () => { const gain = node({ gain: param() }); audio.gains.push(gain); return gain; },
+    createBuffer: (_channels, length) => ({ getChannelData: () => new Array(length).fill(0) }),
+    createBiquadFilter: () => node({ frequency: param(), Q: param() }),
+    createOscillator: () => node({ frequency: param(), start: (at) => { audio.tones += 1; audio.starts.push(at); }, stop() {} }),
+    createBufferSource: () => node({ start() { audio.files.push(this.buffer); }, stop() {} }),
     decodeAudioData: async (bytes) => `decoded ${bytes}`,
   };
   return audio;
@@ -64,8 +66,67 @@ test("a browser without working sound logs once and never throws", () => {
 
 test("wrong sound data is reported at startup", () => {
   for (const [change, message] of [
-    [(c) => { c.soundCues.push({ event: "none", sound: "sound.gain" }); }, "unknown rule event"],
+    [(c) => { c.soundCues.push({ event: "none", sound: "sound.gain" }); }, "unknown event"],
     [(c) => { c.soundCues.push({ event: "combat.hit", sound: "none" }); }, "sound none is missing"],
+    [(c) => { c.soundLoops["sound.water-near"].range = 0; }, "sound loop sound.water-near"],
     [(c) => { c.sounds["sound.gain"].tones[0].wave = "none"; }, "a known wave"],
   ]) assert.throws(() => validateGameData(withChanges(change)), (e) => e.context.problems.some((p) => p.includes(message)), message);
+});
+
+test("each volume works on its own part, and near water follows its level", () => {
+  const { audio, player } = make({ volumes: { master: 0.8, effects: 0.5, ambience: 0.2 } });
+  player.setLevels({ "sound.water-near": 1 });
+  assert.equal(audio.gains.length, 0, "not before the first press");
+  player.unlock();
+  const [master, effects, ambience] = audio.gains.map(({ gain }) => gain);
+  assert.deepEqual([master.value, effects.value, ambience.value], [0.8, 0.5, 0.2]);
+  player.setLevels({ "sound.water-near": 0 });
+  assert.equal(audio.files.length, 0, "nothing runs before water is near");
+  player.setLevels({ "sound.water-near": 1 });
+  player.setLevels({ "sound.water-near": 0.5 });
+  assert.equal(audio.files.length, 1, "one loop, whatever its level");
+  const loop = audio.gains[3].gain;
+  const { volume } = data.soundLoops["sound.water-near"];
+  assert.equal(loop.value, volume * 0.5);
+  player.setMuted(true);
+  player.setLevels({ "sound.water-near": 0.5 });
+  assert.equal(loop.value, 0);
+  player.setVolumes({ master: 1, effects: 1, ambience: 0 });
+  assert.equal(ambience.value, 0);
+});
+
+test("a tone with a time of its own starts then, and noise needs no file", () => {
+  const { audio, player } = make();
+  player.unlock();
+  player.handleEvents([{ type: "event.completed", context: { eventId: "CH01-E007", targetKind: "mechanism" } }]);
+  assert.deepEqual(audio.starts, [0, 0.9, 1.3, 1.7]);
+  assert.equal(audio.files.length, 1);
+});
+
+test("the special events have their own sound, other mechanisms the common one", () => {
+  const done = (eventId) => findSounds([{ type: "event.completed", context: { eventId, targetKind: "mechanism" } }], data.soundCues);
+  assert.deepEqual([done("CH01-E006"), done("CH01-E007"), done("CH01-E005")], [["sound.water-turned"], ["sound.node-restored"], ["sound.mechanism"]]);
+  assert.ok(data.events["CH01-E006"] && data.events["CH01-E007"]);
+});
+
+test("nothing piles up while the browser holds the sound back", () => {
+  const { audio, player } = make();
+  audio.state = "suspended";
+  audio.resume = async () => {};
+  player.unlock();
+  player.handleEvents([hit("x")]);
+  assert.equal(audio.tones, 0);
+  audio.state = "running";
+  player.handleEvents([hit("x")]);
+  assert.equal(audio.tones, 1);
+});
+
+test("after a failure nothing plays on, the water neither", () => {
+  const { audio, player, logger } = make();
+  player.unlock();
+  player.setLevels({ "sound.water-near": 1 });
+  audio.createOscillator = () => { throw new Error("no more"); };
+  player.handleEvents([hit("x")]);
+  assert.equal(audio.gains[0].cut, true);
+  assert.equal(logger.entries.filter(({ event }) => event === "sound.failed").length, 1);
 });

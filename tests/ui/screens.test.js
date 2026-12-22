@@ -191,7 +191,8 @@ test("settings are kept for the next visit, and unreadable ones fall back", () =
   assert.equal(win.root.children.some((element) => element.classList.contains("text-large")), true);
   const again = openPage({ storage });
   again.press("设置");
-  assert.match(again.menu().textContent, /音量 80%/);
+  assert.match(again.menu().textContent, /总音量 80%/);
+  assert.match(again.menu().textContent, /音效 100%/);
   assert.equal(findButton(again.menu(), "关").getAttribute("aria-pressed"), "true");
 });
 

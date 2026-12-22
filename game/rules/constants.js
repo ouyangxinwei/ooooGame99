@@ -99,5 +99,7 @@ export const RULE_EVENT = Object.freeze({
   TRADE_DONE: "trade.done",
   TRADE_REJECTED: "trade.rejected",
   SKILL_STARTED: "skill.started",
+  // 0173: a plain attack begins (DEBUG).
+  ATTACK_STARTED: "attack.started",
   ENEMY_PHASE_CHANGED: "combat.enemy.phase.changed",
 });

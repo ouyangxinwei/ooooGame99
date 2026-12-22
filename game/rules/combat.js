@@ -183,6 +183,7 @@ export function updateEncounter({ story, world, player }, action, data) {
   } else if (action === "attack") {
     fighter.attackPhase = PLAYER_ATTACK_PHASE.WINDUP;
     fighter.attackSteps = 0;
+    events.push(ruleEvent(RULE_EVENT.ATTACK_STARTED, "DEBUG", { areaId, encounterId: running.id }));
   }
 
   // 2. Enemy behaviour.

@@ -1,6 +1,6 @@
 /**
  * @module app/settings
- * Responsibility: the player's settings of this browser (0170, UI design section 8): sound, volume, text size.
+ * Responsibility: the player's settings of this browser (0170, UI design section 8): sound, volumes, text size.
  * Owns state: the current settings (kept in storage, never in a save).
  * Public API: createSettings(storage) -> { get(), set(changes) }
  * Depends on: none
@@ -31,11 +31,11 @@ export function createSettings(storage) {
     }
   }
 
-  /** @param {{ sound?: boolean, volume?: number, largeText?: boolean }} changes */
+  /** @param {{ sound?: boolean, volume?: number, effects?: number, ambience?: number, largeText?: boolean }} changes Volumes in percent. */
   function set(changes) {
     current = Object.freeze({ ...current, ...changes });
     write(SOUND_KEY, current.sound ? "on" : "off");
-    write(SETTINGS_KEY, JSON.stringify({ volume: current.volume, largeText: current.largeText }));
+    write(SETTINGS_KEY, JSON.stringify({ volume: current.volume, effects: current.effects, ambience: current.ambience, largeText: current.largeText }));
   }
 
   return Object.freeze({ get: () => current, set });
@@ -49,6 +49,7 @@ function parse(text) {
   } catch {
     // Defaults below.
   }
-  const volume = Number.isInteger(stored?.volume) ? Math.min(100, Math.max(VOLUME_STEP, stored.volume)) : 100;
-  return { volume, largeText: stored?.largeText === true };
+  // The volume of everything cannot be turned down to nothing: that is what the switch is for. A group can.
+  const percent = (value, least) => (Number.isInteger(value) ? Math.min(100, Math.max(least, value)) : 100);
+  return { volume: percent(stored?.volume, VOLUME_STEP), effects: percent(stored?.effects, 0), ambience: percent(stored?.ambience, 0), largeText: stored?.largeText === true };
 }

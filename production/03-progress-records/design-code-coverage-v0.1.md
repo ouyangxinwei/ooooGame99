@@ -72,7 +72,7 @@
 | [04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md](../../design/04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md) | 已对齐 |  |
 | [05-ui-audio/game-presentation-consistency-and-feedback-guidelines-v0.1.md](../../design/05-ui-audio/game-presentation-consistency-and-feedback-guidelines-v0.1.md) | 已对齐 |  |
 | [05-ui-audio/game-ui-and-interaction-design-v0.1.md](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md) | 有缺口 | G28 |
-| [05-ui-audio/music-and-sound-design-v0.1.md](../../design/05-ui-audio/music-and-sound-design-v0.1.md) | 有缺口 | G09、G10 |
+| [05-ui-audio/music-and-sound-design-v0.1.md](../../design/05-ui-audio/music-and-sound-design-v0.1.md) | 有缺口 | G09 |
 | [README.md](../../design/README.md) | 索引 | 已补视觉规范 |
 
 ## 2. 代码文件
@@ -121,7 +121,7 @@
 | [data/rewards.js](../../game/data/rewards.js) | 已对齐 |  |
 | [data/shops.js](../../game/data/shops.js) | 已对齐 |  |
 | [data/skills.js](../../game/data/skills.js) | 已对齐 |  |
-| [data/sounds.js](../../game/data/sounds.js) | 有缺口 | G09、G10 |
+| [data/sounds.js](../../game/data/sounds.js) | 有缺口 | G09 |
 | [data/trial.js](../../game/data/trial.js) | 已对齐 |  |
 | [data/ui-text.js](../../game/data/ui-text.js) | 已对齐 |  |
 | [data/world-map.js](../../game/data/world-map.js) | 已对齐 | |
@@ -144,6 +144,8 @@
 | [render/perception-layer.js](../../game/render/perception-layer.js) | 已对齐 | |
 | [render/scene-marks.js](../../game/render/scene-marks.js) | 已对齐 | |
 | [render/map-layer.js](../../game/render/map-layer.js) | 已对齐 | |
+| [core/sound-event.js](../../game/core/sound-event.js) | 已对齐 | |
+| [app/sound-watcher.js](../../game/app/sound-watcher.js) | 已对齐 | |
 | [render/ruins-layer.js](../../game/render/ruins-layer.js) | 有缺口 | 临时画面，正式画面见 M05 |
 | [render/marker-layer.js](../../game/render/marker-layer.js) | 已对齐 |  |
 | [rules/checkpoints.js](../../game/rules/checkpoints.js) | 已对齐 |  |
