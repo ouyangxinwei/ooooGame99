@@ -581,3 +581,11 @@ work-orders/
 - **状态：**已完成第一轮原图与逻辑叠加视觉审查；识别出 house-03、house-04、well、bridge、dry-canal-east、road-south-vertical 等错位候选。未修改正式碰撞或路线配置。
 - **交付：**[0121 工作单](0121-a01-visual-geometry-discrepancy-review-v0.1.md)；[对象级视觉差异 CSV](assets/0121-a01-visual-geometry-review-v0.1.csv)。
 - **核心结论：**0119 的路线静态无碰撞只说明它符合旧 obstacle 矩形；不能证明其与当前正式背景道路一致。下一步先做实体 footprint 与道路 corridor 描边，再决定碰撞/装饰/路线修改。
+
+
+## 0122：A01 实体与地标局部放大审查图 V0.1
+
+- **状态：**已提交自动生成脚本扩展与工作流输出配置；等待 Actions 生成 8 个 obstacle 与 8 个背景地标的局部放大图及坐标索引。
+- **交付：**[0122 工作单](0122-a01-obstacle-and-landmark-detail-panels-v0.1.md)；[生成脚本](../../scripts/generate_a01_background_review.py)；[生成工作流](../../.github/workflows/0120-a01-background-review.yml)。
+- **目的：**在原生像素与逻辑坐标双标尺下，逐一确认旧碰撞矩形对应的实际视觉实体，再制作 footprint 与 walkable corridor 初稿。
+- **边界：**局部图红框仅表示旧 obstacle，不代表真实实体轮廓；本轮不改正式碰撞和 A06 共享关系。
