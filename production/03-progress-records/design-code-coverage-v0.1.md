@@ -154,6 +154,7 @@
 | [app/sound-watcher.js](../../game/app/sound-watcher.js) | 已对齐 | |
 | [render/ruins-layer.js](../../game/render/ruins-layer.js) | 有缺口 | 临时画面，正式画面见 M05 |
 | [render/marker-layer.js](../../game/render/marker-layer.js) | 已对齐 |  |
+| [render/npc-facing.js](../../game/render/npc-facing.js) | 已对齐 | 伊芙转身，见 A01（0175） |
 | [rules/checkpoints.js](../../game/rules/checkpoints.js) | 已对齐 |  |
 | [rules/combat.js](../../game/rules/combat.js) | 已对齐 |  |
 | [rules/constants.js](../../game/rules/constants.js) | 纯技术 |  |

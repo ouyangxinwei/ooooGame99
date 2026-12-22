@@ -63,7 +63,7 @@ test("A01 draws the village background and both character sprite sheets", () => 
   assert.equal(calls.drawImage[0][0], images.village);
   assert.deepEqual(calls.drawImage[0].slice(1), [0, 0, 960, 540]);
   assert.equal(calls.drawImage[1][0], images.eve, "Eve uses the NPC sheet");
-  assert.deepEqual(calls.drawImage[1].slice(1, 5), [0, 0, 256, 256]);
+  assert.deepEqual(calls.drawImage[1].slice(1, 5), [768, 0, 256, 256]);
   assert.deepEqual(calls.drawImage[2].slice(1, 5), [0, 0, 256, 256]);
   assert.ok(calls.fillText.length > 0, "runtime labels remain");
 });
@@ -428,4 +428,19 @@ test("the guardian: every moment of its fight is drawn, it walks aside only afte
   shadow(fight({}));
   renderer.handleEvents([{ type: "encounter.completed", context: {} }]);
   assert.ok(shadow(stopped) > place + 100, "after the win it starts where it fell");
+});
+
+test("Eve's picture looks at the player beside her, in A01 and A06", () => {
+  for (const areaId of ["CH01-A01", "CH01-A06"]) {
+    const { renderer, calls, images } = createHarness();
+    const cells = [[500, 338], [580, 338], [540, 310], [540, 370], [300, 350]].map(([x, y]) => {
+      calls.drawImage.length = 0;
+      const view = snapshot(areaId);
+      Object.assign(view.state.player, { x, y });
+      renderer.draw(view);
+      const [, left, top] = calls.drawImage.find(([image]) => image === images.eve);
+      return [left / 256, top / 256];
+    });
+    assert.deepEqual(cells, [[0, 1], [1, 1], [0, 3], [3, 0], [3, 0]], areaId);
+  }
 });

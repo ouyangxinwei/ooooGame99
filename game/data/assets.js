@@ -59,7 +59,13 @@ export const ASSETS = [
     quality: "placeholder",
     cell: [256, 256],
     draw: { width: 50, height: 50, feetBelow: 2 },
-    clips: { idle: { frames: [[0, 0]] } },
+    // South is the cell without bright green specks at the arms (0175).
+    clips: {
+      "idle.south": { frames: [[3, 0]] },
+      "idle.west": { frames: [[0, 1]] },
+      "idle.east": { frames: [[1, 1]] },
+      "idle.north": { frames: [[0, 3]] },
+    },
   },
   {
     id: "enemy.forest-raider",

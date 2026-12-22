@@ -7,7 +7,7 @@
  *   handleEvents(events) }
  * Depends on: core/control-mode, core/run-status, rules/queries, rules/movement, render/asset-store, render/backdrop-layer,
  *   render/combat-layer, render/combat-sprites, render/flow-effects, render/greybox-layer, render/guardian-figure, render/marker-layer,
- *   render/perception-layer, render/ruins-layer, render/scene-marks, rules/perception
+ *   render/npc-facing, render/perception-layer, render/ruins-layer, render/scene-marks, rules/perception
  */
 import { isObstacleOpen } from "../rules/movement.js";
 import { getPerceivedPaths } from "../rules/perception.js";
@@ -22,6 +22,7 @@ import { GUARDIAN_HEIGHT, createGuardianFigure } from "./guardian-figure.js";
 import { drawCreekDetail, drawDecorBlock, drawGroundBlock, drawObstacleBlock } from "./greybox-layer.js";
 import { drawPerception } from "./perception-layer.js";
 import { drawLever, drawSocket, drawSourceMarker, drawTrace } from "./marker-layer.js";
+import { createNpcFacing } from "./npc-facing.js";
 import { createRuinsLayer, drawSource } from "./ruins-layer.js";
 import { drawExitHint, drawFlowingWater, drawReachRing, drawTraceMark } from "./scene-marks.js";
 import { createEnemySprite, drawSwing, getPlayerActions, getPlayerPose } from "./combat-sprites.js";
@@ -68,6 +69,7 @@ export function createCanvasRenderer(canvas, data) {
   // fallback; game rules and collision never depend on it.
   const pictures = createAssetStore(canvas, data.assets);
   const enemySprite = createEnemySprite();
+  const npcFacing = createNpcFacing();
   const guardian = createGuardianFigure();
   const ruins = createRuinsLayer(canvas);
   const flows = createFlowEffects(() => readClock());
@@ -180,7 +182,7 @@ export function createCanvasRenderer(canvas, data) {
     const inReach = quiet ? data.interactables[getInteractionPrompt(state, data)?.targetId]?.markerId : null;
     const showMarker = (marker, done) => {
       if (marker.id === inReach) drawReachRing(context, marker, now);
-      drawMarker(marker, done, { quiet, now, drawName: isNear(marker) ? drawLabel : () => {} });
+      drawMarker(marker, done, { quiet, now, player, drawName: isNear(marker) ? drawLabel : () => {} });
     };
     for (const marker of area.markers) if (!inFront(marker) && !hidden(marker)) showMarker(marker, isMoved(marker));
     const encounter = getEncounterView(state, data);
@@ -251,7 +253,7 @@ export function createCanvasRenderer(canvas, data) {
     drawObstacleBlock(context, obstacle, open, opening);
   }
 
-  function drawMarker(marker, observed, { quiet, now, drawName: drawLabel }) {
+  function drawMarker(marker, observed, { quiet, now, player, drawName: drawLabel }) {
     if (marker.kind === "trace") {
       drawTrace(context, marker, observed, drawLabel);
       return;
@@ -278,7 +280,7 @@ export function createCanvasRenderer(canvas, data) {
       // The picture is presentation-only; the marker remains the authoritative interaction point.
       const { width, height, feetBelow } = picture.asset.draw;
       const top = marker.y + feetBelow - height;
-      drawFrame(context, picture, pickFrame(pickClip(picture.asset, ["idle"], marker.facing), now), marker.x - width / 2, top);
+      drawFrame(context, picture, pickFrame(pickClip(picture.asset, ["idle"], npcFacing.get(marker, player)), now), marker.x - width / 2, top);
       drawLabel(marker.label, marker.x, top - LABEL_ABOVE_PICTURE, COLORS.labelLight);
       return;
     }
