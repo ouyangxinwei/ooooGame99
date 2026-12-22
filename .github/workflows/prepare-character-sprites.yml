@@ -1,0 +1,42 @@
+name: Prepare character sprite sheets
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "asset/characters/player/player-sprite-sheet.png.jpg"
+      - "asset/characters/npc/eve-sprite-sheet.png.jpg"
+      - "scripts/prepare_character_sprites.py"
+      - ".github/workflows/prepare-character-sprites.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install image processing dependency
+        run: python -m pip install --disable-pip-version-check Pillow
+
+      - name: Prepare transparent sprite sheets
+        run: python scripts/prepare_character_sprites.py
+
+      - name: Upload prepared sprite sheets
+        uses: actions/upload-artifact@v4
+        with:
+          name: prepared-character-sprite-sheets
+          path: |
+            game/asset/characters/player/player-sprite-sheet.png
+            game/asset/characters/npc/eve-sprite-sheet.png
+          if-no-files-found: error
+          retention-days: 7
