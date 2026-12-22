@@ -117,6 +117,7 @@
 | [data/areas/ch02-a02-post-canyon.js](../../game/data/areas/ch02-a02-post-canyon.js) | 有缺口 | 画面 M23 |
 | [data/areas/ch02-a03-city-outskirts.js](../../game/data/areas/ch02-a03-city-outskirts.js) | 有缺口 | 画面 M23 |
 | [data/areas/ch02-a04-living-quarter.js](../../game/data/areas/ch02-a04-living-quarter.js) | 有缺口 | 画面 M23 |
+| [data/areas/ch02-a05-regulating-station.js](../../game/data/areas/ch02-a05-regulating-station.js) | 有缺口 | 画面 M23 |
 | [data/assets.js](../../game/data/assets.js) | 有缺口 | M01–M04 |
 | [data/autopilot-routes.js](../../game/data/autopilot-routes.js) | 已对齐 |  |
 | [data/ch01-encounters.js](../../game/data/ch01-encounters.js) | 已对齐 |  |

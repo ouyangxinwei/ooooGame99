@@ -41,6 +41,13 @@ const COLORS = Object.freeze({
   cloth: "#b5674a",
   clothLight: "#d9c39a",
   water: "#4f9fc4",
+  waterLight: "#8fd0e8",
+  glass: "#26343a",
+  sky: "#a9c4c6",
+  metal: "#6b6f6c",
+  metalDark: "#3f4442",
+  metalLight: "#9aa09a",
+  mechanism: "#d07a2c",
   shadow: "rgba(16, 18, 12, 0.32)",
 });
 
@@ -59,6 +66,14 @@ export const LAND_LOOKS = Object.freeze({
   wellRingFull: (context, item) => drawWell(context, item, true),
   stall: drawStall,
   notice: drawNotice,
+  window: drawWindow,
+  gaugeFrame: drawGaugeFrame,
+  gaugeTube: drawGaugeTube,
+  gaugeWater: (context, { x, y, w, h }) => {
+    fill(context, COLORS.water, x, y, w, h);
+    fill(context, COLORS.waterLight, x + 1, y, 2, h);
+  },
+  regulator: drawRegulator,
 });
 
 /** Earth with grass in patches; the same picture for the same area every time. */
@@ -75,6 +90,42 @@ export function drawLand(context, area) {
     const y = noise(i * 13 + 9) * area.height;
     for (const at of [0, 3, 6]) fill(context, COLORS.leafLight, x + at, y - (at === 3 ? 6 : 4), 1, at === 3 ? 6 : 4);
   }
+}
+
+/** An opening in a wall, with bars of stone. */
+function drawWindow(context, { x, y, w, h }) {
+  fill(context, COLORS.wallDark, x, y, w, h);
+  fill(context, COLORS.sky, x + 3, y + 3, w - 6, h - 6);
+  for (let bar = x + 24; bar < x + w - 6; bar += 24) fill(context, COLORS.wallDark, bar, y + 3, 4, h - 6);
+}
+
+function drawGaugeFrame(context, { x, y, w, h }) {
+  fill(context, COLORS.metalDark, x, y, w, h);
+  fill(context, COLORS.metal, x + 2, y + 2, w - 4, h - 4);
+  // One mark for every step, all the way across.
+  for (let mark = y + 12; mark < y + h - 8; mark += 12) fill(context, COLORS.metalLight, x + 4, mark, w - 8, 1);
+}
+
+function drawGaugeTube(context, { x, y, w, h }) {
+  fill(context, COLORS.metalDark, x - 1, y - 2, w + 2, h + 4);
+  fill(context, COLORS.glass, x + 1, y, w - 2, h);
+}
+
+/** The heavy machine in the middle of the station: a housing with a great wheel. */
+function drawRegulator(context, { x, y, w, h }) {
+  fill(context, COLORS.shadow, x, y + h, w, 5);
+  fill(context, COLORS.metalDark, x, y, w, h);
+  fill(context, COLORS.metal, x + 3, y + 3, w - 6, h - 26);
+  fill(context, COLORS.wallDark, x + 3, y + h - 21, w - 6, 18);
+  const [cx, cy] = [x + w / 2, y + (h - 20) / 2];
+  for (const [radius, color] of [[30, COLORS.metalDark], [27, COLORS.mechanism], [20, COLORS.metalDark], [7, COLORS.metalLight]]) {
+    context.fillStyle = color;
+    context.beginPath();
+    context.arc(cx, cy, radius, 0, Math.PI * 2);
+    context.fill();
+  }
+  fill(context, COLORS.mechanism, cx - 2, cy - 22, 4, 44);
+  fill(context, COLORS.mechanism, cx - 22, cy - 2, 44, 4);
 }
 
 /** What people without a picture wear, by the marker's clothes: [coat, hair, something light over it]. */

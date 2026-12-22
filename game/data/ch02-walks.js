@@ -22,6 +22,9 @@ export const CH02_WALKS = {
     checkpoint("02", "驿站前", "CH02-A02", [50, 402], "east", "CH02-A02-PLAN", { trigger: { x: 44, y: 56, w: 12, h: 420 } }),
     checkpoint("03", "城市外围", "CH02-A03", [50, 402], "east", "CH02-A03-PLAN", { trigger: { x: 44, y: 70, w: 12, h: 470 } }),
     checkpoint("04", "生活区", "CH02-A04", [46, 300], "east", "CH02-A04-PLAN", { trigger: { x: 40, y: 0, w: 12, h: 540 } }),
+    checkpoint("05", "分站前", "CH02-A05", [620, 478], "north", "CH02-A05-PLAN", { trigger: { x: 584, y: 472, w: 72, h: 12 } }),
+    // Beside the shaft, once there is a reason to go down.
+    checkpoint("06", "检修井前", "CH02-A04", [326, 496], "north", "CH02-A04-BELOW-PLAN", { planStepIndex: 1, requiresFlags: ["ch02_gauge_seen"], trigger: { x: 262, y: 476, w: 128, h: 40 } }),
   ],
   routes: [
     route("CH02-A01-R01", "CH02-A01", "CH02-A01-EXIT-EAST", "驿站峡谷", [[60, 300], [316, 300], [316, 440], [508, 440], [508, 300], [630, 300]]),
@@ -36,7 +39,12 @@ export const CH02_WALKS = {
     route("CH02-A03-R01", "CH02-A03", "CH02-A03-EXIT-EAST", "城门", [[50, 402], [150, 402]]),
     route("CH02-A03-R02", "CH02-A03", "CH02-A03-EXIT-EAST", "生活区", [[440, 402], [936, 402]]),
     route("CH02-A04-R01", "CH02-A04", "CH02-A04-KEEPER", "看井的人", [[46, 300], [340, 300], [408, 330]]),
-    route("CH02-A04-R02", "CH02-A04", "CH02-A04-EXIT-NORTH", "调节分站", [[430, 344], [620, 344], [620, 40]]),
+    route("CH02-A04-R02", "CH02-A04", "CH02-A04-EXIT-NORTH", "调节分站", [[430, 344], [620, 344], [620, 8]]),
+    route("CH02-A05-R01", "CH02-A05", "CH02-A05-THERON", "瑟恩", [[620, 500], [620, 400], [462, 368]]),
+    route("CH02-A05-R02", "CH02-A05", "CH02-A05-GAUGE", "刻度盘", [[640, 384], [672, 206]]),
+    route("CH02-A05-R03", "CH02-A05", "CH02-A05-EXIT-SOUTH", "生活区", [[640, 384], [620, 440], [620, 532]]),
+    route("CH02-A04-R03", "CH02-A04", "CH02-A04-SHAFT", "检修井", [[620, 60], [620, 360], [420, 400]]),
+    route("CH02-A04-R04", "CH02-A04", "CH02-A04-SHAFT", "检修井", [[410, 500], [326, 496]]),
   ],
   plans: [
     {
@@ -65,6 +73,14 @@ export const CH02_WALKS = {
       next: "CH02-A04-PLAN",
       steps: [walk("CH02-A03-R01"), { kind: "combat", encounterId: "CH02-ENC-GATE", eventId: "CH02-E007" }, walk("CH02-A03-R02", { untilExit: "CH02-A03-EXIT-EAST" })],
     },
-    { id: "CH02-A04-PLAN", areaId: "CH02-A04", steps: [walk("CH02-A04-R01"), act("CH02-A04-KEEPER", "CH02-E008"), walk("CH02-A04-R02")] },
+    { id: "CH02-A04-PLAN", areaId: "CH02-A04", next: "CH02-A05-PLAN", steps: [walk("CH02-A04-R01"), act("CH02-A04-KEEPER", "CH02-E008"), walk("CH02-A04-R02", { untilExit: "CH02-A04-EXIT-NORTH" })] },
+    {
+      id: "CH02-A05-PLAN",
+      areaId: "CH02-A05",
+      next: "CH02-A04-BELOW-PLAN",
+      steps: [walk("CH02-A05-R01"), act("CH02-A05-THERON", "CH02-E009"), walk("CH02-A05-R02"), act("CH02-A05-GAUGE", "CH02-E010"), walk("CH02-A05-R03", { untilExit: "CH02-A05-EXIT-SOUTH" })],
+    },
+    // The second visit to the quarter: down the road and round to the shaft.
+    { id: "CH02-A04-BELOW-PLAN", areaId: "CH02-A04", startsWithFlags: ["ch02_gauge_seen"], steps: [walk("CH02-A04-R03"), walk("CH02-A04-R04")] },
   ],
 };

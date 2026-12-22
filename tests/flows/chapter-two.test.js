@@ -134,7 +134,7 @@ test("the demo goes through chapter 2 as far as it is made, and every save on it
     assert.deepEqual([other.progress, other.flags, other.events], [end.progress, end.flags, end.events], id);
   }
 });
-const LAST = { areaId: "CH02-A04", stage: "ch02_quarter", objectiveId: "CH02-OBJ-STATION", checkpoints: ["CH02-CP01", "CH02-CP02", "CH02-CP03", "CH02-CP04"] };
+const LAST = { areaId: "CH02-A04", stage: "ch02_station", objectiveId: "CH02-OBJ-BELOW", checkpoints: ["CH02-CP01", "CH02-CP02", "CH02-CP03", "CH02-CP04", "CH02-CP05", "CH02-CP05", "CH02-CP06"] };
 
 /** A player at the controls from the start of chapter 2. */
 function createPlayer(change = (state) => state) {
@@ -207,9 +207,8 @@ test("the city opens after the fight at the gate, and the well comes before the 
   assert.equal(player.state.player.x < 470, true, "the gate is shut");
   assert.equal(player.state.world.encounter?.id, "CH02-ENC-GATE");
   const quarter = createPlayer(standIn("CH02-A04", { x: 620, y: 200 }, { stage: "ch02_quarter", objectiveId: "CH02-OBJ-WELL" }));
-  quarter.walk([620, 40]);
-  quarter.interact();
-  assert.equal(quarter.said.at(-1), "先和看井的人谈谈。");
+  quarter.walk([620, 8]);
+  assert.deepEqual([quarter.state.progress.areaId, quarter.said.at(-1)], ["CH02-A04", "先和看井的人谈谈。"]);
 });
 
 test("the merchant talks once, then the same key opens the shop, with the prices of the design", () => {
@@ -239,4 +238,34 @@ test("no way into the fight, or to the people, passes by the checkpoint", () => 
       if (!solid) assert.ok(y >= trigger.y && y <= trigger.y + trigger.h, `${id} at ${y}`);
     }
   }
+});
+
+test("the station waits for the well, the columns for the station, and the shaft for the columns", () => {
+  const player = createPlayer(standIn("CH02-A04", { x: 326, y: 496 }, { stage: "ch02_quarter", objectiveId: "CH02-OBJ-WELL" }));
+  player.interact();
+  assert.match(player.said.at(-1), /井盖封着/);
+  const inside = createPlayer(standIn("CH02-A05", { x: 672, y: 206 }, { stage: "ch02_station", objectiveId: "CH02-OBJ-STATION", quests: { "CH02-Q002": "active" } }));
+  inside.interact();
+  assert.deepEqual([inside.said.at(-1), inside.state.flags.ch02_gauge_seen], ["几根水位管都一动不动。", undefined]);
+  inside.walk([640, 384], [620, 532]);
+  assert.equal(inside.said.at(-1), "先和设施旁边的人谈谈。");
+  inside.walk([640, 384], [462, 368]);
+  inside.interact();
+  assert.equal(inside.state.flags.ch02_station_running, true);
+  // Asked again, he only repeats his last words.
+  inside.interact();
+  assert.equal(inside.state.events["CH02-E009"].status, "completed");
+  inside.walk([620, 400], [620, 532]);
+  assert.deepEqual([inside.state.progress.areaId, inside.said.at(-1)], ["CH02-A05", "墙上的水位管在动。先看看刻度盘。"]);
+  inside.walk([640, 384], [672, 206]);
+  inside.interact();
+  assert.deepEqual([inside.state.progress.objectiveId, inside.state.progress.quests["CH02-Q002"], inside.state.progress.quests["CH02-Q003"]], ["CH02-OBJ-BELOW", "completed", "active"]);
+});
+
+test("the quarter shows that the water is back only after the station was started", () => {
+  const { decor, markers } = data.areas["CH02-A04"];
+  const shown = (flags) => [...decor, ...markers].filter((item) => isDecorShown(item, flags)).map(({ kind }) => kind);
+  const [before, after] = [shown({}), shown({ ch02_station_running: true })];
+  assert.deepEqual(["water", "wellRingFull", "farmlandGreen"].map((kind) => [before.includes(kind), after.includes(kind)]), [[false, true], [false, true], [false, true]]);
+  assert.deepEqual(["wellRing", "farmland"].map((kind) => [before.includes(kind), after.includes(kind)]), [[true, false], [true, false]]);
 });
