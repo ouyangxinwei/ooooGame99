@@ -81,3 +81,10 @@
 ---
 
 本工作单建立可重复的审查工具链，不预判道路边界，也不更改正式玩法配置。
+
+
+## 8. 审查证据直达链接
+
+- [原始背景审查图 960×540](assets/0120-a01-source-review-v0.1.jpg)
+- [逻辑坐标叠加审查图](assets/0120-a01-logic-overlay-review-v0.1.jpg)
+- [映射指标 JSON](assets/0120-a01-image-mapping-metrics-v0.1.json)
