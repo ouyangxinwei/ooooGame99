@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 960 540">
+<title>A01 功能区域状态叠图 V0.2</title>
+<desc>Candidate review regions over A01 background. All candidate areas require review; cyan greybox decor rectangles are visual-only references, not walkable boundaries.</desc>
+<image x="0" y="0" width="960" height="540" preserveAspectRatio="none" xlink:href="https://raw.githubusercontent.com/ouyangxinwei/ooooGame99/main/game/asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png"/>
+<defs>
+ <pattern id="minor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width=".6"/></pattern>
+ <pattern id="major" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#00e5ff" stroke-opacity=".6" stroke-width="1"/></pattern>
+ <style>
+ .grid{fill:none;stroke:#00e5ff;stroke-width:1.5;stroke-dasharray:5 4}
+ .obs{fill:#ff1744;fill-opacity:.14;stroke:#ff1744;stroke-width:2}
+ .vis{fill:#00e5ff;fill-opacity:.09;stroke:#00e5ff;stroke-width:2;stroke-dasharray:7 4}
+ .tag{font:10px sans-serif;font-weight:bold;fill:#fff;paint-order:stroke;stroke:#111;stroke-width:3px;stroke-linejoin:round}
+ .poi{fill:#ffe600;stroke:#111;stroke-width:1.5}
+ .need{fill:#ff9800;fill-opacity:.12;stroke:#ff9800;stroke-width:2;stroke-dasharray:5 3}
+ </style>
+</defs>
+<rect width="960" height="540" fill="url(#minor)"/><rect width="960" height="540" fill="url(#major)"/>
+<!-- Candidate review zones: approximate logical review extents, NOT traced road boundaries -->
+<g class="need">
+ <rect x="0" y="285" width="400" height="70"/><rect x="70" y="35" width="330" height="440"/>
+ <rect x="370" y="180" width="210" height="160"/><rect x="390" y="185" width="55" height="55"/>
+ <rect x="500" y="215" width="105" height="95"/><rect x="575" y="95" width="385" height="115"/>
+ <rect x="880" y="90" width="70" height="65"/><rect x="575" y="320" width="155" height="125"/>
+ <rect x="0" y="430" width="250" height="100"/>
+</g>
+<!-- Existing obstacle rectangles: logic bounds only; visual alignment still needs review -->
+<g class="obs">
+ <rect x="140" y="60" width="80" height="60"/><rect x="300" y="55" width="80" height="60"/>
+ <rect x="80" y="380" width="90" height="70"/><rect x="230" y="390" width="80" height="60"/>
+ <rect x="465" y="240" width="50" height="50"/><rect x="405" y="205" width="22" height="22"/>
+ <rect x="600" y="390" width="80" height="18"/><rect x="720" y="390" width="240" height="18"/>
+</g>
+<!-- Greybox decor: visual-only, not a walkability mask -->
+<g class="vis">
+ <rect x="0" y="303" width="400" height="24"/><rect x="240" y="170" width="20" height="135"/>
+ <rect x="580" y="110" width="24" height="90"/><rect x="580" y="110" width="380" height="24"/>
+ <rect x="600" y="335" width="120" height="20"/><rect x="690" y="335" width="20" height="95"/><rect x="680" y="386" width="40" height="26"/>
+</g>
+<circle class="poi" cx="30" cy="315" r="6"/><text class="tag" x="38" y="302">CP01</text>
+<rect x="380" y="299" width="12" height="32" fill="#ffe600" fill-opacity=".4" stroke="#ffe600" stroke-width="2"/><text class="tag" x="396" y="296">CP02</text>
+<circle class="poi" cx="548" cy="262" r="6"/><text class="tag" x="558" y="255">Eve r=40</text>
+<rect x="896" y="106" width="32" height="32" fill="#ffe600" fill-opacity=".25" stroke="#ffe600" stroke-width="2"/><text class="tag" x="790" y="100">A01→A02</text>
+<g class="tag">
+ <text x="8" y="278">RGN-01 主路 / NEEDS_REVIEW</text>
+ <text x="86" y="52">RGN-02 房屋群 / NEEDS_REVIEW</text>
+ <text x="372" y="174">RGN-03 广场 / NEEDS_REVIEW</text>
+ <text x="390" y="198">RGN-04 井 / NEEDS_REVIEW</text>
+ <text x="500" y="208">RGN-05 伊芙 / NEEDS_REVIEW</text>
+ <text x="610" y="88">RGN-06 东北道路 / NEEDS_REVIEW</text>
+ <text x="780" y="165">RGN-07 出口 / NEEDS_REVIEW</text>
+ <text x="578" y="315">RGN-08/09 南侧 / NEEDS_REVIEW</text>
+ <text x="8" y="425">RGN-10 西南小径 / NEEDS_REVIEW</text>
+</g>
+<g transform="translate(12 462)">
+ <rect x="0" y="0" width="440" height="66" rx="5" fill="#111" fill-opacity=".86" stroke="#fff" stroke-opacity=".7"/>
+ <rect x="10" y="10" width="18" height="12" class="need"/><text class="tag" x="34" y="20">候选审查区：NEEDS_REVIEW</text>
+ <rect x="220" y="10" width="18" height="12" class="obs"/><text class="tag" x="244" y="20">现有 obstacle 逻辑框</text>
+ <rect x="10" y="36" width="18" height="12" class="vis"/><text class="tag" x="34" y="47">灰盒 decor：VISUAL_ONLY</text>
+ <text class="tag" x="220" y="47">网格 20 / 100 units；非最终道路描边</text>
+</g>
+<rect x=".5" y=".5" width="959" height="539" fill="none" stroke="#00e5ff"/>
+</svg>
