@@ -19,7 +19,7 @@
 
 | 编号 | 任务 | 状态 | 执行者 | 修改范围 |
 |---|---|---|---|---|
-| 0094 | [浏览器缓存新旧文件混用](0094-browser-module-cache-consistency-investigation-and-fix.md) | 可开工（暂停）。只有启动后的版本号比较；缺少部署后 10 分钟内的线上证据 | 未指派 | 待定 |
+| 0094 | [浏览器缓存新旧文件混用](0094-browser-module-cache-consistency-investigation-and-fix.md) | 等确认。原因已重现，修法已验证；修法要改工程规范第 14.4 节，见任务卡第 11 节 | 未指派 | 待定 |
 | 0143–0152 | [开发任务链](development-task-chain.md) | 暂停，待制作人恢复 | 未指派 | 见任务卡 |
 
 ### 2.1 集中开发进度
@@ -49,7 +49,7 @@
 | 4 | 挥击、脚步、敌人预警、菜单、存档和目标更新的声音 | G09 的一部分 | [0173](archive/0173-sounds-water-and-volumes.md) | 完成（0.1.42） |
 | 5 | 节点恢复的专用声音和水声 | G10 | [0173](archive/0173-sounds-water-and-volumes.md) | 完成（0.1.42） |
 | 6 | 音效和环境声分开调音量 | G09 的一部分 | [0173](archive/0173-sounds-water-and-volumes.md) | 完成（0.1.42） |
-| 7 | 更新后新旧文件混用 | — | [0094](0094-browser-module-cache-consistency-investigation-and-fix.md) | 未开始 |
+| 7 | 更新后新旧文件混用 | — | [0094](0094-browser-module-cache-consistency-investigation-and-fix.md) | 等确认：方案已写好，没有改代码 |
 | 8 | 内容检查命令和数值表 | — | 0150 | 未开始 |
 | 9 | 扩展手册；拆分过长的文件 | — | 0151、0174 | 未开始 |
 
