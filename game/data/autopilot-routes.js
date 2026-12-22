@@ -24,16 +24,25 @@ export const AUTOPILOT_ROUTES = [
     ],
   },
   {
+    id: "CH01-A01-R03",
+    areaId: "CH01-A01",
+    targetLabel: "村庄出口",
+    targetMarkerId: "CH01-A01-EXIT-FOREST",
+    waypoints: [
+      // East past Eve, between the tree bed and the field fence, to the corner of the field.
+      { x: 512, y: 356, tolerance: 4 },
+      { x: 604, y: 356, tolerance: 6 },
+      { x: 604, y: 326, tolerance: 4 },
+      { x: 712, y: 326, tolerance: 4 },
+    ],
+  },
+  {
     id: "CH01-A01-R02",
     areaId: "CH01-A01",
     targetLabel: "村庄出口",
     targetMarkerId: "CH01-A01-EXIT-FOREST",
     waypoints: [
-      // East past Eve, between the tree bed and the field fence, then up the paved forest road.
-      { x: 512, y: 356, tolerance: 4 },
-      { x: 604, y: 356, tolerance: 6 },
-      { x: 604, y: 326, tolerance: 4 },
-      { x: 712, y: 326, tolerance: 4 },
+      // On from the field, up the paved forest road.
       { x: 712, y: 205, tolerance: 4 },
       { x: 785, y: 205, tolerance: 4 },
       { x: 785, y: 160, tolerance: 4 },
@@ -267,6 +276,30 @@ export const AUTOPILOT_ROUTES = [
   },
   // 0093: detour routes of the full-content demo route; the main route never walks them.
   {
+    // 0177: to the well, round the tree and past the water jars, and back; clear of CH01-CP02.
+    id: "CH01-A01-X01",
+    areaId: "CH01-A01",
+    targetLabel: "村口的井",
+    targetMarkerId: "CH01-A01-WELL",
+    waypoints: [
+      { x: 440, y: 350, tolerance: 4 },
+      { x: 440, y: 168, tolerance: 2 },
+      { x: 262, y: 168, tolerance: 2 },
+      { x: 262, y: 186, tolerance: 4 },
+    ],
+  },
+  {
+    id: "CH01-A01-X02",
+    areaId: "CH01-A01",
+    targetLabel: "村庄出口",
+    targetMarkerId: "CH01-A01-EXIT-FOREST",
+    waypoints: [
+      { x: 262, y: 168, tolerance: 2 },
+      { x: 440, y: 168, tolerance: 2 },
+      { x: 440, y: 350, tolerance: 4 },
+    ],
+  },
+  {
     // From the creek trace round the fallen log, up the side path to below the old facility record.
     id: "CH01-A02-X01",
     areaId: "CH01-A02",
@@ -380,6 +413,12 @@ export const AUTOPILOT_PLANS = [
     steps: [
       { kind: "walk", routeId: "CH01-A01-R01" },
       { kind: "interact", targetId: "CH01-NPC-EVE", eventId: "CH01-E002" },
+      // 0177 detours: the well, and the field beside the way out.
+      { kind: "walk", routeId: "CH01-A01-X01", detour: true },
+      { kind: "interact", targetId: "CH01-OBS-VILLAGE-WELL", eventId: "CH01-E022", detour: true },
+      { kind: "walk", routeId: "CH01-A01-X02", detour: true },
+      { kind: "walk", routeId: "CH01-A01-R03" },
+      { kind: "interact", targetId: "CH01-OBS-VILLAGE-FIELD", eventId: "CH01-E023", detour: true },
       { kind: "walk", routeId: "CH01-A01-R02", untilStage: "creek_trail" },
     ],
     next: "CH01-A02-PLAN",

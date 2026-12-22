@@ -129,7 +129,7 @@ test("without CH01-Q002 the A02 exit is blocked with the missing quest as reason
 
 test("the autopilot moves on to the A02 plan only after rules have moved the player into A02", () => {
   const plan = data.autopilotPlans["CH01-A01-PLAN"];
-  const lastStep = { planId: plan.id, stepIndex: 2, routeId: "CH01-A01-R02", waypointIndex: 2, phase: AUTOPILOT_PHASE.RUNNING };
+  const lastStep = { planId: plan.id, stepIndex: stepOf("CH01-A01-PLAN", "CH01-A01-R02"), routeId: "CH01-A01-R02", waypointIndex: 2, phase: AUTOPILOT_PHASE.RUNNING };
   // The stage says "in the creek" but the player is still in A01: never switch, report why.
   const wrongArea = inA02({ x: 912, y: 122 }, { progress: { areaId: "CH01-A01", enteredAreaId: "CH01-A01" }, autopilot: lastStep });
   const stuck = planAutopilot(wrongArea, data).autopilot;

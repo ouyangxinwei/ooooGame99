@@ -137,6 +137,9 @@ export const AREA_CH01_A01 = {
     { id: "CH01-A01-NPC-EVE", kind: "npc", sprite: "npc.eve", x: 540, y: 338, label: "伊芙" },
     { id: "CH01-A01-EXIT-FOREST", kind: "exit", facing: "north", x: 822, y: 36, label: "通往枯溪" },
     { id: "CH01-A01-CANAL-MARK", kind: "clue", x: 560, y: 378, label: "停用水渠" },
+    // 0177: optional sights the picture already shows.
+    { id: "CH01-A01-WELL", kind: "clue", x: 262, y: 205, label: "村口的井" },
+    { id: "CH01-A01-FIELD", kind: "clue", x: 735, y: 350, label: "枯菜地" },
   ],
   // Exits: entering the trigger with every requirement met reaches the exit and applies onReach in the
   // same logic step (0032): stage, objective, quests started, and the move into the next area.

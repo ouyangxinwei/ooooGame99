@@ -7,24 +7,24 @@ import { isBodyBlocked } from "../../game/rules/movement.js";
 
 const routeById = (id) => AUTOPILOT_ROUTES.find((route) => route.id === id);
 const routeR01 = routeById("CH01-A01-R01");
+const routeR03 = routeById("CH01-A01-R03");
 const routeR02 = routeById("CH01-A01-R02");
+const wellAndBack = [routeById("CH01-A01-X01"), routeById("CH01-A01-X02")];
 const halfSize = 8;
 
 // CP01 is the A01 start/checkpoint anchor. R01 ends within Eve's interaction radius;
-// the player then continues from that same position into R02.
+// the player then continues from that same position into R03 and R02, or first to the well and back.
 const nominalMainline = [
   { x: 60, y: 350, label: "CP01" },
   ...routeR01.waypoints.map((point, index) => ({ ...point, label: `R01-${index + 1}` })),
+  ...routeR03.waypoints.map((point, index) => ({ ...point, label: `R03-${index + 1}` })),
   ...routeR02.waypoints.map((point, index) => ({ ...point, label: `R02-${index + 1}` })),
 ];
 
-test("A01 R01 and R02 nominal centerline stays clear for the 16x16 player body", () => {
-  assert.ok(routeR01, "A01 R01 route must exist");
-  assert.ok(routeR02, "A01 R02 route must exist");
-
-  for (let segment = 0; segment < nominalMainline.length - 1; segment += 1) {
-    const from = nominalMainline[segment];
-    const to = nominalMainline[segment + 1];
+function assertClear(points) {
+  for (let segment = 0; segment < points.length - 1; segment += 1) {
+    const from = points[segment];
+    const to = points[segment + 1];
     assert.ok(from.x === to.x || from.y === to.y, `${from.label} to ${to.label} must be axis-aligned`);
 
     const distance = Math.hypot(to.x - from.x, to.y - from.y);
@@ -40,6 +40,20 @@ test("A01 R01 and R02 nominal centerline stays clear for the 16x16 player body",
       );
     }
   }
+}
+
+test("A01 R01 and R02 nominal centerline stays clear for the 16x16 player body", () => {
+  assert.ok(routeR01, "A01 R01 route must exist");
+  assert.ok(routeR02, "A01 R02 route must exist");
+
+  assertClear(nominalMainline);
+});
+
+test("the way to the well and back is clear, starts beside Eve and does not touch the checkpoint again", () => {
+  const points = [{ x: 512, y: 350, label: "Eve" }, ...wellAndBack.flatMap((route) => route.waypoints.map((point, index) => ({ ...point, label: `${route.id}-${index + 1}` })))];
+  assertClear(points);
+  const { trigger } = buildGameData().checkpoints["CH01-CP02"];
+  assert.ok(points.filter(({ y }) => y >= trigger.y).every(({ x }) => x > trigger.x + trigger.w + halfSize));
 });
 
 test("A01 R01 endpoint remains inside Eve's interaction radius", () => {

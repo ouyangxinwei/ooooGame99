@@ -31,6 +31,8 @@ function tick(state) {
   return { state: deepFreeze(result.state), intents: plan.intents, events: result.events };
 }
 
+const stepOf = (routeId) => data.autopilotPlans["CH01-A01-PLAN"].steps.findIndex((step) => step.routeId === routeId);
+
 test("the interact step sends one interact and moves on only when the event really starts and completes", () => {
   let state = atInteractStep();
   const first = tick(state);
@@ -51,8 +53,8 @@ test("the interact step sends one interact and moves on only when the event real
   assert.deepEqual(advances, [dialogueReadSteps - 1, 2 * dialogueReadSteps - 1, 3 * dialogueReadSteps - 1]);
   assert.equal(state.autopilot.stepIndex, 1, "the next step is chosen by the next plan call");
   const next = tick(state);
-  assert.equal(next.state.autopilot.stepIndex, 2);
-  assert.equal(next.state.autopilot.routeId, "CH01-A01-R02");
+  assert.equal(next.state.autopilot.stepIndex, stepOf("CH01-A01-R03"), "past the detours");
+  assert.equal(next.state.autopilot.routeId, "CH01-A01-R03");
   assert.equal(next.state.autopilot.waitSteps, 0);
   assert.equal(next.state.autopilot.seenLineIndex, null);
 });
@@ -95,7 +97,7 @@ test("at the end of R02 with the exit closed, the autopilot waits, then reports 
     progress: { ...s.progress, enteredAreaId: "CH01-A01" },
     player: { ...s.player, x: 822, y: 20 },
     events: { "CH01-E001": { status: "completed" } },
-    autopilot: { ...s.autopilot, stepIndex: 2, routeId: "CH01-A01-R02", waypointIndex: 8, phase: AUTOPILOT_PHASE.RUNNING },
+    autopilot: { ...s.autopilot, stepIndex: stepOf("CH01-A01-R02"), routeId: "CH01-A01-R02", waypointIndex: 4, phase: AUTOPILOT_PHASE.RUNNING },
   });
   let steps = 0;
   while (state.autopilot.phase !== AUTOPILOT_PHASE.STUCK) {

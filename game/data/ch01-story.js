@@ -60,6 +60,25 @@ export const INTERACTABLES = [
     interactRadius: 40,
     eventId: "CH01-E021",
   },
+  // 0177: optional, before and after the talk with Eve; no quest, no reward.
+  {
+    id: "CH01-OBS-VILLAGE-WELL",
+    kind: "observable",
+    name: "村口的井",
+    areaId: "CH01-A01",
+    markerId: "CH01-A01-WELL",
+    interactRadius: 40,
+    eventId: "CH01-E022",
+  },
+  {
+    id: "CH01-OBS-VILLAGE-FIELD",
+    kind: "observable",
+    name: "枯菜地",
+    areaId: "CH01-A01",
+    markerId: "CH01-A01-FIELD",
+    interactRadius: 40,
+    eventId: "CH01-E023",
+  },
   {
     id: "CH01-OBS-CREEK-TRACE",
     kind: "observable",
@@ -587,6 +606,22 @@ export const EVENTS = [
     requires: { quests: {}, flags: [], flagsNot: [] },
   },
   {
+    id: "CH01-E022",
+    name: "观察村口的井",
+    kind: "observe",
+    targetId: "CH01-OBS-VILLAGE-WELL",
+    dialogueId: "CH01-CLUE-010",
+    requires: { quests: {}, flags: [], flagsNot: [] },
+  },
+  {
+    id: "CH01-E023",
+    name: "观察枯菜地",
+    kind: "observe",
+    targetId: "CH01-OBS-VILLAGE-FIELD",
+    dialogueId: "CH01-CLUE-011",
+    requires: { quests: {}, flags: [], flagsNot: [] },
+  },
+  {
     id: "CH01-E010",
     name: "确认出发方向",
     kind: "observe",
@@ -770,6 +805,16 @@ export const DIALOGUES = [
     id: "CH01-CLUE-008",
     style: "observation",
     lines: [{ speaker: "观察", text: "石头上刻着水道的维护标记。它一直守在这里。" }],
+  },
+  {
+    id: "CH01-CLUE-010",
+    style: "observation",
+    lines: [{ speaker: "观察", text: "井边的空桶排成了长队。井绳放得很深，绳上却只有末端沾着水。" }],
+  },
+  {
+    id: "CH01-CLUE-011",
+    style: "observation",
+    lines: [{ speaker: "观察", text: "地里的土裂开了口子，庄稼大多已经枯黄。只有几株还绿着，根边的土颜色稍深，像是有人特意浇过。" }],
   },
   {
     id: "CH01-CLUE-009",
