@@ -14,6 +14,8 @@
 | [engine-independent-development-roadmap-v0.1.md](engine-independent-development-roadmap-v0.1.md) | 预留路线（非强制） | 正式引擎未定前的长期路线。当前 MPG 是轻量 Web 实现，不等于已选定正式引擎。 |
 | [puzzle-mechanics-cross-engine-study-plan-v0.1.md](puzzle-mechanics-cross-engine-study-plan-v0.1.md) | 研究规划（非强制） | 解谜机制研究范围、S0–S4 阶段、三引擎对照和验证门槛；不决定正式引擎。 |
 | [puzzle-study/README.md](puzzle-study/README.md) | 解谜机制研究资料库 | P01–P10 机制目录、统一研究卡模板和首批候选清单；当前只完成 S0 框架。 |
+| [module-specs/](module-specs/) | 模块规格 | 已实现模块的接口、数据归属和替换方法。 |
+| [foundation-proposals/](foundation-proposals/README.md) | 工程提案（非强制） | 底座、扩展和工具设想，大多未实现。 |
 | [system-capability-index.md](system-capability-index.md) | **共用系统能力索引** | 查询已登记系统的能力、成熟度、代码/测试入口、验证范围、数据扩展点和已知缺口；作为地图开发前复用检查的首要入口。 |
 | [reusable-system-registry-and-impact-analysis-v0.1.md](reusable-system-registry-and-impact-analysis-v0.1.md) | **当前生效的复用与影响分析规范** | 维护共用系统能力登记、地图差异边界、AI 按需读取、变更影响分析和分级回归测试；不要求全量遍历历史地图。 |
 | [claude-code-workload-tracking-design-v0.2.md](claude-code-workload-tracking-design-v0.2.md) | **当前生效的工程工具设计**（2026-12-20 批准） | Claude Code 工作量自动统计工具设计：显式登记与会话关联、Transcript 事后解析（第一版不依赖 Hooks）、按 message.id 去重的 Token、三口径时间、Git 归属确认、测试人工补录、隐私和 0036 试点边界。v0.1 已被取代，仅作历史追溯。第一版工具：[tools/claude-workload-tracker/](../../tools/claude-workload-tracker/README.md)（2026-12-20 工具验收通过；0036 试点已启动）。 |

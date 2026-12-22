@@ -3,7 +3,7 @@
 - 状态：**代码/文档已提交；待集中实际试玩与制作人验收**
 - 路线：A 线实际开发
 - 前置：0013 第四章中央核心外围设施调查与稳定。
-- 设计依据：[第四章完整关卡设计 V0.1](../../design/chapter-04-level-design-v0.1.md)、[战斗与敌人表现设计 V0.1](../../design/combat-enemy-and-boss-design-v0.1.md)、[Sourceflow 完整规则 V0.1](../../design/sourceflow-rules-v0.1.md)。
+- 设计依据：[第四章完整关卡设计 V0.1](../../design/03-level-design/chapter-04-level-design-v0.1.md)、[战斗与敌人表现设计 V0.1](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md)、[Sourceflow 完整规则 V0.1](../../design/02-gameplay/sourceflow-rules-v0.1.md)。
 
 ## 本次交付
 

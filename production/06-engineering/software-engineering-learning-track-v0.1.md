@@ -4,7 +4,7 @@
 - 日期：2026-12-19
 - 适用范围：BeyondOasis 仓库中的工作室原创游戏开发
 - 上位通用方法：[PersonalSkills 跨项目软件工程方法整合与实践路线 V0.1](https://github.com/ouyangxinwei/PersonalSkills/blob/main/softwareDev/cross-project-engineering-methods-integration-v0.1.md)
-- 项目现有入口：[仓库 AGENTS.md](../AGENTS.md)
+- 项目现有入口：[仓库 AGENTS.md](../../AGENTS.md)
 
 ## 1. 双目标定位
 
@@ -74,7 +74,7 @@ S01–S07 按任务和风险按需组合。简单小改动保持轻量；跨模�
 
 不是所有小任务都要写完整手册。优先沉淀未来会反复使用的资源制作、导入、转换、构建、测试、复杂调试、数据迁移、存档恢复和发布流程。
 
-游戏素材与音乐制作的 What/How 具体要求，继续遵循[可并行提前准备工作包](../../00-governance/parallel-preparation-work-packages-v0.1.md)中的项目相关性和完整过程记录要求。
+游戏素材与音乐制作的 What/How 具体要求，继续遵循[可并行提前准备工作包](../00-governance/parallel-preparation-work-packages-v0.1.md)中的项目相关性和完整过程记录要求。
 
 ## 6. 代码状态与技术债务记录
 

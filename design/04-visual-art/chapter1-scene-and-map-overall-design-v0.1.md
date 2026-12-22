@@ -120,6 +120,6 @@
 
 ## 10. 开发同步任务
 
-具体任务与优先级见 [设计—开发同步事项清单 V0.1](../production/design-development-sync-register-v0.1.md) 中 MAP-DEV-01 至 MAP-DEV-08。
+具体任务与优先级见 [设计—开发同步事项清单 V0.1](../../production/03-progress-records/design-development-sync-register-v0.1.md) 中 MAP-DEV-01 至 MAP-DEV-08。
 
 **模块结论：** 本模块已由制作人整体批准，作为第一章场景与地图整体设计当前基线。实际地图规格、工具和引擎选择仍以灰盒验证和后续技术决策为准。

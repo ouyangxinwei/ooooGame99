@@ -31,6 +31,7 @@
 
 - [解谜机制研究与多引擎技术积累规划 V0.1](06-engineering/puzzle-mechanics-cross-engine-study-plan-v0.1.md)：通用解谜机制研究、三引擎实现对照、分阶段交付和验证门槛；不代表已确定正式引擎或启动开发。
 - [解谜机制研究资料库](06-engineering/puzzle-study/README.md)：查看 P01–P10 机制目录、研究卡模板和首批候选机制清单；当前仅完成 S0 框架。
+| [07-ai-development-system/](07-ai-development-system/README.md) | AI 开发体系（提案） | 无人值守、任务调度、AI 持续开发方案 |
 | [90-archive/](90-archive/) | 历史计划与审计快照 | 已被替代的早期路线、迁移前审计 |
 | [work-orders/](work-orders/) | 具体任务与验收证据 | 0001–0026 任务及后续任务 |
 

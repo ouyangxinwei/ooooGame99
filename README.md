@@ -13,6 +13,7 @@
 |---|---|
 | 当前制作重点与许愿池 | [第一章当前唯一重点制作规则](production/00-governance/chapter-1-first-priority-policy-v0.1.md) · [许愿池](production/00-governance/wish-pool.md) |
 | 设计基线、故事、玩法与关卡 | [Design 文档入口](design/README.md) |
+| 未批准的设计提案 | [设计提案区](design/06-proposals/README.md) |
 | 设计主题的权威文件及相互关系 | [权威设计文档关系索引](design/00-overview/authoritative-design-document-index-v0.1.md) |
 | 新任务设计一致性与变更审核 | [设计基线与任务卡变更审核规范](production/00-governance/design-baseline-and-work-order-change-review-v0.1.md) |
 | 开发路线、制作计划、工程与资源管理 | [Production 文档入口](production/README.md) |
@@ -53,7 +54,7 @@
 
 ## 维护约定
 
-1. **Design** 维护游戏设计基线；**Production** 维护制作规则、路线、计划、进度和任务证据；**Prototype** 保存用于概念验证的可运行原型；**Research** 保存研究资料。
+1. **Design** 决定做什么，维护游戏设计基线，未批准的内容只放在 `design/06-proposals/`；**Production** 管理怎么做和做到哪里，维护制作规则、路线、计划、工程规范、进度和任务证据；不另建平行的设计或规划目录；**Prototype** 保存用于概念验证的可运行原型；**Research** 保存研究资料。
 2. 涉及具体规则时，优先查阅对应目录的权威文档索引，不以根目录 README 的摘要替代专项设计。
 3. 任务执行和验收状态以对应 Work Order 的最新记录为准。计划、代码提交、测试通过和制作人验收是不同状态。
 4. 历史资料用于追溯，不自动覆盖当前有效基线；第三方作品研究与原创项目内容保持隔离。

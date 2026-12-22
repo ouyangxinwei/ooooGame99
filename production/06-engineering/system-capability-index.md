@@ -203,14 +203,14 @@
 ### SYS-BUILD｜物品、装备、成长与背包（0129–0136）
 
 - **成熟度：** 已实现（部分验证）：自动化测试与本地浏览器通过；真机待验收。
-- **职责、接口、规则与替换方法：** 见 [模块规格](../../newDesign/07-开发任务/规格-角色构筑与物品.md)。
+- **职责、接口、规则与替换方法：** 见 [模块规格](module-specs/规格-角色构筑与物品.md)。
 - **代码入口：** `game/rules/rewards.js`、`game/rules/player-build.js`、`game/rules/player-stats.js`、`game/ui/bag-panel.js`；数据在 `game/data/` 的 weapons、equipment、items、growth、rewards。
 - **测试入口：** `tests/rules/rewards.test.js`、`tests/rules/player-build.test.js`、`tests/save/save-build.test.js`。
 
 ### SYS-ACTIONS｜使用道具、技能、商店与声音（0137–0142）
 
 - **成熟度：** 已实现（部分验证）：自动化测试与本地浏览器通过；真机与声音效果待验收。
-- **职责、接口、规则与替换方法：** 见 [模块规格](../../newDesign/07-开发任务/规格-道具技能商店与声音.md)。
+- **职责、接口、规则与替换方法：** 见 [模块规格](module-specs/规格-道具技能商店与声音.md)。
 - **代码入口：** `game/rules/item-effects.js`、`game/rules/skill-effects.js`、`game/rules/shops.js`、`game/app/page-menus.js`、`game/app/sound-player.js`、`game/ui/shop-panel.js`；数据在 `game/data/` 的 items、skills、shops、sounds、trial。
 - **测试入口：** `tests/rules/fight-actions.test.js`、`tests/rules/shops.test.js`、`tests/app/sound-player.test.js`。
 

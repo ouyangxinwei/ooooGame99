@@ -209,12 +209,12 @@ A/B 是**工作路线**，不是岗位名称、人员等级或固定 Agent 身�
 
 本文件只定义“谁负责什么、如何协作”，不重复管理具体开发任务。
 
-- [总开发路线图](../../01-roadmap/master-development-roadmap-v0.1.md)：定义阶段顺序、里程碑、工时估算和整体推进原则。
-- [四章统一实际制作任务拆解](../../01-roadmap/four-chapter-production-task-breakdown-v0.1.md)：定义具体工作包、依赖、交付物和验收标准。
-- [双轨推进与提前准备机制](../../00-governance/two-track-progress-and-advance-preparation-v0.1.md)：定义 A/B 双轨的准备原则与执行批次。
-- [B线 AI 开发者派发与执行指南](../../00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md)：定义 B 线执行者如何领取和交付准备任务。
-- [设计—开发同步事项清单](../../03-progress-records/design-development-sync-register-v0.1.md)：维护跨专业、跨阶段的设计—开发关联事项。
-- [模块01–14整体设计基线审查](../../03-progress-records/overall-design-baseline-review-v0.1.md)：定义当前已批准设计基线及未决事项。
+- [总开发路线图](../01-roadmap/master-development-roadmap-v0.1.md)：定义阶段顺序、里程碑、工时估算和整体推进原则。
+- [四章统一实际制作任务拆解](../01-roadmap/four-chapter-production-task-breakdown-v0.1.md)：定义具体工作包、依赖、交付物和验收标准。
+- [双轨推进与提前准备机制](two-track-progress-and-advance-preparation-v0.1.md)：定义 A/B 双轨的准备原则与执行批次。
+- [B线 AI 开发者派发与执行指南](parallel-preparation-ai-dispatch-guide-v0.1.md)：定义 B 线执行者如何领取和交付准备任务。
+- [设计—开发同步事项清单](../03-progress-records/design-development-sync-register-v0.1.md)：维护跨专业、跨阶段的设计—开发关联事项。
+- [模块01–14整体设计基线审查](../03-progress-records/overall-design-baseline-review-v0.1.md)：定义当前已批准设计基线及未决事项。
 
 发生冲突时：制作人最新明确决定优先；其次遵循当前有效的专项设计基线；路线图负责阶段顺序，任务拆解负责工作包细节，本组织结构负责责任和协作边界。不得以本文件替代具体设计或任务规格。
 
@@ -235,7 +235,7 @@ A/B 是**工作路线**，不是岗位名称、人员等级或固定 Agent 身�
 
 ## 11. 编号任务与多人协作记录
 
-所有需要正式派发、跨角色协作、提交交付、测试验收或问题追溯的工作，统一使用[项目任务编号、执行记录与协作交接中心](work-orders/README.md)。
+所有需要正式派发、跨角色协作、提交交付、测试验收或问题追溯的工作，统一使用[项目任务编号、执行记录与协作交接中心](../work-orders/README.md)。
 
 该机制不是一人接一人、一个任务接一个任务的固定流水线，而是支持一对多拆分、多对一汇合、多对多协作、并行执行、部分交付、跨部门交接和测试反馈回路的有向任务网络。任务编号是永久身份，不编码 A/B 路线、部门或人员；每个任务有一个交付责任人，可有多个专业协作者。
 

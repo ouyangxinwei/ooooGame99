@@ -3,7 +3,7 @@
 - 状态：**代码/文档已提交；待集中实际试玩与制作人验收**
 - 路线：A 线实际开发
 - 前置：0014 第四章核心控制区探索与最终守护挑战。
-- 设计依据：[第四章完整关卡设计 V0.1](../../design/chapter-04-level-design-v0.1.md)、[Sourceflow 完整规则 V0.1](../../design/sourceflow-rules-v0.1.md)、[分散恢复与区域连接规则 V0.1](../../design/distributed-restoration-and-regional-linking-rules-v0.1.md)。
+- 设计依据：[第四章完整关卡设计 V0.1](../../design/03-level-design/chapter-04-level-design-v0.1.md)、[Sourceflow 完整规则 V0.1](../../design/02-gameplay/sourceflow-rules-v0.1.md)、[分散恢复与区域连接规则 V0.1](../../design/02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md)。
 
 ## 本次交付
 

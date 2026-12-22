@@ -22,6 +22,8 @@
 | 当前章节制作范围 | [第一章当前唯一重点制作规则](00-governance/chapter-1-first-priority-policy-v0.1.md) | 第一章是当前唯一实际内容制作重点；第二至第四章暂缓实际内容开发，规定重新启动条件。 |
 | 许愿池收集与转化流程 | [许愿池流程](00-governance/wish-pool-workflow-v0.1.md) | 想法快速收集、集中整理、状态管理及转为正式设计/任务的唯一流程。 |
 | 许愿池记录 | [许愿池](00-governance/wish-pool.md) | 单一持续追加记录文件；记录不等于批准或排期。 |
+| 连续任务的拆分与衔接 | [持续开发任务体系](00-governance/持续开发任务体系与自动衔接规范.md)、[持续执行提示词](00-governance/开发人员持续执行提示词.md) | 说明怎样连续推进任务；不改变设计批准和任务单流程。 |
+| AI 开发体系（提案） | [AI 开发体系](07-ai-development-system/README.md) | 无人值守与任务调度方案，尚未采用；不覆盖当前协作规则。 |
 | B 线派发执行边界 | [B 线 PREP 派发指南](00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md) | 只说明如何派发、执行和交付，不复制 PREP 状态表。 |
 
 ## 3. 总体路线与制作计划
@@ -55,6 +57,7 @@
 | 文件 | 维护边界 |
 |---|---|
 | [整体设计基线审查](03-progress-records/overall-design-baseline-review-v0.1.md) | 一次性审查结论与待处理事项的历史记录；设计规则以 design/ 为准。 |
+| [原 newDesign 设计决策记录](03-progress-records/new-design-decision-log.md) | 目录合并前的决策历史，不再追加。 |
 | [设计—开发同步登记册](03-progress-records/design-development-sync-register-v0.1.md) | 维护具体设计/技术影响、验证需求和交接证据；不维护 A/B 或 PREP 状态表。 |
 
 ## 6. 迁移记录
@@ -77,6 +80,8 @@
 - [解谜机制研究资料库](06-engineering/puzzle-study/README.md)：S0 机制目录、统一研究卡模板和候选清单入口；C01 V0.2 规格已确认，引擎无关参考模型 18 项测试已在 Node.js v22.16.0 下通过。
 - [C01 压力板触发石门机制研究卡 V0.2](06-engineering/puzzle-study/mechanisms/C01-pressure-plate-stone-gate-study-card-v0.2.md)：S1 首个原创抽象机制规格，含状态转换表、伪代码、18 项待执行测试及通过标准；不属于正式游戏玩法或引擎实现。
 - [C01 可执行参考模型与 S2 验证准备](06-engineering/puzzle-study/C01-executable-reference-harness-v0.1.md)：记录引擎无关参考模型、18 项 Node 测试结果和引擎适配前的边界；不代表已选择正式引擎。
+- [模块规格：角色构筑与物品](06-engineering/module-specs/规格-角色构筑与物品.md)、[道具、技能、商店与声音](06-engineering/module-specs/规格-道具技能商店与声音.md)：已实现模块的接口和替换方法。
+- [工程提案目录](06-engineering/foundation-proposals/README.md)：底座、扩展和工具设想，非强制。
 - [共用系统能力索引](06-engineering/system-capability-index.md)：已实现共用系统的能力、成熟度、代码/测试入口、验证范围、数据扩展点和第一章能力缺口；地图开发前复用检查的首要入口。
 - [共用系统复用登记册与影响范围分析规范](06-engineering/reusable-system-registry-and-impact-analysis-v0.1.md)：工程协作中共用系统能力登记、地图差异边界、AI 按需读取、变更影响分析和分级回归测试的权威规则；不要求每次开发遍历全部历史地图。
 
@@ -85,11 +90,13 @@
 以下文件已不再作为当前执行依据，仅保留追溯价值：
 
 - [早期阶段优先级](90-archive/next-phase-priorities-v0.1.md)：当前执行顺序以 master 路线图和最新任务状态为准。
+- [原 newDesign 归档](90-archive/new-design/README.md)：旧说明、旧现状分析和待移出仓库的机制研究。
 - [早期制作路线图](90-archive/production-roadmap-v0.1.md)：历史路线构想，不覆盖当前总体路线。
 
 ## 9. work-orders 任务体系
 
 - [任务中心 README](work-orders/README.md)：唯一任务队列、全局编号和状态摘要。
+- [开发任务链](work-orders/development-task-chain.md)：系统扩展任务的顺序和任务卡；状态以任务中心为准。
 - [任务模板](work-orders/TASK-TEMPLATE.md)：本项目专用任务模板。
 - 全局任务编号与下一个可用编号以 [任务中心 README](work-orders/README.md) 为准；[0096 单画面高品质网页视觉与基础战斗最小原型](work-orders/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md) 已确认沿用精致高清像素风，现有能力复用审查完成，独立原型进行中。
 - 早期任务中的旧仓库路径和旧提交链接属于历史上下文；当前操作使用 `ooooGame99` 仓库根目录相对路径。

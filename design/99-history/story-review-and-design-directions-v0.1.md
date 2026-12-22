@@ -148,7 +148,7 @@
 
 - [完整故事框架 V0.1](story-framework-v0.1.md)：本文件形成时所依据的旧版故事框架，现已移入 `99-history/`。
 - [完整故事框架 V0.2](../01-story/story-framework-v0.2.md)：当前故事主文档，已吸收并落实本文件中的部分修订方向。
-- [下一阶段优先级与执行顺序 V0.1](../../production/next-phase-priorities-v0.1.md)：项目阶段与任务优先级。
-- [从零到发布的制作路线图 V0.1](../../production/production-roadmap-v0.1.md)：整体制作流程与验收原则。
+- [下一阶段优先级与执行顺序 V0.1](../../production/90-archive/next-phase-priorities-v0.1.md)：项目阶段与任务优先级。
+- [从零到发布的制作路线图 V0.1](../../production/90-archive/production-roadmap-v0.1.md)：整体制作流程与验收原则。
 
 本文件保留早期建议和决策背景。若与 V0.2 或后续已批准的专项规则存在差异，以当前有效文档为准；不要直接将本文件中的建议当作尚待执行的任务。
