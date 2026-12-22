@@ -5,10 +5,11 @@
  * Public API: getArea, getPlayer, getAutopilot, getCurrentTarget, getAutopilotStep, getQuestList,
  *   getObjective, getActiveDialogue, getStage, isResultStage, getObservedMarkerIds, getEncounterView,
  *   isDecorShown, getInteractionPrompt
- * Depends on: rules/combat, rules/constants, rules/story
+ * Depends on: rules/combat, rules/constants, rules/player-stats, rules/story
  */
 import { ENEMY_PHASE, PLAYER_ATTACK_PHASE, playerAttackRect } from "./combat.js";
 import { AUTOPILOT_PHASE, EVENT_STATUS } from "./constants.js";
+import { getPlayerStats } from "./player-stats.js";
 import { explainInteraction, findNearestInteractable, getDialogueInProgress, isHintedRefusal } from "./story.js";
 
 /** @returns {object|null} Static data of the current area. */
@@ -176,6 +177,7 @@ export function getEncounterView(state, data) {
   const type = data.enemyTypes[running.enemy.typeId];
   const enemy = running.enemy;
   const combat = data.config.combat;
+  const stats = getPlayerStats(state.player, data);
   const fighter = running.player;
   return {
     id: running.id,
@@ -196,12 +198,12 @@ export function getEncounterView(state, data) {
     },
     player: {
       hp: fighter.hp,
-      maxHp: combat.playerHp,
+      maxHp: stats.maxHp,
       attackPhase: fighter.attackPhase,
-      attackProgress: Math.min(1, fighter.attackSteps / (fighter.attackPhase === PLAYER_ATTACK_PHASE.WINDUP ? combat.attackWindupSteps : combat.attackRecoverySteps)),
+      attackProgress: Math.min(1, fighter.attackSteps / (fighter.attackPhase === PLAYER_ATTACK_PHASE.WINDUP ? stats.attackWindupSteps : stats.attackRecoverySteps)),
       invulnerable: fighter.invulnSteps > 0,
       // The attack area while attacking; "striking" on the steps right after the hit step.
-      attackRect: fighter.attackPhase === PLAYER_ATTACK_PHASE.NONE ? null : playerAttackRect(state.player, combat),
+      attackRect: fighter.attackPhase === PLAYER_ATTACK_PHASE.NONE ? null : playerAttackRect(state.player, stats),
       striking: fighter.attackPhase === PLAYER_ATTACK_PHASE.RECOVERY && fighter.attackSteps < combat.hitFlashSteps,
       flashing: fighter.flashSteps > 0,
     },

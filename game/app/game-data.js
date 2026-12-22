@@ -22,10 +22,11 @@ import { DIALOGUES, EVENTS, FLAGS, INTERACTABLES, OBJECTIVES, QUESTS, STAGES } f
 import { CHECKPOINTS } from "../data/checkpoints.js";
 import { GAME_CONFIG } from "../data/game-config.js";
 import { UI_TEXT } from "../data/ui-text.js";
+import { WEAPONS } from "../data/weapons.js";
 
 /**
  * @returns {{ areas, checkpoints, autopilotRoutes, autopilotPlans, interactables, flags, quests, objectives,
- *   events, dialogues, encounters, enemyTypes: object, stages: string[], stageInfo: object, assets: object, config: object, text: object }}
+ *   events, dialogues, encounters, enemyTypes: object, stages: string[], stageInfo: object, weapons: object, assets: object, config: object, text: object }}
  *   Deep-frozen; every collection except stages (stage ids in run order) is keyed by id. Object key order is data order, which
  *   rules rely on for "definition order" (standard 5.5.4).
  * @throws {FatalError} On a duplicate id.
@@ -46,6 +47,7 @@ export function buildGameData() {
     enemyTypes: indexById(ENEMY_TYPES),
     stages: STAGES.map((stage) => stage.id),
     stageInfo: indexById(STAGES),
+    weapons: indexById(WEAPONS),
     assets: indexById(ASSETS),
     config: GAME_CONFIG,
     text: UI_TEXT,

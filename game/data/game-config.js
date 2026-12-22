@@ -37,17 +37,12 @@ export const GAME_CONFIG = {
     // decision 5: "at the edge of the attack distance").
     keepDistance: 40,
   },
+  // What the player starts with (0129); the attack's numbers are the weapon's, in data/weapons.
+  startBuild: { weaponId: "weapon.basic" },
   // Player combat numbers (0036): greybox placeholders awaiting play-testing. Steps are logic steps.
   combat: {
     // Health at the start of every encounter; it is never carried out of one (0036 decision 8).
     playerHp: 3,
-    // The attack area: a rectangle in front of the player's centre, attackReach long and attackWidth wide.
-    attackReach: 28,
-    attackWidth: 24,
-    // The hit is judged once, on the first step after the windup.
-    attackWindupSteps: 6,
-    attackRecoverySteps: 14,
-    attackDamage: 1,
     // After being hit, steps during which further hits do nothing.
     playerInvulnSteps: 45,
     // Steps a body is drawn flashing after being hit (presentation, but kept in state with the hit).

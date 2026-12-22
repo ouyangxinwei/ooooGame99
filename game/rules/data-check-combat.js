@@ -1,6 +1,6 @@
 /**
  * @module rules/data-check-combat
- * Responsibility: consistency checks for the combat data of 0036: player combat numbers, enemy types,
+ * Responsibility: consistency checks for the combat data of 0036: player combat numbers, weapons, enemy types,
  *   encounters and their events, combat plan steps and the numbers the autopilot's win depends on.
  * Owns state: none.
  * Public API: checkCombatData(data) -> string[] problems
@@ -10,8 +10,10 @@ import { isInsideRect } from "./checkpoints.js";
 import { STEP_SECONDS } from "./constants.js";
 import { isBodyBlocked } from "./movement.js";
 
-const PLAYER_NUMBERS = ["playerHp", "attackReach", "attackWidth", "attackDamage"];
-const PLAYER_STEPS = ["attackWindupSteps", "attackRecoverySteps", "playerInvulnSteps", "hitFlashSteps"];
+const PLAYER_NUMBERS = ["playerHp"];
+const PLAYER_STEPS = ["playerInvulnSteps", "hitFlashSteps"];
+const WEAPON_NUMBERS = ["attackReach", "attackWidth", "attackDamage"];
+const WEAPON_STEPS = ["attackWindupSteps", "attackRecoverySteps"];
 const ENEMY_NUMBERS = ["hp", "speed", "halfSize", "attackStartDistance", "telegraphOffset", "telegraphRadius", "damage"];
 const ENEMY_STEPS = ["windupSteps", "strikeSteps", "recoverySteps", "cooldownSteps", "invulnSteps"];
 const FACINGS = new Set(["east", "west", "north", "south"]);
@@ -30,6 +32,17 @@ export function checkCombatData(data) {
   for (const key of PLAYER_STEPS) {
     if (!(Number.isInteger(combat[key]) && combat[key] > 0)) problems.push(`config.combat.${key} must be a positive integer`);
   }
+  const weapons = Object.values(data.weapons ?? {});
+  for (const weapon of weapons) {
+    if (!weapon.name) problems.push(`weapon ${weapon.id}: name is missing`);
+    for (const key of WEAPON_NUMBERS) {
+      if (!(weapon[key] > 0)) problems.push(`weapon ${weapon.id}: ${key} must be positive`);
+    }
+    for (const key of WEAPON_STEPS) {
+      if (!(Number.isInteger(weapon[key]) && weapon[key] > 0)) problems.push(`weapon ${weapon.id}: ${key} must be a positive integer`);
+    }
+  }
+  if (!Object.hasOwn(data.weapons ?? {}, config.startBuild?.weaponId)) problems.push(`config.startBuild: weapon ${config.startBuild?.weaponId} is missing`);
   const autopilot = config.autopilot ?? {};
   if (!(Number.isInteger(autopilot.encounterStuckSteps) && autopilot.encounterStuckSteps > 0)) {
     problems.push("config.autopilot.encounterStuckSteps must be a positive integer");
@@ -44,7 +57,7 @@ export function checkCombatData(data) {
     for (const key of ENEMY_STEPS) {
       if (!(Number.isInteger(type[key]) && type[key] > 0)) problems.push(`enemy type ${type.id}: ${key} must be a positive integer`);
     }
-    problems.push(...checkAutopilotCanWin(type, config));
+    for (const weapon of weapons) problems.push(...checkAutopilotCanWin(type, weapon, config));
   }
 
   for (const encounter of Object.values(data.encounters ?? {})) problems.push(...checkEncounter(encounter, data));
@@ -80,16 +93,16 @@ export function checkCombatData(data) {
  * - a windup never starts while the player is locked in its own attack (cooldown covers one attack);
  * - the recovery lasts longer than the player's attack windup, so a counter-attack can land.
  */
-function checkAutopilotCanWin(type, config) {
+function checkAutopilotCanWin(type, weapon, config) {
   const problems = [];
-  const combat = config.combat ?? {};
+  const where = `enemy type ${type.id} against ${weapon.id}`;
   const escape = type.telegraphOffset + type.telegraphRadius + config.playerHalfSize + (config.autopilot?.dodgeMargin ?? 0);
   const walked = type.windupSteps * config.playerSpeed * STEP_SECONDS;
-  if (!(walked >= escape)) problems.push(`enemy type ${type.id}: windup (${walked} units of walking) is too short to leave the attack area (${escape})`);
-  if (!(type.cooldownSteps > combat.attackWindupSteps + combat.attackRecoverySteps)) {
-    problems.push(`enemy type ${type.id}: cooldownSteps must be longer than the player's whole attack`);
+  if (!(walked >= escape)) problems.push(`${where}: windup (${walked} units of walking) is too short to leave the attack area (${escape})`);
+  if (!(type.cooldownSteps > weapon.attackWindupSteps + weapon.attackRecoverySteps)) {
+    problems.push(`${where}: cooldownSteps must be longer than the player's whole attack`);
   }
-  if (!(type.recoverySteps > combat.attackWindupSteps)) problems.push(`enemy type ${type.id}: recoverySteps must be longer than the player's attack windup`);
+  if (!(type.recoverySteps > weapon.attackWindupSteps)) problems.push(`${where}: recoverySteps must be longer than the player's attack windup`);
   return problems;
 }
 

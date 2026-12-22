@@ -7,7 +7,7 @@
  * Public API: ENEMY_PHASE, ENCOUNTER_STATUS, PLAYER_ATTACK_PHASE, getActiveEncounter, isPlayerAttacking,
  *   isMovementLocked, startEncounterIfEntered, updateEncounter, playerAttackRect,
  *   isEnemyInAttackRange, isBodyInTelegraph
- * Depends on: rules/checkpoints, rules/constants, rules/movement, rules/story
+ * Depends on: rules/checkpoints, rules/constants, rules/movement, rules/player-stats, rules/story
  *
  * State of a running encounter (0036 decision 8): world.encounter = { id, status, player, enemy }, written
  * only here, cleared ({} world) in the very step the enemy is defeated, kept with status "failed" after a
@@ -22,6 +22,7 @@
 import { isInsideRect } from "./checkpoints.js";
 import { EVENT_STATUS, RULE_EVENT, STEP_SECONDS } from "./constants.js";
 import { facingFor, moveBody } from "./movement.js";
+import { getPlayerStats } from "./player-stats.js";
 import { completeEvent, hasEventInProgress } from "./story.js";
 
 /** Enemy behaviour phases. "idle" is shown before the encounter starts and is never stored. */
@@ -57,7 +58,7 @@ export function isMovementLocked(world) {
 /**
  * The player's attack area: a rectangle in front of the player's centre along its facing.
  * @param {{ x: number, y: number, facing: string }} player
- * @param {{ attackReach: number, attackWidth: number }} combat data.config.combat
+ * @param {{ attackReach: number, attackWidth: number }} stats getPlayerStats result.
  * @returns {{ x: number, y: number, w: number, h: number }}
  */
 export function playerAttackRect(player, { attackReach, attackWidth }) {
@@ -81,7 +82,7 @@ export function playerAttackRect(player, { attackReach, attackWidth }) {
  */
 export function isEnemyInAttackRange(player, enemy, data) {
   const halfSize = data.enemyTypes[enemy.typeId].halfSize;
-  return rectsOverlap(playerAttackRect(player, data.config.combat), bodyRect(enemy.x, enemy.y, halfSize));
+  return rectsOverlap(playerAttackRect(player, getPlayerStats(player, data)), bodyRect(enemy.x, enemy.y, halfSize));
 }
 
 /**
@@ -116,7 +117,7 @@ export function startEncounterIfEntered({ story, world, player }, data) {
     const running = {
       id: encounter.id,
       status: ENCOUNTER_STATUS.ACTIVE,
-      player: { hp: data.config.combat.playerHp, attackPhase: PLAYER_ATTACK_PHASE.NONE, attackSteps: 0, invulnSteps: 0, flashSteps: 0 },
+      player: { hp: getPlayerStats(player, data).maxHp, attackPhase: PLAYER_ATTACK_PHASE.NONE, attackSteps: 0, invulnSteps: 0, flashSteps: 0 },
       enemy: {
         typeId: type.id,
         x: encounter.enemy.x,
@@ -161,6 +162,7 @@ export function updateEncounter({ story, world, player }, attackRequested, data)
   if (!running || running.status !== ENCOUNTER_STATUS.ACTIVE) return { story, world, events: [] };
   const areaId = story.progress.areaId;
   const combat = data.config.combat;
+  const stats = getPlayerStats(player, data);
   const type = data.enemyTypes[running.enemy.typeId];
   const events = [];
 
@@ -169,14 +171,14 @@ export function updateEncounter({ story, world, player }, attackRequested, data)
   let playerStrikes = false;
   if (fighter.attackPhase === PLAYER_ATTACK_PHASE.WINDUP) {
     fighter.attackSteps += 1;
-    if (fighter.attackSteps >= combat.attackWindupSteps) {
+    if (fighter.attackSteps >= stats.attackWindupSteps) {
       playerStrikes = true;
       fighter.attackPhase = PLAYER_ATTACK_PHASE.RECOVERY;
       fighter.attackSteps = 0;
     }
   } else if (fighter.attackPhase === PLAYER_ATTACK_PHASE.RECOVERY) {
     fighter.attackSteps += 1;
-    if (fighter.attackSteps >= combat.attackRecoverySteps) {
+    if (fighter.attackSteps >= stats.attackRecoverySteps) {
       fighter.attackPhase = PLAYER_ATTACK_PHASE.NONE;
       fighter.attackSteps = 0;
     }
@@ -195,8 +197,8 @@ export function updateEncounter({ story, world, player }, attackRequested, data)
 
   // 3. Hits. A body that is invulnerable takes no damage; each strike is judged in one step only.
   if (playerStrikes && enemy.invulnSteps === 0 && isEnemyInAttackRange(player, enemy, data)) {
-    enemy = { ...enemy, hp: Math.max(0, enemy.hp - combat.attackDamage), invulnSteps: type.invulnSteps, flashSteps: combat.hitFlashSteps };
-    events.push(ruleEvent(RULE_EVENT.COMBAT_HIT, "INFO", { areaId, encounterId: running.id, attacker: "player", target: type.id, damage: combat.attackDamage, hp: enemy.hp }));
+    enemy = { ...enemy, hp: Math.max(0, enemy.hp - stats.attackDamage), invulnSteps: type.invulnSteps, flashSteps: combat.hitFlashSteps };
+    events.push(ruleEvent(RULE_EVENT.COMBAT_HIT, "INFO", { areaId, encounterId: running.id, attacker: "player", target: type.id, damage: stats.attackDamage, hp: enemy.hp }));
   }
   if (behaved.strikes && enemy.hp > 0 && fighter.invulnSteps === 0 && isBodyInTelegraph(player, data.config.playerHalfSize, enemy.telegraph)) {
     fighter.hp = Math.max(0, fighter.hp - type.damage);

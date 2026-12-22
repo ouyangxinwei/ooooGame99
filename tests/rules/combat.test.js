@@ -12,7 +12,7 @@ const data = loadGameData();
 const CP04 = JSON.parse(readFileSync(new URL("../fixtures/saves/v2-ch01-cp04.json", import.meta.url), "utf8")).state;
 const ENCOUNTER = data.encounters["CH01-ENC-FOREST"];
 const TYPE = data.enemyTypes["CH01-ENEMY-MELEE"];
-const COMBAT = data.config.combat;
+const COMBAT = { ...data.config.combat, ...data.weapons[data.config.startBuild.weaponId] };
 const HALF = data.config.playerHalfSize;
 
 /** A real A03 state (the CH01-CP04 save) with the player at (x, y) and optional partition changes. */

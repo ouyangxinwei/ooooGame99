@@ -1,0 +1,17 @@
+/**
+ * @module data/weapons
+ * Responsibility: weapons (0129): the numbers of the player's normal attack with each. Pure data.
+ * Owns state: none (static content).
+ * Public API: WEAPONS
+ * Depends on: none
+ *
+ * A new weapon is a new entry; no code changes. Which one the player holds: config.startBuild.weaponId, or
+ * player.build in the state. Units and steps as in data/ch01-encounters; the numbers await play-testing.
+ * - attackReach / attackWidth: the attack area, a rectangle in front of the player's centre.
+ * - attackWindupSteps: the hit is judged once, on the first step after them.
+ * - attackRecoverySteps: afterwards the player still cannot move.
+ */
+export const WEAPONS = [
+  // The attack of 0036. The character design leaves weapons open, so it has no weapon of its own.
+  { id: "weapon.basic", name: "基础攻击", attackDamage: 1, attackReach: 28, attackWidth: 24, attackWindupSteps: 6, attackRecoverySteps: 14 },
+];
