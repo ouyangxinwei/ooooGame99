@@ -187,7 +187,7 @@ export function createCanvasRenderer(canvas, data) {
     const inReach = quiet ? data.interactables[getInteractionPrompt(state, data)?.targetId]?.markerId : null;
     const showMarker = (marker, done) => {
       if (marker.id === inReach) drawReachRing(context, marker, now);
-      drawMarker(marker, done, { quiet, now, player, part: parts.get(marker.id), drawName: isNear(marker) ? drawLabel : () => {} });
+      drawMarker(marker, done, { quiet, now, player, part: parts.get(marker.id), wet: state.flags[marker.wetWhenFlag] === true, drawName: isNear(marker) ? drawLabel : () => {} });
     };
     pickups.draw(context, area, state, now);
     for (const marker of area.markers) if (!inFront(marker) && !hidden(marker)) showMarker(marker, isMoved(marker));
@@ -265,10 +265,10 @@ export function createCanvasRenderer(canvas, data) {
     drawObstacleBlock(context, obstacle, open, opening);
   }
 
-  function drawMarker(marker, observed, { quiet, now, player, part, drawName: drawLabel }) {
+  function drawMarker(marker, observed, { quiet, now, player, part, wet, drawName: drawLabel }) {
     if (part) {
-      puzzles.drawPart(context, marker, part, now);
-      drawLabel(marker.label, marker.x, marker.y + 28, COLORS.labelLight);
+      puzzles.drawPart(context, marker, { ...part, wet }, now);
+      drawLabel(marker.label, marker.x, marker.y + (marker.look === "elbow" || marker.look === "straight" ? 40 : 28), COLORS.labelLight);
       return;
     }
     if (marker.kind === "trace") {

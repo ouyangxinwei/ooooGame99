@@ -3,14 +3,17 @@
  * Responsibility: draw the parts of the water puzzles (0149) as they stand, and the pools and basins they fill.
  * Owns state: when each part was seen to move on this page (presentation only).
  * Public API: PUZZLE_PARTS, PUZZLE_LOOKS, createPuzzleLayer(getNow) -> { handleEvents(events), drawPart(context, marker, part, now) }
- * Depends on: rules/constants
+ * Depends on: rules/constants, rules/puzzles
  *
  * Drawn by the program until there are pictures. Everything that can be moved has the colour of the mechanisms; a
  * part's shape shows its position, never its colour alone.
  */
 import { RULE_EVENT } from "../rules/constants.js";
+import { PUZZLE_REASON } from "../rules/puzzles.js";
 
 const TURN_MS = 280;
+const FALL_MS = 1100;
+const STONE = 28;
 const COLORS = Object.freeze({
   joint: "#33322d",
   stone: "#8d8878",
@@ -26,10 +29,18 @@ const COLORS = Object.freeze({
   timber: "#6b5136",
   timberLight: "#8a6a48",
   shadow: "rgba(12, 12, 10, 0.35)",
+  stain: "rgba(206, 214, 202, 0.45)",
+  dust: "rgba(190, 170, 126, 0.55)",
+  dampStone: "rgba(28, 44, 46, 0.45)",
+  lit: "#c9f6ff",
 });
 
-/** How each part is drawn around its marker: (context, position, all positions). position may lie between two. */
-export const PUZZLE_PARTS = Object.freeze({ splitter: drawSplitter, board: drawBoard, wheel: drawWheel, reset: drawReset });
+/** How each part is drawn around its marker: (context, position, all positions,
+ * { wet, falling }). falling: 0..1 while a part that does not hold comes up and falls back. position may lie between two. */
+export const PUZZLE_PARTS = Object.freeze({ splitter: drawSplitter, board: drawBoard, wheel: drawWheel, reset: drawReset, elbow: drawElbow, straight: drawStraight, sluice: drawSluiceGate, valve: drawValve });
+
+/** Parts that go on turning the same way after their last position. */
+const TURNING = new Set(["elbow", "straight", "valve"]);
 
 /** How the still water and what floats on it is drawn, by look. */
 export const PUZZLE_LOOKS = Object.freeze({
@@ -47,6 +58,40 @@ export const PUZZLE_LOOKS = Object.freeze({
   planksDown: (context, item) => drawPlanks(context, item, true),
   stairs: (context, { x, y, w, h }) => { for (let i = 0; i < 4; i += 1) fill(context, i % 2 ? COLORS.stoneDark : COLORS.stone, x + (i * w) / 4, y, w / 4 - 1, h); },
   landing: (context, { x, y, w, h }) => { fill(context, COLORS.joint, x, y, w, h); fill(context, COLORS.timber, x + 2, y + 2, w - 4, h - 4); },
+  // Stains and signs that tell which way the water took, or still takes.
+  oldwater: (context, { x, y, w, h }) => {
+    const along = w > h;
+    for (const at of [0, 1]) fill(context, COLORS.stain, along ? x : x + at * (w - 2.5), along ? y + at * (h - 2.5) : y, along ? w : 2.5, along ? 2.5 : h);
+  },
+  dust: (context, { x, y, w, h }) => {
+    for (let i = 0; i < 14; i += 1) fill(context, COLORS.dust, x + ((i * 29) % w), y + ((i * 47) % h), 4 + (i % 3) * 2, 2);
+  },
+  damp: (context, { x, y, w, h }) => {
+    context.fillStyle = COLORS.dampStone;
+    ellipse(context, x + w / 2, y + h / 2, w / 2, h / 2);
+    for (let i = 0; i < 5; i += 1) fill(context, COLORS.waterLight, x + 5 + ((i * 17) % (w - 10)), y + 14 + ((i * 23) % (h - 24)), 4, 1);
+  },
+  cover: (context, { x, y, w, h }) => {
+    for (let at = y; at < y + h; at += 28) {
+      fill(context, COLORS.joint, x, at, w, Math.min(28, y + h - at));
+      fill(context, COLORS.stone, x + 1, at + 1, w - 2, Math.min(28, y + h - at) - 2);
+    }
+  },
+  nodeLight: (context, { x, y, w, h, lit }) => {
+    context.fillStyle = COLORS.joint;
+    ellipse(context, x + w / 2, y + h / 2, w / 2, h / 2);
+    context.fillStyle = lit ? COLORS.lit : COLORS.wet;
+    ellipse(context, x + w / 2, y + h / 2, w / 2 - 3, h / 2 - 3);
+    if (lit) fill(context, COLORS.joint, x + 5, y + h / 2 - 1, w - 10, 2);
+  },
+  linkStone: (context, { x, y, w, h, lit }) => {
+    fill(context, COLORS.joint, x, y, w, h);
+    fill(context, COLORS.stone, x + 1, y + 1, w - 2, h - 2);
+    fill(context, COLORS.joint, x + 10, y + h / 2 - 3, w - 20, 6);
+    // One line from side to side only when both are steady.
+    if (lit) fill(context, COLORS.lit, x + 11, y + h / 2 - 2, w - 22, 4);
+    else for (const at of [x + 11, x + w - 25]) fill(context, COLORS.wet, at, y + h / 2 - 2, 14, 4);
+  },
   puddle: (context, { x, y, w, h }) => {
     context.fillStyle = COLORS.water;
     context.globalAlpha *= 0.75;
@@ -58,21 +103,30 @@ export const PUZZLE_LOOKS = Object.freeze({
 /** @param {() => number} getNow Milliseconds on the renderer's clock. */
 export function createPuzzleLayer(getNow) {
   const moves = new Map();
+  const falls = new Map();
 
   function handleEvents(events) {
     for (const { type, context } of events) {
       if (type === RULE_EVENT.PUZZLE_MOVED) moves.set(`${context.puzzleId}/${context.partId}`, { from: context.from, to: context.to, since: getNow() });
       if (type === RULE_EVENT.PUZZLE_RESET) moves.clear();
+      if (type === RULE_EVENT.PUZZLE_REJECTED && context.reason === PUZZLE_REASON.FELL_BACK) {
+        // Pressed again while it moves, it finishes first.
+        const key = `${context.puzzleId}/${context.partId}`;
+        if (!falls.has(key) || getNow() - falls.get(key) >= FALL_MS) falls.set(key, getNow());
+      }
     }
   }
 
-  /** @param {{ key: string, position: number, positions: number }} part Of rules/queries getPuzzleParts. */
-  function drawPart(context, marker, { key, position, positions }, now) {
+  /** @param {{ key: string, position: number, positions: number, wet?: boolean }} part Of rules/queries getPuzzleParts. */
+  function drawPart(context, marker, { key, position, positions, wet = false }, now) {
     const move = moves.get(key);
     const p = move?.to === position ? Math.min(1, (now - move.since) / TURN_MS) : 1;
+    // What turns round and round goes on from the last position to the first; everything else goes back.
+    const from = TURNING.has(marker.look) && move && move.to < move.from ? move.from - positions : move?.from;
+    const fall = falls.has(key) ? (now - falls.get(key)) / FALL_MS : 1;
     context.save();
     context.translate(marker.x, marker.y);
-    PUZZLE_PARTS[marker.look](context, p < 1 ? move.from + (position - move.from) * (1 - (1 - p) ** 2) : position, positions);
+    PUZZLE_PARTS[marker.look]?.(context, p < 1 ? from + (position - from) * (1 - (1 - p) ** 2) : position, positions, { wet, falling: fall < 1 ? fall : null });
     context.restore();
   }
 
@@ -128,6 +182,60 @@ function drawWheel(context, position, positions) {
   for (let i = 1; i <= positions; i += 1) fill(context, COLORS.stoneLight, 15, 10 - (i / positions) * 26, 9, 1.5);
 }
 
+/** A stone with a bent channel: open to north and east at 0, a quarter further at each position. */
+function drawElbow(context, position, positions, { wet }) {
+  drawTurningStone(context, position, wet, (width, color) => {
+    fill(context, color, -width / 2, -STONE, width, STONE + width / 2);
+    fill(context, color, -width / 2, -width / 2, STONE + width / 2, width);
+  });
+}
+
+/** A stone with a straight channel: north to south at 0. */
+function drawStraight(context, position, positions, { wet }) {
+  drawTurningStone(context, position, wet, (width, color) => fill(context, color, -width / 2, -STONE, width, STONE * 2));
+}
+
+function drawTurningStone(context, position, wet, cut) {
+  // The turntable stays; only the stone on it turns.
+  fill(context, COLORS.joint, -STONE, -STONE, STONE * 2, STONE * 2);
+  context.save();
+  context.rotate((position * Math.PI) / 2);
+  disc(context, STONE - 1, COLORS.stone);
+  cut(20, COLORS.joint);
+  cut(16, wet ? COLORS.wet : COLORS.bed);
+  if (wet) cut(8, COLORS.water);
+  context.restore();
+  for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) fill(context, COLORS.mechanism, x * (STONE - 5) - 2.5, y * (STONE - 5) - 2.5, 5, 5);
+}
+
+/** A small gate over a channel. One that does not hold comes up, lets out a last drop and falls back. */
+function drawSluiceGate(context, position, positions, { falling }) {
+  const lifted = falling === null ? position : falling < 0.35 ? falling / 0.35 : Math.max(0, 1 - (falling - 0.5) / 0.3);
+  if (falling !== null) fill(context, COLORS.water, -2, 8, 4, 16 * Math.sin(Math.min(1, falling * 1.4) * Math.PI));
+  fill(context, COLORS.stoneDark, -18, -20, 7, 30);
+  fill(context, COLORS.stoneDark, 11, -20, 7, 30);
+  const y = -8 - Math.min(1, lifted) * 16;
+  fill(context, COLORS.joint, -12, y - 1, 24, 18);
+  for (let i = 0; i < 4; i += 1) fill(context, i % 2 ? COLORS.timberLight : COLORS.timber, -11, y + i * 4, 22, 3.5);
+  fill(context, COLORS.mechanism, -14, y - 3, 28, 3.5);
+}
+
+/** A hand wheel on the channel, with a mark on its scale for each step it is open. */
+function drawValve(context, position, positions) {
+  fill(context, COLORS.shadow, -10, 9, 20, 4);
+  disc(context, 12, COLORS.mechanismDark);
+  disc(context, 9, COLORS.stoneDark);
+  context.save();
+  context.rotate((position * Math.PI) / 4);
+  fill(context, COLORS.mechanism, -10, -1.75, 20, 3.5);
+  fill(context, COLORS.mechanism, -1.75, -10, 3.5, 20);
+  context.restore();
+  for (let i = 0; i < positions - 1; i += 1) {
+    fill(context, COLORS.joint, 17, 7 - i * 8, 10, 6);
+    if (position > i + 0.5) fill(context, COLORS.water, 18, 8 - i * 8, 8, 4);
+  }
+}
+
 /** A flat stone with an arrow turning back on itself. */
 function drawReset(context) {
   disc(context, 13, COLORS.joint);
@@ -153,13 +261,15 @@ function drawBasin(context, { x, y, w, h }) {
   fill(context, COLORS.stone, x + 1, y + 1, w - 2, h - 2);
   fill(context, COLORS.bed, x + 6, y + 6, w - 12, h - 12);
   // How high it has to stand.
+  fill(context, COLORS.mechanism, x + 1, y + 11, 5, 2);
+  fill(context, COLORS.mechanism, x + w - 6, y + 11, 5, 2);
   fill(context, COLORS.stoneLight, x + 6, y + 12, w - 12, 1);
 }
 
-/** Depth 1: a little at the lowest place; 3: up to the mark. */
+/** Depth 1: a little at the lowest place; 2: too low; 3: up to the mark; 4: over the rim. */
 function drawStillWater(context, { x, y, w, h }, depth) {
-  const height = depth >= 3 ? h - 6 : h * 0.3;
-  const inset = depth >= 3 ? 0 : 8;
+  const height = [0, h * 0.18, h * 0.5, h - 6, h + 5][depth];
+  const inset = [0, 12, 3, 0, -4][depth];
   context.fillStyle = COLORS.water;
   context.fillRect(x + inset, y + h - height, w - inset * 2, height);
   fill(context, COLORS.waterLight, x + inset + 3, y + h - height + 2, w - inset * 2 - 6, 1.5);

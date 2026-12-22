@@ -8,6 +8,7 @@
 import { getNextPosition, getPuzzlePlaces, withPuzzleFlags } from "./puzzles.js";
 
 const PUZZLE_KEYS = new Set(["id", "areaId", "eventId", "solvedWhen", "keepsMoving", "parts", "flags"]);
+const PART_KEYS = new Set(["positions", "start", "fallsBack"]);
 const CONDITION_KEYS = new Set(["at", "flags", "flagsNot", "sum", "plus", "min", "max"]);
 // More states than this and nobody can keep the puzzle in mind either.
 const MOST_STATES = 5000;
@@ -32,6 +33,14 @@ export function checkPuzzleData(data) {
     if (event.requires !== undefined) problems.push(`event ${event.id}: a puzzle event is completed by its parts and cannot require anything else`);
   }
   const setByEvents = new Set(Object.values(data.events ?? {}).flatMap((event) => event.onComplete?.setFlags ?? []));
+  // A part shows water by a flag of its own area's puzzle.
+  for (const area of Object.values(data.areas ?? {})) {
+    const here = new Set(puzzles.filter(({ areaId }) => areaId === area.id).flatMap(({ flags }) => flags.map(({ id }) => id)));
+    for (const { id, kind, look, wetWhenFlag } of area.markers ?? []) {
+      if (wetWhenFlag !== undefined && !(kind === "puzzle" && here.has(wetWhenFlag))) problems.push(`marker ${area.id}/${id}: wetWhenFlag ${wetWhenFlag} is not a flag of a puzzle here`);
+      if (kind === "puzzle" && typeof look !== "string") problems.push(`marker ${area.id}/${id}: a part of a puzzle needs a look`);
+    }
+  }
   const owned = puzzles.flatMap(({ flags }) => (flags ?? []).map(({ id }) => id));
   owned.forEach((id, index) => {
     if (setByEvents.has(id) || owned.indexOf(id) !== index) problems.push(`puzzle flag ${id}: belongs to more than one puzzle or event`);
@@ -80,10 +89,13 @@ function checkPuzzle(puzzle, own, data) {
   if (parts.length === 0) problems.push(`${where}: has no parts`);
   for (const [id, part] of parts) {
     if (!(Number.isInteger(part.positions) && part.positions > 1) || !isPosition(part.start, part)) problems.push(`${where}: part ${id} needs two or more positions and a start among them`);
+    if (!Object.keys(part).every((key) => PART_KEYS.has(key)) || (part.fallsBack !== undefined && !(part.fallsBack === true && part.start === 0))) problems.push(`${where}: part ${id} has an unknown field, or falls back to something else than 0`);
     if (!own.some(({ partId }) => partId === id)) problems.push(`${where}: nothing moves part ${id}`);
   }
-  // Otherwise a player could not start again (design section 5).
-  if (!own.some(({ partId }) => partId === undefined)) problems.push(`${where}: nothing puts it back to its start`);
+  // Otherwise a player could not start again (design section 5). Where everything but the solution falls back there
+  // is nothing to put back.
+  const moving = parts.filter(([, part]) => !part.fallsBack);
+  if ((moving.length !== 1 || moving[0][1].positions > 2) && !own.some(({ partId }) => partId === undefined)) problems.push(`${where}: nothing puts it back to its start`);
 
   const known = new Set();
   for (const { id, when } of puzzle.flags ?? []) {
@@ -93,9 +105,10 @@ function checkPuzzle(puzzle, own, data) {
       const partIds = [...Object.keys(condition.at ?? {}), ...Object.keys(condition.sum ?? {})];
       const ok = Object.keys(condition).length > 0 && Object.keys(condition).every((key) => CONDITION_KEYS.has(key)) &&
         partIds.every((partId) => Object.hasOwn(puzzle.parts ?? {}, partId)) &&
-        Object.entries(condition.at ?? {}).every(([partId, positions]) => positions.length > 0 && positions.every((position) => isPosition(position, puzzle.parts[partId]))) &&
+        Object.entries(condition.at ?? {}).every(([partId, positions]) => positions.length > 0 && positions.every((position) => isPosition(position, puzzle.parts[partId]) && !(puzzle.parts[partId].fallsBack && position > 0))) &&
         Object.values(condition.sum ?? {}).every(Number.isFinite) &&
         (condition.sum !== undefined) === (condition.min !== undefined || condition.max !== undefined) &&
+        !(condition.min > condition.max) &&
         (condition.sum !== undefined || condition.plus === undefined) &&
         ["plus", "min", "max"].every((key) => condition[key] === undefined || Number.isFinite(condition[key])) &&
         ["at", "sum", "flags", "flagsNot"].every((key) => condition[key] === undefined || Object.keys(condition[key]).length > 0) &&
