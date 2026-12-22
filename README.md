@@ -11,6 +11,7 @@
 
 | 想了解什么 | 入口 |
 |---|---|
+| 每一步怎么做、用什么提示词 | [使用流程手册](使用流程手册.md) |
 | 当前制作重点与许愿池 | [第一章当前唯一重点制作规则](production/00-governance/chapter-1-first-priority-policy-v0.1.md) · [许愿池](production/00-governance/wish-pool.md) |
 | 设计基线、故事、玩法与关卡 | [Design 文档入口](design/README.md) |
 | 未批准的设计提案 | [设计提案区](design/06-proposals/README.md) |
