@@ -14,15 +14,12 @@
 
 | 主题 | 权威文件 | 维护边界 |
 |---|---|---|
-| 项目角色与职责映射 | [AI 开发团队组织结构](00-governance/ai-development-team-organization-v0.1.md) | 仅维护本项目制作人、参谋、路线与专业角色配置。 |
-| 设计协作默认流程 | [设计协作 V0.2](00-governance/designer-ai-collaboration-workflow-v0.2.md) | 当前唯一默认流程；V0.1 保留未被覆盖的基础规则。 |
-| 设计协作基础规则 | [设计协作 V0.1](00-governance/designer-ai-collaboration-workflow-v0.1.md) | 角色边界、状态标记、范围控制等基础规则；与推进节奏冲突时以 V0.2 为准。 |
+| 设计、开发、审核的协作流程 | [协作总规范](00-governance/collaboration-standard-v0.1.md) | 唯一依据：角色、任务大小、设计版本、问题分类、状态、推送和交接。 |
 | A/B 双轨项目适配 | [双轨推进机制](00-governance/two-track-progress-and-advance-preparation-v0.1.md) | 只维护 A/B 关系与协调原则；不维护当前阶段或 PREP 状态。 |
 | PREP 工作包内容与优先级 | [PREP 工作包](00-governance/parallel-preparation-work-packages-v0.1.md) | 唯一维护 PREP 定义、依赖、优先级、批次和状态的文件。 |
 | 当前章节制作范围 | [第一章当前唯一重点制作规则](00-governance/chapter-1-first-priority-policy-v0.1.md) | 第一章是当前唯一实际内容制作重点；第二至第四章暂缓实际内容开发，规定重新启动条件。 |
 | 许愿池收集与转化流程 | [许愿池流程](00-governance/wish-pool-workflow-v0.1.md) | 想法快速收集、集中整理、状态管理及转为正式设计/任务的唯一流程。 |
 | 许愿池记录 | [许愿池](00-governance/wish-pool.md) | 单一持续追加记录文件；记录不等于批准或排期。 |
-| 连续任务的拆分与衔接 | [持续开发任务体系](00-governance/持续开发任务体系与自动衔接规范.md)、[持续执行提示词](00-governance/开发人员持续执行提示词.md) | 说明怎样连续推进任务；不改变设计批准和任务单流程。 |
 | AI 开发体系（提案） | [AI 开发体系](07-ai-development-system/README.md) | 无人值守与任务调度方案，尚未采用；不覆盖当前协作规则。 |
 | B 线派发执行边界 | [B 线 PREP 派发指南](00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md) | 只说明如何派发、执行和交付，不复制 PREP 状态表。 |
 
@@ -91,13 +88,13 @@
 
 - [早期阶段优先级](90-archive/next-phase-priorities-v0.1.md)：当前执行顺序以 master 路线图和最新任务状态为准。
 - [原 newDesign 归档](90-archive/new-design/README.md)：旧说明、旧现状分析和待移出仓库的机制研究。
+- [旧协作规则](90-archive/collaboration-rules/README.md)：已由协作总规范取代。
 - [早期制作路线图](90-archive/production-roadmap-v0.1.md)：历史路线构想，不覆盖当前总体路线。
 
 ## 9. work-orders 任务体系
 
 - [任务中心 README](work-orders/README.md)：唯一任务队列、全局编号和状态摘要。
 - [任务卡归档](work-orders/archive/README.md)：已结束的任务和最终结果。
-- [任务协作规则](work-orders/collaboration-rules.md)：编号、交接、并行和验收。
 - [开发任务链](work-orders/development-task-chain.md)：系统扩展任务的顺序和任务卡；状态以任务中心为准。
 - [任务模板](work-orders/TASK-TEMPLATE.md)：本项目专用任务模板。
 - 全局任务编号与下一个可用编号以 [任务中心 README](work-orders/README.md) 为准；[0096 单画面高品质网页视觉与基础战斗最小原型](work-orders/archive/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md) 已确认沿用精致高清像素风，现有能力复用审查完成，该实验已于 2026-12-22 关闭。

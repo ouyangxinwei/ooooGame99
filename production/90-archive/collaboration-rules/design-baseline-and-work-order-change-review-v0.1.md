@@ -1,12 +1,14 @@
 # 设计基线与任务卡变更审核规范 V0.1
 
+> **已归档，不再执行（制作人 2026-12-22 批准）。** 由[协作总规范](../../00-governance/collaboration-standard-v0.1.md)取代。
+
 - 状态：新建正式任务的设计一致性与变更审核规范。
 - 适用范围：本规范生效后新建的正式 Work Order；历史任务按原记录继续维护。
 - 目的：建立 Design 正式设计基线与 Production Work Order 之间可追溯、轻量且明确的关联，避免任务卡、阶段提案或实现记录无意中覆盖已批准设计。
 
 ## 1. 两类文档的职责
 
-- **Design（`design/`）**：维护当前有效、经制作人批准的游戏设计基线。各主题的权威维护文件以[权威设计文档关系索引](../../design/00-overview/authoritative-design-document-index-v0.1.md)为准。
+- **Design（`design/`）**：维护当前有效、经制作人批准的游戏设计基线。各主题的权威维护文件以[权威设计文档关系索引](../../../design/00-overview/authoritative-design-document-index-v0.1.md)为准。
 - **Work Order（`production/work-orders/`）**：记录工作目标、设计/开发任务、输入依据、审批、执行、测试、交接和验收过程。
 - Work Order 可以引用、审查或提出修改 Design，但任务卡本身不自动成为正式设计，也不能仅凭较新的编号或日期覆盖 Design。
 - 设计批准、设计文件更新、代码实现、自动化测试和制作人验收是不同状态，必须分别记录。

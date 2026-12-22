@@ -32,7 +32,7 @@ work-orders/
 - 设计审核、设计文件更新、代码/内容实现、自动测试和制作人验收分别记录，不得互相替代。
 - 轻量讨论不强制创建任务卡；旧任务重新启动时，仅其后续实质设计变更按新规范处理。
 
-完整流程与冲突处理见 [设计基线与任务卡变更审核规范 V0.1](../../00-governance/design-baseline-and-work-order-change-review-v0.1.md)。
+完整流程与冲突处理见 [设计基线与任务卡变更审核规范 V0.1](../../90-archive/collaboration-rules/design-baseline-and-work-order-change-review-v0.1.md)。
 
 
 ## 2. 不是流水线：任务关系采用有向协作网络
@@ -337,7 +337,7 @@ work-orders/
 
 ## 11. 关联规范
 
-- [AI 辅助开发项目组组织结构](../../00-governance/ai-development-team-organization-v0.1.md)：责任边界、专业角色池和汇报关系。
+- [AI 辅助开发项目组组织结构](../../90-archive/collaboration-rules/ai-development-team-organization-v0.1.md)：责任边界、专业角色池和汇报关系。
 - [工程规范与决策记录](../../06-engineering/README.md)：当前生效的工程规范版本、技术决策；开发类任务的强制工程条款。
 - [总开发路线图](../../01-roadmap/master-development-roadmap-v0.1.md)：阶段与里程碑。
 - [开发推进方法与内容成熟度规范](../../01-roadmap/development-approach-and-maturity-standard-v0.1.md)：垂直切片、完整主线骨架、分层扩充及L1/L2/L3成熟度；任务拆分应服务于该方法，但编号不代表固定开发顺序。

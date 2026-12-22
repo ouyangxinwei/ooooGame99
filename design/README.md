@@ -21,7 +21,7 @@
 - 新设计或设计变更通过 Production Work Order 提出并记录审查；涉及正式基线变更时，须经制作人明确批准后更新对应权威设计文件。
 - Work Order 负责记录任务过程、审批、实现、测试和验收，不替代本目录中的正式设计。
 - 代码实现、测试结果或任务卡更新不会自动改变正式设计基线。
-- 新任务的关联与审核流程见 [设计基线与任务卡变更审核规范 V0.1](../production/00-governance/design-baseline-and-work-order-change-review-v0.1.md)。
+- 任务流程和审核见[协作总规范](../production/00-governance/collaboration-standard-v0.1.md)。
 
 ## 关卡设计入口
 

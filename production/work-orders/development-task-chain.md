@@ -3,7 +3,7 @@
 - 状态：当前生效。**2026-12-22 起，制作人要求暂停新功能开发，未完成的任务待制作人确认后再继续。**
 - 职责：系统扩展任务（0128–0152）的先后顺序和任务卡。编号、完整任务队列和验收状态以[任务中心](README.md)为准。
 - 分工：正式设计在 `design/`，提案在 `design/06-proposals/`，规格在 `production/06-engineering/module-specs/`，代码在 `game/`，测试在 `tests/`。
-- 依据：[持续开发任务体系与自动衔接规范](../00-governance/持续开发任务体系与自动衔接规范.md)、软件开发规范 v0.1。
+- 依据：[协作总规范](../00-governance/collaboration-standard-v0.1.md)、[工程规范](../06-engineering/README.md)。
 
 ## 1. 每个任务都遵守
 

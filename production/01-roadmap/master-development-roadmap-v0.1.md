@@ -8,7 +8,7 @@
 
 ## 组织与协作
 
-项目角色责任、汇报关系、A/B执行路线与共享专业角色池统一见[《AI辅助开发项目组组织结构 V0.1》](../00-governance/ai-development-team-organization-v0.1.md)。本路线图只定义阶段、里程碑和工时，不重复定义岗位职责。
+角色分工和任务流程见[协作总规范](../00-governance/collaboration-standard-v0.1.md)，A/B 路线见[双轨推进机制](../00-governance/two-track-progress-and-advance-preparation-v0.1.md)。本路线图只定义阶段、里程碑和工时，不重复定义岗位职责。
 
 ## 历史阶段校准记录（2026-12-19，任务 0022）
 

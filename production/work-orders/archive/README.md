@@ -148,3 +148,4 @@
 | 0154 | [合并 newDesign 与 newAIDev](0154-merge-newdesign-and-newaidev.md) | 完成 |
 | 0155 | [任务卡与设计同步](0155-sync-work-orders-with-design.md) | 完成 |
 | 0158 | [落实六项制作人决定](0158-producer-decisions-2026-12-22.md) | 完成，游戏版本 0.1.33 |
+| 0159 | [启用协作总规范](0159-adopt-collaboration-standard.md) | 完成。归档 7 份旧规则，换用精简模板 |

@@ -1,20 +1,22 @@
 # 任务协作规则
 
+> **已归档，不再执行（制作人 2026-12-22 批准）。** 由[协作总规范](../../00-governance/collaboration-standard-v0.1.md)取代。
+
 - 状态：当前生效。2026-12-22 从任务中心原样移出，章节编号保留。
-- 任务入口：[任务中心](README.md)。
+- 任务入口：[任务中心](../../work-orders/README.md)。
 
 ## 新任务设计基线关联规则
 
 本节适用于本规范生效后新建的正式任务；历史任务不批量补字段或重新审核。
 
-- 新正式任务应在 [任务模板](TASK-TEMPLATE.md) 中注明任务性质，并引用对应权威设计文件及专项/章节依据。
+- 新正式任务应在 [任务模板](../../work-orders/TASK-TEMPLATE.md) 中注明任务性质，并引用对应权威设计文件及专项/章节依据。
 - 正式开发派发前，应完成设计一致性审查；若发现冲突、设计缺口或超出批准范围，先记录问题并提交制作人决定。
 - 涉及正式设计变更时，必须取得制作人明确批准，再更新对应权威 Design 文件；未批准的提案不得作为正式开发依据。
 - 已有设计的实现、纯 Bug 修复、测试或不改变外部行为的技术重构，可注明“不改变设计”及理由，不额外制造设计审批。
 - 设计审核、设计文件更新、代码/内容实现、自动测试和制作人验收分别记录，不得互相替代。
 - 轻量讨论不强制创建任务卡；旧任务重新启动时，仅其后续实质设计变更按新规范处理。
 
-完整流程与冲突处理见 [设计基线与任务卡变更审核规范 V0.1](../00-governance/design-baseline-and-work-order-change-review-v0.1.md)。
+完整流程与冲突处理见 [设计基线与任务卡变更审核规范 V0.1](design-baseline-and-work-order-change-review-v0.1.md)。
 
 ## 2. 不是流水线：任务关系采用有向协作网络
 
@@ -166,14 +168,14 @@
 
 ## 11. 关联规范
 
-- [AI 辅助开发项目组组织结构](../00-governance/ai-development-team-organization-v0.1.md)：责任边界、专业角色池和汇报关系。
-- [工程规范与决策记录](../06-engineering/README.md)：当前生效的工程规范版本、技术决策；开发类任务的强制工程条款。
-- [总开发路线图](../01-roadmap/master-development-roadmap-v0.1.md)：阶段与里程碑。
-- [开发推进方法与内容成熟度规范](../01-roadmap/development-approach-and-maturity-standard-v0.1.md)：垂直切片、完整主线骨架、分层扩充及L1/L2/L3成熟度；任务拆分应服务于该方法，但编号不代表固定开发顺序。
-- [四章统一实际制作任务拆解](../01-roadmap/four-chapter-production-task-breakdown-v0.1.md)：制作工作包与验收标准。
-- [双轨推进与提前准备机制](../00-governance/two-track-progress-and-advance-preparation-v0.1.md)：A/B 路线原则。
-- [B线 AI 开发者派发与执行指南](../00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md)：B线准备任务执行要求。
-- [设计—开发同步事项清单](../03-progress-records/design-development-sync-register-v0.1.md)：跨专业设计—开发关联事项。
+- [AI 辅助开发项目组组织结构](ai-development-team-organization-v0.1.md)：责任边界、专业角色池和汇报关系。
+- [工程规范与决策记录](../../06-engineering/README.md)：当前生效的工程规范版本、技术决策；开发类任务的强制工程条款。
+- [总开发路线图](../../01-roadmap/master-development-roadmap-v0.1.md)：阶段与里程碑。
+- [开发推进方法与内容成熟度规范](../../01-roadmap/development-approach-and-maturity-standard-v0.1.md)：垂直切片、完整主线骨架、分层扩充及L1/L2/L3成熟度；任务拆分应服务于该方法，但编号不代表固定开发顺序。
+- [四章统一实际制作任务拆解](../../01-roadmap/four-chapter-production-task-breakdown-v0.1.md)：制作工作包与验收标准。
+- [双轨推进与提前准备机制](../../00-governance/two-track-progress-and-advance-preparation-v0.1.md)：A/B 路线原则。
+- [B线 AI 开发者派发与执行指南](../../00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md)：B线准备任务执行要求。
+- [设计—开发同步事项清单](../../03-progress-records/design-development-sync-register-v0.1.md)：跨专业设计—开发关联事项。
 
 ## 12. 人员变动、替补与连续性交接（强制规则）
 
@@ -241,7 +243,7 @@
 
 ## 13. 当前章节范围与任务排期约束
 
-当前实际内容制作以[第一章当前唯一重点制作规则](../00-governance/chapter-1-first-priority-policy-v0.1.md)为准：
+当前实际内容制作以[第一章当前唯一重点制作规则](../../00-governance/chapter-1-first-priority-policy-v0.1.md)为准：
 
 - 第一章是当前唯一实际内容制作重点；其任务仍须按依赖、价值和验收标准分批进入 Ready/执行状态。
 - 第二至第四章的设计和既有任务记录保留，不因存在任务文件而自动进入当前执行队列；相关实际内容制作暂缓，除非制作人明确批准重新启动。
