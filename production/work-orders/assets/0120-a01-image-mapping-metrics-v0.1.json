@@ -10,6 +10,13 @@
   },
   "mapping": {
     "method": "independent_axis_scale",
+    "runtime_renderer": "context.drawImage(villageBackground, 0, 0, area.width, area.height)",
+    "runtime_target_dimensions": {
+      "width": 960,
+      "height": 540
+    },
+    "runtime_uses_full_source_image": true,
+    "runtime_crops_source_image": false,
     "logical_x_per_source_pixel": 0.5741626794258373,
     "logical_y_per_source_pixel": 0.5738575982996812,
     "source_pixels_per_logical_x": 1.7416666666666667,
@@ -18,5 +25,5 @@
     "logical_aspect_ratio": 1.7777777777777777,
     "relative_aspect_error": 0.0005313496280551222
   },
-  "interpretation": "Image panels are coordinate-review aids only. Similar aspect ratios do not prove that the source art was authored with this exact crop or mapping. Confirm landmarks before tracing visual boundaries. No walkable area or collision geometry is inferred."
+  "interpretation": "The runtime renderer draws the full source image directly into the area rectangle (0, 0, 960, 540), so these independent X/Y scales reproduce the runtime image-to-logic transform. This proves coordinate projection, not semantic alignment between depicted objects and collision rectangles. No walkable area or collision geometry is inferred."
 }
