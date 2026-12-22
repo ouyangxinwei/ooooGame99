@@ -39,4 +39,11 @@ export const WORLD_MAPS = [
       { from: "node", to: "village" },
     ],
   },
+  {
+    id: "CH02",
+    width: 640,
+    height: 270,
+    nodes: [{ id: "road", name: "旧商路", areaIds: ["CH02-A01"], x: 16, y: 150, w: 128, h: 72 }],
+    ways: [],
+  },
 ];

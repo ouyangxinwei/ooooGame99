@@ -4,7 +4,7 @@
  * Owns state: none.
  * Public API: INTENT_TYPE, createMoveIntent(dx, dy), createInteractIntent(), createAdvanceDialogueIntent(),
  *   createAttackIntent(), createEquipIntent(slot, itemId), createSkillIntent(), createUseItemIntent(itemId?),
- *   createTradeIntent(side, shopId, itemId), createAnswerIntent(accepted), createLeaveIntent()
+ *   createTradeIntent(side, shopId, itemId), createAnswerIntent(accepted), createLeaveIntent(), createNextChapterIntent()
  * Depends on: none
  *
  * Every input source (autopilot, keyboard, touch later) must produce only these objects.
@@ -37,6 +37,8 @@ export const INTENT_TYPE = Object.freeze({
   // 0184: yes or no to what someone asks for on the last line; and leaving the chapter with it unfinished.
   ANSWER: "answer",
   LEAVE: "leave",
+  // 0186: go on to the next chapter from the end of this one.
+  NEXT_CHAPTER: "next_chapter",
 });
 
 /** @returns {{ type: "answer", accepted: boolean }} */
@@ -47,6 +49,11 @@ export function createAnswerIntent(accepted) {
 /** @returns {{ type: "leave" }} */
 export function createLeaveIntent() {
   return { type: INTENT_TYPE.LEAVE };
+}
+
+/** @returns {{ type: "next_chapter" }} */
+export function createNextChapterIntent() {
+  return { type: INTENT_TYPE.NEXT_CHAPTER };
 }
 
 /**

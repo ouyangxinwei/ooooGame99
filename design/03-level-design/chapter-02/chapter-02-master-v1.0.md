@@ -1,6 +1,6 @@
 # 第二章关卡实施主设计 V1.0
 
-- 状态：**当前基线。制作人 2026-12-23 批准，未实现。** 名称、奖励和数值是暂定内容，坐标在开发时定。
+- 状态：**当前基线。制作人 2026-12-23 批准。** 游戏已做到哪里，看[登记表](chapter-02-event-registry-v1.0.md)里没有标“未实现”的行。 名称、奖励和数值是暂定内容，坐标在开发时定。
 - 职责：第二章的地图、流程、谜题、遭遇、可选内容和完成标准。开发第二章先读这里。
 - 相关：[任务与事件登记表](chapter-02-event-registry-v1.0.md)、[正式文本](chapter-02-texts-v1.0.md)。体验目标、各区域的叙事和情绪见[第二章关卡设计 V0.1](../chapter-02-level-design-v0.1.md)；两份不同时以本文件为准。
 - 系统规则不在这里重写：[战斗](../../02-gameplay/combat-enemy-and-boss-design-v0.1.md)、[谜题](../../02-gameplay/puzzle-design-v0.1.md)、[委托、隐藏区域、捷径和回访](../../00-overview/gameplay-and-presentation-decisions-v0.2.md)第 4.4 节、[成长和商店](../../02-gameplay/character-build-items-and-trade-v0.1.md)。

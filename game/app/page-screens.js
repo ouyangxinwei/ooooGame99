@@ -17,7 +17,7 @@ import { drawMap } from "../render/map-layer.js";
 import { getOpenCommissions } from "../rules/commissions.js";
 import { AUTOPILOT_ROUTE } from "../rules/constants.js";
 import { getOpenHint } from "../rules/puzzle-hints.js";
-import { getObjective } from "../rules/queries.js";
+import { getNextChapter, getObjective } from "../rules/queries.js";
 import { getMapView } from "../rules/world-map.js";
 import { createMenuWindow } from "../ui/menu-window.js";
 import { VOLUME_STEP } from "./settings.js";
@@ -105,12 +105,14 @@ export function createPageScreens({ host, data, controller, commands, slots, set
     },
     [SCREEN.PAUSE]({ state, controlMode }) {
       const objective = getObjective(state, data);
+      const chapter = getNextChapter(state, data);
       const hint = controlMode === CONTROL_MODE.MANUAL ? getOpenHint(state, data) : null;
       return {
         title: text.paused,
         rows: [
           ...(objective ? [{ text: `${data.text.hints.objective}：${objective.label}` }] : []),
           one(text.resume, commands.resume),
+          ...(chapter ? [one(text.nextChapter.replace("{chapter}", text.chapters[chapter]), commands.goToNextChapter)] : []),
           ...(getOpenCommissions(state, data).length > 0 ? [one(text.commissions, () => open(SCREEN.COMMISSIONS))] : []),
           ...(hint ? [one(text.hint, () => open(SCREEN.HINT))] : []),
           one(text.map, toggleMap),

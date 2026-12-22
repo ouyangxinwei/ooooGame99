@@ -117,8 +117,9 @@ export function checkStoryData(data, routeCrosses, growByBody) {
     problems.push(...checkConditionalObstacles(area, data), ...checkConditionalDecor(area, data), ...checkReservedSpaces(area, data), ...checkPickups(area, data));
     for (const exit of area.exits ?? []) {
       const t = exit.trigger;
-      if (!area.markers.some((m) => m.id === exit.markerId)) problems.push(`exit ${exit.id}: marker ${exit.markerId} is missing`);
-      if (!t || !(t.w > 0 && t.h > 0) || t.x < 0 || t.y < 0 || t.x + t.w > area.width || t.y + t.h > area.height) {
+      if (exit.nextChapter) problems.push(...checkNextChapter(exit, data));
+      else if (!area.markers.some((m) => m.id === exit.markerId)) problems.push(`exit ${exit.id}: marker ${exit.markerId} is missing`);
+      if (!exit.nextChapter && (!t || !(t.w > 0 && t.h > 0) || t.x < 0 || t.y < 0 || t.x + t.w > area.width || t.y + t.h > area.height)) {
         problems.push(`exit ${exit.id}: trigger must be a non-empty rect inside the area`);
       }
       for (const flagId of exit.requiresFlags ?? []) {
@@ -301,7 +302,7 @@ function checkTransition(exit, exitAreaId, data) {
   }
   // A checkpoint passed in the exit's own trigger would be saved after the move, in the other area.
   for (const checkpoint of Object.values(data.checkpoints ?? {})) {
-    if (checkpoint.trigger && checkpoint.areaId === exitAreaId && rectsOverlap(checkpoint.trigger, exit.trigger)) {
+    if (!exit.nextChapter && checkpoint.trigger && checkpoint.areaId === exitAreaId && rectsOverlap(checkpoint.trigger, exit.trigger)) {
       problems.push(`exit ${exit.id}: trigger overlaps checkpoint ${checkpoint.id}`);
     }
   }
@@ -311,9 +312,18 @@ function checkTransition(exit, exitAreaId, data) {
     }
   }
   for (const other of area.exits ?? []) {
-    if (isInsideRect(x, y, other.trigger)) problems.push(`exit ${exit.id}: transition position is inside exit ${other.id}`);
+    if (!other.nextChapter && isInsideRect(x, y, other.trigger)) problems.push(`exit ${exit.id}: transition position is inside exit ${other.id}`);
   }
   return problems;
+}
+
+/** The way into the next chapter (0186) arrives exactly on a checkpoint of another chapter, which can be saved. */
+function checkNextChapter({ id, trigger, requiresFlags = [], onReach }, data) {
+  const { checkpointId, areaId, position, facing } = onReach?.transition ?? {};
+  const checkpoint = data.checkpoints?.[checkpointId];
+  if (!checkpoint || trigger !== undefined || requiresFlags.length === 0) return [`exit ${id}: the way into the next chapter needs a checkpoint and flags, and no trigger`];
+  const same = checkpoint.areaId === areaId && checkpoint.facing === facing && checkpoint.position.x === position?.x && checkpoint.position.y === position?.y;
+  return same && checkpoint.saveable === true ? [] : [`exit ${id}: does not arrive on checkpoint ${checkpointId}, or it cannot be saved`];
 }
 
 function findStepExit(area, { untilStage, untilExit }) {

@@ -124,7 +124,7 @@ test("the A03 exit still needs the encounter and the gate, and now moves the pla
 test("the retired 0035 stage and objective are gone from the data", () => {
   assert.ok(!data.stages.includes("forest_exit_reached"));
   assert.equal(data.objectives["CH01-OBJ-A03-DONE"], undefined);
-  assert.deepEqual(data.stages, ["village", "creek_trail", "forest_deep", "waterway_ruins", "source_node", "village_return", "chapter_complete"]);
+  assert.deepEqual(data.stages.slice(0, 7), ["village", "creek_trail", "forest_deep", "waterway_ruins", "source_node", "village_return", "chapter_complete"]);
 });
 
 // --- CH01-E003 first perception ---

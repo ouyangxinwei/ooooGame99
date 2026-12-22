@@ -5,11 +5,13 @@
  * Owns state: the drawn ground of the last area shown (a cache only).
  * Public API: LOOKS, createRuinsLayer(canvas) -> { drawGround(context, area), drawItem(context, item, area) -> boolean,
  *   drawSluice(context, gate, opening) }, drawSource(context, marker, done, turned)
- * Depends on: render/puzzle-layer
+ * Depends on: render/land-looks, render/puzzle-layer
  *
  * An item is drawn by its look, or by its kind when it has none; what is in neither list is left to the caller.
+ * Areas with ground "land" (0186) stand on earth instead of slabs and use the looks of render/land-looks as well.
  * Nothing here moves an edge: every shape stays inside its item, so what is solid looks solid.
  */
+import { drawLand, LAND_LOOKS } from "./land-looks.js";
 import { PUZZLE_LOOKS } from "./puzzle-layer.js";
 
 const COLORS = Object.freeze({
@@ -58,6 +60,7 @@ export const LOOKS = Object.freeze({
   lamp: (context, item) => drawLamp(context, item, false),
   lampLit: (context, item) => drawLamp(context, item, true),
   ...PUZZLE_LOOKS,
+  ...LAND_LOOKS,
 });
 
 /** @param {HTMLCanvasElement} canvas The game's canvas; its document makes the one for the cached ground. */
@@ -92,6 +95,7 @@ function paint(document, area) {
 }
 
 function drawWholeGround(context, area) {
+  if (area.ground === "land") return drawLand(context, area);
   context.fillStyle = COLORS.dirt;
   context.fillRect(0, 0, area.width, area.height);
   drawSlabs(context, { x: 0, y: 0, w: area.width, h: area.height }, COLORS.slab, 0.3);

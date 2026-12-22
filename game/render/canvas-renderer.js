@@ -127,7 +127,7 @@ export function createCanvasRenderer(canvas, data) {
     paused = snapshot.runStatus === RUN_STATUS.PAUSED;
     const now = clock;
     const background = pictures.get(area.backdrop);
-    inRuins = area.ground === "ruins";
+    inRuins = area.ground === "ruins" || area.ground === "land";
     onBackdrop = background !== null;
     if (onBackdrop) {
       context.drawImage(background.image, 0, 0, area.width, area.height);

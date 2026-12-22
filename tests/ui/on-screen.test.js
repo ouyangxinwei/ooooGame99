@@ -88,7 +88,7 @@ test("the dialogue box shows who says what, which line it is and the control to 
   for (const [i, { speaker, text }] of lines.entries()) {
     story.update(snapshot(state), "touch");
     assert.equal(host.hidden, false);
-    assert.deepEqual(host.children.map((child) => child.textContent), [speaker, text, `${i + 1}/${lines.length} · ${data.text.hints.touch.advance}`]);
+    assert.deepEqual(host.children.filter(({ hidden }) => !hidden).map((child) => child.textContent), [speaker, text, `${i + 1}/${lines.length} · ${data.text.hints.touch.advance}`]);
     state = step(state, [createAdvanceDialogueIntent()]);
   }
   story.update(snapshot(state), "touch");

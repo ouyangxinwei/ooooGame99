@@ -1,0 +1,104 @@
+// 0186: from the end of chapter 1 into chapter 2, and chapter 2's demo from there.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { createController } from "../../game/app/controller.js";
+import { createSaveStore } from "../../game/app/save-store.js";
+import { AUTOPILOT_PHASE, STEP_MS } from "../../game/rules/constants.js";
+import { validateGameData } from "../../game/rules/data-check.js";
+import { createNextChapterIntent } from "../../game/rules/intents.js";
+import { getNextChapter } from "../../game/rules/queries.js";
+import { createInitialState } from "../../game/rules/state.js";
+import { stepGame } from "../../game/rules/step.js";
+import { createStoryOverlay } from "../../game/ui/story-overlay.js";
+import { createFakeDocument, findButton } from "../fixtures/fake-dom.js";
+import { createFakeStorage, createRecordingLogger, loadGameData, withChanges } from "../fixtures/game-data.js";
+
+const data = loadGameData();
+const OLD_END = readFileSync(new URL("../fixtures/saves/v3-ch01-cp11-before-0167.json", import.meta.url), "utf8");
+
+function newController() {
+  return createController({ data, checkpointId: "CH01-CP01", seed: 1, logger: createRecordingLogger(), saveStore: createSaveStore(createFakeStorage()), now: () => "2026-12-23T00:00:00.000Z" });
+}
+
+function runToEnd(controller, watch = () => {}) {
+  for (let i = 0; i < 60 * 400 && controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.COMPLETED; i += 1) {
+    const { state } = controller.getSnapshot();
+    assert.notEqual(state.autopilot.phase, AUTOPILOT_PHASE.STUCK, `${state.progress.areaId}: ${state.autopilot.stuckReason}`);
+    controller.advance(STEP_MS);
+    watch(controller.getSnapshot());
+  }
+  return controller.getSnapshot().state;
+}
+
+test("the chapter ends as before; going on keeps what the player has and saves at once", () => {
+  const controller = newController();
+  assert.equal(controller.goToNextChapter(), false, "nothing is running");
+  controller.start();
+  controller.advance(STEP_MS);
+  assert.equal(controller.goToNextChapter(), false, "chapter 1 is not over");
+  const end = runToEnd(controller);
+  assert.equal(end.progress.stage, "chapter_complete");
+  for (let i = 0; i < 300; i += 1) controller.advance(STEP_MS);
+  assert.equal(controller.getSnapshot().state.progress.stage, "chapter_complete", "never on its own");
+  assert.equal(getNextChapter(controller.getSnapshot().state, data), "CH02");
+  assert.equal(controller.goToNextChapter(), true);
+  controller.advance(STEP_MS);
+  const { state, save } = controller.getSnapshot();
+  assert.deepEqual([state.progress.chapterId, state.progress.areaId, state.progress.stage, state.progress.objectiveId, state.progress.checkpointId], ["CH02", "CH02-A01", "ch02_road", "CH02-OBJ-ROAD", "CH02-CP01"]);
+  assert.equal(state.progress.quests["CH02-Q001"], "active");
+  assert.equal(state.events["CH02-E001"].status, "completed");
+  assert.deepEqual([state.player.x, state.player.y, state.player.facing], [60, 300, "east"]);
+  for (const key of ["hp", "exp", "items", "loadout"]) assert.deepEqual(state.player[key], end.player[key], key);
+  assert.equal(save.checkpointId, "CH02-CP01");
+  assert.equal(getNextChapter(state, data), null);
+
+  const again = newController();
+  assert.deepEqual(again.importSave(controller.exportSave().text), { ok: true, persisted: true });
+  assert.deepEqual(again.getSnapshot().state.progress, state.progress);
+  assert.deepEqual(again.getSnapshot().state.player.items, end.player.items);
+});
+
+test("a save from the end of chapter 1, made long before chapter 2, can go on right away", () => {
+  const controller = newController();
+  assert.equal(controller.importSave(OLD_END).ok, true);
+  controller.resume();
+  controller.advance(STEP_MS);
+  const before = controller.getSnapshot().state;
+  assert.equal(before.progress.stage, "village_return", "the direction sign is not even reached");
+  controller.pause();
+  assert.equal(controller.goToNextChapter(), true, "also from the pause menu");
+  controller.advance(STEP_MS);
+  const { state } = controller.getSnapshot();
+  assert.equal(state.progress.areaId, "CH02-A01");
+  assert.deepEqual(state.player.items, before.player.items);
+  assert.equal(newController().importSave(controller.exportSave().text).ok, true);
+});
+
+test("the way on is closed before the end, and asking for it then changes nothing", () => {
+  const state = createInitialState({ data, checkpointId: "CH01-CP01", seed: 1 });
+  const asked = stepGame(state, { intents: [createNextChapterIntent()], autopilot: state.autopilot }, data);
+  assert.deepEqual(asked, stepGame(state, { intents: [], autopilot: state.autopilot }, data));
+});
+
+test("the end of the chapter shows the button, and only there", () => {
+  const host = createFakeDocument().createElement("div");
+  let pressed = 0;
+  const overlay = createStoryOverlay(host, data, { onNextChapter: () => { pressed += 1; } });
+  const start = createInitialState({ data, checkpointId: "CH01-CP01", seed: 1 });
+  const state = { ...start, flags: { ch01_completed: true }, progress: { ...start.progress, areaId: "CH01-A06", stage: "chapter_complete", objectiveId: "CH01-OBJ-CHAPTER-DONE" } };
+  overlay.update({ state });
+  const button = findButton(host, "继续第二章");
+  assert.equal(button.hidden, false);
+  button.click();
+  assert.equal(pressed, 1);
+  overlay.update({ state: start });
+  assert.equal(button.hidden, true);
+});
+
+test("the way into the next chapter must arrive on a checkpoint that can be saved", () => {
+  const broken = (change) => () => validateGameData(withChanges((copy) => change(copy.areas["CH01-A06"].exits.find((exit) => exit.nextChapter), copy)));
+  assert.throws(broken((exit) => { exit.onReach.transition.position.x += 1; }), /does not arrive on checkpoint/);
+  assert.throws(broken((exit) => { delete exit.requiresFlags; }), /needs a checkpoint and flags/);
+  assert.throws(broken((exit, copy) => { copy.checkpoints["CH02-CP01"].saveable = false; }), /cannot be saved/);
+});

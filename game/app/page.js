@@ -53,7 +53,7 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
   const saveNote = createNoticeBanner(shell.saveNoteHost, data.text, { durationMs: 2500 });
   const versionNote = createVersionNote(shell.versionHost, data.text.versionNote, { onReload: () => commands.reload() });
   createTurnNote(shell.turnHost, data.text.turnNote);
-  const story = createStoryOverlay(shell.storyHost, data);
+  const story = createStoryOverlay(shell.storyHost, data, { onNextChapter: () => commands.goToNextChapter() });
   const hints = createControlHints(shell.hintHost, data);
   const touchControls = createTouchControls(shell.touchHost, shell.storyHost, touch, data);
   const menus = createPageMenus({ shell, data, controller, menu, releaseInputs: () => { for (const input of [keyboard, touch, gamepad]) input.clear(); } });
@@ -126,6 +126,7 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
     resume: guard("resume", () => { controller.resume(); refreshControls(); }),
     restart: guard("restart", () => askFirst("restart", true, () => controller.restart())),
     returnToStart: guard("return", () => askFirst("returnToStart", true, () => controller.returnToStart())),
+    goToNextChapter: guard("chapter", () => { controller.goToNextChapter(); refreshControls(); }),
     toggleControlMode: guard("mode", () => {
       const manual = controller.getSnapshot().controlMode === CONTROL_MODE.MANUAL;
       controller.setControlMode(manual ? CONTROL_MODE.AUTOPILOT : CONTROL_MODE.MANUAL);

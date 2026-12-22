@@ -6,7 +6,7 @@
  * Public API: stepGame(state, { intents, autopilot }, data) -> { state, events }
  * Depends on: core/errors, rules/checkpoints, rules/combat, rules/constants, rules/fight-devices, rules/intents, rules/movement,
  *   rules/item-effects, rules/perception, rules/player-build, rules/player-stats, rules/puzzles, rules/rewards, rules/shops,
- *   rules/skill-tree, rules/story, rules/weapon-upgrades
+ *   rules/skill-tree, rules/state, rules/story, rules/weapon-upgrades
  *
  * Fixed order inside one logic step (0031 section 4.3, 0036 section 4 item 1):
  *   1. intents in production order (move, interact, advance_dialogue, attack, skills, choices in windows, use_item, perceive); a move is ignored while a
@@ -22,7 +22,8 @@
  *   8. autopilot events.
  * So a checkpoint touched on the step a dialogue ends or an enemy falls sees the completed, saveable
  * state. The move into another area never creates a save: progress.checkpointId keeps the last
- * checkpoint passed.
+ * checkpoint passed. Only the move into the next chapter (0186) arrives on a checkpoint, which is saved, and puts the
+ * autopilot on that checkpoint's plan.
  */
 import { FatalError } from "../core/errors.js";
 import { findReachedCheckpoint } from "./checkpoints.js";
@@ -39,6 +40,7 @@ import { findPuzzleTarget, operatePuzzle } from "./puzzles.js";
 import { grantRewards } from "./rewards.js";
 import { getShopInReach, trade } from "./shops.js";
 import { changeSkills, getFightSkills } from "./skill-tree.js";
+import { createCheckpointAutopilot } from "./state.js";
 import { advanceDialogue, answerOffer, checkExit, completeAreaEnterEvents, hasDialogueInProgress, hasEventInProgress, startInteraction } from "./story.js";
 import { upgradeWeapon } from "./weapon-upgrades.js";
 
@@ -86,6 +88,7 @@ export function stepGame(state, input, data) {
   let action = null;
   let direction = null;
   let leaving = false;
+  let nextChapter = false;
   for (const intent of intents) {
     if (intent.type === INTENT_TYPE.MOVE) {
       // Also of a step in which the player cannot walk: a dash goes where they are pushing.
@@ -134,6 +137,8 @@ export function stepGame(state, input, data) {
       ({ story } = collect(answerOffer(story, intent.accepted === true, data), events));
     } else if (intent.type === INTENT_TYPE.LEAVE) {
       leaving = true;
+    } else if (intent.type === INTENT_TYPE.NEXT_CHAPTER) {
+      nextChapter = getActiveEncounter(world) === null;
     } else {
       throw new FatalError(`Unknown intent type: ${intent.type}`, {
         code: "intent.unknown",
@@ -170,9 +175,10 @@ export function stepGame(state, input, data) {
   }
 
   // 6. Exits. A move into another area takes effect in this step, with its own entry report and events.
-  const exitResult = collect(checkExit(story, state.player, player, data, { leaving }), events);
+  const exitResult = collect(checkExit(story, state.player, player, data, { leaving, nextChapter }), events);
   story = exitResult.story;
   const transition = exitResult.transition;
+  let autopilot = nextAutopilot;
   if (transition) {
     player = transition.player;
     // What was perceived belongs to the area just left.
@@ -190,13 +196,19 @@ export function stepGame(state, input, data) {
       context: { areaId: transition.areaId, fromAreaId: transition.fromAreaId, exitId: transition.exitId },
     });
     ({ story } = collect(completeAreaEnterEvents(story, transition.areaId, data), events));
+    if (transition.checkpointId) {
+      const checkpoint = data.checkpoints[transition.checkpointId];
+      story = { ...story, progress: { ...story.progress, chapterId: checkpoint.chapterId, checkpointId: checkpoint.id } };
+      autopilot = { ...createCheckpointAutopilot(checkpoint, data), waypointIndex: 0 };
+      events.push({ type: RULE_EVENT.CHECKPOINT_REACHED, level: "INFO", context: { checkpointId: checkpoint.id, areaId: checkpoint.areaId, saveable: checkpoint.saveable, checkpointSaveable: checkpoint.saveable } });
+    }
   }
 
   // 7. Rewards. app/ saves a checkpoint after the whole step, so its save holds them too.
   ({ player } = collect(grantRewards(player, events, data), events));
 
   // 8. Autopilot.
-  events.push(...autopilotEvents(state.autopilot, nextAutopilot, areaId, data));
+  events.push(...autopilotEvents(state.autopilot, autopilot, areaId, data));
 
   return {
     state: {
@@ -207,7 +219,7 @@ export function stepGame(state, input, data) {
       events: story.events,
       world,
       puzzles,
-      autopilot: { ...nextAutopilot },
+      autopilot: { ...autopilot },
     },
     events,
   };

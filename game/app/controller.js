@@ -6,9 +6,9 @@
  *   the control mode, and the "restart pending" mark of a failed encounter (run control, never in
  *   GameState or saves).
  * Public API: createController({ data, checkpointId, seed, logger, saveStore?, now?, controlMode?, manualInput?, onEvents?, canRemind? }) ->
- *   { start, pause, resume, restart, returnToStart, setControlMode(mode), restoreFromSave, importSave(text), exportSave(),
+ *   { start, pause, resume, restart, returnToStart, goToNextChapter, setControlMode(mode), restoreFromSave, importSave(text), exportSave(),
  *     advance(elapsedMs), getSnapshot(), setVersionStatus(result) }
- * Depends on: core/control-mode, core/freeze, core/run-status, rules/constants, rules/perception, rules/state,
+ * Depends on: core/control-mode, core/freeze, core/run-status, rules/constants, rules/intents, rules/perception, rules/queries, rules/state,
  *   rules/step, input/autopilot, app/player-notices, app/puzzle-reminder, app/session-saves, app/step-scheduler
  *
  * Uses no browser API, so the whole run loop can be exercised from Node tests.
@@ -30,7 +30,9 @@ import { deepFreeze } from "../core/freeze.js";
 import { RUN_STATUS } from "../core/run-status.js";
 import { planAutopilot } from "../input/autopilot.js";
 import { AUTOPILOT_ROUTE, RULE_EVENT, STEP_MS } from "../rules/constants.js";
+import { createNextChapterIntent } from "../rules/intents.js";
 import { canPerceive } from "../rules/perception.js";
+import { getNextChapter } from "../rules/queries.js";
 import { createInitialState } from "../rules/state.js";
 import { stepGame } from "../rules/step.js";
 import { NOTICE, createPlayerNotices } from "./player-notices.js";
@@ -77,6 +79,8 @@ export function createController({
   let failure = null;
   let dropping = false;
   let restartPending = false;
+  // Asked for by a button, in either control mode; taken with the next logic step.
+  let nextChapterAsked = false;
   let controlMode = initialControlMode;
   // How often the state was replaced as a whole: what the interface remembers of the old one ends with it.
   let runCount = 0;
@@ -96,6 +100,7 @@ export function createController({
 
   function beginAgain() {
     runCount += 1;
+    nextChapterAsked = false;
     notices.startRun();
     reminder.startRun();
   }
@@ -158,6 +163,15 @@ export function createController({
     return true;
   }
 
+  /** Go on to the next chapter, also from the pause menu. False when the player is not that far. */
+  function goToNextChapter() {
+    if (runStatus !== RUN_STATUS.RUNNING && runStatus !== RUN_STATUS.PAUSED) return false;
+    if (getNextChapter(state, data) === null) return false;
+    resume();
+    nextChapterAsked = true;
+    return true;
+  }
+
   /** @param {"manual"|"autopilot"} mode Only before a run starts; manual needs a manualInput. */
   function setControlMode(mode) {
     if (runStatus !== RUN_STATUS.NOT_STARTED || !Object.values(CONTROL_MODE).includes(mode)) return false;
@@ -186,6 +200,7 @@ export function createController({
   function replaceRunningState(nextState) {
     state = nextState;
     runCount += 1;
+    nextChapterAsked = false;
     restartPending = false;
     failure = null;
     scheduler.reset();
@@ -254,7 +269,9 @@ export function createController({
         controlMode === CONTROL_MODE.MANUAL
           ? { intents: manualInput.takeIntents(), autopilot: state.autopilot }
           : planInput(state, data);
-      const result = stepGame(state, plan, data);
+      const intents = nextChapterAsked ? [...plan.intents, createNextChapterIntent()] : plan.intents;
+      nextChapterAsked = false;
+      const result = stepGame(state, { ...plan, intents }, data);
       state = deepFreeze(result.state);
       let saveDue = false;
       for (const event of result.events) {
@@ -307,6 +324,7 @@ export function createController({
     resume,
     restart,
     returnToStart,
+    goToNextChapter,
     setControlMode,
     restoreFromSave,
     importSave,

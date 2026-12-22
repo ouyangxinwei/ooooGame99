@@ -1,16 +1,34 @@
-// Compares chapter 1 of the design with the game data; not a test file itself.
+// Compares a chapter of the design with the game data; not a test file itself.
 // Every function returns a list of problems, empty when both sides agree. Rows of the design marked
 // "未实现" may be missing from the game; once the game has them, the mark must be removed.
 import { readFileSync, readdirSync } from "node:fs";
 
-const CHAPTER = new URL("../../design/03-level-design/chapter-01/", import.meta.url);
 const NOT_YET = "未实现";
 
-export function readDesign() {
-  const read = (name) => readFileSync(new URL(name, CHAPTER), "utf8").replaceAll("\r\n", "\n");
+/** Where the tables of each chapter stand. */
+const SECTIONS = {
+  "01": { talks: ["1. 主线", "2. 可选探索"], objectives: "4. 当前目标", quests: "1. 主线任务", events: ["2. 关键事件"], flags: ["3. 状态键"] },
+  "02": { talks: ["1. 主线", "2. 可选内容"], objectives: "3. 当前目标", quests: "1. 任务", events: ["2. 主线事件", "3. 可选事件", "7. 其他编号"], flags: ["6. 状态键"] },
+};
+
+/** Only what belongs to one chapter: "CH01" or "CH02". Things, weapons and the like stay as they are. */
+export function ofChapter(data, chapter) {
+  const other = chapter === "CH01" ? "CH02" : "CH01";
+  const isOwn = (id) => !id.toUpperCase().replace(/^(PUZZLE[._]|HINTS\.)/, "").startsWith(other);
+  const only = (table) => Object.fromEntries(Object.entries(table).filter(([id]) => isOwn(id)));
+  const kept = { ...data };
+  for (const name of ["areas", "dialogues", "objectives", "interactables", "events", "worldMaps", "encounters", "quests", "flags", "checkpoints", "puzzleHints"]) kept[name] = only(data[name]);
+  const met = new Set(Object.values(kept.encounters).flatMap(({ enemies }) => enemies.map(({ typeId }) => typeId)));
+  kept.rewards = Object.fromEntries(Object.entries(data.rewards).filter(([id]) => (data.enemyTypes[id] ? met.has(id) : isOwn(id))));
+  return kept;
+}
+
+export function readDesign(chapter = "01") {
+  const read = (name) => readFileSync(new URL(name.replace("chapter-NN", `chapter-${chapter}`), new URL(`../../design/03-level-design/chapter-${chapter}/`, import.meta.url)), "utf8").replaceAll("\r\n", "\n");
+  const common = { sections: SECTIONS[chapter], texts: read("chapter-NN-texts-v1.0.md"), registry: read("chapter-NN-event-registry-v1.0.md") };
+  if (chapter !== "01") return common;
   return {
-    texts: read("chapter-01-texts-v1.0.md"),
-    registry: read("chapter-01-event-registry-v1.0.md"),
+    ...common,
     map: read("chapter-01-area-map-and-connections-v1.0.md"),
     build: read("../../02-gameplay/character-build-items-and-trade-v0.1.md"),
   };
@@ -43,15 +61,17 @@ function compare(what, design, game, planned = new Set()) {
   return problems;
 }
 
+/** An id without its remark in brackets. */
+const bare = (cell) => cell.replace(/（.*$/, "");
 const isPlanned = (cells) => cells.some((cell) => cell.includes(NOT_YET));
 const byId = (table, value) => new Map(Object.values(table).map((entry) => [entry.id, value(entry)]));
 
 /** Dialogue and observation lines: speaker and exact text. A row without an id continues the one above. */
-export function checkDialogues({ texts }, data) {
+export function checkDialogues({ texts, sections }, data) {
   const design = new Map();
   const planned = new Set();
   let id = "";
-  for (const cells of [...tableRows(texts, "1. 主线"), ...tableRows(texts, "2. 可选探索")]) {
+  for (const cells of sections.talks.flatMap((title) => tableRows(texts, title))) {
     const found = cells[0].match(/^[A-Z0-9-]+/)?.[0];
     if (found) id = found;
     if (isPlanned(cells)) planned.add(id);
@@ -61,8 +81,9 @@ export function checkDialogues({ texts }, data) {
   return compare("文本", joined, byId(data.dialogues, (d) => d.lines.map((line) => `${line.speaker}：${line.text}`).join(" / ")), planned);
 }
 
-export function checkObjectives({ texts }, data) {
-  return compare("目标", new Map(tableRows(texts, "4. 当前目标").map(([id, text]) => [id, text])), byId(data.objectives, (o) => o.label));
+export function checkObjectives({ texts, sections }, data) {
+  const rows = tableRows(texts, sections.objectives);
+  return compare("目标", new Map(rows.map(([id, text]) => [bare(id), text])), byId(data.objectives, (o) => o.label), new Set(rows.filter(isPlanned).map(([id]) => bare(id))));
 }
 
 export function checkItems({ texts }, data) {
@@ -92,14 +113,14 @@ export function checkPuzzleHints({ texts }, data) {
   return compare("谜题提示", new Map(rows.map(([name, text]) => [name, text])), game);
 }
 
-export function checkRegistry({ registry }, data) {
-  const quests = tableRows(registry, "1. 主线任务");
-  const events = tableRows(registry, "2. 关键事件");
-  const flags = tableRows(registry, "3. 状态键");
+export function checkRegistry({ registry, sections }, data) {
+  const quests = tableRows(registry, sections.quests);
+  const events = sections.events.flatMap((title) => tableRows(registry, title));
+  const flags = sections.flags.flatMap((title) => tableRows(registry, title));
   const ids = (rows, column) => new Map(rows.map((cells) => [cells[column], ""]));
   const planned = (rows, column) => new Set(rows.filter(isPlanned).map((cells) => cells[column]));
   return [
-    ...compare("任务", new Map(quests.map(([id, name]) => [id, name])), byId(data.quests, (quest) => quest.name)),
+    ...compare("任务", new Map(quests.map(([id, name]) => [id, name])), byId(data.quests, (quest) => quest.name), planned(quests, 0)),
     ...compare("事件", ids(events, 0), byId(data.events, () => ""), planned(events, 0)),
     ...compare("状态键", ids(flags, 1), byId(data.flags, () => ""), planned(flags, 1)),
   ];
@@ -128,6 +149,28 @@ export function checkCheckpoints({ map }, data) {
   const rows = tableRows(map, "3.1 存档点总表").map((cells) => [cells[0].match(/^(CP\d+) ([^（]+)/), isPlanned(cells)]);
   const design = new Map(rows.map(([match]) => [`CH01-${match[1]}`, match[2]]));
   return compare("存档点", design, byId(data.checkpoints, (c) => c.name), new Set(rows.filter(([, planned]) => planned).map(([match]) => `CH01-${match[1]}`)));
+}
+
+/** Chapter 2 lists its checkpoints in the registry, and what an enemy gives under the enemy itself. */
+export function checkChapterTwo({ texts, registry }, data) {
+  const names = new Map([data.items, data.weapons, data.equipment].flatMap((table) => Object.values(table)).map((thing) => [thing.id, thing.name]));
+  const parts = (text) => text.split("、").sort().join("、");
+  const given = byId(data.rewards, ({ exp, items = {} }) => parts([...Object.entries(items).map(([id, count]) => `${names.get(id)} ${count}`), ...(exp ? [`经验 ${exp}`] : [])].join("、")));
+  const table = (title) => {
+    const rows = tableRows(registry, title);
+    return [new Map(rows.map(([id, text]) => [bare(id), text])), new Set(rows.filter(isPlanned).map(([id]) => bare(id)))];
+  };
+  const [rewards, plannedRewards] = table("4. 奖励");
+  const [checkpoints, plannedCheckpoints] = table("5. 存档点");
+  const hintRows = tableRows(texts, "5. 谜题提示");
+  const said = new Set(Object.values(data.puzzleHints).map(({ lines }) => lines.join(" / ")));
+  const written = new Map(hintRows.map((cells) => [cells.slice(1).join(" / "), isPlanned(cells)]));
+  return [
+    ...compare("奖励", new Map([...rewards].map(([id, text]) => [id, parts(text)])), given, plannedRewards),
+    ...compare("存档点", checkpoints, byId(data.checkpoints, (c) => c.name), plannedCheckpoints),
+    ...[...said].filter((lines) => !written.has(lines)).map((lines) => `谜题提示“${lines}”: 游戏有，设计没有`),
+    ...[...written].filter(([lines, planned]) => said.has(lines) === planned).map(([lines]) => `谜题提示“${lines}”: 和“${NOT_YET}”不符`),
+  ];
 }
 
 const STAT_NAMES = { maxHp: "生命上限" };

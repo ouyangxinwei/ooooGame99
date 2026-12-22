@@ -76,6 +76,19 @@ body {
   line-height: 1.45;
 }
 
+.story-next {
+  display: block;
+  min-width: 180px;
+  min-height: 40px;
+  margin: 8px auto 2px;
+  border: 1px solid #8a8370;
+  border-radius: 6px;
+  background: #3a4a38;
+  color: #f2eee2;
+  font: inherit;
+}
+
+.story-next[hidden],
 .story[hidden] {
   display: none;
 }

@@ -5,7 +5,7 @@
  * Public API: getArea, getPlayer, getAutopilot, getCurrentTarget, getAutopilotStep, getQuestList,
  *   getObjective, getActiveDialogue, getStage, isResultStage, getObservedMarkerIds, isPickupThere, getEncounterView,
  *   isDecorShown, getPuzzleParts, getInteractionPrompt, getFightActions,
- *   getFightDevices
+ *   getFightDevices, getNextChapter
  * Depends on: rules/combat, rules/constants, rules/enemy-behaviours, rules/fight-devices, rules/item-effects, rules/player-stats, rules/puzzles, rules/shops,
  *   rules/skill-tree, rules/stamina, rules/story
  */
@@ -19,7 +19,7 @@ import { getPuzzlePlaces } from "./puzzles.js";
 import { getShopInReach } from "./shops.js";
 import { getFightSkills } from "./skill-tree.js";
 import { getStamina } from "./stamina.js";
-import { canReview, explainInteraction, findNearestInteractable, getDialogueInProgress, getRefusalHint } from "./story.js";
+import { canReview, explainInteraction, findNearestInteractable, getDialogueInProgress, getNextChapterExit, getRefusalHint } from "./story.js";
 
 /** @returns {object|null} Static data of the current area. */
 export function getArea(state, data) {
@@ -155,6 +155,12 @@ export function getFightActions(state, data) {
 /** @returns {string} progress.stage. */
 export function getStage(state) {
   return state.progress.stage;
+}
+
+/** @returns {string|null} The chapter the player could go on to now (0186). */
+export function getNextChapter(state, data) {
+  const exit = state.world.encounter ? null : getNextChapterExit(state, data);
+  return exit ? data.checkpoints[exit.onReach.transition.checkpointId].chapterId : null;
 }
 
 /** @returns {boolean} Whether the current stage ends this build's flow (its objective is the result text). */

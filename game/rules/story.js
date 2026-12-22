@@ -5,7 +5,7 @@
  * Owns state: none (pure functions over plain state parts).
  * Public API: findNearestInteractable, explainInteraction, canReview, getRefusalHint, startInteraction, advanceDialogue, answerOffer, isOfferWaiting,
  *   completeAreaEnterEvents, completeEvent, hasEventInProgress, hasDialogueInProgress,
- *   getDialogueInProgress, checkExit, explainExit
+ *   getDialogueInProgress, checkExit, explainExit, getNextChapterExit
  * Depends on: rules/checkpoints, rules/commissions, rules/constants
  *
  * Every function takes a "story" object { progress, flags, events } and returns a new one plus the
@@ -303,15 +303,18 @@ export function explainExit(story, exit) {
  * state-based and therefore idempotent; "blocked" is reported only on the step that enters the trigger.
  * An exit without a stage, or with one passed already, is a way between two areas (0184): it only moves the player.
  * One that ends the chapter while a commission is unfinished asks first, until leaving is true.
+ * The exit into the next chapter (nextChapter: true, 0186) is no place to walk to: it is taken wherever the player stands
+ * once nextChapter is true.
  * onReach sets the stage and objective and starts quests; with a transition it also returns where the
  * player now stands, so rules/step moves player and area in this same step (0032 section 4.1).
- * @returns {{ story: object, events: object[], transition: null | { exitId, fromAreaId, areaId, player } }}
+ * @returns {{ story: object, events: object[], transition: null | { exitId, fromAreaId, areaId, checkpointId?, player } }}
  */
-export function checkExit(story, previousPlayer, player, data, { leaving = false } = {}) {
+export function checkExit(story, previousPlayer, player, data, { leaving = false, nextChapter = false } = {}) {
   const area = data.areas[story.progress.areaId];
   let result = { story, events: [], transition: null };
   for (const exit of area.exits ?? []) {
-    const inside = isInsideRect(player.x, player.y, exit.trigger);
+    if (exit.nextChapter && !(nextChapter && getNextChapterExit(result.story, data))) continue;
+    const inside = exit.nextChapter || isInsideRect(player.x, player.y, exit.trigger);
     if (!inside || (result.story.progress.stage === exit.onReach.stage && !exit.onReach.transition)) continue;
     const problem = explainExit(result.story, exit);
     if (problem) {
@@ -345,6 +348,7 @@ export function checkExit(story, previousPlayer, player, data, { leaving = false
           exitId: exit.id,
           fromAreaId: area.id,
           areaId: onReach.transition.areaId,
+          ...(onReach.transition.checkpointId ? { checkpointId: onReach.transition.checkpointId } : {}),
           player: { ...player, x: onReach.transition.position.x, y: onReach.transition.position.y, facing: onReach.transition.facing, moving: false },
         }
       : null;
@@ -357,6 +361,12 @@ export function checkExit(story, previousPlayer, player, data, { leaving = false
     if (transition) break;
   }
   return result;
+}
+
+/** The way into the next chapter if the player could take it now, or null (0186). */
+export function getNextChapterExit(story, data) {
+  const exit = (data.areas[story.progress.areaId].exits ?? []).find(({ nextChapter }) => nextChapter);
+  return exit && !hasEventInProgress(story.events) && explainExit(story, exit) === null ? exit : null;
 }
 
 function toEdge({ x, y }, { width, height }) {

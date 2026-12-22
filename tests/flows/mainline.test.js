@@ -108,7 +108,7 @@ test("a new game runs: village, Eve, A02, A03 (encounter, barrier, mechanism), A
     "CH01-E010": { status: "completed" },
   });
   assert.deepEqual(state.world, {});
-  // All five quests are completed and the objective says that chapter 2 does not exist yet.
+  // All five quests are completed and the objective says where chapter 2 leads.
   assert.deepEqual(state.progress.quests, {
     "CH01-Q001": "completed",
     "CH01-Q002": "completed",
@@ -122,7 +122,7 @@ test("a new game runs: village, Eve, A02, A03 (encounter, barrier, mechanism), A
   assert.equal(state.progress.stage, "chapter_complete");
   assert.equal(data.stageInfo[state.progress.stage].result, true);
   assert.equal(state.progress.objectiveId, "CH01-OBJ-CHAPTER-DONE");
-  assert.match(data.objectives[state.progress.objectiveId].label, /第二章尚未实现/);
+  assert.match(data.objectives[state.progress.objectiveId].label, /第一章完成/);
   assert.equal(state.autopilot.planId, "CH01-A06-PLAN");
   const exit = data.areas["CH01-A06"].exits[0].trigger;
   assert.ok(state.player.x >= exit.x && state.player.x < exit.x + exit.w && state.player.y >= exit.y && state.player.y < exit.y + exit.h);

@@ -15,10 +15,13 @@ import { AREA_CH01_A03 } from "../data/areas/ch01-a03-dry-creek-forest.js";
 import { AREA_CH01_A04 } from "../data/areas/ch01-a04-old-waterway-ruins.js";
 import { AREA_CH01_A05 } from "../data/areas/ch01-a05-sourceflow-node.js";
 import { AREA_CH01_A06 } from "../data/areas/ch01-a06-return-to-village.js";
+import { AREA_CH02_A01 } from "../data/areas/ch02-a01-old-trade-road.js";
 import { ASSETS } from "../data/assets.js";
 import { AUTOPILOT_PLANS, AUTOPILOT_ROUTES } from "../data/autopilot-routes.js";
 import { ENCOUNTERS, ENEMY_TYPES } from "../data/ch01-encounters.js";
 import { DIALOGUES, EVENTS, FLAGS, INTERACTABLES, OBJECTIVES, QUESTS, STAGES } from "../data/ch01-story.js";
+import { CH02_STORY } from "../data/ch02-story.js";
+import { CH02_WALKS } from "../data/ch02-walks.js";
 import { CHECKPOINTS } from "../data/checkpoints.js";
 import { EQUIPMENT, EQUIPMENT_SLOTS } from "../data/equipment.js";
 import { GAME_CONFIG } from "../data/game-config.js";
@@ -57,21 +60,23 @@ export const TRIAL_NAMES = Object.freeze([...Object.keys(TRIALS), ...Object.keys
  */
 export function buildGameData({ trial = null } = {}) {
   const { merchants = {}, startItems = GAME_CONFIG.startItems } = trial !== null && Object.hasOwn(TRIALS, trial) ? TRIALS[trial] : {};
+  // Chapter 2 goes on where chapter 1 ends (0186).
+  const stages = [...STAGES, ...CH02_STORY.stages];
   const data = {
-    areas: indexById([AREA_CH01_A01, AREA_CH01_A02, AREA_CH01_A03, AREA_CH01_A04, AREA_CH01_A05, assembleReturnVillage()]),
-    checkpoints: indexById(CHECKPOINTS),
-    autopilotRoutes: indexById(AUTOPILOT_ROUTES),
-    autopilotPlans: indexById(AUTOPILOT_PLANS),
-    interactables: indexById(INTERACTABLES.map((target) => (merchants[target.id] ? { ...target, shopId: merchants[target.id] } : target))),
-    flags: indexById(FLAGS),
-    quests: indexById(QUESTS),
-    objectives: indexById(OBJECTIVES),
-    events: indexById(EVENTS),
-    dialogues: indexById(DIALOGUES),
+    areas: indexById([AREA_CH01_A01, AREA_CH01_A02, AREA_CH01_A03, AREA_CH01_A04, AREA_CH01_A05, assembleReturnVillage(), AREA_CH02_A01]),
+    checkpoints: indexById([...CHECKPOINTS, ...CH02_WALKS.checkpoints]),
+    autopilotRoutes: indexById([...AUTOPILOT_ROUTES, ...CH02_WALKS.routes]),
+    autopilotPlans: indexById([...AUTOPILOT_PLANS, ...CH02_WALKS.plans]),
+    interactables: indexById([...INTERACTABLES, ...CH02_STORY.interactables].map((target) => (merchants[target.id] ? { ...target, shopId: merchants[target.id] } : target))),
+    flags: indexById([...FLAGS, ...CH02_STORY.flags]),
+    quests: indexById([...QUESTS, ...CH02_STORY.quests]),
+    objectives: indexById([...OBJECTIVES, ...CH02_STORY.objectives]),
+    events: indexById([...EVENTS, ...CH02_STORY.events]),
+    dialogues: indexById([...DIALOGUES, ...CH02_STORY.dialogues]),
     encounters: indexById(ENCOUNTERS),
     enemyTypes: indexById(ENEMY_TYPES),
-    stages: STAGES.map((stage) => stage.id),
-    stageInfo: indexById(STAGES),
+    stages: stages.map((stage) => stage.id),
+    stageInfo: indexById(stages),
     weapons: indexById(WEAPONS),
     equipment: indexById(EQUIPMENT),
     equipmentSlots: EQUIPMENT_SLOTS,

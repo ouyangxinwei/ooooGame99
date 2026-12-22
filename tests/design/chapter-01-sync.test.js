@@ -6,7 +6,8 @@ import * as sync from "./chapter-01-sync.js";
 // 0163: chapter 1 of the design and the game data must say the same. When one of these fails, decide which
 // side is right by the collaboration standard section 4, then change the other side in the same commit.
 const design = sync.readDesign();
-const data = loadGameData();
+const all = loadGameData();
+const data = sync.ofChapter(all, "CH01");
 const CHECKS = {
   "dialogue and observation lines": sync.checkDialogues,
   objectives: sync.checkObjectives,
@@ -23,8 +24,15 @@ for (const [name, check] of Object.entries(CHECKS)) {
   test(`design and game agree on ${name}`, () => assert.deepEqual(check(design, data), []));
 }
 
+// 0186: the same for chapter 2, whose files mark what the game does not have yet.
+const chapterTwo = sync.readDesign("02");
+const DATA_TWO = sync.ofChapter(all, "CH02");
+for (const [name, check] of Object.entries({ "dialogue and observation lines": sync.checkDialogues, objectives: sync.checkObjectives, "names and hints in the scenes": sync.checkSceneTexts, "quests, events and flags": sync.checkRegistry, "rewards, checkpoints and puzzle hints": sync.checkChapterTwo })) {
+  test(`chapter 2: design and game agree on ${name}`, () => assert.deepEqual(check(chapterTwo, DATA_TWO), []));
+}
+
 test("a change on one side only is reported", () => {
-  const changed = withChanges((copy) => {
+  const changed = sync.ofChapter(withChanges((copy) => {
     copy.dialogues["CH01-CLUE-001"].lines[0].text = "改过";
     copy.objectives["CH01-OBJ-TALK-EVE"].label = "改过";
     copy.items["item.coin"].description = "改过";
@@ -37,7 +45,7 @@ test("a change on one side only is reported", () => {
     copy.equipment["equipment.tooth-charm"].modifiers.maxHp = 2;
     copy.puzzleHints["hints.ch01-diversion"].lines[1] = "改过";
     copy.shops["shop.village"].stock["item.herb-pouch"] = 9;
-  });
+  }), "CH01");
   const count = (check) => check(design, changed).length;
   assert.equal(count(sync.checkDialogues), 1);
   assert.equal(count(sync.checkObjectives), 1);
@@ -53,9 +61,9 @@ test("a change on one side only is reported", () => {
 test("a planned row may be missing, but must lose its mark once the game has it", () => {
   const planned = { ...design, registry: design.registry.replace("| CH01-E021 |", "| CH01-E099 | 例子（未实现） | | | |\n| CH01-E021 |") };
   assert.deepEqual(sync.checkRegistry(planned, data), []);
-  const done = withChanges((copy) => {
+  const done = sync.ofChapter(withChanges((copy) => {
     copy.events["CH01-E099"] = { id: "CH01-E099" };
-  });
+  }), "CH01");
   assert.deepEqual(sync.checkRegistry(planned, done), ["事件 CH01-E099: 游戏已有，请去掉设计里的“未实现”"]);
 });
 

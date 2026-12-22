@@ -75,5 +75,17 @@ export const AREA_CH01_A06 = {
       ],
       onReach: { stage: "chapter_complete", objectiveId: "CH01-OBJ-CHAPTER-DONE" },
     },
+    {
+      // 0186: by the button at the end of the chapter, not by walking; also for saves made after the direction sign.
+      id: "CH01-A06-NEXT-CHAPTER",
+      nextChapter: true,
+      requiresFlags: ["ch01_completed"],
+      onReach: {
+        stage: "ch02_road",
+        objectiveId: "CH02-OBJ-ROAD",
+        startQuests: ["CH02-Q001"],
+        transition: { areaId: "CH02-A01", position: { x: 60, y: 300 }, facing: "east", checkpointId: "CH02-CP01" },
+      },
+    },
   ],
 };

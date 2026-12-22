@@ -15,6 +15,8 @@ export const UI_TEXT = {
     load: "读取存档",
     settings: "设置",
     controlMode: "操作方式",
+    // 0186: at the end of a chapter.
+    nextChapter: "继续{chapter}",
     paused: "已暂停",
     resume: "继续",
     map: "地图",
@@ -39,7 +41,7 @@ export const UI_TEXT = {
     slotNote: "手动存档保存的是最近一次自动存档的进度，不是现在站的位置。",
     exportSave: "导出存档",
     importSave: "导入存档",
-    chapters: { CH01: "第一章" },
+    chapters: { CH01: "第一章", CH02: "第二章" },
     sound: "声音",
     on: "开",
     off: "关",

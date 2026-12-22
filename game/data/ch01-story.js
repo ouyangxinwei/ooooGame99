@@ -267,7 +267,7 @@ export const OBJECTIVES = [
   { id: "CH01-OBJ-LEAVE-NODE", label: "节点局部稳定，上游仍有异常：离开节点空间" },
   { id: "CH01-OBJ-TALK-EVE-END", label: "返回村庄，与伊芙确认结果" },
   { id: "CH01-OBJ-GO-UPSTREAM", label: "前往村庄出口，确认上游方向" },
-  { id: "CH01-OBJ-CHAPTER-DONE", label: "第一章完成。下一章方向：沿旧水路前往古代城市。第二章尚未实现。" },
+  { id: "CH01-OBJ-CHAPTER-DONE", label: "第一章完成。下一章方向：沿旧水路前往古代城市。" },
 ];
 
 /**

@@ -57,7 +57,7 @@ test("steps are as many on a fast screen, where some frames have no logic step",
 test("wind and insects belong to their areas and stop with every pause and window", () => {
   const levels = (areaId, options, depth = 0) => createSoundWatcher(data).observe(at(areaId, 100, 270, options), depth).levels;
   const heard = (areaId) => ["sound.wind", "sound.insects"].filter((id) => levels(areaId)[id] > 0);
-  assert.deepEqual(Object.keys(data.areas).map(heard), [["sound.wind"], ["sound.wind", "sound.insects"], ["sound.wind", "sound.insects"], ["sound.wind"], [], ["sound.wind"]]);
+  assert.deepEqual(Object.keys(data.areas).filter((id) => id.startsWith("CH01")).map(heard), [["sound.wind"], ["sound.wind", "sound.insects"], ["sound.wind", "sound.insects"], ["sound.wind"], [], ["sound.wind"]]);
   for (const quiet of [levels("CH01-A03", { runStatus: "paused" }), levels("CH01-A03", { runStatus: "not_started" }), levels("CH01-A03", {}, 1)]) {
     assert.deepEqual([quiet["sound.wind"], quiet["sound.insects"]], [0, 0]);
   }
