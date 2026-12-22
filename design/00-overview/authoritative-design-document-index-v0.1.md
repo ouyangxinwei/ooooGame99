@@ -29,6 +29,7 @@
 | Sourceflow 本体、自然规律、岚的能力及使用边界 | [Sourceflow（源流）完整规则 V0.1](../02-gameplay/sourceflow-rules-v0.1.md) | 章节和交互文档只写能力在具体场景中的教学与应用；不另行定义能力本质或边界。 |
 | 区域节点恢复、有限连接、连接调整与区域反馈规则 | [分散恢复机制与区域连接规则 V0.1](../02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md) | 故事和章节文档描述机制的剧情作用与关卡应用；Sourceflow 文档不重复维护节点状态流程和连接细则。 |
 | 玩家战斗循环、敌人行为、四章战斗递进与 Boss 规则 | [战斗与敌人表现设计 V0.1](../02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 章节文档负责遭遇位置和叙事作用；角色/敌人/Boss 概念简表负责视觉方向，不维护招式数值和战斗规则。 |
+| 武器、装备、等级、物品、奖励、武器技能、货币与商店 | [角色构筑、道具、技能与交易设计 V0.1](../02-gameplay/character-build-items-and-trade-v0.1.md) | 战斗文档负责战斗循环和敌人；UI 文档负责背包与商店窗口；章节文档只写本章的获得位置。岚的源流能力仍由 Sourceflow 规则定义。 |
 | 第一章关卡流程、区域职责与开发实施入口 | [第一章关卡实施主设计 V1.0](../03-level-design/chapter-01/chapter-01-master-v1.0.md) | 第一章区域细节由区域文件维护；逻辑区域与物理场景映射见区域地图与连接表；任务/事件条件见事件登记表。旧版[第一章完整关卡设计 V0.1](../03-level-design/chapter-01-level-design-v0.1.md)保留为原始批准基线与追溯材料，不再作为开发者首要入口。 |
 | 第二至第四章关卡流程 | [第二章](../03-level-design/chapter-02-level-design-v0.1.md)、[第三章](../03-level-design/chapter-03-level-design-v0.1.md)、[第四章](../03-level-design/chapter-04-level-design-v0.1.md) | 各章节维护自身关卡内容；跨章事件顺序回到四章事件连续性文档。 |
 | 第一章交互体验、能力教学、机关与基础战斗应用 | [第一章玩法体验与关卡交互细化 V0.1](../03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md) | 该文件继续作为交互体验与边界的权威来源；第一章主文档和区域文件只描述本章应用，不复制完整规则。 |

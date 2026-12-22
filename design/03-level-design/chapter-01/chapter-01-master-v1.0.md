@@ -50,18 +50,21 @@
 | Sourceflow 能力边界 | [Sourceflow 规则](../../02-gameplay/sourceflow-rules-v0.1.md) | 描述本章感知/引导应用 |
 | 节点恢复 | [分散恢复机制](../../02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md) | 描述本章局部节点应用 |
 | 战斗 | [战斗设计](../../02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 描述遭遇位置和节奏 |
+| 武器、装备、等级、物品、技能与商店 | [角色构筑、道具、技能与交易设计](../../02-gameplay/character-build-items-and-trade-v0.1.md) | 定义本章的获得位置 |
 | 交互体验 | [第一章交互细化](../chapter1-gameplay-experience-and-level-interactions-v0.1.md) | 定义本章交互边界 |
 | 实际空间/地图 | [第一章场景与地图整体设计](../../04-visual-art/chapter1-scene-and-map-overall-design-v0.1.md) | 定义空间组织和地图约束 |
 | 环境资产 | [第一章环境资源需求](../../04-visual-art/chapter1-environment-art-and-asset-requirements-v0.1.md) | 定义资产类别和复用需求 |
 
 ## 6. 输入映射
 
-关卡文档使用“普通交互、感知、普通攻击、移动/闪避”等语义动作。E（交互）、Q（感知）、Space（普通攻击）只作为早期桌面试玩候选映射，不是最终规则；键盘、触屏、手柄和自动控制都应调用同一套游戏规则。A04 的 CH01-E003 是特例化的剧情触发：普通 interact 与源流核心交互后，由规则层触发首次感知反馈；这不把 interact 与 perception 合并为同一语义，也不取消后续独立感知动作。
+关卡文档使用“普通交互、感知、普通攻击、移动/闪避”等语义动作。E（交互）、Q（感知）、Space（普通攻击）是早期候选映射，已不使用；当前按键见 [UI 设计](../../05-ui-audio/game-ui-and-interaction-design-v0.1.md)第 10 节，其中 Q 现在是使用道具，以后加入独立感知动作时需另定按键；键盘、触屏、手柄和自动控制都应调用同一套游戏规则。A04 的 CH01-E003 是特例化的剧情触发：普通 interact 与源流核心交互后，由规则层触发首次感知反馈；这不把 interact 与 perception 合并为同一语义，也不取消后续独立感知动作。
 
 ## 7. 主线、支线与扩展
 
 - 主线可独立连续完成；可选探索不阻塞通关。
 - 支线用于补充环境信息、人物生活和少量奖励，不要求复杂任务链。
+- 本章奖励：A02 草药包和旧测水杆，A03 兽牙挂坠和敌人掉落，见构筑设计第 5 节。都不是出口、任务或通关条件。
+- 本章正式地图没有商人，是否增加待制作人决定。
 - 第一章不限制为六个区域；新增区域须说明必要性、入口/出口、主支线属性、与现有区域关系及验收范围。
 - 新增/拆分区域后同步更新主文档、区域索引、地图连接表、事件登记表、验收清单和自动跑通路线。
 
