@@ -9,7 +9,7 @@
  * Public API: createController({ data, checkpointId, seed, logger, saveStore?, now?, controlMode?, manualInput?, onEvents? }) ->
  *   { start, pause, resume, restart, returnToStart, setControlMode(mode), restoreFromSave, importSave(text), exportSave(),
  *     advance(elapsedMs), getSnapshot(), setVersionStatus(result) }
- * Depends on: core/control-mode, core/errors, core/freeze, core/run-status, core/version, rules/constants, rules/state,
+ * Depends on: core/control-mode, core/errors, core/freeze, core/run-status, core/version, rules/constants, rules/perception, rules/state,
  *   rules/step, input/autopilot, save/save-codec, app/reward-notice, app/step-scheduler
  *
  * Uses no browser API, so the whole run loop can be exercised from Node tests.
@@ -35,6 +35,7 @@ import { RUN_STATUS } from "../core/run-status.js";
 import { GAME_VERSION } from "../core/version.js";
 import { planAutopilot } from "../input/autopilot.js";
 import { AUTOPILOT_ROUTE, RULE_EVENT, STEP_MS } from "../rules/constants.js";
+import { canPerceive } from "../rules/perception.js";
 import { createCheckpointAutopilot, createInitialState } from "../rules/state.js";
 import { stepGame } from "../rules/step.js";
 import {
@@ -64,6 +65,8 @@ export const NOTICE = Object.freeze({
   INTERACTION_HINT: "interaction_hint",
   // 0133: items, experience or a level gained; message is the finished line.
   REWARD: "reward",
+  // 0168: the first time in a run that the perceive action can be used.
+  PERCEIVE_HINT: "perceive_hint",
 });
 
 /** The same hint is not shown again while the last one is still on screen (about 5 s of steps). */
@@ -107,6 +110,7 @@ export function createController({
   let noticeId = 0;
   let stepCount = 0;
   let hintShownAtStep = -Infinity;
+  let perceiveHintShown = false;
   let restartedAtStep = -Infinity;
   let restartPending = false;
   let controlMode = initialControlMode;
@@ -124,6 +128,7 @@ export function createController({
   function start() {
     if (runStatus !== RUN_STATUS.NOT_STARTED) return false;
     state = openingState();
+    perceiveHintShown = false;
     scheduler.reset();
     manualInput?.clear();
     runStatus = RUN_STATUS.RUNNING;
@@ -397,6 +402,10 @@ export function createController({
         // Walking straight back into the fight must not replace the notice that says it restarted.
         const readingRestart = event.type === RULE_EVENT.ENCOUNTER_STARTED && stepCount - restartedAtStep < HINT_REPEAT_STEPS;
         if (event.context.hint && !readingRestart) showInteractionHint(event.context);
+      }
+      if (!perceiveHintShown && controlMode === CONTROL_MODE.MANUAL && canPerceive({ story: state, world: state.world, player: state.player }, data)) {
+        perceiveHintShown = true;
+        setNotice(NOTICE.PERCEIVE_HINT);
       }
       const gained = describeRewards(result.events, data);
       // The line of a won encounter comes with its reward: a second notice would replace the first.

@@ -436,14 +436,14 @@ test("observing the tracks starts CH01-E014 with CH01-CLUE-007 and completes wit
   assert.deepEqual(done.state.player.items, { "equipment.tooth-charm": 1 }, "0133");
 });
 
-test("the tracks stay open after the barrier, the gate and the encounter, and cannot be observed twice", () => {
+test("the tracks stay open after the barrier, the gate and the encounter, and can be read again", () => {
   for (const changes of [FOUND, OPENED]) {
     const started = step(inA03(AT_TRACKS, changes), [createInteractIntent()]);
     assert.equal(started.state.events["CH01-E014"]?.status, "in_progress");
   }
   const again = step(inA03(AT_TRACKS, { events: { "CH01-E014": { status: "completed" } } }), [createInteractIntent()]);
   assert.equal(again.events[0].context.targetId, "CH01-OBS-ANIMAL-TRACKS");
-  assert.equal(again.events[0].context.reason, "already_completed");
+  assert.equal(again.events[0].context.cause, "review");
 });
 
 test("while the forest encounter runs, interacting at the tracks is busy and changes nothing", () => {

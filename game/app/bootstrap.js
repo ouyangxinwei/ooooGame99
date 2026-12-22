@@ -149,7 +149,7 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
   const refreshControls = () => {
     const snapshot = controller.getSnapshot();
     controls.update({ runStatus: snapshot.runStatus, panelVisible: panel.isVisible(), hasSave: snapshot.save !== null, controlMode: snapshot.controlMode, soundOn: !sound.isMuted() });
-    notices.show(snapshot.notice);
+    notices.show(snapshot.notice, usesTouch);
     panel.refresh();
   };
   // Every command runs through guard: an unexpected throw goes to fail() instead of escaping a handler.

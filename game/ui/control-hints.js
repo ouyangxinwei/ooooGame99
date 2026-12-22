@@ -4,12 +4,13 @@
  *   interaction in reach, the fight keys, or the objective and all keys; which mode a new run will use.
  * Owns state: the text currently shown (interface state only, never saved).
  * Public API: createControlHints(host, data) -> { update(snapshot, touch) }
- * Depends on: core/control-mode, core/run-status, rules/queries
+ * Depends on: core/control-mode, core/run-status, rules/perception, rules/queries
  *
  * Hidden while the story overlay uses the same place, and in a running autopilot demo.
  */
 import { CONTROL_MODE } from "../core/control-mode.js";
 import { RUN_STATUS } from "../core/run-status.js";
+import { canPerceive } from "../rules/perception.js";
 import { getActiveDialogue, getEncounterView, getFightActions, getInteractionPrompt, getObjective, isResultStage } from "../rules/queries.js";
 
 /**
@@ -40,9 +41,10 @@ export function createControlHints(host, data) {
     if (runStatus === RUN_STATUS.PAUSED) return touch ? text.touchPaused : text.paused;
     if (getEncounterView(state, data)?.status === "active") return `${touch ? text.touchCombat : text.combat}${touch ? "" : describeActions(getFightActions(state, data))}`;
     const prompt = getInteractionPrompt(state, data);
-    if (prompt) return `${touch ? "" : `${text.interactKey} `}${text.interact[prompt.kind]}：${prompt.name}`;
+    const perceive = !touch && canPerceive({ story: state, world: state.world, player: state.player }, data) ? `${text.perceive}　` : "";
+    if (prompt) return `${touch ? "" : `${text.interactKey} `}${text.interact[prompt.kind]}：${prompt.name}${perceive && `　${text.perceive}`}`;
     const objective = getObjective(state, data);
-    return `${objective ? `${text.objective}：${objective.label}　` : ""}${keys}`;
+    return `${objective ? `${text.objective}：${objective.label}　` : ""}${perceive}${keys}`;
   }
 
   function describeActions({ skill, item }) {

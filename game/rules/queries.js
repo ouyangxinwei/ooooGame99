@@ -14,7 +14,7 @@ import { AUTOPILOT_PHASE, EVENT_STATUS } from "./constants.js";
 import { findUsableItem } from "./item-effects.js";
 import { getShopInReach } from "./shops.js";
 import { getPlayerSkill } from "./skill-effects.js";
-import { explainInteraction, findNearestInteractable, getDialogueInProgress, getRefusalHint } from "./story.js";
+import { canReview, explainInteraction, findNearestInteractable, getDialogueInProgress, getRefusalHint } from "./story.js";
 
 /** @returns {object|null} Static data of the current area. */
 export function getArea(state, data) {
@@ -109,13 +109,14 @@ export function getActiveDialogue(state, data) {
 /**
  * What an interact intent would act on now, by the same rule that applies it; also when it would only
  * show a hint. Null when nothing would happen.
- * @returns {{ targetId: string, name: string, kind: "npc"|"observable"|"mechanism"|"shop" } | null}
+ * @returns {{ targetId: string, name: string, kind: "npc"|"observable"|"mechanism"|"shop"|"review" } | null}
  */
 export function getInteractionPrompt(state, data) {
   const target = findNearestInteractable(state.progress.areaId, state.player, data)?.target;
   if (!target) return null;
   if (getShopInReach({ story: state, world: state.world, player: state.player }, data)) return { targetId: target.id, name: target.name, kind: "shop" };
   const problem = explainInteraction(state, state.player, target.id, data);
+  if (problem?.code === "already_completed" && canReview(state, target)) return { targetId: target.id, name: target.name, kind: "review" };
   if (problem && !(problem.code === "precondition" && getRefusalHint(state, data.events[target.eventId]))) return null;
   return { targetId: target.id, name: target.name, kind: target.kind };
 }
@@ -153,7 +154,8 @@ export function getObservedMarkerIds(state, data) {
   const ids = new Set();
   for (const target of Object.values(data.interactables)) {
     if (target.kind === "npc") continue;
-    if (state.events[target.eventId]?.status === EVENT_STATUS.COMPLETED) ids.add(target.markerId);
+    const entry = state.events[target.eventId];
+    if (entry?.status === EVENT_STATUS.COMPLETED || entry?.review) ids.add(target.markerId);
   }
   return ids;
 }

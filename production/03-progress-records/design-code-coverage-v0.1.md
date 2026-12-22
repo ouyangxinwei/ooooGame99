@@ -31,34 +31,34 @@
 | [01-story/character-relationships-and-character-arcs-v0.1.md](../../design/01-story/character-relationships-and-character-arcs-v0.1.md) | 已对齐 | 居民见 M13；第二至四章未做 |
 | [01-story/four-chapter-mainline-skeleton-l1-v0.1.md](../../design/01-story/four-chapter-mainline-skeleton-l1-v0.1.md) | 已对齐 | 第二至四章未做 |
 | [01-story/four-chapter-story-flow-and-event-continuity-v0.1.md](../../design/01-story/four-chapter-story-flow-and-event-continuity-v0.1.md) | 已对齐 | 第二至四章未做 |
-| [01-story/story-framework-v0.2.md](../../design/01-story/story-framework-v0.2.md) | 有缺口 | G23；第二至四章未做 |
+| [01-story/story-framework-v0.2.md](../../design/01-story/story-framework-v0.2.md) | 已对齐 | 第二至四章未做 |
 | [02-gameplay/character-build-items-and-trade-v0.1.md](../../design/02-gameplay/character-build-items-and-trade-v0.1.md) | 有缺口 | G27 |
 | [02-gameplay/combat-enemy-and-boss-design-v0.1.md](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 已对齐 | 第二至四章未做 |
 | [02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md](../../design/02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md) | 已对齐 | 连接部分属第二至四章，未做 |
-| [02-gameplay/sourceflow-rules-v0.1.md](../../design/02-gameplay/sourceflow-rules-v0.1.md) | 有缺口 | G02；连接能力未做 |
+| [02-gameplay/sourceflow-rules-v0.1.md](../../design/02-gameplay/sourceflow-rules-v0.1.md) | 已对齐 | 连接能力未做 |
 | [03-level-design/README.md](../../design/03-level-design/README.md) | 索引 |  |
 | [03-level-design/chapter-01-level-design-v0.1.md](../../design/03-level-design/chapter-01-level-design-v0.1.md) | 不作依据 | 旧版，以第一章主设计为准 |
 | [03-level-design/chapter-01/README.md](../../design/03-level-design/chapter-01/README.md) | 索引 |  |
 | [03-level-design/chapter-01/areas/01-border-village.md](../../design/03-level-design/chapter-01/areas/01-border-village.md) | 有缺口 | M13 |
-| [03-level-design/chapter-01/areas/02-dry-creek-trail.md](../../design/03-level-design/chapter-01/areas/02-dry-creek-trail.md) | 有缺口 | G21、M06、M07 |
-| [03-level-design/chapter-01/areas/03-dry-creek-forest.md](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md) | 有缺口 | G08、G21、M22 |
+| [03-level-design/chapter-01/areas/02-dry-creek-trail.md](../../design/03-level-design/chapter-01/areas/02-dry-creek-trail.md) | 有缺口 | M06、M07 |
+| [03-level-design/chapter-01/areas/03-dry-creek-forest.md](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md) | 有缺口 | G08、M22 |
 | [03-level-design/chapter-01/areas/04-old-waterway-ruins.md](../../design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md) | 有缺口 | M05、M16、M17、M18 |
 | [03-level-design/chapter-01/areas/05-sourceflow-node.md](../../design/03-level-design/chapter-01/areas/05-sourceflow-node.md) | 有缺口 | M05、M10 |
-| [03-level-design/chapter-01/areas/06-return-to-village.md](../../design/03-level-design/chapter-01/areas/06-return-to-village.md) | 有缺口 | G22、G23、M13、M21 |
+| [03-level-design/chapter-01/areas/06-return-to-village.md](../../design/03-level-design/chapter-01/areas/06-return-to-village.md) | 有缺口 | M13、M21 |
 | [03-level-design/chapter-01/chapter-01-acceptance-checklist-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-acceptance-checklist-v1.0.md) | 有缺口 | 验收项随 G、M 完成 |
-| [03-level-design/chapter-01/chapter-01-area-map-and-connections-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-area-map-and-connections-v1.0.md) | 有缺口 | G22 |
-| [03-level-design/chapter-01/chapter-01-event-registry-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md) | 有缺口 | G23 |
-| [03-level-design/chapter-01/chapter-01-master-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-master-v1.0.md) | 有缺口 | G02、G06 |
-| [03-level-design/chapter-01/chapter-01-texts-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-texts-v1.0.md) | 有缺口 | G08、G23 |
+| [03-level-design/chapter-01/chapter-01-area-map-and-connections-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-area-map-and-connections-v1.0.md) | 已对齐 |  |
+| [03-level-design/chapter-01/chapter-01-event-registry-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md) | 已对齐 |  |
+| [03-level-design/chapter-01/chapter-01-master-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-master-v1.0.md) | 有缺口 | G06 |
+| [03-level-design/chapter-01/chapter-01-texts-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-texts-v1.0.md) | 有缺口 | G08 |
 | [03-level-design/chapter-02-level-design-v0.1.md](../../design/03-level-design/chapter-02-level-design-v0.1.md) | 未做 | 第二章 |
 | [03-level-design/chapter-03-level-design-v0.1.md](../../design/03-level-design/chapter-03-level-design-v0.1.md) | 未做 | 第三章 |
 | [03-level-design/chapter-04-level-design-v0.1.md](../../design/03-level-design/chapter-04-level-design-v0.1.md) | 未做 | 第四章 |
-| [03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md](../../design/03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md) | 有缺口 | G02、G21 |
+| [03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md](../../design/03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md) | 已对齐 |  |
 | [03-level-design/first-playable-segment-outline-v0.1.md](../../design/03-level-design/first-playable-segment-outline-v0.1.md) | 已对齐 | 历史切片范围 |
 | [04-visual-art/chapter1-environment-art-and-asset-requirements-v0.1.md](../../design/04-visual-art/chapter1-environment-art-and-asset-requirements-v0.1.md) | 有缺口 | M05、M07、M13、M16 |
 | [04-visual-art/chapter1-environment-visual-design-progress-v0.1.md](../../design/04-visual-art/chapter1-environment-visual-design-progress-v0.1.md) | 已对齐 | 阶段记录 |
 | [04-visual-art/chapter1-graybox-visual-review-checklist-v0.1.md](../../design/04-visual-art/chapter1-graybox-visual-review-checklist-v0.1.md) | 不作依据 | 针对旧原型，已注明 |
-| [04-visual-art/chapter1-scene-and-map-overall-design-v0.1.md](../../design/04-visual-art/chapter1-scene-and-map-overall-design-v0.1.md) | 有缺口 | G22 |
+| [04-visual-art/chapter1-scene-and-map-overall-design-v0.1.md](../../design/04-visual-art/chapter1-scene-and-map-overall-design-v0.1.md) | 已对齐 |  |
 | [04-visual-art/chapter1-scene-asset-candidate-research-v0.1.md](../../design/04-visual-art/chapter1-scene-asset-candidate-research-v0.1.md) | 不涉及游戏 | 候选研究 |
 | [04-visual-art/character-art-and-animation-requirements-v0.1.md](../../design/04-visual-art/character-art-and-animation-requirements-v0.1.md) | 有缺口 | M01–M04 |
 | [04-visual-art/character-enemy-boss-concept-brief-v0.1.md](../../design/04-visual-art/character-enemy-boss-concept-brief-v0.1.md) | 有缺口 | M14；第二至四章未做 |
@@ -69,9 +69,9 @@
 | [04-visual-art/protagonist-animation-candidate-audit-v0.2.md](../../design/04-visual-art/protagonist-animation-candidate-audit-v0.2.md) | 不涉及游戏 | 候选研究 |
 | [04-visual-art/protagonist-animation-candidate-comparison-v0.1.md](../../design/04-visual-art/protagonist-animation-candidate-comparison-v0.1.md) | 不涉及游戏 | 候选研究 |
 | [04-visual-art/ui-vfx-props-asset-candidate-research-v0.1.md](../../design/04-visual-art/ui-vfx-props-asset-candidate-research-v0.1.md) | 不涉及游戏 | 候选研究 |
-| [04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md](../../design/04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md) | 有缺口 | M08、M09、M10 |
+| [04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md](../../design/04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md) | 有缺口 | M09、M10 |
 | [05-ui-audio/game-presentation-consistency-and-feedback-guidelines-v0.1.md](../../design/05-ui-audio/game-presentation-consistency-and-feedback-guidelines-v0.1.md) | 有缺口 | M19 |
-| [05-ui-audio/game-ui-and-interaction-design-v0.1.md](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md) | 有缺口 | G02、G04、G05、G06、G07、G15、G19、G20、G28 |
+| [05-ui-audio/game-ui-and-interaction-design-v0.1.md](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md) | 有缺口 | G04、G05、G06、G07、G15、G19、G20、G28 |
 | [05-ui-audio/music-and-sound-design-v0.1.md](../../design/05-ui-audio/music-and-sound-design-v0.1.md) | 有缺口 | G09、G10 |
 | [README.md](../../design/README.md) | 索引 | 已补视觉规范 |
 
@@ -103,12 +103,12 @@
 | [data/areas/ch01-a02-dry-creek-trail.js](../../game/data/areas/ch01-a02-dry-creek-trail.js) | 有缺口 | M06、M07 |
 | [data/areas/ch01-a03-dry-creek-forest.js](../../game/data/areas/ch01-a03-dry-creek-forest.js) | 有缺口 | M22 |
 | [data/areas/ch01-a04-old-waterway-ruins.js](../../game/data/areas/ch01-a04-old-waterway-ruins.js) | 有缺口 | M05、M16–M18 |
-| [data/areas/ch01-a05-sourceflow-node.js](../../game/data/areas/ch01-a05-sourceflow-node.js) | 有缺口 | G22、M05 |
-| [data/areas/ch01-a06-return-to-village.js](../../game/data/areas/ch01-a06-return-to-village.js) | 有缺口 | G22、M13、M21 |
+| [data/areas/ch01-a05-sourceflow-node.js](../../game/data/areas/ch01-a05-sourceflow-node.js) | 有缺口 | M05 |
+| [data/areas/ch01-a06-return-to-village.js](../../game/data/areas/ch01-a06-return-to-village.js) | 有缺口 | M13、M21 |
 | [data/assets.js](../../game/data/assets.js) | 有缺口 | M01–M04 |
 | [data/autopilot-routes.js](../../game/data/autopilot-routes.js) | 已对齐 |  |
 | [data/ch01-encounters.js](../../game/data/ch01-encounters.js) | 已对齐 |  |
-| [data/ch01-story.js](../../game/data/ch01-story.js) | 有缺口 | G21 |
+| [data/ch01-story.js](../../game/data/ch01-story.js) | 已对齐 |  |
 | [data/checkpoints.js](../../game/data/checkpoints.js) | 已对齐 |  |
 | [data/equipment.js](../../game/data/equipment.js) | 已对齐 |  |
 | [data/game-config.js](../../game/data/game-config.js) | 已对齐 |  |
@@ -135,6 +135,7 @@
 | [render/flow-effects.js](../../game/render/flow-effects.js) | 已对齐 | |
 | [render/guardian-figure.js](../../game/render/guardian-figure.js) | 有缺口 | M14 |
 | [render/combat-sprites.js](../../game/render/combat-sprites.js) | 有缺口 | M04、M19 |
+| [render/perception-layer.js](../../game/render/perception-layer.js) | 已对齐 | |
 | [render/marker-layer.js](../../game/render/marker-layer.js) | 有缺口 | M17、M22 |
 | [rules/checkpoints.js](../../game/rules/checkpoints.js) | 已对齐 |  |
 | [rules/combat.js](../../game/rules/combat.js) | 已对齐 |  |
@@ -150,6 +151,7 @@
 | [rules/intents.js](../../game/rules/intents.js) | 纯技术 |  |
 | [rules/item-effects.js](../../game/rules/item-effects.js) | 已对齐 |  |
 | [rules/movement.js](../../game/rules/movement.js) | 已对齐 |  |
+| [rules/perception.js](../../game/rules/perception.js) | 已对齐 | |
 | [rules/player-build.js](../../game/rules/player-build.js) | 已对齐 |  |
 | [rules/player-items.js](../../game/rules/player-items.js) | 已对齐 |  |
 | [rules/player-stats.js](../../game/rules/player-stats.js) | 已对齐 |  |
@@ -159,7 +161,7 @@
 | [rules/skill-effects.js](../../game/rules/skill-effects.js) | 已对齐 |  |
 | [rules/state.js](../../game/rules/state.js) | 纯技术 |  |
 | [rules/step.js](../../game/rules/step.js) | 已对齐 |  |
-| [rules/story.js](../../game/rules/story.js) | 有缺口 | G21 |
+| [rules/story.js](../../game/rules/story.js) | 已对齐 |  |
 | [save/save-codec.js](../../game/save/save-codec.js) | 已对齐 |  |
 | [save/save-errors.js](../../game/save/save-errors.js) | 已对齐 |  |
 | [save/save-migrations.js](../../game/save/save-migrations.js) | 已对齐 |  |

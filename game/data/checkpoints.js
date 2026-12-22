@@ -159,7 +159,7 @@ export const CHECKPOINTS = [
     position: { x: 822, y: 150 },
     facing: "north",
     planId: "CH01-A06-PLAN",
-    planStepIndex: 6,
+    planStepIndex: 8,
     trigger: { x: 806, y: 80, w: 80, h: 90 },
     requiresFlags: ["ch01_completed"],
     saveable: true,

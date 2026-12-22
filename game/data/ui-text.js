@@ -33,6 +33,8 @@ export const UI_TEXT = {
     interactButton: "交互",
     attackButton: "攻击",
     skillButton: "技能",
+    perceiveButton: "感知",
+    perceive: "F 感知",
     itemButton: "道具",
     coolingDown: "（冷却中）",
     advanceButton: "继续",
@@ -41,7 +43,7 @@ export const UI_TEXT = {
     paused: "已暂停 · Esc 继续",
     combat: "J 攻击 · WASD 移动，躲开红圈",
     interactKey: "E",
-    interact: { npc: "交谈", observable: "查看", mechanism: "操作", shop: "交易" },
+    interact: { npc: "交谈", observable: "查看", mechanism: "操作", shop: "交易", review: "再看一次" },
     objective: "目标",
     advance: "空格 继续",
   },
@@ -110,6 +112,8 @@ export const UI_TEXT = {
     import_ok: "存档已导入，从存档点继续。",
     import_ok_session_only: "存档已导入，但未能保存到本地：仅本次会话有效。",
     import_rejected: "无法导入这个存档：",
+    // The first time the player is near water they can perceive; the touch text while the touch controls are used.
+    perceive_hint: { keys: "按 F 感知附近的水流。", touch: "点“感知”，感知附近的水流。" },
     encounter_restarted: "战斗失败，已回到最近的存档点重来。",
   },
   // Player-readable reasons for rejected imports, by save error code.

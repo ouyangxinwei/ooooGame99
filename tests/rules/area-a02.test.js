@@ -55,11 +55,13 @@ test("interact away from the trace is rejected as too far and changes nothing", 
   assert.equal(events[0].context.eventId, "CH01-E011");
 });
 
-test("observing again after completion is rejected as already completed", () => {
+test("the water trace can be read again after completion, without completing anything twice", () => {
   const done = inA02(NEAR_TRACE, { flags: { ch01_creek_trace_observed: true }, events: { "CH01-E011": { status: "completed" } } });
   const { state, events } = step(done, [createInteractIntent()]);
-  assert.equal(events[0].context.reason, "already_completed");
-  assert.deepEqual(state.events["CH01-E011"], { status: "completed" });
+  assert.equal(events[0].context.cause, "review");
+  const read = step(state, [createAdvanceDialogueIntent()]);
+  assert.deepEqual(read.events.map(({ type }) => type), [RULE_EVENT.EVENT_REVIEWED], "no reward, flag or quest");
+  assert.deepEqual([read.state.events, read.state.flags, read.state.player.items], [done.events, done.flags, done.player.items]);
 });
 
 test("while an observation clue is shown, the player does not move and another interact is busy", () => {
@@ -207,11 +209,10 @@ test("observing the old facility record starts CH01-E013 with CH01-CLUE-004 and 
   assert.deepEqual(done.state.player.items, { "weapon.gauging-pole": 1 }, "0133: found with the record");
 });
 
-test("the record cannot be observed twice, nor once CH01-Q002 is completed (0046 section 11.2)", () => {
+test("the record can be read again, but not for the first time once CH01-Q002 is completed (0046 section 11.2)", () => {
   const observed = { flags: { ch01_old_facility_observed: true }, events: { "CH01-E013": { status: "completed" } } };
   const again = step(inA02(AT_LOOKOUT, observed), [createInteractIntent()]);
-  assert.equal(again.events[0].type, RULE_EVENT.INTERACTION_REJECTED);
-  assert.equal(again.events[0].context.reason, "already_completed");
+  assert.equal(again.events[0].context.cause, "review");
   const q002Done = { progress: { quests: { ...CP03.progress.quests, "CH01-Q002": "completed" } } };
   const closed = step(inA02(AT_LOOKOUT, q002Done), [createInteractIntent()]);
   assert.equal(closed.events[0].context.targetId, "CH01-OBS-OLD-FACILITY-RECORD");

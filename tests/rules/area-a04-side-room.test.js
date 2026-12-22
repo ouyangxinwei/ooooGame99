@@ -236,7 +236,7 @@ test("too far and busy carry no hint; the cabinet has its own", () => {
   assert.equal(cabinet.state.flags[RECORD], undefined);
 });
 
-test("E017: readable only once locked; the record flag is set after the last line, once", () => {
+test("E017: readable only once locked; the record flag is set after the last line, and it can be read again", () => {
   const unlocked = at(CP06, AT_CABINET, { flags: { [PIN]: true }, events: { "CH01-E015": { status: "completed" } } });
   assert.equal(rejection(interact(unlocked).events).reason, "precondition");
   let state = at(CP06, AT_CABINET, {
@@ -250,7 +250,7 @@ test("E017: readable only once locked; the record flag is set after the last lin
   state = readToEnd(state, "CH01-E017");
   assert.equal(state.events["CH01-E017"].status, "completed");
   assert.equal(state.flags[RECORD], true);
-  assert.equal(rejection(interact(state).events).reason, "already_completed");
+  assert.equal(interact(state).events[0].context.cause, "review");
 });
 
 test("the pictures follow the three flags (0087 truth table)", () => {

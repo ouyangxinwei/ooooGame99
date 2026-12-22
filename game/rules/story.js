@@ -3,7 +3,7 @@
  * Responsibility: interaction (NPCs, observable things and mechanisms), events, dialogue and clues,
  *   quests, flags and exits, including the move into another area (pure state transitions).
  * Owns state: none (pure functions over plain state parts).
- * Public API: findNearestInteractable, explainInteraction, getRefusalHint, startInteraction, advanceDialogue,
+ * Public API: findNearestInteractable, explainInteraction, canReview, getRefusalHint, startInteraction, advanceDialogue,
  *   completeAreaEnterEvents, completeEvent, hasEventInProgress, hasDialogueInProgress,
  *   getDialogueInProgress, checkExit, explainExit
  * Depends on: rules/constants, rules/checkpoints
@@ -74,6 +74,15 @@ export function explainInteraction(story, player, targetId, data) {
 }
 
 /**
+ * Whether a clue read before can be read again (0168): any observable thing, until what it describes is gone
+ * (the target's reviewUntilFlag). People and mechanisms never repeat.
+ * @param {{ flags: object }} story
+ */
+export function canReview(story, target) {
+  return target.kind === "observable" && story.flags[target.reviewUntilFlag] !== true;
+}
+
+/**
  * What the player is told when an event or exit is refused for a missing condition: the first of its
  * refusalHints whose flag is not set yet. Null when there is nothing to say.
  * @param {{ flags: object }} story
@@ -96,7 +105,8 @@ export function startInteraction(story, player, data) {
   const targetId = nearest?.target.id ?? null;
   const targetKind = nearest?.target.kind ?? null;
   const problem = targetId ? explainInteraction(story, player, targetId, data) : { code: "no_target", detail: "" };
-  if (problem) {
+  const review = problem?.code === "already_completed" && canReview(story, nearest.target);
+  if (problem && !review) {
     const eventId = nearest?.target.eventId ?? null;
     const context = { areaId, targetId, targetKind, eventId, reason: problem.code, detail: problem.detail };
     const hint = problem.code === "precondition" ? getRefusalHint(story, data.events[eventId]) : null;
@@ -104,7 +114,7 @@ export function startInteraction(story, player, data) {
     return { story, events: [ruleEvent(RULE_EVENT.INTERACTION_REJECTED, "INFO", context)] };
   }
   const event = data.events[nearest.target.eventId];
-  const started = ruleEvent(RULE_EVENT.EVENT_STARTED, "INFO", { areaId, eventId: event.id, targetId, targetKind, from: "not_started", to: EVENT_STATUS.IN_PROGRESS, cause: "interact" });
+  const started = ruleEvent(RULE_EVENT.EVENT_STARTED, "INFO", { areaId, eventId: event.id, targetId, targetKind, from: story.events[event.id]?.status ?? "not_started", to: EVENT_STATUS.IN_PROGRESS, cause: review ? "review" : "interact" });
   if (event.kind === "operate") {
     const operating = { ...story, events: { ...story.events, [event.id]: { status: EVENT_STATUS.IN_PROGRESS } } };
     const done = completeEvent(operating, event, data, "operated");
@@ -115,7 +125,7 @@ export function startInteraction(story, player, data) {
   return {
     story: {
       ...story,
-      events: { ...story.events, [event.id]: { status: EVENT_STATUS.IN_PROGRESS, dialogueId, lineIndex: 0 } },
+      events: { ...story.events, [event.id]: { status: EVENT_STATUS.IN_PROGRESS, dialogueId, lineIndex: 0, ...(review ? { review } : {}) } },
     },
     events: [
       started,
@@ -140,6 +150,13 @@ export function advanceDialogue(story, data) {
     return {
       story: { ...story, events: { ...story.events, [eventId]: { ...entry, lineIndex } } },
       events: [ruleEvent(RULE_EVENT.DIALOGUE_ADVANCED, "DEBUG", { areaId, eventId, dialogueId: entry.dialogueId, lineIndex })],
+    };
+  }
+  // Read again: the event is simply completed as before, without its results or a reward.
+  if (entry.review) {
+    return {
+      story: { ...story, events: { ...story.events, [eventId]: { status: EVENT_STATUS.COMPLETED } } },
+      events: [ruleEvent(RULE_EVENT.EVENT_REVIEWED, "INFO", { areaId, eventId })],
     };
   }
   return completeEvent(story, data.events[eventId], data, "dialogue_finished");

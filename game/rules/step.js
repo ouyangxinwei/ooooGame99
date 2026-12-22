@@ -5,10 +5,10 @@
  * Owns state: none (pure function).
  * Public API: stepGame(state, { intents, autopilot }, data) -> { state, events }
  * Depends on: core/errors, rules/checkpoints, rules/combat, rules/constants, rules/intents, rules/movement,
- *   rules/item-effects, rules/player-build, rules/rewards, rules/shops, rules/story
+ *   rules/item-effects, rules/perception, rules/player-build, rules/rewards, rules/shops, rules/story
  *
  * Fixed order inside one logic step (0031 section 4.3, 0036 section 4 item 1):
- *   1. intents in production order (move, interact, advance_dialogue, attack, skill, equip, use_item, trade); a move is ignored while a
+ *   1. intents in production order (move, interact, advance_dialogue, attack, skill, equip, use_item, trade, perceive); a move is ignored while a
  *      dialogue is read, while the player's attack runs, or after an encounter has failed;
  *   2. events, dialogue, quests and flags (area-enter events);
  *   3. the running encounter (rules/combat): player attack -> enemy behaviour -> hits -> result; a win
@@ -30,6 +30,7 @@ import { AUTOPILOT_PHASE, RULE_EVENT, STEP_SECONDS } from "./constants.js";
 import { INTENT_TYPE } from "./intents.js";
 import { useItem } from "./item-effects.js";
 import { facingFor, moveBody } from "./movement.js";
+import { perceive, revealWaterways, updatePerception } from "./perception.js";
 import { equip } from "./player-build.js";
 import { grantRewards } from "./rewards.js";
 import { getShopInReach, trade } from "./shops.js";
@@ -74,7 +75,7 @@ export function stepGame(state, input, data) {
 
   // 1. Intents, in production order.
   let player = { ...state.player, moving: false };
-  let world = state.world;
+  let world = updatePerception(state.world);
   let action = null;
   for (const intent of intents) {
     if (intent.type === INTENT_TYPE.MOVE) {
@@ -95,7 +96,13 @@ export function stepGame(state, input, data) {
     } else if (intent.type === INTENT_TYPE.INTERACT) {
       const shop = getShopInReach({ story, world, player }, data);
       if (shop) events.push({ type: RULE_EVENT.SHOP_OPENED, level: "INFO", context: { areaId, shopId: shop.id } });
-      else ({ story } = collect(startInteraction(story, player, data), events));
+      else {
+        ({ story } = collect(startInteraction(story, player, data), events));
+        const started = events.find((event) => event.type === RULE_EVENT.EVENT_STARTED);
+        if (started && data.events[started.context.eventId].revealsWaterways) world = revealWaterways(world, areaId, data);
+      }
+    } else if (intent.type === INTENT_TYPE.PERCEIVE) {
+      ({ world } = collect(perceive({ story, world, player }, data), events));
     } else if (intent.type === INTENT_TYPE.ADVANCE_DIALOGUE) {
       ({ story } = collect(advanceDialogue(story, data), events));
     } else {
@@ -139,6 +146,9 @@ export function stepGame(state, input, data) {
   const transition = exitResult.transition;
   if (transition) {
     player = transition.player;
+    // What was perceived belongs to the area just left.
+    const { perception: _left, ...rest } = world;
+    world = rest;
     story = { ...story, progress: { ...story.progress, areaId: transition.areaId, enteredAreaId: transition.areaId } };
     events.push({
       type: RULE_EVENT.AREA_EXITED,

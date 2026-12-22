@@ -36,7 +36,7 @@ test("A06 reuses village geometry without inheriting opening objects, events, ex
   assert.deepEqual(a06.obstacles, a01.obstacles);
   assert.equal(a06.obstacles, a01.obstacles);
   assert.ok(!a06.markers.some((m) => a01.markers.some((n) => n.id === m.id)));
-  assert.deepEqual(Object.values(data.interactables).filter((x) => x.areaId === a06.id).map((x) => x.eventId), ["CH01-E009", "CH01-E010"]);
+  assert.deepEqual(Object.values(data.interactables).filter((x) => x.areaId === a06.id).map((x) => x.eventId), ["CH01-E009", "CH01-E010", "CH01-E021"]);
   assert.deepEqual(Object.values(data.checkpoints).filter((x) => x.areaId === a06.id).map((x) => x.id), ["CH01-CP08", "CH01-CP09", "CH01-CP11"]);
   assert.deepEqual(Object.values(data.events).filter((x) => x.kind === "area_enter" && x.areaId === a06.id).map((x) => x.id), ["CH01-E008"]);
   const water = a06.decor.find((x) => x.kind === "water");
@@ -73,7 +73,7 @@ test("direction is rejected before the epilogue; only E010 completes the chapter
   // Back at the start of the way: the finished chapter stays the save.
   assert.equal(step(at(state, 822, 70)).state.progress.checkpointId, "CH01-CP11");
   assert.equal(isResultStage(state, data), false);
-  assert.equal(step(state, [createInteractIntent()]).events[0].context.reason, "already_completed");
+  assert.equal(step(state, [createInteractIntent()]).events[0].context.cause, "review");
   state = step(at(state, 822, 20)).state;
   assert.equal(state.progress.stage, "chapter_complete");
   assert.equal(state.progress.chapterId, "CH01");

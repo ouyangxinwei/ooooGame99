@@ -44,6 +44,8 @@ export const GAME_CONFIG = {
   startItems: {},
   // The item shops are paid with.
   currencyItemId: "item.coin",
+  // The perceive action (0168): learned with this flag; how long the water stays visible (3 s).
+  perception: { learnedFlag: "ch01_perception_tutorial_done", showSteps: 180 },
   // Player combat numbers (0036): greybox placeholders awaiting play-testing. Steps are logic steps.
   combat: {
     // Health at the start of every encounter; it is never carried out of one (0036 decision 8).

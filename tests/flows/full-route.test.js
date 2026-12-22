@@ -14,7 +14,7 @@ import { readSaveText } from "../../game/save/save-codec.js";
 import { createFakeStorage, createRecordingLogger, loadGameData, withChanges } from "../fixtures/game-data.js";
 
 const data = loadGameData();
-const OPTIONAL_EVENTS = ["CH01-E013", "CH01-E014", "CH01-E015", "CH01-E016", "CH01-E017", "CH01-E019"];
+const OPTIONAL_EVENTS = ["CH01-E013", "CH01-E014", "CH01-E015", "CH01-E016", "CH01-E017", "CH01-E019", "CH01-E021"];
 const OPTIONAL_FLAGS = ["ch01_old_facility_observed", "ch01_a04_limit_pin_obtained", "ch01_a04_positioning_mechanism_locked", "ch01_a04_maintenance_record_found"];
 const MAX_FRAMES = 60 * 60 * 12;
 

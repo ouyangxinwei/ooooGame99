@@ -51,12 +51,14 @@ export const AREA_CH01_A06 = {
   decor: [
     { kind: "water", x: 0, y: 418, w: 370, h: 16, label: "", showWhenFlag: "ch01_node_stabilized" },
     { kind: "water", x: 456, y: 426, w: 202, h: 16, label: "", showWhenFlag: "ch01_node_stabilized" },
-    { kind: "label", x: 555, y: 362, w: 0, h: 0, label: "支渠有水，居民可以取水", showWhenFlag: "ch01_node_stabilized" },
+    { kind: "label", x: 515, y: 362, w: 0, h: 0, label: "支渠有水，居民可以取水", showWhenFlag: "ch01_node_stabilized" },
     { kind: "label", x: 290, y: 256, w: 0, h: 0, label: "居民取水", showWhenFlag: "ch01_node_stabilized" },
     { kind: "label", x: 735, y: 82, w: 0, h: 0, label: "上游水量仍不足" },
   ],
   markers: [
     { id: "CH01-A06-NPC-EVE", kind: "npc", sprite: "npc.eve", x: 540, y: 338, label: "伊芙" },
+    // On the canal's edge, beside the way to Eve: how much higher the water once stood.
+    { id: "CH01-A06-WATERLINE", kind: "clue", labelBelow: true, x: 620, y: 380, label: "水渠边的水痕" },
     { id: "CH01-A06-DIRECTION", kind: "clue", x: 846, y: 124, label: "沿旧水路前往古代城市" },
     { id: "CH01-A06-EXIT-UPSTREAM", kind: "exit", facing: "north", labelBelow: true, x: 822, y: 24, label: "前往上游" },
   ],

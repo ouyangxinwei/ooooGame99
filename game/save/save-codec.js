@@ -23,12 +23,14 @@ export function serializeSave(state, { createdAt, gameVersion }) {
   if (typeof createdAt !== "string" || typeof gameVersion !== "string") {
     throw new TypeError("serializeSave needs createdAt and gameVersion strings");
   }
+  // What the player perceives at this moment (0168) is only shown, never saved.
+  const { perception: _shown, ...world } = state.world;
   return {
     schemaVersion: SAVE_SCHEMA_VERSION,
     createdAt,
     gameVersion,
     checkpointId: state.progress.checkpointId,
-    state: structuredClone(state),
+    state: structuredClone({ ...state, world }),
   };
 }
 

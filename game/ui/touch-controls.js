@@ -5,11 +5,12 @@
  *   intents, rules decide what they do.
  * Owns state: which pointer holds the stick and what the action button does now (interface state only).
  * Public API: createTouchControls(host, storyHost, touch, data) -> { update(snapshot, visible) }
- * Depends on: core/control-mode, core/run-status, input/touch, rules/queries
+ * Depends on: core/control-mode, core/run-status, input/touch, rules/perception, rules/queries
  */
 import { CONTROL_MODE } from "../core/control-mode.js";
 import { RUN_STATUS } from "../core/run-status.js";
 import { TOUCH_ACTION } from "../input/touch.js";
+import { canPerceive } from "../rules/perception.js";
 import { getActiveDialogue, getEncounterView, getFightActions, getInteractionPrompt } from "../rules/queries.js";
 
 /**
@@ -41,6 +42,8 @@ export function createTouchControls(host, storyHost, touch, data) {
   // Shown only in a fight, when the player has a skill or a usable item (0137, 0141).
   const skillButton = makeButton("touch-skill");
   const itemButton = makeButton("touch-item");
+  // In the place of the skill button: this one never appears in a fight (0168).
+  const perceiveButton = makeButton("touch-skill");
   const actionButton = makeButton("touch-action");
   let action = TOUCH_ACTION.INTERACT;
   let stickPointer = null;
@@ -95,6 +98,7 @@ export function createTouchControls(host, storyHost, touch, data) {
   onPress(attackButton, () => touch.press(TOUCH_ACTION.ATTACK));
   onPress(skillButton, () => touch.press(TOUCH_ACTION.SKILL));
   onPress(itemButton, () => touch.press(TOUCH_ACTION.USE_ITEM));
+  onPress(perceiveButton, () => touch.press(TOUCH_ACTION.PERCEIVE));
   onPress(actionButton, () => touch.press(action));
   storyHost.addEventListener("pointerdown", (event) => {
     if (event.pointerType !== "mouse" && action === TOUCH_ACTION.ADVANCE) touch.press(action);
@@ -121,6 +125,7 @@ export function createTouchControls(host, storyHost, touch, data) {
     attackButton.classList.toggle("touch-ready", getEncounterView(state, data)?.status === "active");
     const fight = getFightActions(state, data);
     show(skillButton, fight?.skill, text.skillButton, fight?.skill?.ready);
+    show(perceiveButton, canPerceive({ story: state, world: state.world, player: state.player }, data), text.perceiveButton, true);
     show(itemButton, fight?.item, `${text.itemButton} ${fight?.item?.count}`, true);
   }
 

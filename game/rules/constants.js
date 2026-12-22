@@ -67,6 +67,9 @@ export const RULE_EVENT = Object.freeze({
   INTERACTION_REJECTED: "interaction.rejected",
   EVENT_STARTED: "event.started",
   EVENT_COMPLETED: "event.completed",
+  // 0168: a clue read before was read again; it gives and changes nothing.
+  EVENT_REVIEWED: "event.reviewed",
+  PERCEPTION_USED: "perception.used",
   DIALOGUE_ADVANCED: "dialogue.advanced",
   FLAG_SET: "flag.set",
   QUEST_STARTED: "quest.started",

@@ -73,6 +73,16 @@ export const AREA_CH01_A04 = {
   ],
   // The valve worked while the board is down: the water reaches the board and falls back.
   refusalFlows: [{ eventId: "CH01-E006", kind: "water", x: 636, y: 196, w: 50, h: 8, from: "west", ms: 2400 }],
+  // What the perceive action shows (rules/perception): where the water goes, and where it no longer does.
+  waterways: {
+    near: { x: 540, y: 140, w: 420, h: 400 },
+    paths: [
+      { points: [[632, 4], [632, 536]], end: "flows", hideWhenFlag: "ch01_diversion_aligned" },
+      { points: [[646, 200], [684, 200]], end: "broken", hideWhenFlag: "ch01_a04_branch_board_raised" },
+      { points: [[646, 200], [952, 200]], end: "still", showWhenFlag: "ch01_a04_branch_board_raised", hideWhenFlag: "ch01_diversion_aligned" },
+      { points: [[632, 4], [632, 200], [956, 200]], end: "flows", showWhenFlag: "ch01_diversion_aligned" },
+    ],
+  },
   // Kept free for the guardian fight (CH01-ENC-GUARDIAN).
   reservedSpaces: [{ id: "CH01-A04-ENCOUNTER-SPACE", x: 420, y: 150, w: 134, h: 240 }],
   obstacles: [

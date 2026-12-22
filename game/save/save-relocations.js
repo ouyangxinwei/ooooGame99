@@ -13,6 +13,7 @@
  * route R01 (migrated from schema 1), whose waypoint no longer exists.
  * 0167 (game 0.1.35) put the guardian (CH01-E018) and the branch board (CH01-E020) before the diversion
  * (CH01-E006). A save that has already diverted the water counts as past both, without their rewards.
+ * 0168 (game 0.1.36) put the optional look at the canal into the A06 plan, two steps before the one of CH01-CP11.
  *
  * These literals describe a frozen past change and stay as they are even if data/ changes later.
  */
@@ -29,6 +30,9 @@ const BEFORE_DIVERSION = Object.freeze({
   "CH01-E020": "ch01_a04_branch_board_raised",
 });
 
+const RETURN_PLAN_CHANGED_IN = 36;
+const CHAPTER_DONE_STEP = Object.freeze({ checkpointId: "CH01-CP11", from: 6, to: 8 });
+
 /**
  * @param {object} save Save object of the current schema version, not yet validated.
  * @returns {object}
@@ -39,7 +43,14 @@ export function relocateSave(save) {
   let current = save;
   if (Number(minor) < VILLAGE_MOVED_IN) current = moveOutOfTree(current);
   if (Number(minor) < DIVERSION_CHANGED_IN) current = passDiversionSteps(current);
+  if (Number(minor) < RETURN_PLAN_CHANGED_IN) current = moveChapterDoneStep(current);
   return current;
+}
+
+function moveChapterDoneStep(save) {
+  const { checkpointId, from, to } = CHAPTER_DONE_STEP;
+  if (save.checkpointId !== checkpointId || save.state?.autopilot?.stepIndex !== from) return save;
+  return { ...save, state: { ...save.state, autopilot: { ...save.state.autopilot, stepIndex: to } } };
 }
 
 function passDiversionSteps(save) {

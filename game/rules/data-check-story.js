@@ -5,10 +5,11 @@
  *   rules/data-check to keep files small).
  * Owns state: none.
  * Public API: checkStoryData(data, routeCrosses, growByBody) -> string[] problems
- * Depends on: rules/checkpoints, rules/movement
+ * Depends on: rules/checkpoints, rules/movement, rules/perception
  */
 import { isInsideRect } from "./checkpoints.js";
 import { isBodyBlocked } from "./movement.js";
+import { PATH_END } from "./perception.js";
 
 const TARGET_EVENT_KIND = Object.freeze({ npc: "npc_dialogue", observable: "observe", mechanism: "operate" });
 const DIALOGUE_STYLES = new Set(["dialogue", "observation"]);
@@ -24,6 +25,7 @@ export function checkStoryData(data, routeCrosses, growByBody) {
   const has = (table, id) => typeof id === "string" && Object.hasOwn(data[table] ?? {}, id);
   const config = data.config ?? {};
   if (!has("objectives", config.startObjectiveId)) problems.push(`start objective ${config.startObjectiveId} is missing`);
+  if (!has("flags", config.perception?.learnedFlag) || !(config.perception.showSteps > 0)) problems.push("config.perception needs a known learnedFlag and positive showSteps");
   if (!Array.isArray(data.stages) || data.stages.length === 0) problems.push("stages must be a non-empty list");
   problems.push(...checkStages(data));
 
@@ -33,6 +35,7 @@ export function checkStoryData(data, routeCrosses, growByBody) {
     if (!kind) problems.push(`interactable ${target.id}: unknown kind ${target.kind}`);
     if (!area?.markers.some((m) => m.id === target.markerId)) problems.push(`interactable ${target.id}: marker ${target.markerId} is missing`);
     if (!(target.interactRadius > 0)) problems.push(`interactable ${target.id}: interactRadius must be positive`);
+    if (target.reviewUntilFlag !== undefined && !has("flags", target.reviewUntilFlag)) problems.push(`interactable ${target.id}: reviewUntilFlag ${target.reviewUntilFlag} is missing`);
     if (kind && data.events?.[target.eventId]?.kind !== kind) problems.push(`interactable ${target.id}: event ${target.eventId} is not a ${kind} event`);
   }
 
@@ -309,6 +312,13 @@ function checkConditionalDecor(area, data) {
   const problems = [];
   for (const { eventId } of area.refusalFlows ?? []) {
     if (!data.events?.[eventId]?.refusalHints) problems.push(`refusal flow ${area.id}: event ${eventId} is missing or never explains a refusal`);
+  }
+  const ends = Object.values(PATH_END);
+  for (const { points, end, showWhenFlag, hideWhenFlag } of area.waterways?.paths ?? []) {
+    if (!ends.includes(end) || !(points?.length >= 2)) problems.push(`waterway ${area.id}: a path needs two points and an end of ${ends}`);
+    for (const flagId of [showWhenFlag, hideWhenFlag]) {
+      if (flagId !== undefined && !Object.hasOwn(data.flags ?? {}, flagId)) problems.push(`waterway ${area.id}: flag ${flagId} is missing`);
+    }
   }
   [...(area.decor ?? []), ...(area.backdropDecor ?? []), ...area.markers].forEach((item, index) => {
     if (item.showWhenFlag !== undefined && item.hideWhenFlag !== undefined) {

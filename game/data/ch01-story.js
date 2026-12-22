@@ -49,6 +49,16 @@ export const INTERACTABLES = [
     eventId: "CH01-E010",
   },
   {
+    // 0168: optional; the water is back, but far below its old line.
+    id: "CH01-OBS-CANAL-WATERLINE",
+    kind: "observable",
+    name: "水渠边的水痕",
+    areaId: "CH01-A06",
+    markerId: "CH01-A06-WATERLINE",
+    interactRadius: 40,
+    eventId: "CH01-E021",
+  },
+  {
     id: "CH01-OBS-CREEK-TRACE",
     kind: "observable",
     name: "异常水痕",
@@ -88,6 +98,8 @@ export const INTERACTABLES = [
     areaId: "CH01-A03",
     markerId: "CH01-A03-BARRIER",
     interactRadius: 40,
+    // Nothing blocks the way any more.
+    reviewUntilFlag: "ch01_forest_gate_open",
     eventId: "CH01-E012",
   },
   {
@@ -148,6 +160,8 @@ export const INTERACTABLES = [
     areaId: "CH01-A04",
     markerId: "CH01-A04-TOOL-TRAY",
     interactRadius: 40,
+    // The pin is taken, the tray empty.
+    reviewUntilFlag: "ch01_a04_limit_pin_obtained",
     eventId: "CH01-E015",
   },
   {
@@ -392,6 +406,8 @@ export const EVENTS = [
     // 0037 section 13.1: first perception, started by a plain interact with the source core. It sets only
     // its own flag: no quest, no objective, and no later event or exit requires it (skippable, no soft lock).
     id: "CH01-E003",
+    // The first perception also shows the water of the area (rules/perception).
+    revealsWaterways: true,
     name: "接触源流核心与首次感知",
     kind: "observe",
     targetId: "CH01-OBS-SOURCE-CORE",
@@ -545,6 +561,14 @@ export const EVENTS = [
     onComplete: { setFlags: ["ch01_epilogue_talk_done"], objectiveId: "CH01-OBJ-GO-UPSTREAM" },
   },
   {
+    id: "CH01-E021",
+    name: "观察水渠边的水痕",
+    kind: "observe",
+    targetId: "CH01-OBS-CANAL-WATERLINE",
+    dialogueId: "CH01-CLUE-009",
+    requires: { quests: {}, flags: [], flagsNot: [] },
+  },
+  {
     id: "CH01-E010",
     name: "确认出发方向",
     kind: "observe",
@@ -688,5 +712,10 @@ export const DIALOGUES = [
     id: "CH01-CLUE-008",
     style: "observation",
     lines: [{ speaker: "观察", text: "石头上刻着水道的维护标记。它一直守在这里。" }],
+  },
+  {
+    id: "CH01-CLUE-009",
+    style: "observation",
+    lines: [{ speaker: "观察", text: "水重新流过渠底，却只有浅浅一层。石壁上的旧水痕，比现在的水面高出许多。" }],
   },
 ];

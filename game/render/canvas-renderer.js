@@ -6,9 +6,11 @@
  * Public API: createCanvasRenderer(canvas, data) -> { resize(cssWidth, cssHeight, pixelRatio), draw(snapshot),
  *   handleEvents(events) }
  * Depends on: core/control-mode, rules/queries, rules/movement, render/asset-store, render/backdrop-layer,
- *   render/combat-layer, render/combat-sprites, render/flow-effects, render/guardian-figure, render/marker-layer
+ *   render/combat-layer, render/combat-sprites, render/flow-effects, render/guardian-figure, render/marker-layer,
+ *   render/perception-layer, rules/perception
  */
 import { isObstacleOpen } from "../rules/movement.js";
+import { getPerceivedPaths } from "../rules/perception.js";
 import { getArea, getCurrentTarget, getEncounterView, getObservedMarkerIds, getPlayer, isDecorShown } from "../rules/queries.js";
 import { CONTROL_MODE } from "../core/control-mode.js";
 import { createAssetStore, drawFrame, pickClip, pickFrame } from "./asset-store.js";
@@ -16,6 +18,7 @@ import { drawBackdropDecor, drawBarrier, drawOccluders } from "./backdrop-layer.
 import { drawEncounterBodies, drawEncounterGround, drawTelegraphOver } from "./combat-layer.js";
 import { createFlowEffects } from "./flow-effects.js";
 import { GUARDIAN_HEIGHT, createGuardianFigure } from "./guardian-figure.js";
+import { drawPerception } from "./perception-layer.js";
 import { drawLever, drawSourceMarker, drawTrace } from "./marker-layer.js";
 import { createEnemySprite, drawSwing, getPlayerActions, getPlayerPose } from "./combat-sprites.js";
 
@@ -159,6 +162,7 @@ export function createCanvasRenderer(canvas, data) {
         if (water) drawDecor(water);
       }
     }
+    drawPerception(context, getPerceivedPaths(state, data));
     const observed = getObservedMarkerIds(state, data);
     const player = getPlayer(state);
     // A character further south stands in front of the player and is drawn after them.

@@ -12,10 +12,10 @@
  * It never reads or changes GameState: rules decide what an intent does. Keys are matched by
  * event.code, so they work with any keyboard layout and while a Chinese input method is on.
  */
-import { createAdvanceDialogueIntent, createAttackIntent, createInteractIntent, createMoveIntent, createSkillIntent, createUseItemIntent } from "../rules/intents.js";
+import { createAdvanceDialogueIntent, createAttackIntent, createInteractIntent, createMoveIntent, createPerceiveIntent, createSkillIntent, createUseItemIntent } from "../rules/intents.js";
 
 const MOVE_KEYS = Object.freeze({ KeyW: [0, -1], KeyA: [-1, 0], KeyS: [0, 1], KeyD: [1, 0] });
-const ACTION_KEYS = Object.freeze({ KeyE: createInteractIntent, Space: createAdvanceDialogueIntent, KeyJ: createAttackIntent, KeyK: createSkillIntent, KeyQ: () => createUseItemIntent() });
+const ACTION_KEYS = Object.freeze({ KeyE: createInteractIntent, Space: createAdvanceDialogueIntent, KeyJ: createAttackIntent, KeyK: createSkillIntent, KeyF: createPerceiveIntent, KeyQ: () => createUseItemIntent() });
 const TEXT_FIELDS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 
 /**

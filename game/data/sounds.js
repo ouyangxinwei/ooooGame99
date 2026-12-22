@@ -24,6 +24,8 @@ export const SOUNDS = [
   { id: "sound.level-up", tones: [{ from: 440, to: 440, seconds: 0.1, wave: "triangle", volume: 0.18 }, { from: 554, to: 554, seconds: 0.1, wave: "triangle", volume: 0.18 }, { from: 660, to: 660, seconds: 0.2, wave: "triangle", volume: 0.18 }] },
   { id: "sound.fail", tones: [{ from: 220, to: 110, seconds: 0.5, wave: "triangle", volume: 0.2 }] },
   { id: "sound.mechanism", tones: [{ from: 90, to: 60, seconds: 0.35, wave: "square", volume: 0.12 }] },
+  // Soft and rising, unlike any answer to an operation.
+  { id: "sound.perceive", tones: [{ from: 392, to: 523, seconds: 0.35, wave: "sine", volume: 0.1 }, { from: 523, to: 494, seconds: 0.5, wave: "sine", volume: 0.07 }] },
   { id: "sound.equip", tones: [{ from: 330, to: 300, seconds: 0.05, wave: "square", volume: 0.08 }] },
 ];
 
@@ -38,6 +40,7 @@ export const SOUND_CUES = [
   { event: "level.up", sound: "sound.level-up" },
   { event: "item.gained", sound: "sound.gain" },
   { event: "trade.done", sound: "sound.gain" },
+  { event: "perception.used", sound: "sound.perceive" },
   { event: "equipment.changed", sound: "sound.equip" },
   { event: "event.completed", when: { targetKind: "mechanism" }, sound: "sound.mechanism" },
 ];

@@ -41,6 +41,16 @@ export const AREA_CH01_A05 = {
     { kind: "nodeglow", x: 380, y: 320, w: 12, h: 12, label: "", showWhenFlag: "ch01_node_stabilized" },
     { kind: "nodeglow", x: 568, y: 320, w: 12, h: 12, label: "", showWhenFlag: "ch01_node_stabilized" },
   ],
+  // What the perceive action shows (rules/perception). The upstream channel hardly answers, before and after.
+  waterways: {
+    near: { x: 0, y: 120, w: 960, h: 300 },
+    paths: [
+      { points: [[4, 200], [440, 200]], end: "flows", hideWhenFlag: "ch01_node_stabilized" },
+      { points: [[440, 200], [480, 204]], end: "swirls", hideWhenFlag: "ch01_node_stabilized" },
+      { points: [[4, 200], [956, 200]], end: "flows", showWhenFlag: "ch01_node_stabilized" },
+      { points: [[480, 8], [480, 150]], end: "still", showWhenFlag: "ch01_node_stabilized" },
+    ],
+  },
   obstacles: [
     { id: "node-plinth", kind: "ruin", x: 462, y: 178, w: 36, h: 52 },
     { id: "chamber-wall-north-west", kind: "ruin", x: 300, y: 106, w: 160, h: 14 },

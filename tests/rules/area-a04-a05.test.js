@@ -145,8 +145,8 @@ test("CH01-E003: a plain interact with the core starts the scripted perception; 
   assert.equal(state.flags.ch01_diversion_aligned, undefined);
   assert.equal(isBodyBlocked(SLUICE.x + SLUICE.w / 2, 270, HALF, A04, state.flags), true);
   assert.ok(getObservedMarkerIds(state, data).has("CH01-A04-CORE"));
-  // A second interaction is rejected as already completed.
-  assert.equal(step(state, [createInteractIntent()]).events[0].context.reason, "already_completed");
+  // It can be touched again.
+  assert.equal(step(state, [createInteractIntent()]).events[0].context.cause, "review");
 });
 
 test("skipping CH01-E003 never soft-locks: the valve, the sluice gate and the A04 exit work without it", () => {

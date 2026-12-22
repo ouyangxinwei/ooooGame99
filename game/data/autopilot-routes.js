@@ -229,7 +229,8 @@ export const AUTOPILOT_ROUTES = [
     areaId: "CH01-A06",
     targetLabel: "伊芙",
     targetMarkerId: "CH01-A06-NPC-EVE",
-    waypoints: [{ x: 604, y: 326, tolerance: 4 }, { x: 604, y: 350, tolerance: 6 }, { x: 568, y: 350, tolerance: 6 }],
+    // Along the edge of the canal, past its shallow water, then to her.
+    waypoints: [{ x: 640, y: 350, tolerance: 4 }, { x: 568, y: 350, tolerance: 6 }],
   },
   {
     id: "CH01-A06-R04",
@@ -253,6 +254,14 @@ export const AUTOPILOT_ROUTES = [
     targetLabel: "前往上游",
     targetMarkerId: "CH01-A06-EXIT-UPSTREAM",
     waypoints: [{ x: 822, y: 150, tolerance: 6 }, { x: 822, y: 20, tolerance: 6 }],
+  },
+  {
+    // 0168: to the old waterline on the canal wall, on the way to Eve.
+    id: "CH01-A06-X01",
+    areaId: "CH01-A06",
+    targetLabel: "水渠边的水痕",
+    targetMarkerId: "CH01-A06-WATERLINE",
+    waypoints: [{ x: 640, y: 346, tolerance: 4 }, { x: 620, y: 362, tolerance: 4 }],
   },
   // 0093: detour routes of the full-content demo route; the main route never walks them.
   {
@@ -458,6 +467,8 @@ export const AUTOPILOT_PLANS = [
     steps: [
       { kind: "walk", routeId: "CH01-A06-R01" },
       { kind: "walk", routeId: "CH01-A06-R02" },
+      { kind: "walk", routeId: "CH01-A06-X01", detour: true },
+      { kind: "interact", targetId: "CH01-OBS-CANAL-WATERLINE", eventId: "CH01-E021", detour: true },
       { kind: "walk", routeId: "CH01-A06-R03" },
       { kind: "interact", targetId: "CH01-NPC-EVE-END", eventId: "CH01-E009" },
       { kind: "walk", routeId: "CH01-A06-R04" },

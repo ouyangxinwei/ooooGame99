@@ -27,6 +27,8 @@ export const INTENT_TYPE = Object.freeze({
   SKILL: "skill",
   // 0138: buy or sell one piece at the merchant in reach.
   TRADE: "trade",
+  // 0168: make the water nearby visible for a moment, once this has been learned.
+  PERCEIVE: "perceive",
 });
 
 /**
@@ -56,6 +58,11 @@ export function createTradeIntent(side, shopId, itemId) {
 /** @returns {{ type: "attack" }} */
 export function createAttackIntent() {
   return { type: INTENT_TYPE.ATTACK };
+}
+
+/** @returns {{ type: "perceive" }} */
+export function createPerceiveIntent() {
+  return { type: INTENT_TYPE.PERCEIVE };
 }
 
 /** @returns {{ type: "interact" }} */
