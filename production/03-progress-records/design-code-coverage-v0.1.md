@@ -51,6 +51,9 @@
 | [03-level-design/chapter-01/chapter-01-event-registry-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md) | 已对齐 |  |
 | [03-level-design/chapter-01/chapter-01-master-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-master-v1.0.md) | 已对齐 |  |
 | [03-level-design/chapter-01/chapter-01-texts-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-texts-v1.0.md) | 已对齐 |  |
+| [03-level-design/chapter-02/chapter-02-event-registry-v1.0.md](../../design/03-level-design/chapter-02/chapter-02-event-registry-v1.0.md) | 未做 | G44、G45 |
+| [03-level-design/chapter-02/chapter-02-master-v1.0.md](../../design/03-level-design/chapter-02/chapter-02-master-v1.0.md) | 未做 | G44、G45 |
+| [03-level-design/chapter-02/chapter-02-texts-v1.0.md](../../design/03-level-design/chapter-02/chapter-02-texts-v1.0.md) | 未做 | G44、G45 |
 | [03-level-design/chapter-02-level-design-v0.1.md](../../design/03-level-design/chapter-02-level-design-v0.1.md) | 未做 | 第二章 |
 | [03-level-design/chapter-03-level-design-v0.1.md](../../design/03-level-design/chapter-03-level-design-v0.1.md) | 未做 | 第三章 |
 | [03-level-design/chapter-04-level-design-v0.1.md](../../design/03-level-design/chapter-04-level-design-v0.1.md) | 未做 | 第四章 |
