@@ -22,22 +22,24 @@ export function grantRewards(player, stepEvents, data) {
   let next = player;
   const events = [];
   for (const { type, context } of stepEvents) {
-    const sourceId = rewardSource(type, context, data);
-    if (sourceId === null || !Object.hasOwn(data.rewards, sourceId)) continue;
-    const { exp = 0, items = {} } = data.rewards[sourceId];
-    for (const [itemId, count] of Object.entries(items)) {
-      next = changeItemCount(next, itemId, count);
-      events.push(info(RULE_EVENT.ITEM_GAINED, { sourceId, itemId, count, total: next.items[itemId] }));
+    for (const sourceId of rewardSources(type, context, data)) {
+      if (!Object.hasOwn(data.rewards, sourceId)) continue;
+      const { exp = 0, items = {} } = data.rewards[sourceId];
+      for (const [itemId, count] of Object.entries(items)) {
+        next = changeItemCount(next, itemId, count);
+        events.push(info(RULE_EVENT.ITEM_GAINED, { sourceId, itemId, count, total: next.items[itemId] }));
+      }
+      if (exp > 0) next = gainExp(next, exp, sourceId, data, events);
     }
-    if (exp > 0) next = gainExp(next, exp, sourceId, data, events);
   }
   return { player: next, events };
 }
 
-function rewardSource(type, context, data) {
-  if (type === RULE_EVENT.EVENT_COMPLETED) return context.eventId;
-  if (type === RULE_EVENT.ENCOUNTER_COMPLETED) return data.encounters[context.encounterId].enemy.typeId;
-  return null;
+/** Every enemy of a won fight gives its own reward. */
+function rewardSources(type, context, data) {
+  if (type === RULE_EVENT.EVENT_COMPLETED) return [context.eventId];
+  if (type === RULE_EVENT.ENCOUNTER_COMPLETED) return data.encounters[context.encounterId].enemies.map((enemy) => enemy.typeId);
+  return [];
 }
 
 function gainExp(player, amount, sourceId, data, events) {

@@ -35,7 +35,7 @@ export function findUnused(data) {
   const encounters = Object.values(data.encounters);
   const stages = Object.values(data.interactables);
   const shops = new Set(stages.map(({ shopId }) => shopId).filter(Boolean));
-  const present = new Set(encounters.map(({ enemy }) => enemy.typeId));
+  const present = new Set(encounters.flatMap(({ enemies }) => enemies.map((enemy) => enemy.typeId)));
   const owned = new Set([
     // The reward of an enemy that never appears cannot be had.
     ...rewards.filter(({ id }) => !data.enemyTypes[id] || present.has(id)).flatMap(({ items = {} }) => Object.keys(items)),

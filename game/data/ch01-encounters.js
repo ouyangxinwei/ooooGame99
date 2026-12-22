@@ -75,7 +75,7 @@ export const ENEMY_TYPES = [
 
 /**
  * Encounters. One encounter is one event of kind "encounter" (eventId): it starts when the player's
- * centre enters trigger, and completes when its enemy is defeated. trigger and the enemy's start position
+ * centre enters trigger, and completes when all of its enemies are defeated. trigger and the start positions
  * lie in a reserved space of the area (0035 decision 3), with no checkpoint in the trigger.
  */
 export const ENCOUNTERS = [
@@ -86,7 +86,7 @@ export const ENCOUNTERS = [
     // Inside CH01-A03-ENCOUNTER-SPACE (x 260..480, y 220..380); the main path crosses it at y 300.
     trigger: { x: 280, y: 220, w: 200, h: 160 },
     // Standing in the open clearing, in sight from the forest entrance.
-    enemy: { typeId: "CH01-ENEMY-MELEE", x: 440, y: 300, facing: "west" },
+    enemies: [{ typeId: "CH01-ENEMY-MELEE", x: 440, y: 300, facing: "west" }],
     startHint: "前方的林间出现了一个敌对身影。它察觉到你的靠近，开始向你逼近。",
   },
   {
@@ -96,7 +96,7 @@ export const ENCOUNTERS = [
     // The whole opening between the maintenance room and the hall: there is no way round it.
     trigger: { x: 420, y: 150, w: 134, h: 240 },
     // In sight from the maintenance room, with the valve behind it.
-    enemy: { typeId: "CH01-BOSS-GUARDIAN", x: 530, y: 270, facing: "west" },
+    enemies: [{ typeId: "CH01-BOSS-GUARDIAN", x: 530, y: 270, facing: "west" }],
     // It never follows the player into the maintenance room.
     bounds: { x: 440, y: 0, w: 290, h: 540 },
     startHint: "树根裹住了它的核心。等它砸空，再动手。",

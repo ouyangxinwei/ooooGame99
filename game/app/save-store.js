@@ -2,7 +2,7 @@
  * @module app/save-store
  * Responsibility: the single local save slot (standard 7.3), behind an injected storage object.
  * Owns state: none (the storage object holds the text).
- * Public API: SAVE_STORAGE_KEY, TRIAL_STORAGE_KEY, createSaveStore(storage, key?) -> { read(): string|null, write(text) }
+ * Public API: SAVE_STORAGE_KEY, getTrialStorageKey(trial), createSaveStore(storage, key?) -> { read(): string|null, write(text) }
  * Depends on: core/errors
  *
  * The browser passes localStorage; Node tests pass a fake with the same getItem/setItem methods.
@@ -12,8 +12,13 @@
 import { RecoverableError } from "../core/errors.js";
 
 export const SAVE_STORAGE_KEY = "silent-realm.save";
-/** Runs with ?trial= keep their own save, so that their money and things never reach the real one. */
-export const TRIAL_STORAGE_KEY = "silent-realm.trial-save";
+const TRIAL_STORAGE_KEY = "silent-realm.trial-save";
+
+/** Each ?trial= keeps its own save (0181), so that nothing of it reaches the real one or another trial. */
+export function getTrialStorageKey(trial) {
+  // The shop was the only trial before and keeps its key.
+  return trial === "shop" ? TRIAL_STORAGE_KEY : `${TRIAL_STORAGE_KEY}.${trial}`;
+}
 
 /**
  * @param {{ getItem(key: string): string|null, setItem(key: string, value: string): void }|null} storage

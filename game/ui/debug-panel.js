@@ -131,8 +131,8 @@ export function createDebugPanel(host, { getSnapshot, getRecentLogs, data, onErr
   function describeEncounter(view) {
     if (!view) return text.panel.none;
     const parts = [text.combat.encounterStatus[view.status] ?? view.status];
-    if (view.enemy && view.status !== "idle") {
-      parts.push(`${text.panel.enemy} ${text.combat.enemyPhase[view.enemy.phase] ?? view.enemy.phase} ${view.enemy.hp}/${view.enemy.maxHp}`);
+    for (const enemy of view.status === "idle" ? [] : view.enemies) {
+      parts.push(`${text.panel.enemy} ${text.combat.enemyPhase[enemy.phase] ?? enemy.phase} ${enemy.hp}/${enemy.maxHp}`);
     }
     if (view.player) {
       const attack = text.combat.attackPhase[view.player.attackPhase];

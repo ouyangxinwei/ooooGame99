@@ -37,7 +37,8 @@ npm test
 | 商店 | `data/shops.js` | 人物的 `shopId` 决定谁是商人；第一章暂不放商人 |
 | 敌人 | `data/ch01-encounters.js` 的 `ENEMY_TYPES` | 数值即可；`behaviour` 选择行为 |
 | 新的敌人行为 | `rules/enemy-behaviours.js` 加一个函数 | 自动演示也要能打赢，见第 4 节 |
-| 一场战斗 | 同一文件的 `ENCOUNTERS`，加 `data/ch01-story.js` 的事件 | 目前一场只能有一个敌人 |
+| 一场战斗 | 同一文件的 `ENCOUNTERS`，加 `data/ch01-story.js` 的事件 | `enemies` 写 1 到 3 个；轮流出手的数值在 `data/game-config.js` 的 `combat` |
+| 试玩场地 | 新建 `data/trial-….js`，在 `app/game-data.js` 的 `TRIAL_PLACES` 登记 | 网址加 `?trial=名称`；内容代替第一章，另有存档；例子是 `data/trial-enemies.js` |
 | 可以调查的东西、人物、对话 | `data/ch01-story.js`，加区域文件里的标记 | 见第 3 节 |
 | 对话里提到玩家看过的东西 | `data/ch01-story.js` 里事件的 `replies` | 例子是 `CH01-E009`；看没看过按事件是否完成判断 |
 | 文字 | 剧情在 `data/ch01-story.js`，界面在 `data/ui-text.js` | 剧情文字要同时写进[正式文本](../../design/03-level-design/chapter-01/chapter-01-texts-v1.0.md)，测试会对照 |
@@ -80,7 +81,7 @@ npm test
 
 ## 6. 现在还做不到的
 
-- 一场战斗有多个敌人、Boss 形态、武器升级、技能树、气力（设计已批准，未实现）。
+- Boss 形态、武器升级、技能树、气力（设计已批准，未实现）。
 - 从技能树学习和选择技能（现在由武器决定）。
 - 捡起的物品从地图上消失（设计已批准，未实现）。
 - 选择用哪种道具（现在用最先得到的）。

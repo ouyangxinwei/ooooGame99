@@ -7,16 +7,17 @@
  * Public API: ENEMY_PHASE, ENCOUNTER_STATUS, PLAYER_ATTACK_PHASE, getActiveEncounter, isPlayerAttacking,
  *   isMovementLocked, startEncounterIfEntered, updateEncounter, playerAttackRect,
  *   isEnemyInAttackRange, isBodyInTelegraph, getActionStats
- * Depends on: rules/checkpoints, rules/constants, rules/enemy-behaviours, rules/geometry, rules/player-stats,
+ * Depends on: rules/checkpoints, rules/constants, rules/enemy-behaviours, rules/enemy-turns, rules/geometry, rules/player-stats,
  *   rules/skill-effects, rules/story
  *
- * State of a running encounter (0036 decision 8): world.encounter = { id, status, player, enemy }, written
- * only here, cleared ({} world) in the very step the enemy is defeated, kept with status "failed" after a
+ * State of a running encounter (0036 decision 8): world.encounter = { id, status, player, enemies, turn },
+ * written only here, cleared ({} world) in the very step the last enemy is defeated, kept with status "failed" after a
  * failure until app/ replaces the whole state from a save. It is never saved: a checkpoint is not saveable
  * while world.encounter exists, and save validation rejects a non-empty world as a second guard.
  * - player: { hp, attackPhase: "none"|"windup"|"recovery", attackSteps, invulnSteps, flashSteps } and,
  *   once a skill was used (0140), skillCooldown and, while it runs, skillId
- * - enemy: { typeId, x, y, facing, hp, phase: "approach"|"windup"|"strike"|"recovery", phaseSteps,
+ * - turn: rules/enemy-turns; null with a single enemy
+ * - enemies: in the order of the data; one with hp 0 is defeated and does nothing any more. Each is { typeId, x, y, facing, hp, phase: "approach"|"windup"|"strike"|"recovery", phaseSteps,
  *   cooldownSteps, invulnSteps, flashSteps, telegraph: null | { x, y, radius } }, the own fields of its
  *   behaviour and, after it blocked a blow, guardSteps
  * Health exists only during an encounter: every encounter starts at full health and none is carried out
@@ -25,6 +26,7 @@
 import { isInsideRect } from "./checkpoints.js";
 import { EVENT_STATUS, RULE_EVENT } from "./constants.js";
 import { ENEMY_BEHAVIOURS, ENEMY_PHASE, isExposed, keepInBounds } from "./enemy-behaviours.js";
+import { getHoldDistance, isStanding, keepApart, startTurns, updateTurns } from "./enemy-turns.js";
 import { isBodyInTelegraph } from "./geometry.js";
 import { getPlayerStats } from "./player-stats.js";
 import { SKILL_EFFECTS, getPlayerSkill, getSkillStats } from "./skill-effects.js";
@@ -100,31 +102,33 @@ export function startEncounterIfEntered({ story, world, player }, data) {
   for (const encounter of Object.values(data.encounters)) {
     if (encounter.areaId !== areaId || story.events[encounter.eventId] !== undefined) continue;
     if (!isInsideRect(player.x, player.y, encounter.trigger)) continue;
-    const type = data.enemyTypes[encounter.enemy.typeId];
+    const enemies = encounter.enemies.map((place) => ({
+      typeId: place.typeId,
+      x: place.x,
+      y: place.y,
+      facing: place.facing,
+      hp: data.enemyTypes[place.typeId].hp,
+      phase: ENEMY_PHASE.APPROACH,
+      phaseSteps: 0,
+      cooldownSteps: 0,
+      invulnSteps: 0,
+      flashSteps: 0,
+      telegraph: null,
+    }));
+    const [first] = enemies;
     const running = {
       id: encounter.id,
       status: ENCOUNTER_STATUS.ACTIVE,
       player: { hp: getPlayerStats(player, data).maxHp, attackPhase: PLAYER_ATTACK_PHASE.NONE, attackSteps: 0, invulnSteps: 0, flashSteps: 0 },
-      enemy: {
-        typeId: type.id,
-        x: encounter.enemy.x,
-        y: encounter.enemy.y,
-        facing: encounter.enemy.facing,
-        hp: type.hp,
-        phase: ENEMY_PHASE.APPROACH,
-        phaseSteps: 0,
-        cooldownSteps: 0,
-        invulnSteps: 0,
-        flashSteps: 0,
-        telegraph: null,
-      },
+      enemies,
+      turn: startTurns(enemies),
     };
     return {
       story: { ...story, events: { ...story.events, [encounter.eventId]: { status: EVENT_STATUS.IN_PROGRESS } } },
       world: { ...world, encounter: running },
       events: [
         ruleEvent(RULE_EVENT.EVENT_STARTED, "INFO", { areaId, eventId: encounter.eventId, from: "not_started", to: EVENT_STATUS.IN_PROGRESS, cause: "encounter_entered" }),
-        ruleEvent(RULE_EVENT.ENCOUNTER_STARTED, "INFO", { areaId, encounterId: encounter.id, eventId: encounter.eventId, enemyTypeId: type.id, playerHp: running.player.hp, enemyHp: type.hp, ...hintOf(encounter.startHint) }),
+        ruleEvent(RULE_EVENT.ENCOUNTER_STARTED, "INFO", { areaId, encounterId: encounter.id, eventId: encounter.eventId, enemyTypeId: first.typeId, playerHp: running.player.hp, enemyHp: first.hp, ...(enemies.length > 1 ? { enemyCount: enemies.length } : {}), ...hintOf(encounter.startHint) }),
       ],
     };
   }
@@ -150,7 +154,6 @@ export function updateEncounter({ story, world, player }, action, data) {
   if (!running || running.status !== ENCOUNTER_STATUS.ACTIVE) return { story, world, events: [] };
   const areaId = story.progress.areaId;
   const combat = data.config.combat;
-  const type = data.enemyTypes[running.enemy.typeId];
   const encounter = data.encounters[running.id];
   const events = [];
 
@@ -186,47 +189,70 @@ export function updateEncounter({ story, world, player }, action, data) {
     events.push(ruleEvent(RULE_EVENT.ATTACK_STARTED, "DEBUG", { areaId, encounterId: running.id }));
   }
 
-  // 2. Enemy behaviour.
+  // 2. Enemy behaviour, in the order of the data. Where the log names one of several, index tells which.
   const area = data.areas[areaId];
-  const behaved = ENEMY_BEHAVIOURS[type.behaviour](running.enemy, type, { player, playerHalfSize: data.config.playerHalfSize, area, flags: story.flags, bounds: encounter.bounds });
-  let enemy = behaved.enemy;
-  if (enemy.guardSteps > 0) enemy = { ...enemy, guardSteps: enemy.guardSteps - 1 };
-  if (enemy.phase !== running.enemy.phase) {
-    events.push(ruleEvent(RULE_EVENT.ENEMY_PHASE_CHANGED, "DEBUG", { areaId, encounterId: running.id, from: running.enemy.phase, to: enemy.phase }));
-  }
+  const { flags } = story;
+  const { bounds } = encounter;
+  const which = (index) => (running.enemies.length > 1 ? { index } : {});
+  const strikes = [];
+  let enemies = running.enemies.map((before, index) => {
+    if (!isStanding(before)) return before;
+    const type = data.enemyTypes[before.typeId];
+    const holdDistance = getHoldDistance(running.turn, running.enemies, index, combat);
+    const behaved = ENEMY_BEHAVIOURS[type.behaviour](before, type, { player, playerHalfSize: data.config.playerHalfSize, area, flags, bounds, holdDistance });
+    let { enemy } = behaved;
+    if (enemy.guardSteps > 0) enemy = { ...enemy, guardSteps: enemy.guardSteps - 1 };
+    if (enemy.phase !== before.phase) {
+      events.push(ruleEvent(RULE_EVENT.ENEMY_PHASE_CHANGED, "DEBUG", { areaId, encounterId: running.id, from: before.phase, to: enemy.phase, ...which(index) }));
+    }
+    if (enemy.late && !before.late) events.push(ruleEvent(RULE_EVENT.ENCOUNTER_STAGE_CHANGED, "INFO", { areaId, encounterId: running.id, enemyHp: enemy.hp }));
+    strikes[index] = behaved.strikes;
+    return enemy;
+  });
 
-  if (enemy.late && !running.enemy.late) events.push(ruleEvent(RULE_EVENT.ENCOUNTER_STAGE_CHANGED, "INFO", { areaId, encounterId: running.id, enemyHp: enemy.hp }));
-
-  // 3. Hits. A body that is invulnerable takes no damage; each strike is judged in one step only. An enemy
-  // that is not open to blows (its type's hurtPhases) blocks them, which is reported and shown.
-  const inRange = playerStrikes && isEnemyInAttackRange(player, enemy, data, stats);
-  if (inRange && !isExposed(enemy, type)) {
-    enemy = { ...enemy, guardSteps: combat.hitFlashSteps };
-    events.push(ruleEvent(RULE_EVENT.COMBAT_BLOCKED, "INFO", { areaId, encounterId: running.id, attacker: "player", target: type.id }));
-  } else if (inRange && enemy.invulnSteps === 0) {
-    enemy = { ...enemy, hp: Math.max(0, enemy.hp - stats.attackDamage), invulnSteps: type.invulnSteps, flashSteps: combat.hitFlashSteps };
-    events.push(ruleEvent(RULE_EVENT.COMBAT_HIT, "INFO", { areaId, encounterId: running.id, attacker: "player", target: type.id, damage: stats.attackDamage, hp: enemy.hp, ...(usedSkill ? { skillId: usedSkill.id } : {}) }));
-    if (usedSkill?.effect && enemy.hp > 0) enemy = keepInBounds(SKILL_EFFECTS[usedSkill.effect.kind](enemy, usedSkill.effect, { type, player, area, flags: story.flags }), encounter.bounds);
+  // 3. Hits: the player's blow first, on every enemy in its area. A body that is invulnerable takes no damage;
+  // each strike is judged in one step only. An enemy that is not open to blows (its type's hurtPhases) blocks
+  // them, which is reported and shown.
+  if (playerStrikes) {
+    enemies = enemies.map((enemy, index) => {
+      if (!isStanding(enemy) || !isEnemyInAttackRange(player, enemy, data, stats)) return enemy;
+      const type = data.enemyTypes[enemy.typeId];
+      if (!isExposed(enemy, type)) {
+        events.push(ruleEvent(RULE_EVENT.COMBAT_BLOCKED, "INFO", { areaId, encounterId: running.id, attacker: "player", target: type.id, ...which(index) }));
+        return { ...enemy, guardSteps: combat.hitFlashSteps };
+      }
+      if (enemy.invulnSteps !== 0) return enemy;
+      const hit = { ...enemy, hp: Math.max(0, enemy.hp - stats.attackDamage), invulnSteps: type.invulnSteps, flashSteps: combat.hitFlashSteps };
+      events.push(ruleEvent(RULE_EVENT.COMBAT_HIT, "INFO", { areaId, encounterId: running.id, attacker: "player", target: type.id, damage: stats.attackDamage, hp: hit.hp, ...(usedSkill ? { skillId: usedSkill.id } : {}), ...which(index) }));
+      if (!usedSkill?.effect || hit.hp === 0) return hit;
+      return keepInBounds(SKILL_EFFECTS[usedSkill.effect.kind](hit, usedSkill.effect, { type, player, area, flags }), bounds);
+    });
   }
-  if (behaved.strikes && enemy.hp > 0 && fighter.invulnSteps === 0 && isBodyInTelegraph(player, data.config.playerHalfSize, enemy.telegraph)) {
+  enemies.forEach((enemy, index) => {
+    if (!strikes[index] || !isStanding(enemy) || fighter.invulnSteps > 0 || !isBodyInTelegraph(player, data.config.playerHalfSize, enemy.telegraph)) return;
+    const type = data.enemyTypes[enemy.typeId];
     fighter.hp = Math.max(0, fighter.hp - type.damage);
     fighter.invulnSteps = combat.playerInvulnSteps;
     fighter.flashSteps = combat.hitFlashSteps;
-    events.push(ruleEvent(RULE_EVENT.COMBAT_HIT, "INFO", { areaId, encounterId: running.id, attacker: type.id, target: "player", damage: type.damage, hp: fighter.hp }));
-  }
+    events.push(ruleEvent(RULE_EVENT.COMBAT_HIT, "INFO", { areaId, encounterId: running.id, attacker: type.id, target: "player", damage: type.damage, hp: fighter.hp, ...which(index) }));
+  });
+  enemies = keepApart(enemies, { turn: running.turn, types: data.enemyTypes, area, flags, bounds });
+  const turn = updateTurns(running.turn, running.enemies, enemies, player, combat);
 
   // 4. Result.
-  if (enemy.hp === 0) {
+  if (!enemies.some(isStanding)) {
     events.push(ruleEvent(RULE_EVENT.ENCOUNTER_COMPLETED, "INFO", { areaId, encounterId: running.id, eventId: encounter.eventId, playerHp: fighter.hp, ...hintOf(encounter.doneHint) }));
     const done = completeEvent(story, data.events[encounter.eventId], data, "enemy_defeated");
     const { encounter: _cleared, ...rest } = world;
     return { story: done.story, world: rest, events: [...events, ...done.events] };
   }
+  const next = { ...running, player: fighter, enemies, turn };
   if (fighter.hp === 0) {
-    events.push(ruleEvent(RULE_EVENT.ENCOUNTER_FAILED, "INFO", { areaId, encounterId: running.id, eventId: encounter.eventId, enemyHp: enemy.hp }));
-    return { story, world: { ...world, encounter: { ...running, status: ENCOUNTER_STATUS.FAILED, player: fighter, enemy } }, events };
+    const enemyHp = enemies.reduce((sum, enemy) => sum + enemy.hp, 0);
+    events.push(ruleEvent(RULE_EVENT.ENCOUNTER_FAILED, "INFO", { areaId, encounterId: running.id, eventId: encounter.eventId, enemyHp }));
+    return { story, world: { ...world, encounter: { ...next, status: ENCOUNTER_STATUS.FAILED } }, events };
   }
-  return { story, world: { ...world, encounter: { ...running, player: fighter, enemy } }, events };
+  return { story, world: { ...world, encounter: next }, events };
 }
 
 function bodyRect(x, y, halfSize) {

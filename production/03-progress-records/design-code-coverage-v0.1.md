@@ -33,7 +33,7 @@
 | [01-story/four-chapter-story-flow-and-event-continuity-v0.1.md](../../design/01-story/four-chapter-story-flow-and-event-continuity-v0.1.md) | 已对齐 | 第二至四章未做 |
 | [01-story/story-framework-v0.2.md](../../design/01-story/story-framework-v0.2.md) | 已对齐 | 第二至四章未做 |
 | [02-gameplay/character-build-items-and-trade-v0.1.md](../../design/02-gameplay/character-build-items-and-trade-v0.1.md) | 有缺口 | G33–G36 |
-| [02-gameplay/combat-enemy-and-boss-design-v0.1.md](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 有缺口 | G37、G38；第二至四章未做 |
+| [02-gameplay/combat-enemy-and-boss-design-v0.1.md](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 有缺口 | G38；第二至四章未做 |
 | [02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md](../../design/02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md) | 已对齐 | 连接部分属第二至四章，未做 |
 | [02-gameplay/puzzle-design-v0.1.md](../../design/02-gameplay/puzzle-design-v0.1.md) | 未做 | G39；从第二章开始使用 |
 | [02-gameplay/sourceflow-rules-v0.1.md](../../design/02-gameplay/sourceflow-rules-v0.1.md) | 已对齐 | 连接能力未做 |
@@ -124,6 +124,7 @@
 | [data/skills.js](../../game/data/skills.js) | 已对齐 |  |
 | [data/sounds.js](../../game/data/sounds.js) | 有缺口 | G09 |
 | [data/trial.js](../../game/data/trial.js) | 已对齐 |  |
+| [data/trial-enemies.js](../../game/data/trial-enemies.js) | 已对齐 |  |
 | [data/ui-text.js](../../game/data/ui-text.js) | 已对齐 |  |
 | [data/world-map.js](../../game/data/world-map.js) | 已对齐 | |
 | [data/weapons.js](../../game/data/weapons.js) | 已对齐 |  |
@@ -166,6 +167,7 @@
 | [rules/data-check-story.js](../../game/rules/data-check-story.js) | 纯技术 |  |
 | [rules/data-check.js](../../game/rules/data-check.js) | 纯技术 |  |
 | [rules/enemy-behaviours.js](../../game/rules/enemy-behaviours.js) | 已对齐 |  |
+| [rules/enemy-turns.js](../../game/rules/enemy-turns.js) | 已对齐 |  |
 | [rules/pursuit.js](../../game/rules/pursuit.js) | 已对齐 |  |
 | [rules/geometry.js](../../game/rules/geometry.js) | 纯技术 |  |
 | [rules/intents.js](../../game/rules/intents.js) | 纯技术 |  |

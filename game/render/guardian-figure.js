@@ -4,7 +4,7 @@
  *   body wrapped in roots around a core, its poses in the fight, and where it stands after it has stopped.
  * Owns state: the guardian last seen and when it stopped or changed, for its walk aside and the falling
  *   stones (presentation only, never saved).
- * Public API: GUARDIAN_HEIGHT, createGuardianFigure() -> { handleEvents(events), draw(context, view, now), drawStopped(context, place, now) }
+ * Public API: GUARDIAN_HEIGHT, createGuardianFigure() -> { handleEvents(events), draw(context, enemy, status, now), drawStopped(context, place, now) }
  * Depends on: rules/constants
  *
  * Everything shown follows the encounter view; it never decides a hit.
@@ -43,10 +43,9 @@ export function createGuardianFigure() {
     if (events.some(({ type }) => type === RULE_EVENT.ENCOUNTER_COMPLETED)) won = true;
   }
 
-  /** @param {object|null} view getEncounterView result with an enemy to draw. */
-  function draw(context, view, now) {
-    const { enemy } = view;
-    if (view.status === "active") {
+  /** @param {object} enemy One of the encounter view's enemies. @param {string} status The view's status. */
+  function draw(context, enemy, status, now) {
+    if (status === "active") {
       if (enemy.late && last && !last.late) lateAt = now;
       last = enemy;
     } else {

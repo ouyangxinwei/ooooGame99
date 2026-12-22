@@ -15,11 +15,17 @@ import { getItemInfo } from "../rules/player-items.js";
  */
 export function describeRewards(events, data) {
   const text = data.text.rewards;
-  const parts = [];
+  // Several enemies may give the same thing: it is named once, with the whole amount.
+  const items = new Map();
+  let exp = 0;
+  let level = null;
   for (const { type, context } of events) {
-    if (type === RULE_EVENT.ITEM_GAINED) parts.push(`${getItemInfo(context.itemId, data).entry.name}${context.count > 1 ? ` ×${context.count}` : ""}`);
-    if (type === RULE_EVENT.EXP_GAINED) parts.push(`${text.exp} +${context.amount}`);
-    if (type === RULE_EVENT.LEVEL_UP) parts.push(`${text.levelUp} ${context.to}`);
+    if (type === RULE_EVENT.ITEM_GAINED) items.set(context.itemId, (items.get(context.itemId) ?? 0) + context.count);
+    if (type === RULE_EVENT.EXP_GAINED) exp += context.amount;
+    if (type === RULE_EVENT.LEVEL_UP) level = context.to;
   }
+  const parts = [...items].map(([id, count]) => `${getItemInfo(id, data).entry.name}${count > 1 ? ` ×${count}` : ""}`);
+  if (exp > 0) parts.push(`${text.exp} +${exp}`);
+  if (level !== null) parts.push(`${text.levelUp} ${level}`);
   return parts.length > 0 ? `${text.gained}：${parts.join("、")}` : null;
 }

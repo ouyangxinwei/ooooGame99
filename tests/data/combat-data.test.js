@@ -21,8 +21,8 @@ test("data checks find bad encounters, enemy numbers, combat steps and checkpoin
   const enemy = (c) => c.enemyTypes["CH01-ENEMY-MELEE"];
   const cases = [
     [(c) => { enc(c).trigger = { x: 100, y: 220, w: 100, h: 160 }; }, "trigger must lie inside a reserved space"],
-    [(c) => { c.areas["CH01-A03"].obstacles.push({ id: "test-rock", kind: "rock", x: 600, y: 360, w: 1, h: 1 }); enc(c).enemy.x = 615; enc(c).enemy.y = 365; }, "enemy start position is blocked"],
-    [(c) => { enc(c).enemy.x = 490; }, "enemy must start inside the reserved space"],
+    [(c) => { c.areas["CH01-A03"].obstacles.push({ id: "test-rock", kind: "rock", x: 600, y: 360, w: 1, h: 1 }); enc(c).enemies[0].x = 615; enc(c).enemies[0].y = 365; }, "enemy start position is blocked"],
+    [(c) => { enc(c).enemies[0].x = 490; }, "enemy must start inside the reserved space"],
     [(c) => { c.events["CH01-E004"].onComplete.setFlags = []; }, "sets no flag"],
     [(c) => { enc(c).eventId = "CH01-E005"; }, "is missing or not its encounter event"],
     [(c) => { enemy(c).behaviour = "toString"; }, "unknown behaviour toString"],

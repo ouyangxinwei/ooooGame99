@@ -2,7 +2,7 @@
  * @module app/game-data
  * Responsibility: assemble the static data modules into one frozen, id-indexed object.
  * Owns state: none.
- * Public API: buildGameData({ trial }?) -> GameData
+ * Public API: buildGameData({ trial }?) -> GameData, TRIAL_NAMES
  * Depends on: core/errors, core/freeze, data/*
  *
  * data/ files cannot import each other (standard 6.1), so assembly happens here.
@@ -29,12 +29,18 @@ import { SHOPS } from "../data/shops.js";
 import { SKILLS } from "../data/skills.js";
 import { SOUNDS, SOUND_CUES, SOUND_LOOPS } from "../data/sounds.js";
 import { TRIALS } from "../data/trial.js";
+import { TRIAL_ENEMIES } from "../data/trial-enemies.js";
 import { UI_TEXT } from "../data/ui-text.js";
 import { WEAPONS } from "../data/weapons.js";
 import { WORLD_MAPS } from "../data/world-map.js";
 
+/** Trials with a place of their own, by the name in ?trial=. */
+const TRIAL_PLACES = { enemies: TRIAL_ENEMIES };
+/** Every name of ?trial=. */
+export const TRIAL_NAMES = Object.freeze([...Object.keys(TRIALS), ...Object.keys(TRIAL_PLACES)]);
+
 /**
- * @param {{ trial?: string|null }} [options] A name of data/trial; an unknown one changes nothing.
+ * @param {{ trial?: string|null }} [options] A name of TRIAL_NAMES; an unknown one changes nothing.
  * @returns {{ areas, checkpoints, autopilotRoutes, autopilotPlans, interactables, flags, quests, objectives,
  *   events, dialogues, encounters, enemyTypes: object, stages: string[], stageInfo: object, weapons: object, equipment: object,
  *   equipmentSlots: string[], levels: object[], items: object, rewards: object, skills: object, shops: object, sounds: object, soundCues: object[], soundLoops: object, assets: object, config: object, text: object }}
@@ -44,7 +50,7 @@ import { WORLD_MAPS } from "../data/world-map.js";
  */
 export function buildGameData({ trial = null } = {}) {
   const { merchants = {}, startItems = GAME_CONFIG.startItems } = trial !== null && Object.hasOwn(TRIALS, trial) ? TRIALS[trial] : {};
-  return deepFreeze({
+  const data = {
     areas: indexById([AREA_CH01_A01, AREA_CH01_A02, AREA_CH01_A03, AREA_CH01_A04, AREA_CH01_A05, assembleReturnVillage()]),
     checkpoints: indexById(CHECKPOINTS),
     autopilotRoutes: indexById(AUTOPILOT_ROUTES),
@@ -74,7 +80,40 @@ export function buildGameData({ trial = null } = {}) {
     assets: indexById(ASSETS),
     config: { ...GAME_CONFIG, startItems },
     text: UI_TEXT,
-  });
+  };
+  return deepFreeze(trial !== null && Object.hasOwn(TRIAL_PLACES, trial) ? moveToTrialPlace(data, TRIAL_PLACES[trial]) : data);
+}
+
+/**
+ * The place of a trial instead of the chapter's: its content replaces the chapter's; weapons, things, enemies,
+ * skills and words stay. What belongs to an area or event of the chapter goes with it.
+ */
+function moveToTrialPlace(data, place) {
+  const table = (name) => indexById(place[name] ?? []);
+  const areas = table("areas");
+  const events = table("events");
+  const soundLoops = Object.fromEntries(Object.entries(data.soundLoops).filter(([, loop]) => loop.areas === undefined));
+  const rewards = Object.fromEntries(Object.entries(data.rewards).filter(([id]) => events[id] || data.enemyTypes[id]));
+  return {
+    ...data,
+    areas,
+    events,
+    soundLoops,
+    rewards,
+    checkpoints: table("checkpoints"),
+    autopilotRoutes: table("autopilotRoutes"),
+    autopilotPlans: table("autopilotPlans"),
+    interactables: table("interactables"),
+    encounters: table("encounters"),
+    objectives: table("objectives"),
+    dialogues: table("dialogues"),
+    quests: {},
+    worldMaps: {},
+    flags: { ...data.flags, ...table("flags") },
+    stages: place.stages.map((stage) => stage.id),
+    stageInfo: indexById(place.stages),
+    config: { ...data.config, ...place.config, ...(place.startItems ? { startItems: place.startItems } : {}) },
+  };
 }
 
 // A06 shares the physical village, with its own markers, exits and story.

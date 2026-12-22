@@ -23,7 +23,8 @@ function fight({ items = {}, weaponId = "weapon.basic", hp = 3, enemy = {}, data
     id: "CH01-ENC-FOREST",
     status: "active",
     player: { hp, attackPhase: "none", attackSteps: 0, invulnSteps: 0, flashSteps: 0 },
-    enemy: { typeId: "CH01-ENEMY-MELEE", x: 410, y: 300, facing: "west", hp: 3, phase: "recovery", phaseSteps: -500, cooldownSteps: 500, invulnSteps: 0, flashSteps: 0, telegraph: null, ...enemy },
+    enemies: [{ typeId: "CH01-ENEMY-MELEE", x: 410, y: 300, facing: "west", hp: 3, phase: "recovery", phaseSteps: -500, cooldownSteps: 500, invulnSteps: 0, flashSteps: 0, telegraph: null, ...enemy }],
+    turn: null,
   } };
   return state;
 }
@@ -79,8 +80,8 @@ test("the pole's skill hits a wider area once, pushes the enemy away and then co
   const hits = of(events, RULE_EVENT.COMBAT_HIT);
   assert.equal(hits.length, 1);
   assert.equal(hits[0].context.skillId, SKILL.id);
-  assert.equal(state.world.encounter.enemy.hp, 2);
-  assert.equal(state.world.encounter.enemy.x, 410 + SKILL.effect.distance);
+  assert.equal(state.world.encounter.enemies[0].hp, 2);
+  assert.equal(state.world.encounter.enemies[0].x, 410 + SKILL.effect.distance);
   assert.equal(getFightActions(state, real).skill.ready, false);
   // Asked for again and again: only once per cooldown.
   let again = state;
@@ -112,7 +113,7 @@ test("without a skill the key does nothing, and nothing new appears in the state
 test("a push stops at a wall", () => {
   const data = withChanges((c) => c.areas["CH01-A03"].obstacles.push({ id: "test-wall", x: 432, y: 280, w: 4, h: 40 }));
   const { state } = run(fight({ weaponId: POLE, data }), SKILL.attackWindupSteps + 1, [createSkillIntent()], data);
-  assert.ok(state.world.encounter.enemy.x + real.enemyTypes["CH01-ENEMY-MELEE"].halfSize <= 432, String(state.world.encounter.enemy.x));
+  assert.ok(state.world.encounter.enemies[0].x + real.enemyTypes["CH01-ENEMY-MELEE"].halfSize <= 432, String(state.world.encounter.enemies[0].x));
 });
 
 test("K and Q give the skill and item intents", () => {

@@ -36,7 +36,7 @@ function fighting(player, enemy = {}, fighter = {}, status = ENCOUNTER_STATUS.AC
         id: ENCOUNTER.id,
         status,
         player: { hp: COMBAT.playerHp, attackPhase: PLAYER_ATTACK_PHASE.NONE, attackSteps: 0, invulnSteps: 0, flashSteps: 0, ...fighter },
-        enemy: {
+        enemies: [{
           typeId: TYPE.id,
           x: 400,
           y: 300,
@@ -49,7 +49,8 @@ function fighting(player, enemy = {}, fighter = {}, status = ENCOUNTER_STATUS.AC
           flashSteps: 0,
           telegraph: null,
           ...enemy,
-        },
+        }],
+        turn: null,
       },
     },
   });
@@ -82,11 +83,11 @@ test("the enemy waits, seen, until the player enters the trigger; then the encou
   const entered = step(inA03({ x: 279, y: 300 }), [createMoveIntent(1, 0)]);
   assert.deepEqual(entered.events.map((e) => e.type), [RULE_EVENT.EVENT_STARTED, RULE_EVENT.ENCOUNTER_STARTED]);
   assert.deepEqual(entered.state.events["CH01-E004"], { status: "in_progress" });
-  const { enemy, player } = entered.state.world.encounter;
-  assert.deepEqual([enemy.x, enemy.y, enemy.hp, enemy.phase], [ENCOUNTER.enemy.x, ENCOUNTER.enemy.y, TYPE.hp, ENEMY_PHASE.APPROACH]);
+  const { enemies: [enemy], player } = entered.state.world.encounter;
+  assert.deepEqual([enemy.x, enemy.y, enemy.hp, enemy.phase], [ENCOUNTER.enemies[0].x, ENCOUNTER.enemies[0].y, TYPE.hp, ENEMY_PHASE.APPROACH]);
   assert.equal(player.hp, COMBAT.playerHp);
-  const later = run(entered.state, 10).state.world.encounter.enemy;
-  assert.ok(later.x < ENCOUNTER.enemy.x, "the enemy closes in on the player");
+  const later = run(entered.state, 10).state.world.encounter.enemies[0];
+  assert.ok(later.x < ENCOUNTER.enemies[0].x, "the enemy closes in on the player");
 });
 
 test("an attack intent outside an encounter does nothing", () => {
@@ -112,7 +113,7 @@ test("the attack hits once, on the first step after its windup, and the player c
     state = result.state;
   }
   assert.equal(state.world.encounter.player.attackPhase, PLAYER_ATTACK_PHASE.NONE);
-  assert.equal(state.world.encounter.enemy.hp, TYPE.hp - COMBAT.attackDamage);
+  assert.equal(state.world.encounter.enemies[0].hp, TYPE.hp - COMBAT.attackDamage);
   assert.ok(step(state, [createMoveIntent(-1, 0)]).state.player.x < 380, "can move again");
 });
 
@@ -124,7 +125,7 @@ test("the attack area follows the facing; an enemy out of reach or behind is not
   assert.equal(isEnemyInAttackRange({ x: 400 - COMBAT.attackReach - TYPE.halfSize - 1, y: 300, facing: "east" }, enemy, data), false);
   const missed = run(fighting({ x: 380, y: 300, facing: "west" }, { cooldownSteps: 200 }), COMBAT.attackWindupSteps + 1, (i) => (i === 0 ? [createAttackIntent()] : []));
   assert.equal(hits(missed.events).length, 0);
-  assert.equal(missed.state.world.encounter.enemy.hp, TYPE.hp);
+  assert.equal(missed.state.world.encounter.enemies[0].hp, TYPE.hp);
 });
 
 // --- Enemy behaviour (COMBAT-DEV-03/04) ---
@@ -132,14 +133,14 @@ test("the attack area follows the facing; an enemy out of reach or behind is not
 test("the enemy winds up when close, stands still with a fixed area, then strikes in exactly one step", () => {
   let state = fighting({ x: 370, y: 300 }, { x: 400 });
   state = step(state).state;
-  const windup = state.world.encounter.enemy;
+  const windup = state.world.encounter.enemies[0];
   assert.equal(windup.phase, ENEMY_PHASE.WINDUP);
   assert.deepEqual(windup.telegraph, { x: 400 - TYPE.telegraphOffset, y: 300, radius: TYPE.telegraphRadius });
   let strikes = 0;
   for (let i = 1; i <= TYPE.windupSteps + TYPE.strikeSteps; i += 1) {
     // The player walks around; the area and the enemy do not follow.
     const result = step(state, [createMoveIntent(0, i % 2 ? 1 : -1)]);
-    const enemy = result.state.world.encounter.enemy;
+    const enemy = result.state.world.encounter.enemies[0];
     assert.deepEqual([enemy.x, enemy.y], [windup.x, windup.y]);
     if (i < TYPE.windupSteps + TYPE.strikeSteps) assert.deepEqual(enemy.telegraph, windup.telegraph);
     strikes += hits(result.events, "player").length;
@@ -147,8 +148,8 @@ test("the enemy winds up when close, stands still with a fixed area, then strike
     state = result.state;
   }
   assert.equal(strikes, 1, "judged once, on the strike step");
-  assert.equal(state.world.encounter.enemy.phase, ENEMY_PHASE.RECOVERY);
-  assert.equal(state.world.encounter.enemy.telegraph, null);
+  assert.equal(state.world.encounter.enemies[0].phase, ENEMY_PHASE.RECOVERY);
+  assert.equal(state.world.encounter.enemies[0].telegraph, null);
 });
 
 test("the strike is judged only on its first step: entering the area afterwards is safe", () => {
@@ -160,7 +161,7 @@ test("the strike is judged only on its first step: entering the area afterwards 
   assert.equal(isBodyInTelegraph(outside, HALF, telegraph), false);
   const result = run(state, TYPE.strikeSteps - 1, () => [createMoveIntent(0, -1)]);
   assert.equal(isBodyInTelegraph(result.state.player, HALF, telegraph), true, "the player did walk into the area");
-  assert.equal(result.state.world.encounter.enemy.phase, ENEMY_PHASE.STRIKE);
+  assert.equal(result.state.world.encounter.enemies[0].phase, ENEMY_PHASE.STRIKE);
   assert.equal(hits(result.events).length, 0);
   assert.equal(result.state.world.encounter.player.hp, COMBAT.playerHp);
 });
@@ -169,13 +170,13 @@ test("during recovery the enemy can be hit and does not move; then it approaches
   const state = fighting({ x: 380, y: 300 }, { phase: ENEMY_PHASE.RECOVERY, phaseSteps: 0 });
   const result = run(state, TYPE.recoverySteps, (i) => (i === 0 ? [createAttackIntent()] : []));
   assert.equal(hits(result.events, TYPE.id).length, 1);
-  assert.equal(result.state.world.encounter.enemy.x, 400);
-  assert.equal(result.state.world.encounter.enemy.phase, ENEMY_PHASE.APPROACH);
-  assert.equal(result.state.world.encounter.enemy.cooldownSteps, TYPE.cooldownSteps);
+  assert.equal(result.state.world.encounter.enemies[0].x, 400);
+  assert.equal(result.state.world.encounter.enemies[0].phase, ENEMY_PHASE.APPROACH);
+  assert.equal(result.state.world.encounter.enemies[0].cooldownSteps, TYPE.cooldownSteps);
   // Close but cooling down: no windup until the cooldown is over.
   const waited = run(result.state, TYPE.cooldownSteps - 1);
-  assert.equal(waited.state.world.encounter.enemy.phase, ENEMY_PHASE.APPROACH);
-  assert.equal(step(waited.state).state.world.encounter.enemy.phase, ENEMY_PHASE.WINDUP);
+  assert.equal(waited.state.world.encounter.enemies[0].phase, ENEMY_PHASE.APPROACH);
+  assert.equal(step(waited.state).state.world.encounter.enemies[0].phase, ENEMY_PHASE.WINDUP);
 });
 
 test("the enemy moves with the shared collision rule and never through an obstacle", () => {
@@ -184,7 +185,7 @@ test("the enemy moves with the shared collision rule and never through an obstac
   let reached = false;
   for (let i = 0; i < 400 && !reached; i += 1) {
     state = step(state, [], walled).state;
-    const { enemy } = state.world.encounter;
+    const [enemy] = state.world.encounter.enemies;
     assert.equal(isBodyBlocked(enemy.x, enemy.y, TYPE.halfSize, walled.areas["CH01-A03"], state.flags), false, `in the wall at ${enemy.x}, ${enemy.y}`);
     reached = enemy.phase === ENEMY_PHASE.WINDUP;
   }

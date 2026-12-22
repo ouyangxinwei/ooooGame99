@@ -20,7 +20,8 @@ function fight(data, build) {
       id: "CH01-ENC-FOREST",
       status: ENCOUNTER_STATUS.ACTIVE,
       player: { hp: getPlayerStats(state.player, data).maxHp, attackPhase: "none", attackSteps: 0, invulnSteps: 0, flashSteps: 0 },
-      enemy: { typeId: TYPE_ID, x: 400, y: 300, facing: "west", hp: 3, phase: "approach", phaseSteps: 0, cooldownSteps: 200, invulnSteps: 0, flashSteps: 0, telegraph: null },
+      enemies: [{ typeId: TYPE_ID, x: 400, y: 300, facing: "west", hp: 3, phase: "approach", phaseSteps: 0, cooldownSteps: 200, invulnSteps: 0, flashSteps: 0, telegraph: null }],
+      turn: null,
     },
   };
   return state;
@@ -32,7 +33,7 @@ function attackOnce(data, build) {
   for (let i = 0; i < 60; i += 1) {
     const result = stepGame(state, { intents: i === 0 ? [createAttackIntent()] : [], autopilot: state.autopilot }, data);
     state = result.state;
-    if (state.world.encounter.enemy.hp < 3) return { hp: state.world.encounter.enemy.hp, step: i };
+    if (state.world.encounter.enemies[0].hp < 3) return { hp: state.world.encounter.enemies[0].hp, step: i };
   }
   return { hp: 3, step: null };
 }

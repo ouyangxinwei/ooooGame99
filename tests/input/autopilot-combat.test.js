@@ -27,7 +27,7 @@ function fightFromCp04(d = data, limit = 60 * 40) {
     assert.deepEqual(Object.keys(plan).sort(), ["autopilot", "intents"]);
     for (const intent of plan.intents) intentTypes.add(intent.type);
     const result = stepGame(state, plan, d);
-    const enemy = result.state.world.encounter?.enemy;
+    const enemy = result.state.world.encounter?.enemies[0];
     if (result.events.some((e) => e.type === RULE_EVENT.ENEMY_PHASE_CHANGED && e.context.to === ENEMY_PHASE.STRIKE)) {
       // On the strike step the player must already stand outside the telegraphed area.
       if (isBodyInTelegraph(result.state.player, HALF, enemy?.telegraph ?? null)) dodgedEveryStrike = false;

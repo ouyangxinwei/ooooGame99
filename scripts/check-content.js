@@ -1,8 +1,7 @@
 // Checks the game's content without starting it (0150): npm run check
 // With --write it also writes the table of numbers: npm run check -- --write
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { buildGameData } from "../game/app/game-data.js";
-import { TRIALS } from "../game/data/trial.js";
+import { TRIAL_NAMES, buildGameData } from "../game/app/game-data.js";
 import { createNumberTable, findProblems, findUnused } from "./content-report.js";
 
 const GAME = new URL("../game/", import.meta.url);
@@ -35,7 +34,7 @@ export function checkContent({ load = buildGameData, hasFile = createFileFinder(
   try {
     data = load();
     for (const problem of findProblems(data, hasFile)) problems.add(problem);
-    for (const trial of Object.keys(TRIALS)) {
+    for (const trial of TRIAL_NAMES) {
       for (const problem of findProblems(load({ trial }), hasFile)) if (!problems.has(problem)) problems.add(`?trial=${trial}: ${problem}`);
     }
   } catch (error) {

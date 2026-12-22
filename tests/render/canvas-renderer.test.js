@@ -375,7 +375,8 @@ test("a new sheet with its own frames needs only data: walk, attack and directio
   attacking.state.world.encounter = {
     id: "CH01-ENC-FOREST",
     status: "active",
-    enemy: { typeId: "CH01-ENEMY-MELEE", x: 440, y: 300, facing: "east", hp: 3, phase: "approach", phaseSteps: 0, telegraph: null, flashSteps: 0 },
+    enemies: [{ typeId: "CH01-ENEMY-MELEE", x: 440, y: 300, facing: "east", hp: 3, phase: "approach", phaseSteps: 0, telegraph: null, flashSteps: 0 }],
+    turn: null,
     player: { hp: 3, attackPhase: "windup", attackSteps: 4, invulnSteps: 0, flashSteps: 0 },
   };
   assert.equal(cell(attacking)[1], 7 * 96, "the attack plays over its own length");
@@ -408,7 +409,8 @@ test("the guardian: every moment of its fight is drawn, it walks aside only afte
     shot.state.world = { encounter: {
       id: "CH01-ENC-GUARDIAN", status: "active",
       player: { hp: 3, attackPhase: "none", attackSteps: 0, invulnSteps: 0, flashSteps: 0 },
-      enemy: { typeId: "CH01-BOSS-GUARDIAN", x: 700, y: 200, facing: "west", hp: 6, phase: "approach", phaseSteps: 4, cooldownSteps: 0, invulnSteps: 0, flashSteps: 0, telegraph: null, ...enemy },
+      enemies: [{ typeId: "CH01-BOSS-GUARDIAN", x: 700, y: 200, facing: "west", hp: 6, phase: "approach", phaseSteps: 4, cooldownSteps: 0, invulnSteps: 0, flashSteps: 0, telegraph: null, ...enemy }],
+      turn: null,
     } };
     return shot;
   };

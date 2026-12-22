@@ -3,16 +3,17 @@
  * Responsibility: the encounter on an area with a picture (0127): poses of the enemy sprite and of the
  *   player's attack, the swing, hit marks and the enemy's fall. The poses only follow the encounter view;
  *   they never decide a hit, and positions used by rules are not changed.
- * Owns state: the enemy last seen and when it fell, for the fall after it has left the state (presentation
- *   only, never saved).
+ * Owns state: the enemies last seen and when each fell, for the fall after they have left the state
+ *   (presentation only, never saved).
  * Public API: getEnemyPose(enemy, now, procedural), getPlayerPose(fighter, facing, now, procedural),
  *   getPlayerActions(player, fighter), drawSwing(context, fighter, player), createEnemySprite() ->
- *   { draw(context, picture, view, now), drawFall(context, picture, view, now) }
- * Depends on: render/asset-store
+ *   { handleEvents(events), draw(context, picture, enemy, now), update(view, now), drawFalls(context, getPicture, now) }
+ * Depends on: render/asset-store, rules/constants
  *
  * Which actions are moved here, and which only by the picture's own frames, is the "procedural" list of
  * the picture in data/assets.
  */
+import { RULE_EVENT } from "../rules/constants.js";
 import { drawFrame, pickClip, pickFrame } from "./asset-store.js";
 
 const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });
@@ -155,8 +156,16 @@ function drawThrust(context, { x, y, middle, reach, half }, p) {
 }
 
 export function createEnemySprite() {
-  let last = null;
-  let fall = null;
+  // Of the running encounter, by their place in its list; falls: { enemy, start }.
+  let last = new Map();
+  let lastEncounterId = null;
+  let falls = [];
+  let wonEncounterId = null;
+
+  /** Only a fight won on this page ends with a fall, not one left by loading a save. */
+  function handleEvents(events) {
+    for (const { type, context } of events) if (type === RULE_EVENT.ENCOUNTER_COMPLETED) wonEncounterId = context.encounterId;
+  }
 
   function drawBody(context, picture, enemy, pose, { actions, now, progress, alpha = 1 }) {
     const { asset } = picture;
@@ -179,39 +188,51 @@ export function createEnemySprite() {
     context.restore();
   }
 
-  /** @param {object|null} view getEncounterView result. */
-  function draw(context, picture, view, now) {
-    if (!view?.enemy) return;
-    last = view.status === "active" ? view.enemy : null;
-    fall = null;
-    const { phase, phaseProgress, flashing } = view.enemy;
+  /** @param {object} enemy One of the encounter view's enemies. */
+  function draw(context, picture, enemy, now) {
+    const { phase, phaseProgress, flashing } = enemy;
     const actions = flashing ? ["hit", phase] : [phase];
-    drawBody(context, picture, view.enemy, getEnemyPose(view.enemy, now, picture.asset.procedural), { actions, now, progress: phaseProgress });
-    if (view.enemy.flashing) drawSpark(context, view.enemy);
+    drawBody(context, picture, enemy, getEnemyPose(enemy, now, picture.asset.procedural), { actions, now, progress: phaseProgress });
+    if (flashing) drawSpark(context, enemy);
   }
 
-  /** The enemy sinks and bursts into pieces, or plays its fall clip, once the encounter, seen running before, is completed. */
-  function drawFall(context, picture, view, now) {
-    if (view?.status !== "completed") {
-      if (!view?.enemy) last = null;
-      return;
+  /**
+   * Once per frame: an enemy seen fighting before and missing now has fallen. When the fight has ended
+   * without being won, nobody has.
+   * @param {object|null} view getEncounterView result.
+   */
+  function update(view, now) {
+    const running = view?.status === "active" && view.id === lastEncounterId;
+    if (last.size > 0 && !running && wonEncounterId !== lastEncounterId) falls = [];
+    else {
+      const standing = running ? view.enemies.map(({ index }) => index) : [];
+      for (const [index, enemy] of last) if (!standing.includes(index)) falls.push({ enemy, start: now });
     }
-    if (last) {
-      fall = { enemy: last, start: now };
-      last = null;
+    last = new Map((view?.status === "active" ? view.enemies : []).map((enemy) => [enemy.index, enemy]));
+    if (view?.status === "active") {
+      lastEncounterId = view.id;
+      wonEncounterId = null;
     }
-    if (!fall) return;
-    const p = (now - fall.start) / FALL_MS;
-    if (p >= 1) {
-      fall = null;
-      return;
+    falls = falls.filter(({ start }) => now - start < FALL_MS);
+  }
+
+  /** @param {(enemy: object) => object|null} getPicture The loaded picture of an enemy. */
+  function drawFalls(context, getPicture, now) {
+    for (const fall of falls) {
+      const picture = getPicture(fall.enemy);
+      if (picture) drawFall(context, picture, fall, now);
     }
+  }
+
+  /** The enemy sinks and bursts into pieces, or plays its fall clip. */
+  function drawFall(context, picture, { enemy, start }, now) {
+    const p = (now - start) / FALL_MS;
     if (!(picture.asset.procedural ?? []).includes("fall")) {
-      drawBody(context, picture, fall.enemy, REST, { actions: ["fall"], now, progress: p, alpha: Math.min(1, (1 - p) * 4) });
+      drawBody(context, picture, enemy, REST, { actions: ["fall"], now, progress: p, alpha: Math.min(1, (1 - p) * 4) });
       return;
     }
     const actions = p < 0.2 ? ["hit", "fall"] : ["fall"];
-    drawBody(context, picture, fall.enemy, { ...REST, scaleX: 1 + 0.25 * p, scaleY: 1 - 0.75 * p }, { actions, now, progress: p, alpha: 1 - p });
+    drawBody(context, picture, enemy, { ...REST, scaleX: 1 + 0.25 * p, scaleY: 1 - 0.75 * p }, { actions, now, progress: p, alpha: 1 - p });
     const debris = picture.asset.debris ?? [];
     if (debris.length === 0) return;
     context.save();
@@ -221,13 +242,13 @@ export function createEnemySprite() {
       const distance = (10 + (i % 5) * 6) * Math.sqrt(p) * 1.4;
       context.fillStyle = debris[i % debris.length];
       context.beginPath();
-      context.ellipse(fall.enemy.x + Math.cos(angle) * distance, fall.enemy.y - 14 + Math.sin(angle) * distance * 0.7 + 22 * p * p, 3.2, 1.7, angle + p * 5, 0, Math.PI * 2);
+      context.ellipse(enemy.x + Math.cos(angle) * distance, enemy.y - 14 + Math.sin(angle) * distance * 0.7 + 22 * p * p, 3.2, 1.7, angle + p * 5, 0, Math.PI * 2);
       context.fill();
     }
     context.restore();
   }
 
-  return Object.freeze({ draw, drawFall });
+  return Object.freeze({ handleEvents, draw, update, drawFalls });
 }
 
 function drawSpark(context, { x, y }) {

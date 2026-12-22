@@ -43,9 +43,9 @@ test("an enemy uses open gates and keeps its way inside its bounds", () => {
 
 /** Whether the enemy of an encounter hits a player who stands still there, within 30 seconds. */
 function isReached(encounter, player) {
-  const type = data.enemyTypes[encounter.enemy.typeId];
+  const type = data.enemyTypes[encounter.enemies[0].typeId];
   const area = data.areas[encounter.areaId];
-  let enemy = { typeId: type.id, ...encounter.enemy, hp: type.hp, phase: "approach", phaseSteps: 0, cooldownSteps: 0, invulnSteps: 0, flashSteps: 0, telegraph: null };
+  let enemy = { typeId: type.id, ...encounter.enemies[0], hp: type.hp, phase: "approach", phaseSteps: 0, cooldownSteps: 0, invulnSteps: 0, flashSteps: 0, telegraph: null };
   for (let i = 0; i < 30 * 60; i += 1) {
     const result = ENEMY_BEHAVIOURS[type.behaviour](enemy, type, { player, playerHalfSize: HALF, area, flags: {}, bounds: encounter.bounds });
     enemy = result.enemy;

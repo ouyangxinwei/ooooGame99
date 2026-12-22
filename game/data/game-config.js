@@ -52,6 +52,11 @@ export const GAME_CONFIG = {
     playerHp: 3,
     // After being hit, steps during which further hits do nothing.
     playerInvulnSteps: 45,
+    // Several enemies (0181): where those whose turn it is not wait, the pause between two attacks, and after how
+    // long an enemy that cannot get to the player gives its turn to the next.
+    waitDistance: 70,
+    turnGapSteps: 30,
+    turnTimeoutSteps: 180,
     // Steps a body is drawn flashing after being hit (presentation, but kept in state with the hit).
     hitFlashSteps: 8,
   },

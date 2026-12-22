@@ -1,8 +1,8 @@
 /**
  * @module render/combat-layer
  * Responsibility: draw the forest encounter (0036): the enemy, its telegraphed attack area, the player's
- *   attack area, hit flashes and health bars. Greybox shapes; on an area with a picture
- *   (0127) the bodies and the swing come from render/combat-sprites and only the rest is drawn here.
+ *   attack area, hit flashes and health bars. Greybox shapes; bodies with a picture (0127) and the swing
+ *   come from render/combat-sprites and only the rest is drawn here. Any number of enemies (0181).
  * Owns state: none (draws the view rules/queries.getEncounterView gives for one snapshot).
  * Public API: drawEncounterGround(context, view), drawTelegraphOver(context, view), drawEncounterBodies(context, view, player, options)
  * Depends on: none
@@ -26,15 +26,15 @@ const COLORS = Object.freeze({
 const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });
 
 /**
- * The marks on the ground: the enemy's telegraphed area (a red circle growing more opaque through the
+ * The marks on the ground: each enemy's telegraphed area (a red circle growing more opaque through the
  * windup, solid on the strike) and the player's attack area while attacking.
  * @param {CanvasRenderingContext2D} context
  * @param {object|null} view getEncounterView result.
  * @param {boolean} [sprites] Whether the player's swing is drawn as a sprite effect instead.
  */
 export function drawEncounterGround(context, view, sprites = false) {
-  const enemy = view?.enemy;
-  if (enemy?.telegraph) {
+  for (const enemy of view?.enemies ?? []) {
+    if (!enemy.telegraph) continue;
     const alpha = enemy.phase === "strike" ? 0.75 : 0.15 + 0.45 * enemy.windupProgress;
     context.fillStyle = `rgba(${COLORS.telegraph}, ${alpha})`;
     context.strokeStyle = `rgba(${COLORS.telegraph}, 0.9)`;
@@ -59,31 +59,35 @@ export function drawEncounterGround(context, view, sprites = false) {
 
 /** The danger area once more, faint, over the bodies: a picture standing in it must not hide it. */
 export function drawTelegraphOver(context, view) {
-  const telegraph = view?.enemy?.telegraph;
-  if (!telegraph) return;
-  context.fillStyle = `rgba(${COLORS.telegraph}, ${0.1 + 0.22 * view.enemy.windupProgress})`;
-  context.strokeStyle = `rgba(${COLORS.telegraph}, 0.95)`;
-  context.lineWidth = 2;
-  context.beginPath();
-  context.arc(telegraph.x, telegraph.y, telegraph.radius, 0, Math.PI * 2);
-  context.fill();
-  context.stroke();
+  for (const { telegraph, windupProgress } of view?.enemies ?? []) {
+    if (!telegraph) continue;
+    context.fillStyle = `rgba(${COLORS.telegraph}, ${0.1 + 0.22 * windupProgress})`;
+    context.strokeStyle = `rgba(${COLORS.telegraph}, 0.95)`;
+    context.lineWidth = 2;
+    context.beginPath();
+    context.arc(telegraph.x, telegraph.y, telegraph.radius, 0, Math.PI * 2);
+    context.fill();
+    context.stroke();
+  }
 }
 
 /**
- * The enemy (until it is defeated), the player's hit flash, and both health bars while the encounter runs.
+ * The enemies still standing, the player's hit flash, and both health bars while the encounter runs.
  * @param {CanvasRenderingContext2D} context
  * @param {object|null} view getEncounterView result.
  * @param {{ x: number, y: number }} player Player position.
- * @param {{ playerHalfSize: number, playerHeight?: number, enemyHeight?: number }} options Heights are set when
- *   a picture or figure shows that body; its bar then goes above it, the enemy's higher so that both can be read.
+ * @param {{ playerHalfSize: number, playerHeight?: number, heightOf?: (enemy: object) => number|undefined }} options
+ *   Heights are set when a picture or figure shows that body; its bar then goes above it, an enemy's higher so
+ *   that both can be read.
  */
 export function drawEncounterBodies(context, view, player, options) {
   if (!view) return;
-  const enemy = view.enemy;
-  const { playerHeight, enemyHeight } = options;
-  if (enemy && !enemyHeight) drawEnemy(context, enemy);
-  if (enemy && view.status !== "idle") drawBar(context, enemy.x, enemy.y - (enemyHeight ? enemyHeight + 9 : enemy.halfSize + 10), enemy.hp, enemy.maxHp, COLORS.hpEnemy);
+  const { playerHeight, heightOf = () => undefined } = options;
+  for (const enemy of view.enemies) if (!heightOf(enemy)) drawEnemy(context, enemy);
+  for (const enemy of view.status === "idle" ? [] : view.enemies) {
+    const enemyHeight = heightOf(enemy);
+    drawBar(context, enemy.x, enemy.y - (enemyHeight ? enemyHeight + 9 : enemy.halfSize + 10), enemy.hp, enemy.maxHp, COLORS.hpEnemy);
+  }
   if (view.player) {
     const half = options.playerHalfSize;
     if (view.player.flashing && !playerHeight) {

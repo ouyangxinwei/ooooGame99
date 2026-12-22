@@ -12,14 +12,16 @@ import { ENEMY_BEHAVIOURS } from "./enemy-behaviours.js";
 import { isBodyBlocked } from "./movement.js";
 import { SKILL_EFFECTS } from "./skill-effects.js";
 
-const PLAYER_NUMBERS = ["playerHp"];
-const PLAYER_STEPS = ["playerInvulnSteps", "hitFlashSteps"];
+const PLAYER_NUMBERS = ["playerHp", "waitDistance"];
+const PLAYER_STEPS = ["playerInvulnSteps", "hitFlashSteps", "turnGapSteps", "turnTimeoutSteps"];
 const WEAPON_NUMBERS = ["attackReach", "attackWidth", "attackDamage"];
 const WEAPON_STEPS = ["attackWindupSteps", "attackRecoverySteps"];
 const ENEMY_NUMBERS = ["hp", "speed", "halfSize", "damage"];
 const ENEMY_STEPS = ["cooldownSteps", "invulnSteps"];
 const ATTACK_NUMBERS = ["attackStartDistance", "telegraphRadius"];
 const ATTACK_STEPS = ["windupSteps", "strikeSteps", "recoverySteps"];
+// More at once would not be readable (combat design section 3.1).
+const MAX_ENEMIES = 3;
 const FACINGS = new Set(["east", "west", "north", "south"]);
 
 /**
@@ -173,18 +175,21 @@ function checkEncounter(encounter, data) {
   const space = (area.reservedSpaces ?? []).find((s) => t && contains(s, t));
   if (!t || !(t.w > 0 && t.h > 0)) problems.push(`${where}: trigger must be a non-empty rect`);
   else if (!space) problems.push(`${where}: trigger must lie inside a reserved space of ${area.id}`);
-  const enemy = encounter.enemy ?? {};
-  const type = Object.hasOwn(data.enemyTypes ?? {}, enemy.typeId) ? data.enemyTypes[enemy.typeId] : null;
-  if (!type) {
-    problems.push(`${where}: enemy type ${enemy.typeId} is missing`);
-  } else if (!Number.isFinite(enemy.x) || !Number.isFinite(enemy.y) || isBodyBlocked(enemy.x, enemy.y, type.halfSize, area)) {
-    problems.push(`${where}: enemy start position is blocked or invalid`);
-  } else if (space && !contains(space, { x: enemy.x - type.halfSize, y: enemy.y - type.halfSize, w: type.halfSize * 2, h: type.halfSize * 2 })) {
-    problems.push(`${where}: enemy must start inside the reserved space ${space.id}`);
-  }
-  const b = encounter.bounds;
-  if (b && !isInsideRect(enemy.x, enemy.y, b)) problems.push(`${where}: enemy must start inside its bounds`);
-  if (!FACINGS.has(enemy.facing)) problems.push(`${where}: enemy facing is invalid`);
+  const enemies = encounter.enemies ?? [];
+  if (enemies.length < 1 || enemies.length > MAX_ENEMIES) problems.push(`${where}: needs 1 to ${MAX_ENEMIES} enemies`);
+  enemies.forEach((enemy, index) => {
+    const type = Object.hasOwn(data.enemyTypes ?? {}, enemy.typeId) ? data.enemyTypes[enemy.typeId] : null;
+    if (!type) {
+      problems.push(`${where}: enemy type ${enemy.typeId} is missing`);
+    } else if (!Number.isFinite(enemy.x) || !Number.isFinite(enemy.y) || isBodyBlocked(enemy.x, enemy.y, type.halfSize, area)) {
+      problems.push(`${where}: enemy start position is blocked or invalid`);
+    } else if (space && !contains(space, { x: enemy.x - type.halfSize, y: enemy.y - type.halfSize, w: type.halfSize * 2, h: type.halfSize * 2 })) {
+      problems.push(`${where}: enemy must start inside the reserved space ${space.id}`);
+    }
+    if (type && !isApart(enemy, type, enemies.slice(0, index), data)) problems.push(`${where}: enemies must not start on top of each other`);
+    if (encounter.bounds && !isInsideRect(enemy.x, enemy.y, encounter.bounds)) problems.push(`${where}: enemy must start inside its bounds`);
+    if (!FACINGS.has(enemy.facing)) problems.push(`${where}: enemy facing is invalid`);
+  });
   for (const checkpoint of Object.values(data.checkpoints ?? {})) {
     if (checkpoint.areaId !== area.id || !t) continue;
     if ((checkpoint.trigger && overlaps(checkpoint.trigger, t)) || isInsideRect(checkpoint.position.x, checkpoint.position.y, t)) {
@@ -192,6 +197,10 @@ function checkEncounter(encounter, data) {
     }
   }
   return problems;
+}
+
+function isApart(enemy, type, others, data) {
+  return others.every((other) => Math.hypot(other.x - enemy.x, other.y - enemy.y) >= type.halfSize + (data.enemyTypes?.[other.typeId]?.halfSize ?? 0));
 }
 
 function contains(outer, inner) {

@@ -26,7 +26,7 @@ import { consoleSink, localStorageOrNull, readGamepads } from "./browser.js";
 import { buildGameData } from "./game-data.js";
 import { startPage } from "./page.js";
 import { createSaveSlots } from "./save-slots.js";
-import { SAVE_STORAGE_KEY, TRIAL_STORAGE_KEY, createSaveStore } from "./save-store.js";
+import { SAVE_STORAGE_KEY, createSaveStore, getTrialStorageKey } from "./save-store.js";
 import { createGameSession } from "./session.js";
 import { createSettings } from "./settings.js";
 
@@ -49,7 +49,7 @@ export function bootstrap(win, { reload = () => win.location.reload() } = {}) {
   doc.title = UI_TEXT.pageTitle;
 
   try {
-    // 0139: ?trial=shop tries things that are not placed in the real game yet (data/trial).
+    // 0139: ?trial=<name> tries things that are not placed in the real game yet (data/trial).
     const data = buildGameData({ trial: params.get("trial") });
     // 0093: ?route=full runs the full-content demo (main line plus optional content); anything else the main line.
     const autopilotRoute = params.get("route") === AUTOPILOT_ROUTE.FULL ? AUTOPILOT_ROUTE.FULL : AUTOPILOT_ROUTE.MAIN;
@@ -79,7 +79,7 @@ export function bootstrap(win, { reload = () => win.location.reload() } = {}) {
       onUsed: () => page.useDevice(DEVICE.GAMEPAD),
     });
     const storage = localStorageOrNull(win, log);
-    const saveKey = params.has("trial") ? TRIAL_STORAGE_KEY : SAVE_STORAGE_KEY;
+    const saveKey = params.has("trial") ? getTrialStorageKey(params.get("trial")) : SAVE_STORAGE_KEY;
     const session = createGameSession({
       autopilotRoute,
       // The full-content demo link starts in autopilot mode; the start screen can change it.

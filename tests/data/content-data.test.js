@@ -73,5 +73,5 @@ test("the forest enemy has its approved name and unchanged id and combat numbers
       invulnSteps: 10,
     },
   );
-  assert.equal(data.encounters["CH01-ENC-FOREST"].enemy.typeId, "CH01-ENEMY-MELEE");
+  assert.equal(data.encounters["CH01-ENC-FOREST"].enemies[0].typeId, "CH01-ENEMY-MELEE");
 });

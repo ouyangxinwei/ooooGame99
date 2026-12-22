@@ -3,7 +3,7 @@
  * Responsibility: follow the current autopilot plan step by step and produce the intents of one logic step.
  * Owns state: none (pure function; its state lives in GameState.autopilot, standard 5.3).
  * Public API: planAutopilot(snapshot, data, { route }?) -> { intents, autopilot }
- * Depends on: rules/combat, rules/constants, rules/intents, rules/story
+ * Depends on: rules/combat, rules/constants, rules/enemy-turns, rules/intents, rules/story
  *
  * The autopilot never changes coordinates, flags, events or quests: it only returns intents and its own
  * next state, which rules/step writes into GameState.autopilot. Every step is judged done from the real
@@ -20,6 +20,7 @@
  */
 import { ENCOUNTER_STATUS, ENEMY_PHASE, getActiveEncounter, isBodyInTelegraph, isEnemyInAttackRange, isPlayerAttacking } from "../rules/combat.js";
 import { AUTOPILOT_PHASE, AUTOPILOT_ROUTE, EVENT_STATUS, STUCK_REASON } from "../rules/constants.js";
+import { isStanding } from "../rules/enemy-turns.js";
 import { createAdvanceDialogueIntent, createAttackIntent, createInteractIntent, createMoveIntent } from "../rules/intents.js";
 import { explainExit, explainInteraction } from "../rules/story.js";
 
@@ -87,14 +88,17 @@ function combatStep(snapshot, autopilot, plan, step, data) {
   if (next.stallSteps > encounterStuckSteps) return stuck(next, {}, STUCK_REASON.ENCOUNTER_NOT_FINISHED);
   const player = snapshot.player;
   const running = getActiveEncounter(snapshot.world);
-  if (!running) return { intents: [moveTowards(player, data.encounters[step.encounterId].enemy)], autopilot: next };
+  if (!running) return { intents: [moveTowards(player, data.encounters[step.encounterId].enemies[0])], autopilot: next };
   // After a failure app/ restarts from the save; during an attack moves are ignored anyway.
   if (running.status === ENCOUNTER_STATUS.FAILED || isPlayerAttacking(snapshot.world)) return { intents: [], autopilot: next };
-  const enemy = running.enemy;
-  const threatened = enemy.phase === ENEMY_PHASE.WINDUP || enemy.phase === ENEMY_PHASE.STRIKE;
-  if (threatened && isBodyInTelegraph(player, data.config.playerHalfSize, enemy.telegraph, dodgeMargin)) {
-    return { intents: [moveAway(player, enemy.telegraph, enemy)], autopilot: next };
-  }
+  const enemies = running.enemies.filter(isStanding);
+  const threatens = ({ phase }) => phase === ENEMY_PHASE.WINDUP || phase === ENEMY_PHASE.STRIKE;
+  const danger = enemies.find((one) => threatens(one) && isBodyInTelegraph(player, data.config.playerHalfSize, one.telegraph, dodgeMargin));
+  if (danger) return { intents: [moveAway(player, danger.telegraph, danger)], autopilot: next };
+  // Of several, the one that is open, then the one attacking, then the nearest.
+  const nearest = enemies.reduce((best, one) => (distance(player, one) < distance(player, best) ? one : best));
+  const enemy = enemies.find((one) => one.phase === ENEMY_PHASE.RECOVERY) ?? enemies.find(threatens) ?? nearest;
+  const threatened = threatens(enemy);
   if (enemy.phase === ENEMY_PHASE.RECOVERY) {
     if (isEnemyInAttackRange(player, enemy, data)) return { intents: [createAttackIntent()], autopilot: next };
     return { intents: [moveTowards(player, enemy)], autopilot: next };

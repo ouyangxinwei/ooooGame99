@@ -7,8 +7,9 @@
  *
  * A new kind of enemy or a boss is a new function in ENEMY_BEHAVIOURS, named by the enemy type's
  * behaviour field. It returns the enemy one logic step later and may use further phases of its own fields:
- *   (enemy, type, { player, playerHalfSize, area, flags, bounds }) -> { enemy, strikes }
- * bounds is the rect its encounter keeps the enemy's centre in, or undefined.
+ *   (enemy, type, { player, playerHalfSize, area, flags, bounds, holdDistance }) -> { enemy, strikes }
+ * bounds is the rect its encounter keeps the enemy's centre in, or undefined. holdDistance is set while another
+ * enemy has its turn (rules/enemy-turns): it then walks up to that distance and starts no attack.
  * strikes is true in the one step its attack is judged, against enemy.telegraph; rules/combat then decides
  * the hit, health and the end of the encounter. The behaviour never changes health, player or story, and
  * uses no random numbers and no time but its step counts, so that fights stay repeatable.
@@ -81,7 +82,7 @@ export function keepInBounds(enemy, bounds) {
 }
 
 /** The basic melee enemy: approach, windup, strike, recovery. */
-function melee(previous, type, { player, area, flags, bounds }) {
+function melee(previous, type, { player, area, flags, bounds, holdDistance }) {
   const enemy = {
     ...previous,
     invulnSteps: countDown(previous.invulnSteps),
@@ -102,15 +103,17 @@ function melee(previous, type, { player, area, flags, bounds }) {
       }
       return { enemy, strikes: false };
     default:
-      return { enemy: approach(enemy, type, { player, area, flags, bounds }), strikes: false };
+      return { enemy: approach(enemy, type, { player, area, flags, bounds, holdDistance }), strikes: false };
   }
 }
 
-function approach(enemy, type, { player, area, flags, bounds }) {
+function approach(enemy, type, { player, area, flags, bounds, holdDistance }) {
   const cooldownSteps = countDown(enemy.cooldownSteps);
   const dx = player.x - enemy.x;
   const dy = player.y - enemy.y;
   const distance = Math.hypot(dx, dy);
+  // Not its turn: it waits where it is, also when the player comes closer.
+  if (distance <= holdDistance) return { ...enemy, cooldownSteps, facing: facingFor(dx, dy, enemy.facing) };
   if (distance <= type.attackStartDistance) {
     // Close enough: wait out the cooldown, then start the windup towards where the player stands now.
     if (cooldownSteps > 0) return { ...enemy, cooldownSteps };
@@ -125,7 +128,7 @@ function approach(enemy, type, { player, area, flags, bounds }) {
     };
   }
   // Straight on, or round what is in the way (0180); at most as far as the point it walks to.
-  const next = getNextPoint(enemy, player, { near: type.attackStartDistance, halfSize: type.halfSize, area, flags, bounds });
+  const next = getNextPoint(enemy, player, { near: holdDistance ?? type.attackStartDistance, halfSize: type.halfSize, area, flags, bounds });
   const reach = Math.max(Math.hypot(next.x - enemy.x, next.y - enemy.y), type.speed * STEP_SECONDS);
   // The same collision rule as the player (SYS-MOVEMENT), including obstacles opened by flags.
   const moved = moveBody(enemy, { dx: (next.x - enemy.x) / reach, dy: (next.y - enemy.y) / reach }, { speed: type.speed, stepSeconds: STEP_SECONDS, halfSize: type.halfSize, area, flags });

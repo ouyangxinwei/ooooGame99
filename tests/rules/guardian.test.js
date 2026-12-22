@@ -43,7 +43,8 @@ function fighting(player, enemy = {}, fighter = {}) {
         id: ENCOUNTER.id,
         status: "active",
         player: { hp: 3, attackPhase: "none", attackSteps: 0, invulnSteps: 0, flashSteps: 0, ...fighter },
-        enemy: { typeId: TYPE.id, x: 560, y: 270, facing: "west", hp: TYPE.hp, phase: "approach", phaseSteps: 0, cooldownSteps: 0, invulnSteps: 0, flashSteps: 0, telegraph: null, ...enemy },
+        enemies: [{ typeId: TYPE.id, x: 560, y: 270, facing: "west", hp: TYPE.hp, phase: "approach", phaseSteps: 0, cooldownSteps: 0, invulnSteps: 0, flashSteps: 0, telegraph: null, ...enemy }],
+        turn: null,
       },
     },
   });
@@ -54,7 +55,7 @@ function step(state, intents = []) {
   return { state: deepFreeze(result.state), events: result.events };
 }
 
-const enemyOf = (state) => state.world.encounter.enemy;
+const enemyOf = (state) => state.world.encounter.enemies[0];
 
 /** Steps until check(state) holds; collects every event and the attacks started. */
 function runUntil(state, check, { intents = () => [], limit = 2000 } = {}) {
@@ -63,11 +64,11 @@ function runUntil(state, check, { intents = () => [], limit = 2000 } = {}) {
   const attacks = [];
   for (let i = 0; !check(current); i += 1) {
     assert.ok(i < limit, "never happened");
-    const before = current.world.encounter?.enemy.phase;
+    const before = current.world.encounter?.enemies[0].phase;
     const result = step(current, intents(current));
     current = result.state;
     events.push(...result.events);
-    if (before !== "windup" && current.world.encounter?.enemy.phase === "windup") attacks.push(enemyOf(current).attackId);
+    if (before !== "windup" && current.world.encounter?.enemies[0].phase === "windup") attacks.push(enemyOf(current).attackId);
   }
   return { state: current, events, attacks };
 }
@@ -112,9 +113,9 @@ test("it is hurt only while the core is open; any other blow is blocked, seen an
     assert.equal(enemyOf(state).hp, 10);
     assert.ok(events.some((e) => e.type === RULE_EVENT.COMBAT_BLOCKED));
     assert.ok(!events.some((e) => e.type === RULE_EVENT.COMBAT_HIT));
-    const view = getEncounterView(state, data).enemy;
+    const view = getEncounterView(state, data).enemies[0];
     assert.deepEqual([view.guarding, view.flashing, view.exposed], [true, false, false]);
-    assert.equal(getEncounterView(runUntil(state, (s) => !(enemyOf(s).guardSteps > 0), { limit: 20 }).state, data).enemy.guarding, false);
+    assert.equal(getEncounterView(runUntil(state, (s) => !(enemyOf(s).guardSteps > 0), { limit: 20 }).state, data).enemies[0].guarding, false);
   }
   const { state, events } = step(fighting(player, { phase: "recovery", attackId: "slam", missed: true }, readyToHit));
   assert.equal(enemyOf(state).hp, 9);

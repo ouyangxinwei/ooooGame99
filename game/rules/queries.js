@@ -10,6 +10,7 @@
  */
 import { ENEMY_PHASE, PLAYER_ATTACK_PHASE, getActionStats, playerAttackRect } from "./combat.js";
 import { getPhaseSteps, isExposed } from "./enemy-behaviours.js";
+import { isStanding } from "./enemy-turns.js";
 import { AUTOPILOT_PHASE, EVENT_STATUS } from "./constants.js";
 import { findUsableItem } from "./item-effects.js";
 import { getShopInReach } from "./shops.js";
@@ -64,8 +65,9 @@ export function getCurrentTarget(state, data) {
   const step = plan.steps[autopilot.stepIndex];
   if (step?.kind === "combat") {
     const view = getEncounterView(state, data);
-    if (!view?.enemy) return null;
-    return { x: round(view.enemy.x), y: round(view.enemy.y), index: 0, count: 1, isFinal: true, arrived: false, label: view.enemy.name, kind: "enemy" };
+    const enemy = view?.enemies[0];
+    if (!enemy) return null;
+    return { x: round(enemy.x), y: round(enemy.y), index: 0, count: 1, isFinal: true, arrived: false, label: enemy.name, kind: "enemy" };
   }
   if (step?.kind === "interact") {
     const target = data.interactables[step.targetId];
@@ -176,53 +178,32 @@ export function isDecorShown(item, flags) {
 /**
  * What the encounter of the current area looks like now, for drawing and the debug panel (0036).
  * status: "idle" (enemy waiting, not started), "active", "failed" or "completed"; null when the area has
- * no encounter. enemy is null once the encounter is completed (world is cleared). The player part
+ * no encounter. enemies holds those still standing, none once the encounter is completed (world is cleared). The player part
  * exists only while the encounter runs.
- * @returns {null | { id: string, status: string, enemy: object|null, player: object|null }}
+ * @returns {null | { id: string, status: string, enemies: object[], player: object|null }}
  */
 export function getEncounterView(state, data) {
   const running = state.world.encounter ?? null;
-  const encounter = running
-    ? data.encounters[running.id]
-    : Object.values(data.encounters).find((e) => e.areaId === state.progress.areaId) ?? null;
+  const here = Object.values(data.encounters).filter((e) => e.areaId === state.progress.areaId);
+  const isDone = (e) => state.events[e.eventId]?.status === EVENT_STATUS.COMPLETED;
+  // Of several in one area the next to be fought.
+  const encounter = running ? data.encounters[running.id] : here.find((e) => !isDone(e)) ?? here.at(-1);
   if (!encounter) return null;
   if (!running) {
-    if (state.events[encounter.eventId]?.status === EVENT_STATUS.COMPLETED) return { id: encounter.id, status: "completed", enemy: null, player: null };
-    const type = data.enemyTypes[encounter.enemy.typeId];
-    return {
-      id: encounter.id,
-      status: "idle",
-      enemy: { ...enemyStatic(type), x: encounter.enemy.x, y: encounter.enemy.y, facing: encounter.enemy.facing, hp: type.hp, phase: ENEMY_PHASE.IDLE, telegraph: null, phaseProgress: 0, windupProgress: 0, flashing: false, exposed: isExposed({ phase: ENEMY_PHASE.IDLE }, type), guarding: false, late: false, attackId: null },
-      player: null,
-    };
+    if (isDone(encounter)) return { id: encounter.id, status: "completed", enemies: [], player: null };
+    const idle = encounter.enemies.map((place, index) => {
+      const type = data.enemyTypes[place.typeId];
+      return { ...enemyStatic(type), index, x: place.x, y: place.y, facing: place.facing, hp: type.hp, phase: ENEMY_PHASE.IDLE, telegraph: null, phaseProgress: 0, windupProgress: 0, flashing: false, exposed: isExposed({ phase: ENEMY_PHASE.IDLE }, type), guarding: false, late: false, attackId: null };
+    });
+    return { id: encounter.id, status: "idle", enemies: idle, player: null };
   }
-  const type = data.enemyTypes[running.enemy.typeId];
-  const enemy = running.enemy;
   const combat = data.config.combat;
   const fighter = running.player;
   const stats = getActionStats(state.player, fighter, data);
   return {
     id: running.id,
     status: running.status,
-    enemy: {
-      ...enemyStatic(type),
-      x: enemy.x,
-      y: enemy.y,
-      facing: enemy.facing,
-      hp: enemy.hp,
-      phase: enemy.phase,
-      telegraph: enemy.telegraph,
-      // 0..1 through the windup; 1 while striking (the area is drawn solid).
-      // 0..1 through the current phase where it has a fixed length; the picture's poses follow it.
-      phaseProgress: Math.min(1, enemy.phaseSteps / getPhaseSteps(enemy, type)),
-      windupProgress: enemy.phase === ENEMY_PHASE.WINDUP ? enemy.phaseSteps / getPhaseSteps(enemy, type) : enemy.phase === ENEMY_PHASE.STRIKE ? 1 : 0,
-      flashing: enemy.flashSteps > 0,
-      // Whether a blow would hurt it, whether it just blocked one, and its second round of attacks.
-      exposed: isExposed(enemy, type),
-      guarding: enemy.guardSteps > 0,
-      late: enemy.late === true,
-      attackId: enemy.attackId ?? null,
-    },
+    enemies: running.enemies.map((enemy, index) => describeEnemy(enemy, index, data)).filter(isStanding),
     player: {
       hp: fighter.hp,
       maxHp: stats.maxHp,
@@ -237,8 +218,33 @@ export function getEncounterView(state, data) {
   };
 }
 
+function describeEnemy(enemy, index, data) {
+  const type = data.enemyTypes[enemy.typeId];
+  return {
+    ...enemyStatic(type),
+    // Its place in the encounter's list, the same through the whole fight.
+    index,
+    x: enemy.x,
+    y: enemy.y,
+    facing: enemy.facing,
+    hp: enemy.hp,
+    phase: enemy.phase,
+    telegraph: enemy.telegraph,
+    // 0..1 through the current phase where it has a fixed length; the picture's poses follow it.
+    phaseProgress: Math.min(1, enemy.phaseSteps / getPhaseSteps(enemy, type)),
+    // 0..1 through the windup; 1 while striking (the area is drawn solid).
+    windupProgress: enemy.phase === ENEMY_PHASE.WINDUP ? enemy.phaseSteps / getPhaseSteps(enemy, type) : enemy.phase === ENEMY_PHASE.STRIKE ? 1 : 0,
+    flashing: enemy.flashSteps > 0,
+    // Whether a blow would hurt it, whether it just blocked one, and its second round of attacks.
+    exposed: isExposed(enemy, type),
+    guarding: enemy.guardSteps > 0,
+    late: enemy.late === true,
+    attackId: enemy.attackId ?? null,
+  };
+}
+
 function enemyStatic(type) {
-  return { typeId: type.id, name: type.name, halfSize: type.halfSize, maxHp: type.hp, figure: type.figure ?? null };
+  return { typeId: type.id, name: type.name, halfSize: type.halfSize, maxHp: type.hp, figure: type.figure ?? null, sprite: type.sprite ?? null };
 }
 
 function round(value) {

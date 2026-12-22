@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createPageMenus } from "../../game/app/page-menus.js";
 import { createController } from "../../game/app/controller.js";
-import { TRIAL_STORAGE_KEY, createSaveStore } from "../../game/app/save-store.js";
+import { createSaveStore, getTrialStorageKey } from "../../game/app/save-store.js";
 import { STEP_MS } from "../../game/rules/constants.js";
 import { createBagPanel } from "../../game/ui/bag-panel.js";
 import { createVersionNote } from "../../game/ui/version-note.js";
@@ -55,9 +55,10 @@ test("every checkpoint save that reached the disk is counted for the small note;
 test("a trial has a save of its own", () => {
   const storage = createFakeStorage();
   createSaveStore(storage).write("real");
-  createSaveStore(storage, TRIAL_STORAGE_KEY).write("trial");
+  createSaveStore(storage, getTrialStorageKey("shop")).write("trial");
+  createSaveStore(storage, getTrialStorageKey("enemies")).write("another");
   assert.equal(createSaveStore(storage).read(), "real");
-  assert.equal(createSaveStore(storage, TRIAL_STORAGE_KEY).read(), "trial");
+  assert.equal(createSaveStore(storage, getTrialStorageKey("shop")).read(), "trial");
 });
 
 test("the note about an old page stays until it is closed, and only for a real difference", () => {

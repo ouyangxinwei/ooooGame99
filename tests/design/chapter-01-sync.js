@@ -100,7 +100,7 @@ export function checkRegistry({ registry }, data) {
 /** Rewards per event. An encounter's row stands for the reward of the enemy defeated in it. */
 export function checkRewards({ registry }, data) {
   const names = new Map([data.items, data.weapons, data.equipment].flatMap((table) => Object.values(table)).map((thing) => [thing.id, thing.name]));
-  const eventOf = new Map(Object.values(data.encounters).map((encounter) => [encounter.enemy.typeId, encounter.eventId]));
+  const eventOf = new Map(Object.values(data.encounters).flatMap((encounter) => encounter.enemies.map((enemy) => [enemy.typeId, encounter.eventId])));
   const describe = (parts) => parts.sort().join("、");
   const game = new Map();
   for (const { id, exp, items } of Object.values(data.rewards)) {

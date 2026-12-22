@@ -187,35 +187,39 @@ export function createCanvasRenderer(canvas, data) {
     for (const marker of area.markers) if (!inFront(marker) && !hidden(marker)) showMarker(marker, isMoved(marker));
     const encounter = getEncounterView(state, data);
     const hero = pictures.get(data.config.playerSprite);
-    const enemyType = encounter && data.enemyTypes[data.encounters[encounter.id].enemy.typeId];
-    const enemy = encounter && pictures.get(enemyType.sprite);
-    const figure = enemyType?.figure === "guardian" && encounter.enemy ? guardian : null;
-    const sprites = Boolean(onBackdrop && hero && enemy);
+    const enemies = encounter?.enemies ?? [];
+    const spriteOf = (enemy) => (hero && enemy.sprite ? pictures.get(enemy.sprite) : null);
+    const hasFigure = (enemy) => enemy.figure === "guardian";
     // An enemy without a picture keeps the simple shapes of both, unless it has a figure of its own.
-    const heroShown = Boolean(hero) && (sprites || !encounter?.enemy || figure !== null);
+    const heroShown = Boolean(hero) && enemies.every((enemy) => spriteOf(enemy) || hasFigure(enemy));
     drawEncounterGround(context, encounter, heroShown);
     // The cross marks where the autopilot is heading; a keyboard run has no such target.
     if (snapshot.controlMode !== CONTROL_MODE.MANUAL) drawTarget(getCurrentTarget(state, data));
-    // Whoever stands further south is drawn over the other.
-    const enemyInFront = (encounter?.enemy?.y ?? 0) > player.y;
-    if (sprites) enemySprite.drawFall(context, enemy, encounter, now);
-    if (sprites && !enemyInFront) enemySprite.draw(context, enemy, encounter, now);
-    if (figure && !enemyInFront) figure.draw(context, encounter, now);
+    const drawEnemy = (enemy) => {
+      if (hasFigure(enemy)) guardian.draw(context, enemy, encounter.status, now);
+      else if (spriteOf(enemy)) enemySprite.draw(context, spriteOf(enemy), enemy, now);
+    };
+    enemySprite.update(encounter, now);
+    enemySprite.drawFalls(context, spriteOf, now);
+    // Whoever stands further south is drawn over the others.
+    const fromNorth = [...enemies].sort((a, b) => a.y - b.y);
+    for (const enemy of fromNorth) if (enemy.y <= player.y) drawEnemy(enemy);
     if (stopped && stopped.y <= player.y) guardian.drawStopped(context, stopped, now);
     drawPlayer(player, heroShown ? hero : null, encounter?.player, now);
     if (heroShown) drawSwing(context, encounter?.player, player);
-    if (sprites && enemyInFront) enemySprite.draw(context, enemy, encounter, now);
-    if (figure && enemyInFront) figure.draw(context, encounter, now);
+    for (const enemy of fromNorth) if (enemy.y > player.y) drawEnemy(enemy);
     if (stopped && stopped.y > player.y) guardian.drawStopped(context, stopped, now);
-    if (sprites || figure) drawTelegraphOver(context, encounter);
+    if (heroShown || enemies.some(hasFigure)) drawTelegraphOver(context, encounter);
     if (onBackdrop) {
       drawOccluders(context, { image: background.image, area, player, sprite: data.assets[data.config.playerSprite].draw });
     }
     for (const marker of area.markers) if (inFront(marker)) showMarker(marker, observed.has(marker.id));
+    // Bars of bodies that stand together are level.
+    const tallest = Math.max(0, ...[hero, ...enemies.map(spriteOf)].filter(Boolean).map((picture) => picture.asset.draw.height));
     drawEncounterBodies(context, encounter, player, {
       playerHalfSize,
-      playerHeight: heroShown ? (sprites ? Math.max(hero.asset.draw.height, enemy.asset.draw.height) : hero.asset.draw.height) + BAR_ABOVE_PICTURE : undefined,
-      enemyHeight: sprites ? Math.max(hero.asset.draw.height, enemy.asset.draw.height) + BAR_ABOVE_PICTURE : figure ? GUARDIAN_HEIGHT : undefined,
+      playerHeight: heroShown ? tallest + BAR_ABOVE_PICTURE : undefined,
+      heightOf: (enemy) => (hasFigure(enemy) ? GUARDIAN_HEIGHT : spriteOf(enemy) ? tallest + BAR_ABOVE_PICTURE : undefined),
     });
   }
 
@@ -365,6 +369,7 @@ export function createCanvasRenderer(canvas, data) {
   function handleEvents(events) {
     flows.handleEvents(events);
     guardian.handleEvents(events);
+    enemySprite.handleEvents(events);
   }
 
   return Object.freeze({ resize, draw, handleEvents });

@@ -367,8 +367,8 @@ test("the whole run never jumps (except the area moves); neither player nor enem
       const moved = Math.hypot(state.player.x - previous.player.x, state.player.y - previous.player.y);
       assert.ok(moved <= data.config.playerSpeed / 60 + 1e-9, `jumped ${moved}`);
     }
-    const enemy = state.world.encounter?.enemy;
-    const before = previous.world.encounter?.enemy;
+    const enemy = state.world.encounter?.enemies[0];
+    const before = previous.world.encounter?.enemies[0];
     const enemyType = enemy ? data.enemyTypes[enemy.typeId] : null;
     if (enemy && before) {
       const moved = Math.hypot(enemy.x - before.x, enemy.y - before.y);

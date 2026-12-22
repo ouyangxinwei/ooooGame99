@@ -31,7 +31,7 @@ test("a hit enemy shows its hit cell", () => {
   const cellOf = (over) => {
     const cells = [];
     const context = new Proxy({}, { get: (t, key) => (key === "drawImage" ? (_, x) => cells.push(x) : () => {}), set: () => true });
-    createEnemySprite().draw(context, picture, { status: "active", enemy: enemy(over) }, 0);
+    createEnemySprite().draw(context, picture, enemy(over), 0);
     return cells[0];
   };
   assert.equal(cellOf({}), 0);
@@ -82,19 +82,36 @@ test("the blow is drawn as far and as wide as it reaches", () => {
 });
 
 test("the enemy falls only when its defeat was seen, and the fall ends", () => {
-  const completed = { status: "completed", enemy: null };
-  const loaded = makeContext();
-  createEnemySprite().drawFall(loaded.context, picture, completed, 0);
-  assert.equal(loaded.calls.drawImage, 0, "a save made after the fight shows no enemy");
+  const view = (status, enemies = [], id = "fight") => ({ id, status, enemies });
+  const [first, second] = [enemy({ index: 0 }), enemy({ index: 1, x: 200 })];
+  const watch = () => {
+    const { context, calls } = makeContext();
+    const sprite = createEnemySprite();
+    return (shown, now, won = null) => {
+      calls.drawImage = 0;
+      if (won) sprite.handleEvents([{ type: "encounter.completed", context: { encounterId: won } }]);
+      sprite.update(shown, now);
+      sprite.drawFalls(context, () => picture, now);
+      return calls.drawImage;
+    };
+  };
+  assert.equal(watch()(view("completed"), 0), 0, "a save made after the fight shows no enemy");
 
-  const { context, calls } = makeContext();
-  const sprite = createEnemySprite();
-  sprite.draw(context, picture, { status: "active", enemy: enemy() }, 0);
-  calls.drawImage = 0;
-  sprite.drawFall(context, picture, completed, 10);
-  sprite.drawFall(context, picture, completed, 300);
-  assert.equal(calls.drawImage, 2);
-  sprite.drawFall(context, picture, completed, 2000);
-  sprite.drawFall(context, picture, completed, 2100);
-  assert.equal(calls.drawImage, 2);
+  let falls = watch();
+  assert.equal(falls(view("active", [first, second]), 0), 0);
+  assert.equal(falls(view("active", [second]), 10), 1, "one of two");
+  assert.equal(falls(view("completed"), 300, "fight"), 2, "the first is still falling");
+  assert.equal(falls(view("completed"), 800), 1);
+  assert.equal(falls(view("completed"), 2000), 0);
+
+  falls = watch();
+  falls(view("active", [first]), 0);
+  assert.equal(falls(view("idle", [first], "next"), 10, "fight"), 1, "the next fight of the area is already waiting");
+  assert.equal(falls(view("idle", [first], "next"), 20), 1);
+
+  for (const after of [view("idle", [first]), view("idle", [first], "elsewhere"), view("completed"), view("failed", [first]), null]) {
+    falls = watch();
+    falls(view("active", [first]), 0);
+    assert.equal(falls(after, 10), 0, "a lost or reloaded fight");
+  }
 });
