@@ -16,7 +16,7 @@ import { CONTROL_MODE } from "../core/control-mode.js";
 import { RUN_STATUS } from "../core/run-status.js";
 import { createAssetStore, drawFrame, pickClip, pickFrame } from "./asset-store.js";
 import { drawBackdropDecor, drawBarrier, drawOccluders } from "./backdrop-layer.js";
-import { drawEncounterBodies, drawEncounterGround, drawTelegraphOver } from "./combat-layer.js";
+import { drawEncounterBodies, drawEncounterGround, drawForms, drawTelegraphOver } from "./combat-layer.js";
 import { createFlowEffects } from "./flow-effects.js";
 import { GUARDIAN_HEIGHT, createGuardianFigure } from "./guardian-figure.js";
 import { drawCreekDetail, drawDecorBlock, drawGroundBlock, drawObstacleBlock } from "./greybox-layer.js";
@@ -224,6 +224,8 @@ export function createCanvasRenderer(canvas, data) {
       playerHeight: heroShown ? tallest + BAR_ABOVE_PICTURE : undefined,
       heightOf: (enemy) => (hasFigure(enemy) ? GUARDIAN_HEIGHT : spriteOf(enemy) ? tallest + BAR_ABOVE_PICTURE : undefined),
     });
+    // Under the place of the notices.
+    drawForms(context, encounter, logicalWidth / 2, 74);
   }
 
   /** 0 closed, 1 open; between them for a moment after the gate was seen to open on this page. */

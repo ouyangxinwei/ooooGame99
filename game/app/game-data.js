@@ -30,13 +30,14 @@ import { SKILL_TREE } from "../data/skill-tree.js";
 import { SKILLS } from "../data/skills.js";
 import { SOUNDS, SOUND_CUES, SOUND_LOOPS } from "../data/sounds.js";
 import { TRIALS } from "../data/trial.js";
+import { TRIAL_BOSS } from "../data/trial-boss.js";
 import { TRIAL_ENEMIES } from "../data/trial-enemies.js";
 import { UI_TEXT } from "../data/ui-text.js";
 import { WEAPONS } from "../data/weapons.js";
 import { WORLD_MAPS } from "../data/world-map.js";
 
 /** Trials with a place of their own, by the name in ?trial=. */
-const TRIAL_PLACES = { enemies: TRIAL_ENEMIES };
+const TRIAL_PLACES = { enemies: TRIAL_ENEMIES, boss: TRIAL_BOSS };
 /** Every name of ?trial=. */
 export const TRIAL_NAMES = Object.freeze([...Object.keys(TRIALS), ...Object.keys(TRIAL_PLACES)]);
 
@@ -90,7 +91,7 @@ export function buildGameData({ trial = null } = {}) {
 
 /**
  * The place of a trial instead of the chapter's: its content replaces the chapter's; weapons, things, enemies,
- * skills and words stay. What belongs to an area or event of the chapter goes with it.
+ * skills and words stay, with those it adds. What belongs to an area or event of the chapter goes with it.
  */
 function moveToTrialPlace(data, place) {
   const table = (name) => indexById(place[name] ?? []);
@@ -109,6 +110,7 @@ function moveToTrialPlace(data, place) {
     autopilotPlans: table("autopilotPlans"),
     interactables: table("interactables"),
     encounters: table("encounters"),
+    enemyTypes: { ...data.enemyTypes, ...table("enemyTypes") },
     objectives: table("objectives"),
     dialogues: table("dialogues"),
     quests: {},

@@ -8,11 +8,11 @@
  */
 import { isInsideRect } from "./checkpoints.js";
 import { STEP_SECONDS } from "./constants.js";
-import { ENEMY_BEHAVIOURS } from "./enemy-behaviours.js";
+import { ENEMY_BEHAVIOURS, getForm } from "./enemy-behaviours.js";
 import { isBodyBlocked } from "./movement.js";
 import { SKILL_ACTIONS, SKILL_EFFECTS } from "./skill-effects.js";
 
-const PLAYER_NUMBERS = ["playerHp", "waitDistance", "staminaMax"];
+const PLAYER_NUMBERS = ["playerHp", "waitDistance", "staminaMax", "formChangeHeal"];
 const PLAYER_STEPS = ["playerInvulnSteps", "hitFlashSteps", "turnGapSteps", "turnTimeoutSteps", "staminaRegenSteps", "skillGapSteps"];
 const WEAPON_NUMBERS = ["attackReach", "attackWidth", "attackDamage"];
 const WEAPON_STEPS = ["attackWindupSteps", "attackRecoverySteps"];
@@ -58,19 +58,22 @@ export function checkCombatData(data) {
 
   for (const type of Object.values(data.enemyTypes ?? {})) {
     if (!Object.hasOwn(ENEMY_BEHAVIOURS, type.behaviour)) problems.push(`enemy type ${type.id}: unknown behaviour ${type.behaviour}`);
+    const forms = getForms(type);
     for (const key of ENEMY_NUMBERS) {
-      if (!(type[key] > 0)) problems.push(`enemy type ${type.id}: ${key} must be positive`);
+      if (!forms.every((form) => Number.isFinite(form[key]) && form[key] > 0)) problems.push(`enemy type ${type.id}: ${key} must be positive`);
     }
+    if (type.forms) problems.push(...checkForms(type));
     for (const key of ENEMY_STEPS) {
-      if (!(Number.isInteger(type[key]) && type[key] > 0)) problems.push(`enemy type ${type.id}: ${key} must be a positive integer`);
+      if (!forms.every((form) => Number.isInteger(form[key]) && form[key] > 0)) problems.push(`enemy type ${type.id}: ${key} must be a positive integer`);
     }
-    if (type.attacks) problems.push(...checkAttackRounds(type));
+    if (type.attacks) for (const form of forms) problems.push(...checkAttackRounds(form));
     // An enemy without a list of attacks has its only one in the type itself.
     for (const [attackId, attack] of Object.entries(type.attacks ?? { "": type })) {
       const where = `enemy type ${type.id}${attackId && ` attack ${attackId}`}`;
       for (const key of ATTACK_NUMBERS) {
         if (!(attack[key] > 0)) problems.push(`${where}: ${key} must be positive`);
       }
+      if (attack.telegraphHalf !== undefined && attack.telegraphHalf !== true) problems.push(`${where}: telegraphHalf can only be true`);
       if (!(attack.telegraphOffset >= 0)) problems.push(`${where}: telegraphOffset must not be negative`);
       for (const key of ATTACK_STEPS) {
         if (!(Number.isInteger(attack[key]) && attack[key] > 0)) problems.push(`${where}: ${key} must be a positive integer`);
@@ -131,17 +134,41 @@ function checkSkills(data) {
   return problems;
 }
 
-/** The two rounds of an enemy with several attacks: known attacks, and an end to every chain. */
+/** The type once for each of its forms; most have only the one. */
+function getForms(type) {
+  return (Array.isArray(type.forms) ? type.forms : [null]).map((_, form) => getForm({ form }, type));
+}
+
+/** A boss that changes (0147): each new form brings an attack the ones before did not have (combat design 5.2). */
+function checkForms(type) {
+  const problems = [];
+  const where = `enemy type ${type.id}`;
+  if (!Array.isArray(type.forms) || type.forms.length < 2) problems.push(`${where}: forms needs a list of at least two`);
+  // Without a list of attacks no form could bring a new one.
+  if (!type.attacks || type.behaviour !== "guardian") problems.push(`${where}: forms need attacks and a behaviour that goes through them`);
+  if (!getForms(type).every((form) => Number.isInteger(form.changeSteps) && form.changeSteps > 0)) problems.push(`${where}: changeSteps must be a positive integer`);
+  const known = new Set();
+  getForms(type).forEach(({ pattern = [], latePattern = [] }, form) => {
+    const attacks = [...pattern, ...latePattern];
+    if (form > 0 && attacks.every((id) => known.has(id))) problems.push(`${where}: form ${form} brings no new attack`);
+    for (const id of attacks) known.add(id);
+  });
+  return problems;
+}
+
+/** The rounds of an enemy with several attacks: known attacks, and an end to every chain. */
 function checkAttackRounds(type) {
   const problems = [];
   const where = `enemy type ${type.id}`;
-  for (const name of ["pattern", "latePattern"]) {
+  // The second round is optional.
+  const hasLate = type.latePattern !== undefined || type.lateHp !== undefined;
+  for (const name of hasLate ? ["pattern", "latePattern"] : ["pattern"]) {
     const pattern = type[name] ?? [];
     if (pattern.length === 0) problems.push(`${where}: ${name} is empty`);
     for (const id of pattern) if (!Object.hasOwn(type.attacks, id)) problems.push(`${where}: ${name} names unknown attack ${id}`);
     if (pattern.length > 0 && pattern.every((id) => type.attacks[id]?.chained)) problems.push(`${where}: ${name} never leaves an opening`);
   }
-  if (!(type.lateHp > 0 && type.lateHp < type.hp)) problems.push(`${where}: lateHp must lie between 0 and hp`);
+  if (hasLate && !(type.lateHp > 0 && type.lateHp < type.hp)) problems.push(`${where}: lateHp must lie between 0 and hp`);
   if (!(Number.isInteger(type.hitRecoverySteps) && type.hitRecoverySteps > 0)) problems.push(`${where}: hitRecoverySteps must be a positive integer`);
   if (!(type.hurtPhases?.includes("recovery"))) problems.push(`${where}: hurtPhases must include recovery, where the autopilot attacks`);
   return problems;
@@ -190,6 +217,7 @@ function checkEncounter(encounter, data) {
     } else if (space && !contains(space, { x: enemy.x - type.halfSize, y: enemy.y - type.halfSize, w: type.halfSize * 2, h: type.halfSize * 2 })) {
       problems.push(`${where}: enemy must start inside the reserved space ${space.id}`);
     }
+    if (type?.forms && enemies.length > 1) problems.push(`${where}: an enemy with several forms must be alone`);
     if (type && !isApart(enemy, type, enemies.slice(0, index), data)) problems.push(`${where}: enemies must not start on top of each other`);
     if (encounter.bounds && !isInsideRect(enemy.x, enemy.y, encounter.bounds)) problems.push(`${where}: enemy must start inside its bounds`);
     if (!FACINGS.has(enemy.facing)) problems.push(`${where}: enemy facing is invalid`);

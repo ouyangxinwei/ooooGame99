@@ -84,6 +84,7 @@ export const RULE_EVENT = Object.freeze({
   COMBAT_HIT: "combat.hit",
   // 0167: a blow the enemy blocked, and an enemy changing to its second round of attacks.
   COMBAT_BLOCKED: "combat.blocked",
+  ENCOUNTER_FORM_CHANGED: "encounter.form.changed",
   ENCOUNTER_STAGE_CHANGED: "encounter.stage.changed",
   // 0133, 0135: what the player gains (rules/rewards).
   ITEM_GAINED: "item.gained",

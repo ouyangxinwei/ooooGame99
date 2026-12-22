@@ -63,6 +63,8 @@ export const GAME_CONFIG = {
     staminaMax: 10,
     staminaRegenSteps: 60,
     skillGapSteps: 60,
+    // What the player recovers when a boss goes on to its next form (0147).
+    formChangeHeal: 1,
     // Steps a body is drawn flashing after being hit (presentation, but kept in state with the hit).
     hitFlashSteps: 8,
   },

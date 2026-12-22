@@ -2,7 +2,7 @@
  * @module rules/enemy-behaviours
  * Responsibility: how enemies act in a running encounter (0036; split from rules/combat by 0131).
  * Owns state: none (pure functions).
- * Public API: ENEMY_PHASE, ENEMY_BEHAVIOURS, getAttack, getPhaseSteps, isExposed, keepInBounds
+ * Public API: ENEMY_PHASE, ENEMY_BEHAVIOURS, getForm, changeForm, getAttack, getPhaseSteps, isExposed, keepInBounds
  * Depends on: rules/constants, rules/geometry, rules/movement, rules/pursuit
  *
  * A new kind of enemy or a boss is a new function in ENEMY_BEHAVIOURS, named by the enemy type's
@@ -28,9 +28,29 @@ export const ENEMY_PHASE = Object.freeze({
   WINDUP: "windup",
   STRIKE: "strike",
   RECOVERY: "recovery",
+  CHANGE: "change",
 });
 
 export const ENEMY_BEHAVIOURS = Object.freeze({ melee, guardian });
+
+/**
+ * The type as it is in the enemy's present form: a type with forms has its own hp and pattern in each (0147).
+ * @param {{ form?: number }} enemy form is absent in the first one.
+ */
+export function getForm(enemy, type) {
+  return type.forms ? { ...type, ...type.forms[enemy.form ?? 0] } : type;
+}
+
+/**
+ * The enemy at the start of its next form, or null when it has none left. Nothing it was doing goes on, and it waits
+ * its cooldown afterwards: a blow begun just before then must not keep the player in its first attack.
+ */
+export function changeForm(enemy, type) {
+  const form = (enemy.form ?? 0) + 1;
+  if (!type.forms?.[form]) return null;
+  const { attackId: _attack, missed: _missed, late: _late, ...rest } = enemy;
+  return { ...rest, form, hp: type.forms[form].hp, phase: ENEMY_PHASE.CHANGE, phaseSteps: 0, cooldownSteps: type.cooldownSteps, patternIndex: 0, telegraph: null };
+}
 
 /** The numbers of the attack in use: an enemy with several attacks names it in attackId (type.attacks). */
 export function getAttack(enemy, type) {
@@ -42,22 +62,24 @@ export function getPhaseSteps(enemy, type) {
   const attack = getAttack(enemy, type);
   if (enemy.phase === ENEMY_PHASE.WINDUP) return attack.windupSteps;
   if (enemy.phase === ENEMY_PHASE.STRIKE) return attack.strikeSteps;
+  if (enemy.phase === ENEMY_PHASE.CHANGE) return type.changeSteps;
   if (enemy.phase === ENEMY_PHASE.RECOVERY) return enemy.missed === false ? type.hitRecoverySteps : attack.recoverySteps;
   return Infinity;
 }
 
-/** Whether a blow would hurt it now. A type without hurtPhases can always be hurt. */
+/** Whether a blow would hurt it now. A type without hurtPhases can always be hurt, but not while it changes. */
 export function isExposed(enemy, type) {
-  return type.hurtPhases?.includes(enemy.phase) ?? true;
+  return enemy.phase !== ENEMY_PHASE.CHANGE && (type.hurtPhases?.includes(enemy.phase) ?? true);
 }
 
 /**
- * The old waterway guardian: a fixed round of attacks (type.pattern), a second round (type.latePattern)
- * from the first approach at lateHp or less. A chained attack goes straight on to the next one. After a
+ * The old waterway guardian: a fixed round of attacks (type.pattern) and, for a type that has them, a second
+ * round (type.latePattern) from the first approach at lateHp or less. A chained attack goes straight on to the next one. After a
  * miss it stays open for the attack's recoverySteps, after a hit only for hitRecoverySteps.
  * Own fields: attackId, patternIndex, late, missed.
  */
 function guardian(previous, type, context) {
+  if (previous.phase === ENEMY_PHASE.CHANGE) return melee(previous, type, context);
   const pattern = previous.late ? type.latePattern : type.pattern;
   const patternIndex = previous.patternIndex ?? 0;
   const attackId = previous.phase === ENEMY_PHASE.APPROACH ? pattern[patternIndex % pattern.length] : previous.attackId;
@@ -90,6 +112,9 @@ function melee(previous, type, { player, area, flags, bounds, holdDistance }) {
     phaseSteps: previous.phaseSteps + 1,
   };
   switch (previous.phase) {
+    case ENEMY_PHASE.CHANGE:
+      if (enemy.phaseSteps >= type.changeSteps) return { enemy: { ...enemy, phase: ENEMY_PHASE.APPROACH, phaseSteps: 0 }, strikes: false };
+      return { enemy, strikes: false };
     case ENEMY_PHASE.WINDUP:
       // Stands still; the telegraphed area stays where it was set.
       if (enemy.phaseSteps >= type.windupSteps) return { enemy: { ...enemy, phase: ENEMY_PHASE.STRIKE, phaseSteps: 0 }, strikes: true };
@@ -124,7 +149,7 @@ function approach(enemy, type, { player, area, flags, bounds, holdDistance }) {
       phase: ENEMY_PHASE.WINDUP,
       phaseSteps: 0,
       facing: facingFor(fx, fy, enemy.facing),
-      telegraph: { x: enemy.x + fx * type.telegraphOffset, y: enemy.y + fy * type.telegraphOffset, radius: type.telegraphRadius },
+      telegraph: { x: enemy.x + fx * type.telegraphOffset, y: enemy.y + fy * type.telegraphOffset, radius: type.telegraphRadius, ...(type.telegraphHalf ? { front: { dx: fx, dy: fy } } : {}) },
     };
   }
   // Straight on, or round what is in the way (0180); at most as far as the point it walks to.

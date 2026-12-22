@@ -7,10 +7,11 @@
  */
 
 /**
- * Whether a square body overlaps a telegraphed attack circle (grown by margin).
+ * Whether a square body overlaps a telegraphed attack area (grown by margin): a circle, or with front only its
+ * half in that direction.
  * @param {{ x: number, y: number }} body Body centre.
  * @param {number} halfSize
- * @param {{ x: number, y: number, radius: number }|null} telegraph
+ * @param {{ x: number, y: number, radius: number, front?: { dx: number, dy: number } }|null} telegraph
  * @param {number} [margin]
  * @returns {boolean}
  */
@@ -18,7 +19,39 @@ export function isBodyInTelegraph(body, halfSize, telegraph, margin = 0) {
   if (!telegraph) return false;
   const nearestX = clamp(telegraph.x, body.x - halfSize, body.x + halfSize);
   const nearestY = clamp(telegraph.y, body.y - halfSize, body.y + halfSize);
-  return Math.hypot(telegraph.x - nearestX, telegraph.y - nearestY) <= telegraph.radius + margin;
+  if (Math.hypot(telegraph.x - nearestX, telegraph.y - nearestY) > telegraph.radius + margin) return false;
+  return !telegraph.front || reachesFront(body, halfSize, telegraph, margin);
+}
+
+/** The body's part in front of the dividing line, if any, comes as close as the radius. */
+function reachesFront(body, halfSize, { x, y, radius, front }, margin) {
+  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => ({ x: body.x + sx * halfSize - x, y: body.y + sy * halfSize - y }));
+  // How far a point lies in front of the line, which margin moves back.
+  const ahead = (p) => p.x * front.dx + p.y * front.dy + margin;
+  if (corners.every((p) => ahead(p) < 0)) return false;
+  // Holding the centre itself it is in both halves.
+  if (Math.abs(body.x - x) <= halfSize && Math.abs(body.y - y) <= halfSize) return true;
+  // Else the nearest point is on one of the sides, each cut where it crosses the line.
+  return corners.some((a, i) => {
+    let from = a;
+    let to = corners[(i + 1) % 4];
+    const [u, v] = [ahead(from), ahead(to)];
+    if (u < 0 && v < 0) return false;
+    if (u < 0 || v < 0) {
+      const cut = { x: from.x + ((to.x - from.x) * u) / (u - v), y: from.y + ((to.y - from.y) * u) / (u - v) };
+      if (u < 0) from = cut;
+      else to = cut;
+    }
+    return distanceToSegment(from, to) <= radius + margin;
+  });
+}
+
+/** From the origin. */
+function distanceToSegment(a, b) {
+  const [dx, dy] = [b.x - a.x, b.y - a.y];
+  const length = dx * dx + dy * dy;
+  const t = length > 0 ? clamp(-(a.x * dx + a.y * dy) / length, 0, 1) : 0;
+  return Math.hypot(a.x + dx * t, a.y + dy * t);
 }
 
 function clamp(value, min, max) {

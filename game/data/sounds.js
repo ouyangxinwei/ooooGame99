@@ -79,6 +79,7 @@ export const SOUND_CUES = [
   { event: "combat.hit", sound: "sound.hit-enemy" },
   { event: "combat.blocked", sound: "sound.blocked" },
   { event: "encounter.stage.changed", sound: "sound.rumble" },
+  { event: "encounter.form.changed", sound: "sound.rumble" },
   { event: "encounter.failed", sound: "sound.fail" },
   { event: "skill.started", sound: "sound.skill" },
   { event: "item.used", sound: "sound.heal" },

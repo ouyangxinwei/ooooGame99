@@ -26,6 +26,9 @@ const COLORS = Object.freeze({
   coreGlow: "159, 227, 245",
   flash: "#ffffff",
   dust: "#c4bba4",
+  // Its second form: roots off one side, the stone beneath burnt dark.
+  stoneLater: "#8f7768",
+  stoneLaterDark: "#574a45",
 });
 const FACING_SIDE = Object.freeze({ east: 1, west: -1, north: -1, south: 1 });
 const STEP_ASIDE_MS = 1600;
@@ -75,19 +78,35 @@ export function createGuardianFigure() {
 }
 
 // arm: 0 hangs, -1 raised over the head, 1 rammed into the ground. open: how far the roots have let go.
-const REST = Object.freeze({ dx: 0, side: 1, sink: 0, tilt: 0, armLeft: 0, armRight: 0, open: 0, glow: 0, tight: 0, flash: false, guarding: false });
+const REST = Object.freeze({ dx: 0, side: 1, sink: 0, tilt: 0, armLeft: 0, armRight: 0, open: 0, glow: 0, tight: 0, flash: false, guarding: false, form: 0 });
 
 /** The pose for one moment of the fight. */
 export function getGuardianPose(enemy, now) {
   const p = enemy.phaseProgress;
   const quake = enemy.attackId === "quake";
-  const pose = { ...REST, side: FACING_SIDE[enemy.facing] ?? 1, glow: enemy.late ? 0.45 : 0.1, flash: enemy.flashing, guarding: enemy.guarding };
+  const pose = { ...REST, side: FACING_SIDE[enemy.facing] ?? 1, glow: enemy.late || enemy.form ? 0.45 : 0.1, form: enemy.form ?? 0, flash: enemy.flashing, guarding: enemy.guarding };
   if (enemy.phase === "idle") {
     pose.sink = 0.03 + 0.015 * Math.sin(now / 700);
   } else if (enemy.phase === "approach") {
     pose.tilt = Math.sin(now / 220) * 0.05;
     pose.armLeft = Math.sin(now / 220) * 0.15;
     pose.armRight = -pose.armLeft;
+  } else if (enemy.phase === "change") {
+    // It sinks together, shakes and rises again.
+    pose.sink = 0.3 * Math.sin(Math.PI * Math.min(1, p * 1.2));
+    pose.tight = 1 - p;
+    pose.dx = Math.sin(now / 18) * 2.5 * (1 - p);
+    pose.glow = p;
+  } else if (enemy.phase === "windup" && enemy.attackId === "sweep") {
+    // Both arms drawn back to one side.
+    pose.armRight = -0.45 * Math.min(1, p * 1.5);
+    pose.armLeft = -0.45 * Math.min(1, p * 1.5);
+    pose.tilt = -0.2 * pose.side * p;
+    pose.dx = p > 0.7 ? Math.sin(now / 20) * 1.2 : 0;
+  } else if (enemy.phase === "strike" && enemy.attackId === "sweep") {
+    pose.armRight = 0.6;
+    pose.armLeft = 0.6;
+    pose.tilt = 0.24 * pose.side;
   } else if (enemy.phase === "windup" && quake) {
     pose.sink = 0.28 * p;
     pose.tight = p;
@@ -126,10 +145,13 @@ function drawBody(context, x, y, pose) {
   context.lineWidth = 2;
   context.lineJoin = "round";
   context.strokeStyle = COLORS.edge;
-  const stone = pose.flash ? COLORS.flash : COLORS.stone;
-  drawArm(context, -pose.side, pose.armLeft, COLORS.stoneDark);
+  const later = pose.form > 0;
+  const stone = pose.flash ? COLORS.flash : later ? COLORS.stoneLater : COLORS.stone;
+  const dark = later ? COLORS.stoneLaterDark : COLORS.stoneDark;
+  if (later) drawSpikes(context, dark);
+  drawArm(context, -pose.side, pose.armLeft, dark);
   // Legs, trunk and head of cut stone.
-  for (const [bx, by, w, h, fill] of [[-15, -12, 11, 12, COLORS.stoneDark], [4, -12, 11, 12, COLORS.stoneDark], [-19, -46, 38, 35, stone], [-9, -GUARDIAN_HEIGHT, 18, 12, stone]]) {
+  for (const [bx, by, w, h, fill] of [[-15, -12, 11, 12, dark], [4, -12, 11, 12, dark], [-19, -46, 38, 35, stone], [-9, -GUARDIAN_HEIGHT, 18, 12, stone]]) {
     context.fillStyle = fill;
     context.fillRect(bx, by, w, h);
     context.strokeRect(bx, by, w, h);
@@ -145,6 +167,20 @@ function drawBody(context, x, y, pose) {
   drawArm(context, pose.side, pose.armRight, stone);
   if (pose.guarding) drawGuard(context);
   context.restore();
+}
+
+/** Broken stone standing up from the shoulders: the outline tells the forms apart, not the colour alone. */
+function drawSpikes(context, fill) {
+  context.fillStyle = fill;
+  for (const [x, lean, height] of [[-17, -7, 20], [-9, -3, 13], [9, 3, 13], [17, 7, 20]]) {
+    context.beginPath();
+    context.moveTo(x - 5, -44);
+    context.lineTo(x + lean, -44 - height);
+    context.lineTo(x + 5, -44);
+    context.closePath();
+    context.fill();
+    context.stroke();
+  }
 }
 
 function drawArm(context, side, arm, fill) {

@@ -4,7 +4,8 @@
  *   attack area, hit flashes and health bars. Greybox shapes; bodies with a picture (0127) and the swing
  *   come from render/combat-sprites and only the rest is drawn here. Any number of enemies (0181).
  * Owns state: none (draws the view rules/queries.getEncounterView gives for one snapshot).
- * Public API: drawEncounterGround(context, view), drawTelegraphOver(context, view), drawEncounterBodies(context, view, player, options)
+ * Public API: drawEncounterGround(context, view), drawTelegraphOver(context, view), drawEncounterBodies(context, view, player, options),
+ *   drawForms(context, view, x, y)
  * Depends on: none
  *
  * Everything drawn here comes from the encounter view, which comes from the state: the picture never
@@ -40,8 +41,7 @@ export function drawEncounterGround(context, view, sprites = false) {
     context.fillStyle = `rgba(${COLORS.telegraph}, ${alpha})`;
     context.strokeStyle = `rgba(${COLORS.telegraph}, 0.9)`;
     context.lineWidth = 2;
-    context.beginPath();
-    context.arc(enemy.telegraph.x, enemy.telegraph.y, enemy.telegraph.radius, 0, Math.PI * 2);
+    traceTelegraph(context, enemy.telegraph);
     context.fill();
     context.stroke();
   }
@@ -58,6 +58,42 @@ export function drawEncounterGround(context, view, sprites = false) {
   }
 }
 
+/** Exactly what rules/geometry judges: a circle, or its half towards front. */
+function traceTelegraph(context, { x, y, radius, front }) {
+  context.beginPath();
+  if (!front) return context.arc(x, y, radius, 0, Math.PI * 2);
+  const angle = Math.atan2(front.dy, front.dx);
+  context.arc(x, y, radius, angle - Math.PI / 2, angle + Math.PI / 2);
+  return context.closePath();
+}
+
+/** How many forms a boss still has, this one included: full stones; those behind it are empty and crossed out. */
+export function drawForms(context, view, x, y) {
+  for (const { form, forms } of view?.status === "active" ? view.enemies : []) {
+    if (forms < 2) continue;
+    context.save();
+    context.globalAlpha = 0.75;
+    context.lineWidth = 1.5;
+    for (let i = 0; i < forms; i += 1) {
+      const cx = x + (i - (forms - 1) / 2) * 22;
+      const gone = i < form;
+      context.fillStyle = gone ? COLORS.hpBack : COLORS.hpEnemy;
+      context.strokeStyle = COLORS.attack;
+      context.beginPath();
+      for (const [dx, dy] of [[0, -8], [7, 0], [0, 8], [-7, 0]]) context.lineTo(cx + dx, y + dy);
+      context.closePath();
+      context.fill();
+      context.stroke();
+      if (!gone) continue;
+      context.beginPath();
+      context.moveTo(cx - 7, y + 6);
+      context.lineTo(cx + 7, y - 6);
+      context.stroke();
+    }
+    context.restore();
+  }
+}
+
 /** The danger area once more, faint, over the bodies: a picture standing in it must not hide it. */
 export function drawTelegraphOver(context, view) {
   for (const { telegraph, windupProgress } of view?.enemies ?? []) {
@@ -65,8 +101,7 @@ export function drawTelegraphOver(context, view) {
     context.fillStyle = `rgba(${COLORS.telegraph}, ${0.1 + 0.22 * windupProgress})`;
     context.strokeStyle = `rgba(${COLORS.telegraph}, 0.95)`;
     context.lineWidth = 2;
-    context.beginPath();
-    context.arc(telegraph.x, telegraph.y, telegraph.radius, 0, Math.PI * 2);
+    traceTelegraph(context, telegraph);
     context.fill();
     context.stroke();
   }

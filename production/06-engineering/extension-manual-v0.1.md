@@ -37,9 +37,11 @@ npm test
 | 让事件或敌人给东西 | `data/rewards.js` | `id` 写事件或敌人的 ID；旧存档里已完成的事件不会补发 |
 | 商店 | `data/shops.js` | 人物的 `shopId` 决定谁是商人；第一章暂不放商人 |
 | 敌人 | `data/ch01-encounters.js` 的 `ENEMY_TYPES` | 数值即可；`behaviour` 选择行为 |
+| 有几个形态的 Boss | 敌人类型写 `forms` 和 `changeSteps`，每个形态有自己的 `hp`、`pattern` | 每个形态至少一种新招式；例子是 `data/trial-boss.js` |
+| 半圆的危险范围 | 招式写 `telegraphHalf: true` | 朝出手时主角的方向，身后安全 |
 | 新的敌人行为 | `rules/enemy-behaviours.js` 加一个函数 | 自动演示也要能打赢，见第 4 节 |
 | 一场战斗 | 同一文件的 `ENCOUNTERS`，加 `data/ch01-story.js` 的事件 | `enemies` 写 1 到 3 个；轮流出手的数值在 `data/game-config.js` 的 `combat` |
-| 试玩场地 | 新建 `data/trial-….js`，在 `app/game-data.js` 的 `TRIAL_PLACES` 登记 | 网址加 `?trial=名称`；内容代替第一章，另有存档；例子是 `data/trial-enemies.js` |
+| 试玩场地 | 新建 `data/trial-….js`，在 `app/game-data.js` 的 `TRIAL_PLACES` 登记 | 网址加 `?trial=名称`；内容代替第一章，另有存档；例子是 `data/trial-enemies.js`、`data/trial-boss.js` |
 | 可以调查的东西、人物、对话 | `data/ch01-story.js`，加区域文件里的标记 | 见第 3 节 |
 | 地图上能捡走的东西 | 区域文件的 `pickups`：物品、给它的事件和位置 | 事件完成就消失，不用改存档；新物品要在 `render/pickup-marks.js` 画一个小图 |
 | 对话里提到玩家看过的东西 | `data/ch01-story.js` 里事件的 `replies` | 例子是 `CH01-E009`；看没看过按事件是否完成判断 |
@@ -83,7 +85,6 @@ npm test
 
 ## 6. 现在还做不到的
 
-- Boss 形态（设计已批准，未实现）。
 - 选择用哪种道具（现在用最先得到的）。
 - 音乐。
 

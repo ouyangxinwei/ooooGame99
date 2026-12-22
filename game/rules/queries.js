@@ -9,7 +9,7 @@
  *   rules/skill-tree, rules/stamina, rules/story
  */
 import { ENEMY_PHASE, PLAYER_ATTACK_PHASE, getActionStats, playerAttackRect } from "./combat.js";
-import { getPhaseSteps, isExposed } from "./enemy-behaviours.js";
+import { getForm, getPhaseSteps, isExposed } from "./enemy-behaviours.js";
 import { isStanding } from "./enemy-turns.js";
 import { AUTOPILOT_PHASE, EVENT_STATUS } from "./constants.js";
 import { findUsableItem } from "./item-effects.js";
@@ -209,8 +209,8 @@ export function getEncounterView(state, data) {
   if (!running) {
     if (isDone(encounter)) return { id: encounter.id, status: "completed", enemies: [], player: null };
     const idle = encounter.enemies.map((place, index) => {
-      const type = data.enemyTypes[place.typeId];
-      return { ...enemyStatic(type), index, x: place.x, y: place.y, facing: place.facing, hp: type.hp, phase: ENEMY_PHASE.IDLE, telegraph: null, phaseProgress: 0, windupProgress: 0, flashing: false, exposed: isExposed({ phase: ENEMY_PHASE.IDLE }, type), guarding: false, late: false, attackId: null };
+      const type = getForm({}, data.enemyTypes[place.typeId]);
+      return { ...enemyStatic(type), index, form: 0, x: place.x, y: place.y, facing: place.facing, hp: type.hp, phase: ENEMY_PHASE.IDLE, telegraph: null, phaseProgress: 0, windupProgress: 0, flashing: false, exposed: isExposed({ phase: ENEMY_PHASE.IDLE }, type), guarding: false, late: false, attackId: null };
     });
     return { id: encounter.id, status: "idle", enemies: idle, player: null };
   }
@@ -241,11 +241,12 @@ export function getEncounterView(state, data) {
 }
 
 function describeEnemy(enemy, index, data) {
-  const type = data.enemyTypes[enemy.typeId];
+  const type = getForm(enemy, data.enemyTypes[enemy.typeId]);
   return {
     ...enemyStatic(type),
     // Its place in the encounter's list, the same through the whole fight.
     index,
+    form: enemy.form ?? 0,
     x: enemy.x,
     y: enemy.y,
     facing: enemy.facing,
@@ -266,7 +267,7 @@ function describeEnemy(enemy, index, data) {
 }
 
 function enemyStatic(type) {
-  return { typeId: type.id, name: type.name, halfSize: type.halfSize, maxHp: type.hp, figure: type.figure ?? null, sprite: type.sprite ?? null };
+  return { typeId: type.id, name: type.name, halfSize: type.halfSize, maxHp: type.hp, figure: type.figure ?? null, sprite: type.sprite ?? null, forms: type.forms?.length ?? 1 };
 }
 
 function round(value) {

@@ -18,15 +18,15 @@
  *   once a skill was used (0140, 0152), skillCooldown, stamina (rules/stamina) and, while it runs, skillId of an
  *   attack, dash { dx, dy, speed, left } or braceSteps; blockSteps after damage was stopped
  * - turn: rules/enemy-turns; null with a single enemy
- * - enemies: in the order of the data; one with hp 0 is defeated and does nothing any more. Each is { typeId, x, y, facing, hp, phase: "approach"|"windup"|"strike"|"recovery", phaseSteps,
- *   cooldownSteps, invulnSteps, flashSteps, telegraph: null | { x, y, radius } }, the own fields of its
- *   behaviour and, after it blocked a blow, guardSteps
+ * - enemies: in the order of the data; one with hp 0 is defeated and does nothing any more. Each is { typeId, x, y, facing, hp, phase: "approach"|"windup"|"strike"|"recovery"|"change", phaseSteps,
+ *   cooldownSteps, invulnSteps, flashSteps, telegraph: null | { x, y, radius, front? } }, the own fields of its
+ *   behaviour, after it blocked a blow guardSteps and, from its second form on, form (0147)
  * Health exists only during an encounter: every encounter starts at full health and none is carried out
  * (0036 decision 8). No random numbers: the same inputs always give the same fight.
  */
 import { isInsideRect } from "./checkpoints.js";
 import { EVENT_STATUS, RULE_EVENT } from "./constants.js";
-import { ENEMY_BEHAVIOURS, ENEMY_PHASE, isExposed, keepInBounds } from "./enemy-behaviours.js";
+import { ENEMY_BEHAVIOURS, ENEMY_PHASE, changeForm, getForm, isExposed, keepInBounds } from "./enemy-behaviours.js";
 import { getHoldDistance, isStanding, keepApart, startTurns, updateTurns } from "./enemy-turns.js";
 import { isBodyInTelegraph } from "./geometry.js";
 import { facingFor, moveBody } from "./movement.js";
@@ -111,7 +111,7 @@ export function startEncounterIfEntered({ story, world, player }, data) {
       x: place.x,
       y: place.y,
       facing: place.facing,
-      hp: data.enemyTypes[place.typeId].hp,
+      hp: getForm({}, data.enemyTypes[place.typeId]).hp,
       phase: ENEMY_PHASE.APPROACH,
       phaseSteps: 0,
       cooldownSteps: 0,
@@ -209,7 +209,7 @@ export function updateEncounter({ story, world, player, direction = null }, acti
   const strikes = [];
   let enemies = running.enemies.map((before, index) => {
     if (!isStanding(before)) return before;
-    const type = data.enemyTypes[before.typeId];
+    const type = getForm(before, data.enemyTypes[before.typeId]);
     const holdDistance = getHoldDistance(running.turn, running.enemies, index, combat);
     const behaved = ENEMY_BEHAVIOURS[type.behaviour](before, type, { player, playerHalfSize: data.config.playerHalfSize, area, flags, bounds, holdDistance });
     let { enemy } = behaved;
@@ -228,7 +228,7 @@ export function updateEncounter({ story, world, player, direction = null }, acti
   if (playerStrikes) {
     enemies = enemies.map((enemy, index) => {
       if (!isStanding(enemy) || !isEnemyInAttackRange(player, enemy, data, stats)) return enemy;
-      const type = data.enemyTypes[enemy.typeId];
+      const type = getForm(enemy, data.enemyTypes[enemy.typeId]);
       if (!isExposed(enemy, type)) {
         events.push(ruleEvent(RULE_EVENT.COMBAT_BLOCKED, "INFO", { areaId, encounterId: running.id, attacker: "player", target: type.id, ...which(index) }));
         return { ...enemy, guardSteps: combat.hitFlashSteps };
@@ -236,6 +236,13 @@ export function updateEncounter({ story, world, player, direction = null }, acti
       if (enemy.invulnSteps !== 0) return enemy;
       const hit = { ...enemy, hp: Math.max(0, enemy.hp - stats.attackDamage), invulnSteps: type.invulnSteps, flashSteps: combat.hitFlashSteps };
       events.push(ruleEvent(RULE_EVENT.COMBAT_HIT, "INFO", { areaId, encounterId: running.id, attacker: "player", target: type.id, damage: stats.attackDamage, hp: hit.hp, ...(usedSkill ? { skillId: usedSkill.id } : {}), ...which(index) }));
+      const changed = hit.hp === 0 ? changeForm(hit, type) : null;
+      if (changed) {
+        // The end of one health bar is not the end of the fight: the next form begins, and the player recovers a little.
+        fighter.hp = Math.min(stats.maxHp, fighter.hp + combat.formChangeHeal);
+        events.push(ruleEvent(RULE_EVENT.ENCOUNTER_FORM_CHANGED, "INFO", { areaId, encounterId: running.id, form: changed.form, enemyHp: changed.hp, playerHp: fighter.hp, ...hintOf(getForm(changed, type).hint) }));
+        return changed;
+      }
       if (!usedSkill?.effect || hit.hp === 0) return hit;
       return keepInBounds(SKILL_EFFECTS[usedSkill.effect.kind](hit, usedSkill.effect, { type, player, area, flags }), bounds);
     });
@@ -243,7 +250,7 @@ export function updateEncounter({ story, world, player, direction = null }, acti
   }
   enemies.forEach((enemy, index) => {
     if (!strikes[index] || !isStanding(enemy) || fighter.invulnSteps > 0 || !isBodyInTelegraph(player, data.config.playerHalfSize, enemy.telegraph)) return;
-    const type = data.enemyTypes[enemy.typeId];
+    const type = getForm(enemy, data.enemyTypes[enemy.typeId]);
     if (fighter.braceSteps > 0) {
       Object.assign(fighter, { braceSteps: 0, blockSteps: combat.hitFlashSteps });
       events.push(ruleEvent(RULE_EVENT.COMBAT_BLOCKED, "INFO", { areaId, encounterId: running.id, attacker: type.id, target: "player", ...which(index) }));
