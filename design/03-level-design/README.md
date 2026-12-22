@@ -4,7 +4,7 @@
 
 ## 章节入口
 - [第一章索引](./chapter-01/README.md)：开发者首要入口。
-- [第二章主设计](./chapter-02/chapter-02-master-v1.0.md)：开发入口，未实现；体验目标见[第二章关卡设计](./chapter-02-level-design-v0.1.md)
+- [第二章主设计](./chapter-02/chapter-02-master-v1.0.md)：开发入口，0.1.70 起全章已实现；体验目标见[第二章关卡设计](./chapter-02-level-design-v0.1.md)
 - [第三章关卡设计](./chapter-03-level-design-v0.1.md)
 - [第四章关卡设计](./chapter-04-level-design-v0.1.md)
 

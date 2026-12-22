@@ -30,6 +30,8 @@ export const CH02_WALKS = {
     checkpoint("07", "输水廊道", "CH02-A06", [50, 280], "east", "CH02-A06-PLAN", { trigger: { x: 44, y: 0, w: 12, h: 540 } }),
     checkpoint("08", "蓄水室", "CH02-A07", [50, 280], "east", "CH02-A07-PLAN", { trigger: { x: 44, y: 0, w: 12, h: 540 } }),
     checkpoint("09", "守卫前", "CH02-A08", [50, 280], "east", "CH02-A08-PLAN", { trigger: { x: 44, y: 0, w: 12, h: 540 } }),
+    // As at the end of chapter 1: in front of the open way, before the last steps.
+    checkpoint("10", "第二章完成", "CH02-A08", [866, 280], "east", "CH02-A08-PLAN", { planStepIndex: 6, requiresFlags: ["ch02_completed"], trigger: { x: 842, y: 236, w: 60, h: 88 } }),
   ],
   routes: [
     route("CH02-A01-R01", "CH02-A01", "CH02-A01-EXIT-EAST", "驿站峡谷", [[60, 300], [316, 300], [316, 440], [508, 440], [508, 300], [630, 300]]),
@@ -72,7 +74,9 @@ export const CH02_WALKS = {
     route("CH02-A07-X02", "CH02-A07", "CH02-A07-EXIT-EAST", "守卫大厅", [[860, 236]]),
     route("CH02-A07-R04", "CH02-A07", "CH02-A07-EXIT-EAST", "守卫大厅", [[860, 280], [946, 280]]),
     route("CH02-A08-R01", "CH02-A08", "CH02-A08-DEEP-WAY", "闸口守卫", [[30, 280], [220, 280]]),
-    route("CH02-A08-R02", "CH02-A08", "CH02-A08-DEEP-WAY", "深层入口", [[800, 280], [866, 280]]),
+    route("CH02-A08-R02", "CH02-A08", "CH02-A08-DEEP-WAY", "深层入口", [[838, 260], [866, 280]]),
+    route("CH02-A08-R03", "CH02-A08", "CH02-A08-EXIT-DEEP", "深层入口", [[866, 280], [946, 280]]),
+    route("CH02-A08-R04", "CH02-A08", "CH02-A08-RECORD", "记录台", [[780, 280], [838, 200]]),
   ],
   plans: [
     {
@@ -139,7 +143,15 @@ export const CH02_WALKS = {
     {
       id: "CH02-A08-PLAN",
       areaId: "CH02-A08",
-      steps: [walk("CH02-A08-R01"), { kind: "combat", encounterId: "CH02-ENC-GATEKEEPER", eventId: "CH02-E015", deviceStand: { x: 398, y: 264 } }, walk("CH02-A08-R02")],
+      steps: [
+        walk("CH02-A08-R01"),
+        { kind: "combat", encounterId: "CH02-ENC-GATEKEEPER", eventId: "CH02-E015", deviceStand: { x: 398, y: 264 } },
+        walk("CH02-A08-R04"),
+        act("CH02-A08-RECORD", "CH02-E016"),
+        walk("CH02-A08-R02"),
+        act("CH02-A08-DEEP-WAY", "CH02-E017"),
+        walk("CH02-A08-R03", { untilStage: "ch02_complete" }),
+      ],
     },
   ],
 };

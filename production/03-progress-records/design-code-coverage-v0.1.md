@@ -9,7 +9,7 @@
 | 已对齐 | 没有发现还没登记的不同 |
 | 有缺口 | 设计写了，游戏还没做到，见编号 |
 | 等决定 | 两边不同，等制作人选，见编号 |
-| 未做 | 第二至四章，游戏里还没有 |
+| 未做 | 第三、四章，游戏里还没有 |
 | 纯技术 | 玩家看不到，设计不需要写 |
 | 索引、不涉及游戏、不作依据 | 不需要和游戏一致 |
 
@@ -51,9 +51,9 @@
 | [03-level-design/chapter-01/chapter-01-event-registry-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md) | 已对齐 |  |
 | [03-level-design/chapter-01/chapter-01-master-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-master-v1.0.md) | 已对齐 |  |
 | [03-level-design/chapter-01/chapter-01-texts-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-texts-v1.0.md) | 已对齐 |  |
-| [03-level-design/chapter-02/chapter-02-event-registry-v1.0.md](../../design/03-level-design/chapter-02/chapter-02-event-registry-v1.0.md) | 有缺口 | G44、G45；游戏已有的部分由自动测试比较 |
-| [03-level-design/chapter-02/chapter-02-master-v1.0.md](../../design/03-level-design/chapter-02/chapter-02-master-v1.0.md) | 有缺口 | G44、G45 |
-| [03-level-design/chapter-02/chapter-02-texts-v1.0.md](../../design/03-level-design/chapter-02/chapter-02-texts-v1.0.md) | 有缺口 | G44、G45；游戏已有的部分由自动测试比较 |
+| [03-level-design/chapter-02/chapter-02-event-registry-v1.0.md](../../design/03-level-design/chapter-02/chapter-02-event-registry-v1.0.md) | 已对齐 | 由自动测试比较 |
+| [03-level-design/chapter-02/chapter-02-master-v1.0.md](../../design/03-level-design/chapter-02/chapter-02-master-v1.0.md) | 有缺口 | 图片 M23，声音 M24 |
+| [03-level-design/chapter-02/chapter-02-texts-v1.0.md](../../design/03-level-design/chapter-02/chapter-02-texts-v1.0.md) | 已对齐 | 由自动测试比较 |
 | [03-level-design/chapter-02-level-design-v0.1.md](../../design/03-level-design/chapter-02-level-design-v0.1.md) | 未做 | 第二章 |
 | [03-level-design/chapter-03-level-design-v0.1.md](../../design/03-level-design/chapter-03-level-design-v0.1.md) | 未做 | 第三章 |
 | [03-level-design/chapter-04-level-design-v0.1.md](../../design/03-level-design/chapter-04-level-design-v0.1.md) | 未做 | 第四章 |
@@ -125,9 +125,9 @@
 | [data/autopilot-routes.js](../../game/data/autopilot-routes.js) | 已对齐 |  |
 | [data/ch01-encounters.js](../../game/data/ch01-encounters.js) | 已对齐 |  |
 | [data/ch01-story.js](../../game/data/ch01-story.js) | 已对齐 |  |
-| [data/ch02-play.js](../../game/data/ch02-play.js) | 有缺口 | G44、G45 |
-| [data/ch02-story.js](../../game/data/ch02-story.js) | 有缺口 | G44、G45 |
-| [data/ch02-walks.js](../../game/data/ch02-walks.js) | 有缺口 | G44、G45 |
+| [data/ch02-play.js](../../game/data/ch02-play.js) | 已对齐 |  |
+| [data/ch02-story.js](../../game/data/ch02-story.js) | 已对齐 |  |
+| [data/ch02-walks.js](../../game/data/ch02-walks.js) | 已对齐 |  |
 | [data/checkpoints.js](../../game/data/checkpoints.js) | 已对齐 |  |
 | [data/equipment.js](../../game/data/equipment.js) | 已对齐 |  |
 | [data/enemy-kinds.js](../../game/data/enemy-kinds.js) | 已对齐 | 图形是临时的 |

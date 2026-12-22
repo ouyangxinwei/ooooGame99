@@ -7,9 +7,10 @@
  *
  * Design: design/03-level-design/chapter-02/chapter-02-master-v1.0.md sections 2, 4 and 5. Drawn by the program
  * (render/ruins-layer) until there is a picture. The water of the chamber comes in from the west and fills the basin above
- * the dry channel in the middle of the hall. In the east the entrance into the depth.
+ * the dry channel in the middle of the hall. In the east the entrance into the depth, the table with the record beside it.
  */
 const STOPPED = "ch02_guard_stopped";
+const DONE = "ch02_completed";
 const look = (name, x, y, w, h, more = {}) => ({ kind: name, x, y, w, h, label: "", ...more });
 const wall = (id, x, y, w, h, more = {}) => ({ id, kind: "ruin", x, y, w, h, ...more });
 
@@ -52,17 +53,24 @@ export const AREA_CH02_A08 = {
     wall("fight-basin", 412, 66, 68, 64, { look: "none" }),
     wall("wall-east-north", 906, 60, 18, 176),
     wall("wall-east-south", 906, 324, 18, 156),
-    { id: "deep-gate", kind: "gate", x: 906, y: 236, w: 18, h: 88 },
+    { id: "deep-gate", kind: "gate", x: 906, y: 236, w: 18, h: 88, openWhenFlag: DONE },
+    // The table with the record of the whole network.
+    wall("record-table", 812, 150, 56, 24),
   ],
   reservedSpaces: [{ id: "CH02-A08-ENCOUNTER-SPACE", x: 180, y: 130, w: 600, h: 350 }],
   markers: [
     { id: "CH02-A08-VALVE", kind: "lever", x: 402, y: 250, label: "阀门" },
     // Where the guard stands once it has stopped: beside the entrance, out of the way.
     { id: "CH02-A08-GUARD", kind: "guardian", figure: "gatekeeper", x: 860, y: 410, label: "停下的守卫", showWhenFlag: STOPPED },
-    { id: "CH02-A08-DEEP-WAY", kind: "clue", x: 888, y: 280, label: "深层入口" },
+    { id: "CH02-A08-DEEP-WAY", kind: "clue", x: 888, y: 280, label: "深层入口", hideWhenFlag: DONE },
+    { id: "CH02-A08-EXIT-DEEP", kind: "exit", x: 944, y: 280, label: "深层入口", showWhenFlag: DONE },
+    { id: "CH02-A08-RECORD", kind: "clue", x: 840, y: 162, label: "记录台" },
+    { id: "CH02-A08-VAYNE", kind: "npc", x: 788, y: 172, label: "维恩", clothes: "scholar", showWhenFlag: STOPPED },
     { id: "CH02-A08-EXIT-WEST", kind: "exit", facing: "west", x: 16, y: 280, label: "蓄水室" },
   ],
   exits: [
     { id: "CH02-A08-EXIT-WEST", markerId: "CH02-A08-EXIT-WEST", trigger: { x: 0, y: 60, w: 16, h: 420 }, onReach: { transition: { areaId: "CH02-A07", position: { x: 934, y: 280 }, facing: "west" } } },
+    // The end of the chapter; the way into chapter 3 does not exist yet.
+    { id: "CH02-A08-EXIT-DEEP", markerId: "CH02-A08-EXIT-DEEP", trigger: { x: 932, y: 236, w: 28, h: 88 }, requiresFlags: [DONE], onReach: { stage: "ch02_complete", objectiveId: "CH02-OBJ-CHAPTER-DONE" } },
   ],
 };

@@ -163,9 +163,13 @@ export function getNextChapter(state, data) {
   return exit ? data.checkpoints[exit.onReach.transition.checkpointId].chapterId : null;
 }
 
-/** @returns {boolean} Whether the current stage ends this build's flow (its objective is the result text). */
+/**
+ * @returns {boolean} Whether a chapter is over and the player is where it ends: its objective is the result text. Who walks
+ *   back into the chapter from there leaves the box behind (0193); as the objective the text stays, for the way on.
+ */
 export function isResultStage(state, data) {
-  return data.stageInfo[state.progress.stage]?.result === true;
+  const stage = data.stageInfo[state.progress.stage];
+  return stage?.result === true && (!stage.areaId || stage.areaId === state.progress.areaId);
 }
 
 /**

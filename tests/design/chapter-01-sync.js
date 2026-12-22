@@ -8,7 +8,7 @@ const NOT_YET = "未实现";
 /** Where the tables of each chapter stand. */
 const SECTIONS = {
   "01": { talks: ["1. 主线", "2. 可选探索"], objectives: "4. 当前目标", quests: "1. 主线任务", events: ["2. 关键事件"], flags: ["3. 状态键"] },
-  "02": { talks: ["1. 主线", "2. 可选内容"], objectives: "3. 当前目标", quests: "1. 任务", events: ["2. 主线事件", "3. 可选事件", "7. 其他编号"], flags: ["6. 状态键"] },
+  "02": { talks: ["1. 主线", "2. 可选内容"], objectives: "3. 当前目标", quests: "1. 任务", events: ["2. 主线事件", "3. 可选事件"], flags: ["6. 状态键"] },
 };
 
 /** Only what belongs to one chapter: "CH01" or "CH02". Things, weapons and the like stay as they are. */

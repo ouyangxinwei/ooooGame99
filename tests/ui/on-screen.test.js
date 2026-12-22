@@ -99,7 +99,7 @@ test("the dialogue box shows who says what, which line it is and the control to 
 
 test("the end of the chapter stays in the box as a result", () => {
   const host = createFakeDocument().createElement("div");
-  const state = { ...START, progress: { ...START.progress, stage: "chapter_complete", objectiveId: "CH01-OBJ-CHAPTER-DONE" } };
+  const state = { ...START, progress: { ...START.progress, areaId: "CH01-A06", stage: "chapter_complete", objectiveId: "CH01-OBJ-CHAPTER-DONE" } };
   createStoryOverlay(host, data).update(snapshot(state));
   assert.equal(host.hidden, false);
   assert.equal(host.classList.contains("story-result"), true);

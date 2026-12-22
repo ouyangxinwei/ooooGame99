@@ -61,6 +61,16 @@ test("the chapter ends as before; going on keeps what the player has and saves a
   assert.deepEqual(again.getSnapshot().state.player.items, end.player.items);
 });
 
+test("chapter 2 leaves the demos of chapter 1 as they were, step for step", () => {
+  for (const [autopilotRoute, expected] of [["main", 7324], ["full", 11374]]) {
+    const controller = newController({ autopilotRoute });
+    controller.start();
+    let steps = 0;
+    runToEnd(controller, () => { steps += 1; });
+    assert.equal(steps, expected, `${autopilotRoute}: change this number only when chapter 1 itself was changed on purpose`);
+  }
+});
+
 test("a save from the end of chapter 1, made long before chapter 2, can go on right away", () => {
   const controller = newController();
   assert.equal(controller.importSave(OLD_END).ok, true);
@@ -115,7 +125,7 @@ function enterChapterTwo() {
   return controller;
 }
 
-test("the demo goes through chapter 2 as far as it is made, and every save on its way plays on to the same end", () => {
+test("the demo goes through chapter 2, and every save on its way plays on to the same end", () => {
   const controller = enterChapterTwo();
   const saves = new Map();
   let counted = 0;
@@ -135,7 +145,7 @@ test("the demo goes through chapter 2 as far as it is made, and every save on it
     assert.deepEqual([other.progress, other.flags, other.events], [end.progress, end.flags, end.events], id);
   }
 });
-const LAST = { areaId: "CH02-A08", stage: "ch02_hall", objectiveId: "CH02-OBJ-GATE", checkpoints: ["CH02-CP01", "CH02-CP02", "CH02-CP03", "CH02-CP04", "CH02-CP05", "CH02-CP05", "CH02-CP06", "CH02-CP07", "CH02-CP08", "CH02-CP09"] };
+const LAST = { areaId: "CH02-A08", stage: "ch02_complete", objectiveId: "CH02-OBJ-CHAPTER-DONE", checkpoints: ["CH02-CP01", "CH02-CP02", "CH02-CP03", "CH02-CP04", "CH02-CP05", "CH02-CP05", "CH02-CP06", "CH02-CP07", "CH02-CP08", "CH02-CP09", "CH02-CP10"] };
 
 /** A player at the controls from the start of chapter 2. */
 function createPlayer(change = (state) => state) {
@@ -324,9 +334,10 @@ test("the commission: asked at the well, one of three ways still carries water, 
   assert.deepEqual([player.state.player.build, player.state.player.items], [after.build, after.items]);
 });
 
-test("the saves of the first version that held all of this still load, and play on to the end on either route", () => {
-  const saves = JSON.parse(readFileSync(new URL("../fixtures/saves/v4-ch02-0.1.66.json", import.meta.url), "utf8"));
-  assert.equal(saves.length, 6);
+test("the saves of earlier versions still load, and play on to the end on either route", () => {
+  // The first version with chapter 2 up to the station, and the first with all of it.
+  const saves = ["0.1.66", "0.1.70"].flatMap((version) => JSON.parse(readFileSync(new URL(`../fixtures/saves/v4-ch02-${version}.json`, import.meta.url), "utf8")));
+  assert.equal(saves.length, 6 + 10);
   for (const save of saves) {
     for (const autopilotRoute of ["main", "full"]) {
       const controller = newController({ autopilotRoute });
@@ -463,4 +474,30 @@ test("the service door: opened from the far side, then a short way both down and
   assert.ok(player.state.player.x > 740);
   player.walk([864, 90], [864, 20]);
   assert.equal(player.state.progress.areaId, "CH02-A04", "nobody is shut in");
+});
+
+test("the end: the record before the way into the depth, then the result, which stays behind when the player walks back", () => {
+  const won = below("CH02-A08", { x: 866, y: 280 }, [...CROSSED, "ch02_guard_stopped"], { stage: "ch02_hall", objectiveId: "CH02-OBJ-GATE", quests: { "CH02-Q003": "active" } });
+  const player = createPlayer((state) => ({ ...won(state), events: { ...state.events, "CH02-E015": { status: "completed" } } }));
+  player.interact();
+  assert.equal(player.said.at(-1), "先和维恩看看记录。");
+  player.walk([946, 280]);
+  assert.equal(player.state.progress.stage, "ch02_hall", "the way is shut");
+  player.walk([838, 260], [838, 200]);
+  player.interact();
+  assert.equal(player.state.flags.ch02_record_read, true);
+  player.walk([838, 260], [866, 280]);
+  player.interact();
+  assert.equal(player.state.progress.quests["CH02-Q003"], "completed");
+  assert.equal(player.state.progress.checkpointId, "CH02-CP10");
+  player.walk([946, 280]);
+  const host = createFakeDocument().createElement("div");
+  const overlay = createStoryOverlay(host, data);
+  overlay.update({ state: player.state });
+  assert.deepEqual([host.hidden, host.children[1].textContent], [false, "第二章完成。下一章方向：进入城市地下的水路网络。"]);
+  assert.equal(getNextChapter(player.state, data), null, "chapter 3 does not exist yet");
+  player.walk([800, 200], [560, 200], [500, 270], [300, 270], [8, 280]);
+  assert.deepEqual([player.state.progress.areaId, player.state.progress.stage], ["CH02-A07", "ch02_complete"]);
+  overlay.update({ state: player.state });
+  assert.equal(host.hidden, true);
 });
