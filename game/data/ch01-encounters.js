@@ -43,6 +43,34 @@ export const ENEMY_TYPES = [
     damage: 1,
     invulnSteps: 10,
   },
+  {
+    // The chapter's boss (0167; design/02-gameplay/combat-enemy-and-boss-design section 5.1).
+    id: "CH01-BOSS-GUARDIAN",
+    name: "旧水道守护者",
+    // Drawn by the program until there is a picture.
+    figure: "guardian",
+    behaviour: "guardian",
+    hp: 10,
+    // At this health or less it changes to latePattern.
+    lateHp: 5,
+    speed: 45,
+    halfSize: 16,
+    cooldownSteps: 30,
+    damage: 1,
+    invulnSteps: 10,
+    // The roots block every blow outside these phases.
+    hurtPhases: ["recovery"],
+    // How long the core stays open after an attack that hit the player.
+    hitRecoverySteps: 16,
+    pattern: ["slam", "slam", "quake"],
+    latePattern: ["chainSlam", "slam", "quake"],
+    attacks: {
+      slam: { attackStartDistance: 44, telegraphOffset: 26, telegraphRadius: 26, windupSteps: 50, strikeSteps: 8, recoverySteps: 35 },
+      // The first of two slams: the second follows at once, without an opening.
+      chainSlam: { attackStartDistance: 44, telegraphOffset: 26, telegraphRadius: 26, windupSteps: 50, strikeSteps: 8, recoverySteps: 35, chained: true },
+      quake: { attackStartDistance: 44, telegraphOffset: 0, telegraphRadius: 56, windupSteps: 70, strikeSteps: 8, recoverySteps: 80 },
+    },
+  },
 ];
 
 /**
@@ -59,5 +87,18 @@ export const ENCOUNTERS = [
     trigger: { x: 280, y: 220, w: 200, h: 160 },
     // Standing in the open clearing, in sight from the forest entrance.
     enemy: { typeId: "CH01-ENEMY-MELEE", x: 440, y: 300, facing: "west" },
+  },
+  {
+    id: "CH01-ENC-GUARDIAN",
+    areaId: "CH01-A04",
+    eventId: "CH01-E018",
+    // The whole opening between the maintenance room and the hall: there is no way round it.
+    trigger: { x: 420, y: 150, w: 134, h: 240 },
+    // In sight from the maintenance room, with the valve behind it.
+    enemy: { typeId: "CH01-BOSS-GUARDIAN", x: 530, y: 270, facing: "west" },
+    // It never follows the player into the maintenance room.
+    bounds: { x: 440, y: 0, w: 290, h: 540 },
+    startHint: "树根裹住了它的核心。等它砸空，再动手。",
+    doneHint: "树根松开了。它不再动了。",
   },
 ];

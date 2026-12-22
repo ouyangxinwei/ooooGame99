@@ -21,9 +21,9 @@
 
 | 编号 | 内容 | 设计依据 | 现状 | 下一步 |
 |---|---|---|---|---|
-| G01 | 第一章 Boss | [战斗设计](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md)第 5.1 节 | 没有；设计已于 2026-12-22 批准 | 等制作人恢复开发后建任务；导流多了前置条件后，已导流的旧存档会读不出来，要一起处理 |
+| G01 | 第一章 Boss | [战斗设计](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md)第 5.1 节 | 没有；设计已于 2026-12-22 批准 | **已完成（2026-12-22，0.1.35，任务 0167）** |
 | G02 | 独立的“感知”操作 | [Sourceflow 规则](../../design/02-gameplay/sourceflow-rules-v0.1.md)第 4.1 节 | 只有接触核心时的一次剧情感知 | 设计已批准，可以开发；要加一种新的操作 |
-| G03 | 导流谜题：先抬起挡板，再操作导流阀（设计见 [A04](../../design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md)） | [交互细化](../../design/03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md)第 5.2 节 | 操作一次导流阀就完成 | 设计已批准，可以开发；与 G01 一起处理旧存档 |
+| G03 | 导流谜题：先抬起挡板，再操作导流阀（设计见 [A04](../../design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md)） | [交互细化](../../design/03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md)第 5.2 节 | 操作一次导流阀就完成 | **已完成（2026-12-22，0.1.35，任务 0167）** |
 | G04 | 地图界面 | [界面设计](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md)第 4 节 | 没有 | 待排期 |
 | G05 | 主菜单、暂停菜单、设置 | 界面设计第 6、8 节 | 只有顶部按钮和声音开关 | 待排期 |
 | G06 | 手动存档；从指定检查点重开 | 界面设计第 7 节；[主设计](../../design/03-level-design/chapter-01/chapter-01-master-v1.0.md)第 8 节 | 只有一份自动存档，只能回到最近一次；可导出导入 | 先定数量；可能改存档 |
@@ -45,7 +45,7 @@
 | G22 | 返回后先经过有浅水的水渠，再见到伊芙（不做单独的返回路段） | [A06](../../design/03-level-design/chapter-01/areas/06-return-to-village.md)、[环境资源需求](../../design/04-visual-art/chapter1-environment-art-and-asset-requirements-v0.1.md) | 从 A05 直接回到村庄，只有一行字；看不到恢复后的森林 | 设计已批准，可以开发；出口位置见 G26 |
 | G23 | 让玩家看出水量远低于从前：可选观察“水渠边的水痕” | [故事框架](../../design/01-story/story-framework-v0.2.md)第 5 节 | 只有文字和一句对白 | 设计已批准，可以开发；只加一处可选观察 |
 | G24 | 先处理敌人，再到机关 | [A03](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md) | 可以沿溪床绕过敌人先开机关；到出口却打不开，也不说原因 | **已完成（2026-12-22，0.1.34，任务 0166）** |
-| G25 | 先感知异常，再导流 | [A04](../../design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md) | 可以先导流再接触核心，这时文字仍说“水流偏离”，与画面相反 | 设计已批准，可以开发；换用 `CH01-PERC-002` |
+| G25 | 先感知异常，再导流 | [A04](../../design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md) | 可以先导流再接触核心，这时文字仍说“水流偏离”，与画面相反 | **已完成（2026-12-22，0.1.35，任务 0167）** |
 | G26 | A06 去上游的出口和方向标记在村庄东北侧 | [A06](../../design/03-level-design/chapter-01/areas/06-return-to-village.md) | 在西侧，与 A01 去上游的方向相反 | **已完成（2026-12-22，0.1.34，任务 0166）** |
 | G27 | 商店试用不写入正式存档 | [构筑设计](../../design/02-gameplay/character-build-items-and-trade-v0.1.md)第 8 节 | 共用一份存档，试用的钱和物品会带进正式游戏 | 小修 |
 | G28 | 版本不一致时在画面上方提示；发布前调试面板默认收起 | [界面设计](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md)第 2.4 节 | 提示只在调试面板里，手机上看不到；电脑默认展开面板 | 提示为小修；面板在正式发布前改 |
@@ -105,7 +105,7 @@
 | M11 | A04、A05 的水有流动感 | 静止色块；A06 的水有波纹 | 程序表现 |
 | M12 | 画面上的说明文字容易看清 | A04、A05 有几处深色字压在深色底上，很难看清 | 小修 |
 | M13 | 返回时能看见居民取水 | 只有文字“居民取水”和满水桶，没有居民 | 先决定要不要加村民图 |
-| M14 | 守护者的全部图片 | 没有 | 出图；开发可先用临时图形 |
+| M14 | 守护者的全部图片 | 程序画的临时图形，各动作都有 | 出图 |
 | M15 | 敌人攻击预警不能被挡住 | 敌人向上攻击时，红圈大半被敌人自己的图挡住 | **已完成（2026-12-22，0.1.34，任务 0166）** |
 | M16 | 水不穿墙，不盖住走道 | A04 导流后的水画在北墙上面，废弃支渠的水画在走道上面 | 小修 |
 | M17 | A04 定位机构不像开关 | 画成拉杆，和导流阀一样 | 小修 |

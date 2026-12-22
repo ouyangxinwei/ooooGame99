@@ -120,6 +120,26 @@ export const INTERACTABLES = [
     eventId: "CH01-E006",
   },
   {
+    // 0167: the diversion puzzle; one operation raises the board for good.
+    id: "CH01-MECH-A04-BRANCH-BOARD",
+    kind: "mechanism",
+    name: "支渠挡板",
+    areaId: "CH01-A04",
+    markerId: "CH01-A04-BRANCH-BOARD",
+    interactRadius: 40,
+    eventId: "CH01-E020",
+  },
+  {
+    // 0167: optional; a look at the guardian after the fight.
+    id: "CH01-OBS-A04-GUARDIAN",
+    kind: "observable",
+    name: "停下的守护者",
+    areaId: "CH01-A04",
+    markerId: "CH01-A04-GUARDIAN",
+    interactRadius: 40,
+    eventId: "CH01-E019",
+  },
+  {
     // 0058: optional A04 maintenance side room, north of the walkway. Investigating the tool tray gives the
     // limit pin, held only as the flag ch01_a04_limit_pin_obtained (no inventory).
     id: "CH01-OBS-A04-TOOL-TRAY",
@@ -173,6 +193,8 @@ export const FLAGS = [
   { id: "ch01_forest_barrier_found", label: "已发现堵住的维护入口" },
   { id: "ch01_forest_gate_open", label: "维护入口已打开" },
   { id: "ch01_perception_tutorial_done", label: "首次感知完成" },
+  { id: "ch01_a04_guardian_stopped", label: "旧水道守护者已停下" },
+  { id: "ch01_a04_branch_board_raised", label: "支渠挡板已抬起" },
   { id: "ch01_diversion_aligned", label: "导流结构有效" },
   // 0058-0060: optional A04 maintenance side room; each set only by its own event, nothing on the main
   // line requires them.
@@ -374,6 +396,8 @@ export const EVENTS = [
     kind: "observe",
     targetId: "CH01-OBS-SOURCE-CORE",
     dialogueId: "CH01-PERC-001",
+    // Touched only after the water was diverted: nothing is out of place any more.
+    dialogueVariants: [{ flag: "ch01_diversion_aligned", dialogueId: "CH01-PERC-002" }],
     requires: {
       quests: {},
       flags: [],
@@ -384,6 +408,43 @@ export const EVENTS = [
     },
   },
   {
+    // 0167: the chapter's boss, on the only way into the diversion hall.
+    id: "CH01-E018",
+    name: "旧水道守护者",
+    kind: "encounter",
+    areaId: "CH01-A04",
+    encounterId: "CH01-ENC-GUARDIAN",
+    onComplete: {
+      setFlags: ["ch01_a04_guardian_stopped"],
+    },
+  },
+  {
+    id: "CH01-E019",
+    name: "查看停下的守护者",
+    kind: "observe",
+    targetId: "CH01-OBS-A04-GUARDIAN",
+    dialogueId: "CH01-CLUE-008",
+    requires: {
+      quests: {},
+      flags: ["ch01_a04_guardian_stopped"],
+      flagsNot: [],
+    },
+  },
+  {
+    id: "CH01-E020",
+    name: "抬起支渠挡板",
+    kind: "operate",
+    targetId: "CH01-MECH-A04-BRANCH-BOARD",
+    requires: {
+      quests: {},
+      flags: ["ch01_a04_guardian_stopped"],
+      flagsNot: ["ch01_a04_branch_board_raised"],
+    },
+    onComplete: {
+      setFlags: ["ch01_a04_branch_board_raised"],
+    },
+  },
+  {
     // 0037 item 3: one valve is enough to express a working diversion; it opens the sluice gate.
     id: "CH01-E006",
     name: "导流结构调整",
@@ -391,9 +452,10 @@ export const EVENTS = [
     targetId: "CH01-MECH-DIVERSION-VALVE",
     requires: {
       quests: {},
-      flags: [],
+      flags: ["ch01_a04_guardian_stopped", "ch01_a04_branch_board_raised"],
       flagsNot: ["ch01_diversion_aligned"],
     },
+    refusalHints: [{ flag: "ch01_a04_branch_board_raised", text: "水转进支渠，却在半路被挡住，又退回了废渠。" }],
     onComplete: {
       setFlags: ["ch01_diversion_aligned"],
       objectiveId: "CH01-OBJ-GO-NODE",
@@ -612,5 +674,19 @@ export const DIALOGUES = [
       { speaker: "首次感知", text: "指尖触到核心的一瞬间，原本难以察觉的流动痕迹短暂显现。" },
       { speaker: "首次感知", text: "其中一段水流没有沿着旧槽道延续，在维护设施附近偏离了原来的路径。" },
     ],
+  },
+  {
+    // 0167: the same first perception when the water already runs to the node.
+    id: "CH01-PERC-002",
+    style: "observation",
+    lines: [
+      { speaker: "首次感知", text: "指尖触到核心的一瞬间，原本难以察觉的流动痕迹短暂显现。" },
+      { speaker: "首次感知", text: "水流沿着旧槽道向前延续。维护设施附近，还留着它曾经偏离的痕迹。" },
+    ],
+  },
+  {
+    id: "CH01-CLUE-008",
+    style: "observation",
+    lines: [{ speaker: "观察", text: "石头上刻着水道的维护标记。它一直守在这里。" }],
   },
 ];

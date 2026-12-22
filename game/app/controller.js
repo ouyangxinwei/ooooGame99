@@ -107,6 +107,7 @@ export function createController({
   let noticeId = 0;
   let stepCount = 0;
   let hintShownAtStep = -Infinity;
+  let restartedAtStep = -Infinity;
   let restartPending = false;
   let controlMode = initialControlMode;
   loadLocalSave();
@@ -196,6 +197,7 @@ export function createController({
       replaceRunningState(openingState());
       logger.info("game.restarted", { checkpointId, mode: "from_opening", cause: "encounter_failed" });
     }
+    restartedAtStep = stepCount;
     setNotice(NOTICE.ENCOUNTER_RESTARTED);
   }
 
@@ -392,10 +394,14 @@ export function createController({
         if (event.type === RULE_EVENT.CHECKPOINT_REACHED && event.context.saveable) saveDue = true;
         // Rules report a failure once; it is acted on before the next logic step.
         if (event.type === RULE_EVENT.ENCOUNTER_FAILED) restartPending = true;
-        if (event.context.hint) showInteractionHint(event.context);
+        // Walking straight back into the fight must not replace the notice that says it restarted.
+        const readingRestart = event.type === RULE_EVENT.ENCOUNTER_STARTED && stepCount - restartedAtStep < HINT_REPEAT_STEPS;
+        if (event.context.hint && !readingRestart) showInteractionHint(event.context);
       }
       const gained = describeRewards(result.events, data);
-      if (gained) setNotice(NOTICE.REWARD, null, gained);
+      // The line of a won encounter comes with its reward: a second notice would replace the first.
+      const won = result.events.find((event) => event.type === RULE_EVENT.ENCOUNTER_COMPLETED)?.context.hint;
+      if (gained) setNotice(NOTICE.REWARD, null, won ? `${won} ${gained}` : gained);
       // Save the state of exactly this step, before the next step of the same frame runs.
       if (saveDue) saveAtCheckpoint();
       if (result.events.length > 0) onEvents(result.events);

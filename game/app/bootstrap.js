@@ -273,6 +273,7 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
   };
   const handleEvents = (events) => {
     sound.handleEvents(events);
+    renderer.handleEvents(events);
     const opened = events.find((event) => event.type === RULE_EVENT.SHOP_OPENED);
     if (opened) menus.openShop(opened.context.shopId);
   };

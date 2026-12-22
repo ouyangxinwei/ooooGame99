@@ -5,10 +5,11 @@
  * Public API: getArea, getPlayer, getAutopilot, getCurrentTarget, getAutopilotStep, getQuestList,
  *   getObjective, getActiveDialogue, getStage, isResultStage, getObservedMarkerIds, getEncounterView,
  *   isDecorShown, getInteractionPrompt, getFightActions
- * Depends on: rules/combat, rules/constants, rules/item-effects, rules/player-stats, rules/shops, rules/skill-effects,
- *   rules/story
+ * Depends on: rules/combat, rules/constants, rules/enemy-behaviours, rules/item-effects, rules/player-stats, rules/shops,
+ *   rules/skill-effects, rules/story
  */
 import { ENEMY_PHASE, PLAYER_ATTACK_PHASE, getActionStats, playerAttackRect } from "./combat.js";
+import { getPhaseSteps, isExposed } from "./enemy-behaviours.js";
 import { AUTOPILOT_PHASE, EVENT_STATUS } from "./constants.js";
 import { findUsableItem } from "./item-effects.js";
 import { getShopInReach } from "./shops.js";
@@ -189,7 +190,7 @@ export function getEncounterView(state, data) {
     return {
       id: encounter.id,
       status: "idle",
-      enemy: { ...enemyStatic(type), x: encounter.enemy.x, y: encounter.enemy.y, facing: encounter.enemy.facing, hp: type.hp, phase: ENEMY_PHASE.IDLE, telegraph: null, phaseProgress: 0, windupProgress: 0, flashing: false },
+      enemy: { ...enemyStatic(type), x: encounter.enemy.x, y: encounter.enemy.y, facing: encounter.enemy.facing, hp: type.hp, phase: ENEMY_PHASE.IDLE, telegraph: null, phaseProgress: 0, windupProgress: 0, flashing: false, exposed: isExposed({ phase: ENEMY_PHASE.IDLE }, type), guarding: false, late: false, attackId: null },
       player: null,
     };
   }
@@ -211,9 +212,14 @@ export function getEncounterView(state, data) {
       telegraph: enemy.telegraph,
       // 0..1 through the windup; 1 while striking (the area is drawn solid).
       // 0..1 through the current phase where it has a fixed length; the picture's poses follow it.
-      phaseProgress: Math.min(1, enemy.phaseSteps / ({ [ENEMY_PHASE.WINDUP]: type.windupSteps, [ENEMY_PHASE.STRIKE]: type.strikeSteps, [ENEMY_PHASE.RECOVERY]: type.recoverySteps }[enemy.phase] ?? Infinity)),
-      windupProgress: enemy.phase === ENEMY_PHASE.WINDUP ? enemy.phaseSteps / type.windupSteps : enemy.phase === ENEMY_PHASE.STRIKE ? 1 : 0,
+      phaseProgress: Math.min(1, enemy.phaseSteps / getPhaseSteps(enemy, type)),
+      windupProgress: enemy.phase === ENEMY_PHASE.WINDUP ? enemy.phaseSteps / getPhaseSteps(enemy, type) : enemy.phase === ENEMY_PHASE.STRIKE ? 1 : 0,
       flashing: enemy.flashSteps > 0,
+      // Whether a blow would hurt it, whether it just blocked one, and its second round of attacks.
+      exposed: isExposed(enemy, type),
+      guarding: enemy.guardSteps > 0,
+      late: enemy.late === true,
+      attackId: enemy.attackId ?? null,
     },
     player: {
       hp: fighter.hp,
@@ -230,7 +236,7 @@ export function getEncounterView(state, data) {
 }
 
 function enemyStatic(type) {
-  return { typeId: type.id, name: type.name, halfSize: type.halfSize, maxHp: type.hp };
+  return { typeId: type.id, name: type.name, halfSize: type.halfSize, maxHp: type.hp, figure: type.figure ?? null };
 }
 
 function round(value) {

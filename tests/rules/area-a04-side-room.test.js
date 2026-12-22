@@ -389,7 +389,7 @@ test("other refusals never show a notice: the completed tray, or pressing far fr
   for (let i = 0; i < 400; i += 1) tray.advance(STEP_MS);
   assert.equal(tray.getSnapshot().state.flags[PIN], true);
   assert.equal(tray.getSnapshot().notice, null);
-  const nowhere = hintController(480);
+  const nowhere = hintController(385);
   for (let i = 0; i < 600; i += 1) nowhere.advance(STEP_MS);
   assert.equal(nowhere.getSnapshot().notice, null);
 });

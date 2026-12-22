@@ -74,7 +74,7 @@ test("chapter 1 can be finished with the keyboard alone; every checkpoint is sav
     controller.advance(STEP_MS);
     if (save && !saves.has(save.checkpointId)) saves.set(save.checkpointId, controller.exportSave().text);
   }
-  assert.deepEqual([...saves.keys()], ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP07", "CH01-CP08", "CH01-CP09", "CH01-CP11"]);
+  assert.deepEqual([...saves.keys()], ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP10", "CH01-CP07", "CH01-CP08", "CH01-CP09", "CH01-CP11"]);
   assert.ok(!logger.entries.some((e) => e.event === "save.skipped"));
   assert.deepEqual(controller.getSnapshot().state.autopilot, idle, "a keyboard run never moves the autopilot state");
   for (const [id, text] of saves) {

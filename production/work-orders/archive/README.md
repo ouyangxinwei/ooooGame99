@@ -156,3 +156,4 @@
 | 0164 | [全库设计与代码核对](0164-full-design-code-audit.md) | 完成。全部设计和代码文件都有结论；新差异已列入清单，设计已补齐 |
 | 0165 | [第一章待补设计](0165-chapter1-missing-design.md) | 完成。P1–P10 已批准并写入 `design/`；游戏未实现 |
 | 0166 | [第一轮优先修](0166-round-1-priority-fixes.md) | 完成，游戏版本 0.1.34 |
+| 0167 | [守护者和导流谜题](0167-guardian-and-diversion-puzzle.md) | 完成，游戏版本 0.1.35 |

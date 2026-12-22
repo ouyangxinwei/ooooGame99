@@ -47,7 +47,7 @@ export function drawLever(context, marker, operated, drawLabel) {
   context.moveTo(marker.x, marker.y + 4);
   context.lineTo(operated ? marker.x + 10 : marker.x, operated ? marker.y - 4 : marker.y - 10);
   context.stroke();
-  drawLabel(operated ? `${marker.label}（已操作）` : marker.label, marker.x, marker.y - 16, COLORS.labelLight);
+  drawLabel(operated ? `${marker.label}（已操作）` : marker.label, marker.x, marker.labelBelow ? marker.y + 20 : marker.y - 16, COLORS.labelLight);
 }
 
 // The source core (CH01-E003) and the node (CH01-E007), from their event's real state: dim before;

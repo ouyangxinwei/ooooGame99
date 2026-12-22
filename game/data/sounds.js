@@ -15,6 +15,9 @@
 export const SOUNDS = [
   { id: "sound.hit-enemy", tones: [{ from: 260, to: 90, seconds: 0.1, wave: "square", volume: 0.12 }] },
   { id: "sound.hit-player", tones: [{ from: 150, to: 55, seconds: 0.18, wave: "sawtooth", volume: 0.16 }] },
+  // Stone and roots taking a blow: high and dry, unlike a hit.
+  { id: "sound.blocked", tones: [{ from: 900, to: 620, seconds: 0.05, wave: "triangle", volume: 0.14 }, { from: 320, to: 300, seconds: 0.06, wave: "square", volume: 0.05 }] },
+  { id: "sound.rumble", tones: [{ from: 70, to: 45, seconds: 0.6, wave: "sawtooth", volume: 0.16 }] },
   { id: "sound.skill", tones: [{ from: 180, to: 420, seconds: 0.14, wave: "triangle", volume: 0.2 }] },
   { id: "sound.heal", tones: [{ from: 440, to: 440, seconds: 0.08, wave: "sine", volume: 0.18 }, { from: 660, to: 660, seconds: 0.12, wave: "sine", volume: 0.18 }] },
   { id: "sound.gain", tones: [{ from: 520, to: 520, seconds: 0.07, wave: "triangle", volume: 0.16 }, { from: 780, to: 780, seconds: 0.12, wave: "triangle", volume: 0.16 }] },
@@ -27,6 +30,8 @@ export const SOUNDS = [
 export const SOUND_CUES = [
   { event: "combat.hit", when: { target: "player" }, sound: "sound.hit-player" },
   { event: "combat.hit", sound: "sound.hit-enemy" },
+  { event: "combat.blocked", sound: "sound.blocked" },
+  { event: "encounter.stage.changed", sound: "sound.rumble" },
   { event: "encounter.failed", sound: "sound.fail" },
   { event: "skill.started", sound: "sound.skill" },
   { event: "item.used", sound: "sound.heal" },

@@ -95,6 +95,19 @@ export const CHECKPOINTS = [
     saveable: true,
   },
   {
+    // 0167: where the maintenance room opens into the hall, right before the guardian.
+    id: "CH01-CP10",
+    name: "守护者前",
+    chapterId: "CH01",
+    areaId: "CH01-A04",
+    position: { x: 404, y: 270 },
+    facing: "east",
+    planId: "CH01-A04-PLAN",
+    planStepIndex: 10,
+    trigger: { x: 398, y: 150, w: 12, h: 240 },
+    saveable: true,
+  },
+  {
     // 0037 (A05 design "suggested checkpoint: before node restoration"): on the walkway after the A05
     // entry point, west of the node; bound to A05 plan step 0. A save here always has a working diversion.
     id: "CH01-CP07",

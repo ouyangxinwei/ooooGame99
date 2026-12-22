@@ -6,6 +6,8 @@
  * Public API: checkAssetData(data) -> string[] problems
  * Depends on: none
  */
+/** Bodies drawn by the program (render/canvas-renderer) while there is no picture. */
+const FIGURES = new Set(["guardian"]);
 const QUALITIES = new Set(["placeholder", "final"]);
 const FACINGS = new Set(["south", "north", "east", "west"]);
 const ACTIONS = new Set([
@@ -35,7 +37,11 @@ export function checkAssetData(data) {
   };
   const character = [["idle", "idle.south"]];
   expect("config.playerSprite", data.config?.playerSprite, "sprite", character);
-  for (const type of Object.values(data.enemyTypes ?? {})) expect(`enemy type ${type.id}`, type.sprite, "sprite", character);
+  for (const type of Object.values(data.enemyTypes ?? {})) {
+    // A figure is drawn by the program (render/) until there is a picture.
+    if (type.figure === undefined) expect(`enemy type ${type.id}`, type.sprite, "sprite", character);
+    else if (!FIGURES.has(type.figure)) problems.push(`enemy type ${type.id}: unknown figure ${type.figure}`);
+  }
   for (const area of Object.values(data.areas ?? {})) {
     if (area.backdrop !== undefined) expect(`area ${area.id}`, area.backdrop, "scene");
     for (const marker of area.markers) {

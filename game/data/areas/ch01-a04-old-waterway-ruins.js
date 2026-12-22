@@ -40,7 +40,10 @@ export const AREA_CH01_A04 = {
     { kind: "water", x: 628, y: 204, w: 8, h: 336, label: "", hideWhenFlag: "ch01_diversion_aligned" },
     // Branch to the node (east): dry until the diversion is aligned.
     { kind: "channel", x: 644, y: 188, w: 316, h: 24, label: "" },
-    { kind: "water", x: 636, y: 196, w: 324, h: 8, label: "", showWhenFlag: "ch01_diversion_aligned" },
+    { kind: "water", x: 636, y: 196, w: 324, h: 8, label: "", showWhenFlag: "ch01_diversion_aligned", appearFrom: "west", appearMs: 1600 },
+    // The branch board (E020): blocks the branch short of the sluice gate until it is raised.
+    { kind: "gate", x: 686, y: 182, w: 8, h: 36, label: "", hideWhenFlag: "ch01_a04_branch_board_raised" },
+    { kind: "gate", x: 686, y: 158, w: 8, h: 26, label: "", showWhenFlag: "ch01_a04_branch_board_raised" },
     { kind: "label", x: 700, y: 460, w: 0, h: 0, label: "水流流入废弃支渠", hideWhenFlag: "ch01_diversion_aligned" },
     { kind: "label", x: 870, y: 160, w: 0, h: 0, label: "水流导向节点", showWhenFlag: "ch01_diversion_aligned" },
     // The walkway, drawn over the channel where it crosses it (a small bridge).
@@ -68,6 +71,10 @@ export const AREA_CH01_A04 = {
     { kind: "clue", x: 98, y: 314, w: 20, h: 16, label: "", hideWhenFlag: "ch01_a04_maintenance_record_found" },
     { kind: "log", x: 82, y: 302, w: 52, h: 42, label: "", hideWhenFlag: "ch01_a04_positioning_mechanism_locked" },
   ],
+  // The valve worked while the board is down: the water reaches the board and falls back.
+  refusalFlows: [{ eventId: "CH01-E006", kind: "water", x: 636, y: 196, w: 50, h: 8, from: "west", ms: 2400 }],
+  // Kept free for the guardian fight (CH01-ENC-GUARDIAN).
+  reservedSpaces: [{ id: "CH01-A04-ENCOUNTER-SPACE", x: 420, y: 150, w: 134, h: 240 }],
   obstacles: [
     // Opens when CH01-E006 sets ch01_diversion_aligned (0037 item 3).
     { id: "CH01-A04-SLUICE", kind: "gate", x: 760, y: 254, w: 24, h: 32, openWhenFlag: "ch01_diversion_aligned" },
@@ -75,8 +82,8 @@ export const AREA_CH01_A04 = {
     { id: "wall-north", kind: "ruin", x: 740, y: 0, w: 60, h: 254 },
     { id: "wall-south", kind: "ruin", x: 740, y: 286, w: 60, h: 254 },
     { id: "core-plinth", kind: "ruin", x: 226, y: 178, w: 28, h: 20 },
-    { id: "room-wall-north", kind: "ruin", x: 16, y: 136, w: 400, h: 14 },
-    { id: "room-wall-south", kind: "ruin", x: 16, y: 390, w: 400, h: 14 },
+    { id: "room-wall-north", kind: "ruin", x: 0, y: 136, w: 416, h: 14 },
+    { id: "room-wall-south", kind: "ruin", x: 0, y: 390, w: 416, h: 14 },
     { id: "rubble-01", kind: "rock", x: 300, y: 330, w: 34, h: 24 },
     { id: "rubble-02", kind: "rock", x: 460, y: 110, w: 40, h: 26 },
     { id: "rubble-03", kind: "rock", x: 676, y: 430, w: 36, h: 24 },
@@ -85,6 +92,9 @@ export const AREA_CH01_A04 = {
   markers: [
     { id: "CH01-A04-CORE", kind: "core", x: 240, y: 204, label: "源流核心" },
     { id: "CH01-A04-VALVE", kind: "lever", x: 560, y: 364, label: "导流阀" },
+    { id: "CH01-A04-BRANCH-BOARD", kind: "lever", x: 690, y: 228, label: "支渠挡板", labelBelow: true },
+    // Where the guardian stands once it has stopped: beside the hall, away from both devices.
+    { id: "CH01-A04-GUARDIAN", kind: "guardian", x: 480, y: 440, label: "停下的守护者", showWhenFlag: "ch01_a04_guardian_stopped" },
     // 0058-0060 side room markers: 34 from the walkway centre (y 270) for the tray and the mechanism.
     { id: "CH01-A04-TOOL-TRAY", kind: "clue", x: 108, y: 236, label: "工具托盘" },
     { id: "CH01-A04-POSITIONING-LOCK", kind: "lever", x: 336, y: 236, label: "定位机构" },

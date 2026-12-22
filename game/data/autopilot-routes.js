@@ -129,10 +129,49 @@ export const AUTOPILOT_ROUTES = [
     targetLabel: "导流阀",
     targetMarkerId: "CH01-A04-VALVE",
     waypoints: [
-      { x: 240, y: 270, tolerance: 6 },
       { x: 560, y: 270, tolerance: 6 },
       { x: 560, y: 332, tolerance: 6 },
     ],
+  },
+  {
+    // To CH01-CP10, where the maintenance room opens into the hall; the fight follows.
+    id: "CH01-A04-R04",
+    areaId: "CH01-A04",
+    targetLabel: "导流大厅",
+    targetMarkerId: "CH01-A04-VALVE",
+    waypoints: [
+      { x: 240, y: 270, tolerance: 6 },
+      { x: 404, y: 270, tolerance: 6 },
+    ],
+  },
+  {
+    // From wherever the fight ended to the branch board.
+    id: "CH01-A04-R05",
+    areaId: "CH01-A04",
+    targetLabel: "支渠挡板",
+    targetMarkerId: "CH01-A04-BRANCH-BOARD",
+    waypoints: [
+      { x: 560, y: 270, tolerance: 6 },
+      { x: 690, y: 262, tolerance: 4 },
+    ],
+  },
+  {
+    // Full route: a look at the guardian, then the valve before the board is raised.
+    id: "CH01-A04-X05",
+    areaId: "CH01-A04",
+    targetLabel: "停下的守护者",
+    targetMarkerId: "CH01-A04-GUARDIAN",
+    waypoints: [
+      { x: 520, y: 300, tolerance: 6 },
+      { x: 480, y: 410, tolerance: 6 },
+    ],
+  },
+  {
+    id: "CH01-A04-X06",
+    areaId: "CH01-A04",
+    targetLabel: "导流阀",
+    targetMarkerId: "CH01-A04-VALVE",
+    waypoints: [{ x: 560, y: 332, tolerance: 6 }],
   },
   {
     // Through the opened sluice gate; valid only after CH01-E006.
@@ -386,6 +425,16 @@ export const AUTOPILOT_PLANS = [
       { kind: "interact", targetId: "CH01-MECH-A04-POSITIONING-LOCK", eventId: "CH01-E016", detour: true },
       { kind: "walk", routeId: "CH01-A04-X04", detour: true },
       { kind: "interact", targetId: "CH01-OBS-A04-SEALED-CABINET", eventId: "CH01-E017", detour: true },
+      // The step of CH01-CP10, then the guardian. The full route also looks at it afterwards and tries the
+      // valve first, which shows the water falling back from the board.
+      { kind: "walk", routeId: "CH01-A04-R04" },
+      { kind: "combat", encounterId: "CH01-ENC-GUARDIAN", eventId: "CH01-E018" },
+      { kind: "walk", routeId: "CH01-A04-X05", detour: true },
+      { kind: "interact", targetId: "CH01-OBS-A04-GUARDIAN", eventId: "CH01-E019", detour: true },
+      { kind: "walk", routeId: "CH01-A04-X06", detour: true },
+      { kind: "probe", targetId: "CH01-MECH-DIVERSION-VALVE", eventId: "CH01-E006", detour: true },
+      { kind: "walk", routeId: "CH01-A04-R05" },
+      { kind: "interact", targetId: "CH01-MECH-A04-BRANCH-BOARD", eventId: "CH01-E020" },
       { kind: "walk", routeId: "CH01-A04-R02" },
       { kind: "interact", targetId: "CH01-MECH-DIVERSION-VALVE", eventId: "CH01-E006" },
       { kind: "walk", routeId: "CH01-A04-R03", untilStage: "source_node" },

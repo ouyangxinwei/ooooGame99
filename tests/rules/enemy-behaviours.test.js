@@ -6,8 +6,10 @@ import { loadGameData } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 const TYPE = data.enemyTypes["CH01-ENEMY-MELEE"];
-const surroundings = deepFreeze({ player: { x: 380, y: 300 }, area: data.areas["CH01-A03"], flags: {} });
+const surroundings = deepFreeze({ player: { x: 380, y: 300 }, playerHalfSize: data.config.playerHalfSize, area: data.areas["CH01-A03"], flags: {} });
 const start = deepFreeze({ typeId: TYPE.id, x: 400, y: 300, facing: "west", hp: 3, phase: "approach", phaseSteps: 0, cooldownSteps: 0, invulnSteps: 0, flashSteps: 0, telegraph: null });
+
+const typeOf = (behaviour) => Object.values(data.enemyTypes).find((type) => type.behaviour === behaviour);
 
 test("every behaviour keeps the contract: no change to its input or health, one strike with a marked area, repeatable", () => {
   for (const [name, behaviour] of Object.entries(ENEMY_BEHAVIOURS)) {
@@ -15,7 +17,7 @@ test("every behaviour keeps the contract: no change to its input or health, one 
       let enemy = start;
       const steps = [];
       for (let i = 0; i < 400; i += 1) {
-        const result = behaviour(enemy, TYPE, surroundings);
+        const result = behaviour(enemy, typeOf(name), surroundings);
         assert.equal(result.enemy.hp, 3, name);
         assert.ok(Object.values(ENEMY_PHASE).includes(result.enemy.phase), name);
         if (result.strikes) assert.ok(result.enemy.telegraph, `${name}: a strike needs its marked area`);

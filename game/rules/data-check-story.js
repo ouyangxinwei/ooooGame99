@@ -52,6 +52,9 @@ export function checkStoryData(data, routeCrosses, growByBody) {
       } else {
         const lines = data.dialogues?.[event.dialogueId]?.lines;
         if (!Array.isArray(lines) || lines.length === 0) problems.push(`event ${event.id}: dialogue ${event.dialogueId} is missing or empty`);
+        for (const { flag, dialogueId } of event.dialogueVariants ?? []) {
+          if (!has("flags", flag) || !has("dialogues", dialogueId)) problems.push(`event ${event.id}: dialogue variant ${flag} -> ${dialogueId} is missing`);
+        }
       }
       const requires = event.requires ?? {};
       for (const questId of Object.keys(requires.quests ?? {})) {
@@ -304,7 +307,10 @@ function checkConditionalObstacles(area, data) {
  */
 function checkConditionalDecor(area, data) {
   const problems = [];
-  [...(area.decor ?? []), ...(area.backdropDecor ?? [])].forEach((item, index) => {
+  for (const { eventId } of area.refusalFlows ?? []) {
+    if (!data.events?.[eventId]?.refusalHints) problems.push(`refusal flow ${area.id}: event ${eventId} is missing or never explains a refusal`);
+  }
+  [...(area.decor ?? []), ...(area.backdropDecor ?? []), ...area.markers].forEach((item, index) => {
     if (item.showWhenFlag !== undefined && item.hideWhenFlag !== undefined) {
       problems.push(`decor ${area.id}#${index}: use showWhenFlag or hideWhenFlag, not both`);
     }

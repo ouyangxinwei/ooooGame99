@@ -19,4 +19,5 @@ export const REWARDS = [
   // Reading the maintenance record ends the optional A04 side room.
   { id: "CH01-E017", exp: 5 },
   { id: "CH01-ENEMY-MELEE", exp: 10, items: { "item.raider-bark": 1, "item.coin": 5 } },
+  { id: "CH01-BOSS-GUARDIAN", exp: 10, items: { "item.coin": 10 } },
 ];

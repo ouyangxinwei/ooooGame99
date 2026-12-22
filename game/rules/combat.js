@@ -7,7 +7,7 @@
  * Public API: ENEMY_PHASE, ENCOUNTER_STATUS, PLAYER_ATTACK_PHASE, getActiveEncounter, isPlayerAttacking,
  *   isMovementLocked, startEncounterIfEntered, updateEncounter, playerAttackRect,
  *   isEnemyInAttackRange, isBodyInTelegraph, getActionStats
- * Depends on: rules/checkpoints, rules/constants, rules/enemy-behaviours, rules/player-stats,
+ * Depends on: rules/checkpoints, rules/constants, rules/enemy-behaviours, rules/geometry, rules/player-stats,
  *   rules/skill-effects, rules/story
  *
  * State of a running encounter (0036 decision 8): world.encounter = { id, status, player, enemy }, written
@@ -17,18 +17,20 @@
  * - player: { hp, attackPhase: "none"|"windup"|"recovery", attackSteps, invulnSteps, flashSteps } and,
  *   once a skill was used (0140), skillCooldown and, while it runs, skillId
  * - enemy: { typeId, x, y, facing, hp, phase: "approach"|"windup"|"strike"|"recovery", phaseSteps,
- *   cooldownSteps, invulnSteps, flashSteps, telegraph: null | { x, y, radius } }
+ *   cooldownSteps, invulnSteps, flashSteps, telegraph: null | { x, y, radius } }, the own fields of its
+ *   behaviour and, after it blocked a blow, guardSteps
  * Health exists only during an encounter: every encounter starts at full health and none is carried out
  * (0036 decision 8). No random numbers: the same inputs always give the same fight.
  */
 import { isInsideRect } from "./checkpoints.js";
 import { EVENT_STATUS, RULE_EVENT } from "./constants.js";
-import { ENEMY_BEHAVIOURS, ENEMY_PHASE } from "./enemy-behaviours.js";
+import { ENEMY_BEHAVIOURS, ENEMY_PHASE, isExposed, keepInBounds } from "./enemy-behaviours.js";
+import { isBodyInTelegraph } from "./geometry.js";
 import { getPlayerStats } from "./player-stats.js";
 import { SKILL_EFFECTS, getPlayerSkill, getSkillStats } from "./skill-effects.js";
 import { completeEvent, hasEventInProgress } from "./story.js";
 
-export { ENEMY_PHASE };
+export { ENEMY_PHASE, isBodyInTelegraph };
 
 export const ENCOUNTER_STATUS = Object.freeze({ ACTIVE: "active", FAILED: "failed" });
 
@@ -86,21 +88,6 @@ export function getActionStats(player, fighter, data) {
 }
 
 /**
- * Whether a square body overlaps a telegraphed attack circle (grown by margin).
- * @param {{ x: number, y: number }} body Body centre.
- * @param {number} halfSize
- * @param {{ x: number, y: number, radius: number }|null} telegraph
- * @param {number} [margin]
- * @returns {boolean}
- */
-export function isBodyInTelegraph(body, halfSize, telegraph, margin = 0) {
-  if (!telegraph) return false;
-  const nearestX = clamp(telegraph.x, body.x - halfSize, body.x + halfSize);
-  const nearestY = clamp(telegraph.y, body.y - halfSize, body.y + halfSize);
-  return Math.hypot(telegraph.x - nearestX, telegraph.y - nearestY) <= telegraph.radius + margin;
-}
-
-/**
  * Start the encounter whose trigger the player's centre is in: its event becomes in progress and the
  * enemy leaves "idle" for "approach". Nothing starts while another event (a dialogue) is in progress,
  * while an encounter is running, or once the encounter's event exists in state.
@@ -137,7 +124,7 @@ export function startEncounterIfEntered({ story, world, player }, data) {
       world: { ...world, encounter: running },
       events: [
         ruleEvent(RULE_EVENT.EVENT_STARTED, "INFO", { areaId, eventId: encounter.eventId, from: "not_started", to: EVENT_STATUS.IN_PROGRESS, cause: "encounter_entered" }),
-        ruleEvent(RULE_EVENT.ENCOUNTER_STARTED, "INFO", { areaId, encounterId: encounter.id, eventId: encounter.eventId, enemyTypeId: type.id, playerHp: running.player.hp, enemyHp: type.hp }),
+        ruleEvent(RULE_EVENT.ENCOUNTER_STARTED, "INFO", { areaId, encounterId: encounter.id, eventId: encounter.eventId, enemyTypeId: type.id, playerHp: running.player.hp, enemyHp: type.hp, ...hintOf(encounter.startHint) }),
       ],
     };
   }
@@ -164,6 +151,7 @@ export function updateEncounter({ story, world, player }, action, data) {
   const areaId = story.progress.areaId;
   const combat = data.config.combat;
   const type = data.enemyTypes[running.enemy.typeId];
+  const encounter = data.encounters[running.id];
   const events = [];
 
   // 1. Timers and the player's attack.
@@ -199,17 +187,25 @@ export function updateEncounter({ story, world, player }, action, data) {
 
   // 2. Enemy behaviour.
   const area = data.areas[areaId];
-  const behaved = ENEMY_BEHAVIOURS[type.behaviour](running.enemy, type, { player, area, flags: story.flags });
+  const behaved = ENEMY_BEHAVIOURS[type.behaviour](running.enemy, type, { player, playerHalfSize: data.config.playerHalfSize, area, flags: story.flags, bounds: encounter.bounds });
   let enemy = behaved.enemy;
+  if (enemy.guardSteps > 0) enemy = { ...enemy, guardSteps: enemy.guardSteps - 1 };
   if (enemy.phase !== running.enemy.phase) {
     events.push(ruleEvent(RULE_EVENT.ENEMY_PHASE_CHANGED, "DEBUG", { areaId, encounterId: running.id, from: running.enemy.phase, to: enemy.phase }));
   }
 
-  // 3. Hits. A body that is invulnerable takes no damage; each strike is judged in one step only.
-  if (playerStrikes && enemy.invulnSteps === 0 && isEnemyInAttackRange(player, enemy, data, stats)) {
+  if (enemy.late && !running.enemy.late) events.push(ruleEvent(RULE_EVENT.ENCOUNTER_STAGE_CHANGED, "INFO", { areaId, encounterId: running.id, enemyHp: enemy.hp }));
+
+  // 3. Hits. A body that is invulnerable takes no damage; each strike is judged in one step only. An enemy
+  // that is not open to blows (its type's hurtPhases) blocks them, which is reported and shown.
+  const inRange = playerStrikes && isEnemyInAttackRange(player, enemy, data, stats);
+  if (inRange && !isExposed(enemy, type)) {
+    enemy = { ...enemy, guardSteps: combat.hitFlashSteps };
+    events.push(ruleEvent(RULE_EVENT.COMBAT_BLOCKED, "INFO", { areaId, encounterId: running.id, attacker: "player", target: type.id }));
+  } else if (inRange && enemy.invulnSteps === 0) {
     enemy = { ...enemy, hp: Math.max(0, enemy.hp - stats.attackDamage), invulnSteps: type.invulnSteps, flashSteps: combat.hitFlashSteps };
     events.push(ruleEvent(RULE_EVENT.COMBAT_HIT, "INFO", { areaId, encounterId: running.id, attacker: "player", target: type.id, damage: stats.attackDamage, hp: enemy.hp, ...(usedSkill ? { skillId: usedSkill.id } : {}) }));
-    if (usedSkill?.effect && enemy.hp > 0) enemy = SKILL_EFFECTS[usedSkill.effect.kind](enemy, usedSkill.effect, { type, player, area, flags: story.flags });
+    if (usedSkill?.effect && enemy.hp > 0) enemy = keepInBounds(SKILL_EFFECTS[usedSkill.effect.kind](enemy, usedSkill.effect, { type, player, area, flags: story.flags }), encounter.bounds);
   }
   if (behaved.strikes && enemy.hp > 0 && fighter.invulnSteps === 0 && isBodyInTelegraph(player, data.config.playerHalfSize, enemy.telegraph)) {
     fighter.hp = Math.max(0, fighter.hp - type.damage);
@@ -219,9 +215,8 @@ export function updateEncounter({ story, world, player }, action, data) {
   }
 
   // 4. Result.
-  const encounter = data.encounters[running.id];
   if (enemy.hp === 0) {
-    events.push(ruleEvent(RULE_EVENT.ENCOUNTER_COMPLETED, "INFO", { areaId, encounterId: running.id, eventId: encounter.eventId, playerHp: fighter.hp }));
+    events.push(ruleEvent(RULE_EVENT.ENCOUNTER_COMPLETED, "INFO", { areaId, encounterId: running.id, eventId: encounter.eventId, playerHp: fighter.hp, ...hintOf(encounter.doneHint) }));
     const done = completeEvent(story, data.events[encounter.eventId], data, "enemy_defeated");
     const { encounter: _cleared, ...rest } = world;
     return { story: done.story, world: rest, events: [...events, ...done.events] };
@@ -241,8 +236,9 @@ function rectsOverlap(a, b) {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
 
-function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value));
+/** A line for the player, shown by app/ with the event that carries it. */
+function hintOf(hint) {
+  return hint ? { hint } : {};
 }
 
 function countDown(value) {

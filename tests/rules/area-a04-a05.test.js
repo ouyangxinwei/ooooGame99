@@ -32,6 +32,12 @@ const NEAR_CORE = { x: 240, y: 236 };
 const NEAR_VALVE = { x: 560, y: 332 };
 const NEAR_NODE = { x: 480, y: 272 };
 
+// 0167: the guardian has stopped and the branch board is up, so that the valve works.
+const READY = {
+  flags: { ch01_a04_guardian_stopped: true, ch01_a04_branch_board_raised: true },
+  events: { "CH01-E018": { status: "completed" }, "CH01-E020": { status: "completed" } },
+};
+
 /** A real state of a saved run moved to (x, y), with optional changes. */
 function at(base, { x, y }, changes = {}) {
   return deepFreeze({
@@ -144,7 +150,7 @@ test("CH01-E003: a plain interact with the core starts the scripted perception; 
 });
 
 test("skipping CH01-E003 never soft-locks: the valve, the sluice gate and the A04 exit work without it", () => {
-  const skipped = at(CP06, NEAR_VALVE);
+  const skipped = at(CP06, NEAR_VALVE, READY);
   const { state, events } = step(skipped, [createInteractIntent()]);
   assert.ok(events.some((e) => e.type === RULE_EVENT.EVENT_COMPLETED && e.context.eventId === "CH01-E006"));
   assert.equal(state.flags.ch01_diversion_aligned, true);
@@ -165,7 +171,7 @@ test("skipping CH01-E003 never soft-locks: the valve, the sluice gate and the A0
 // --- CH01-E006 diversion ---
 
 test("CH01-E006: operating the valve aligns the diversion, opens the sluice gate and switches the water decor", () => {
-  const before = at(CP06, NEAR_VALVE);
+  const before = at(CP06, NEAR_VALVE, READY);
   const { state, events } = step(before, [createInteractIntent()]);
   assert.deepEqual(events.slice(0, 2).map((e) => [e.type, e.context.eventId, e.context.cause]), [
     [RULE_EVENT.EVENT_STARTED, "CH01-E006", "interact"],
@@ -368,7 +374,7 @@ test("data checks reject decor flags that are missing, never set by an event, or
     [(c) => { c.areas["CH01-A05"].decor[0].hideWhenFlag = "nope"; }, "hideWhenFlag flag nope is missing"],
     [(c) => { c.flags.ch01_unused = { id: "ch01_unused", label: "x" }; c.areas["CH01-A04"].decor[0].showWhenFlag = "ch01_unused"; }, "no event sets showWhenFlag flag ch01_unused"],
     [(c) => { Object.assign(c.areas["CH01-A04"].decor[0], { showWhenFlag: "ch01_diversion_aligned", hideWhenFlag: "ch01_diversion_aligned" }); }, "not both"],
-    [(c) => { const steps = c.autopilotPlans["CH01-A04-PLAN"].steps; steps.splice(steps.findIndex((s) => s.eventId === "CH01-E006"), 1); }, "route CH01-A04-R03 crosses CH01-A04-SLUICE before ch01_diversion_aligned is set"],
+    [(c) => { const steps = c.autopilotPlans["CH01-A04-PLAN"].steps; steps.splice(steps.findIndex((s) => s.kind === "interact" && s.eventId === "CH01-E006"), 1); }, "route CH01-A04-R03 crosses CH01-A04-SLUICE before ch01_diversion_aligned is set"],
     [(c) => { c.areas["CH01-A04"].exits[0].onReach.startQuests = []; c.events["CH01-E006"].onComplete.startQuests = ["CH01-Q004"]; c.events["CH01-E003"].onComplete.startQuests = ["CH01-Q004"]; }, "quest CH01-Q004: started by more than one source"],
   ];
   for (const [mutate, expected] of cases) {
@@ -379,7 +385,7 @@ test("data checks reject decor flags that are missing, never set by an event, or
 test("the autopilot takes the first perception in A04 before the valve, all from real state", () => {
   const plan = data.autopilotPlans["CH01-A04-PLAN"];
   // 0093: the main route; the side room steps are detours of the full-content demo only.
-  assert.deepEqual(plan.steps.filter((s) => !s.detour).map((s) => s.eventId ?? s.routeId), ["CH01-A04-R01", "CH01-E003", "CH01-A04-R02", "CH01-E006", "CH01-A04-R03"]);
+  assert.deepEqual(plan.steps.filter((s) => !s.detour).map((s) => s.eventId ?? s.routeId), ["CH01-A04-R01", "CH01-E003", "CH01-A04-R04", "CH01-E018", "CH01-A04-R05", "CH01-E020", "CH01-A04-R02", "CH01-E006", "CH01-A04-R03"]);
   let state = deepFreeze(CP06);
   const seen = [];
   for (let i = 0; i < 60 * 60 && state.progress.areaId === "CH01-A04"; i += 1) {
@@ -387,7 +393,7 @@ test("the autopilot takes the first perception in A04 before the valve, all from
     for (const e of result.events) if (e.type === RULE_EVENT.EVENT_COMPLETED) seen.push(e.context.eventId);
     state = result.state;
   }
-  assert.deepEqual(seen, ["CH01-E003", "CH01-E006"]);
+  assert.deepEqual(seen, ["CH01-E003", "CH01-E018", "CH01-E020", "CH01-E006"]);
   assert.equal(state.progress.areaId, "CH01-A05");
   // The autopilot moves on to the A05 plan on the next step, once rules have put the player in A05.
   assert.equal(state.autopilot.planId, "CH01-A04-PLAN");

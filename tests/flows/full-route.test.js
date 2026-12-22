@@ -14,7 +14,7 @@ import { readSaveText } from "../../game/save/save-codec.js";
 import { createFakeStorage, createRecordingLogger, loadGameData, withChanges } from "../fixtures/game-data.js";
 
 const data = loadGameData();
-const OPTIONAL_EVENTS = ["CH01-E013", "CH01-E014", "CH01-E015", "CH01-E016", "CH01-E017"];
+const OPTIONAL_EVENTS = ["CH01-E013", "CH01-E014", "CH01-E015", "CH01-E016", "CH01-E017", "CH01-E019"];
 const OPTIONAL_FLAGS = ["ch01_old_facility_observed", "ch01_a04_limit_pin_obtained", "ch01_a04_positioning_mechanism_locked", "ch01_a04_maintenance_record_found"];
 const MAX_FRAMES = 60 * 60 * 12;
 
@@ -71,15 +71,19 @@ test("the full route runs a new game to the end of chapter 1 with every optional
   assert.equal(state.flags.ch01_completed, true);
   for (const id of OPTIONAL_EVENTS) assert.equal(state.events[id]?.status, "completed", id);
   for (const id of OPTIONAL_FLAGS) assert.equal(state.flags[id], true, id);
-  // The mechanism was tried before the pin: the one hint was shown, with its own text, exactly once.
+  // The mechanism was tried before the pin and the valve before the board: each hint once, with its own text.
   const hints = notices.filter((n) => n.kind === NOTICE.INTERACTION_HINT);
-  assert.deepEqual(hints.map((n) => [n.code, n.message]), [["CH01-E016", data.events["CH01-E016"].refusalHints[0].text]]);
+  assert.deepEqual(hints.map((n) => [n.code, n.message]), [
+    ["CH01-E016", data.events["CH01-E016"].refusalHints[0].text],
+    ["CH01-E018", data.encounters["CH01-ENC-GUARDIAN"].startHint],
+    ["CH01-E006", data.events["CH01-E006"].refusalHints[0].text],
+  ]);
   // Every checkpoint saved as on the main route, and each save loads.
   const checkpoints = written.map((text) => readSaveText(text, data).save.checkpointId);
-  assert.deepEqual(checkpoints, ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP07", "CH01-CP08", "CH01-CP09", "CH01-CP09", "CH01-CP11"]);
+  assert.deepEqual(checkpoints, ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP10", "CH01-CP07", "CH01-CP08", "CH01-CP09", "CH01-CP09", "CH01-CP11"]);
 });
 
-test("the main route (the default) still skips every detour and shows no hint", () => {
+test("the main route (the default) still skips every detour and shows no hint but the start of the guardian fight", () => {
   const controller = newController();
   assert.equal(controller.getSnapshot().autopilotRoute, AUTOPILOT_ROUTE.MAIN);
   controller.start();
@@ -87,7 +91,7 @@ test("the main route (the default) still skips every detour and shows no hint", 
   assert.equal(state.flags.ch01_completed, true);
   for (const id of OPTIONAL_EVENTS) assert.equal(state.events[id], undefined, id);
   for (const id of OPTIONAL_FLAGS) assert.equal(state.flags[id], undefined, id);
-  assert.equal(notices.some((n) => n.kind === NOTICE.INTERACTION_HINT), false);
+  assert.deepEqual(notices.filter((n) => n.kind === NOTICE.INTERACTION_HINT).map((n) => n.code), ["CH01-E018"]);
 });
 
 test("a save taken on the full route finishes on the main route, and the other way round", () => {
@@ -111,7 +115,7 @@ test("a save taken on the full route finishes on the main route, and the other w
   assert.equal(demo.importSave(cp04).ok, true);
   const end = runToEnd(demo).state;
   for (const id of ["CH01-E014", "CH01-E015", "CH01-E016", "CH01-E017"]) assert.equal(end.events[id]?.status, "completed", id);
-  assert.equal(end.player.build.exp, 20, "A03 and A04 finds give 5 each, the raider 10");
+  assert.equal(end.player.build.exp, 30, "A03 and A04 finds give 5 each, the raider and the guardian 10 each");
   assert.equal(end.events["CH01-E013"], undefined, "A02 lay before that save");
 });
 
@@ -131,7 +135,7 @@ test("the full route from a state that already holds the pin skips the try and s
     state = deepFreeze(result.state);
   }
   assert.equal(state.progress.areaId, "CH01-A05");
-  assert.deepEqual(rejected, [], "the probe was never sent");
+  assert.deepEqual(rejected, ["CH01-E006"], "the lock was never tried without the pin; the valve was, before the board");
   assert.equal(state.events["CH01-E016"]?.status, "completed");
   assert.equal(state.events["CH01-E017"]?.status, "completed");
 });

@@ -49,9 +49,9 @@ test("a change on one side only is reported", () => {
 
 test("a planned row may be missing, but must lose its mark once the game has it", () => {
   const done = withChanges((copy) => {
-    copy.events["CH01-E018"] = { id: "CH01-E018" };
+    copy.events["CH01-E021"] = { id: "CH01-E021" };
   });
-  assert.deepEqual(sync.checkRegistry(design, done), ["事件 CH01-E018: 游戏已有，请去掉设计里的“未实现”"]);
+  assert.deepEqual(sync.checkRegistry(design, done), ["事件 CH01-E021: 游戏已有，请去掉设计里的“未实现”"]);
 });
 
 test("every design file and code file has a row in the coverage table", () => {

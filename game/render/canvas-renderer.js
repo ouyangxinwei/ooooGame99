@@ -3,9 +3,10 @@
  * Responsibility: draw the area (background picture or greybox), markers, autopilot target, player and (0036) the encounter on a
  *   Canvas 2D context.
  * Owns state: canvas size and scale, and when a barrier was seen opening (presentation only, never saved).
- * Public API: createCanvasRenderer(canvas, data) -> { resize(cssWidth, cssHeight, pixelRatio), draw(snapshot) }
+ * Public API: createCanvasRenderer(canvas, data) -> { resize(cssWidth, cssHeight, pixelRatio), draw(snapshot),
+ *   handleEvents(events) }
  * Depends on: core/control-mode, rules/queries, rules/movement, render/asset-store, render/backdrop-layer,
- *   render/combat-layer, render/combat-sprites, render/marker-layer
+ *   render/combat-layer, render/combat-sprites, render/flow-effects, render/guardian-figure, render/marker-layer
  */
 import { isObstacleOpen } from "../rules/movement.js";
 import { getArea, getCurrentTarget, getEncounterView, getObservedMarkerIds, getPlayer, isDecorShown } from "../rules/queries.js";
@@ -13,6 +14,8 @@ import { CONTROL_MODE } from "../core/control-mode.js";
 import { createAssetStore, drawFrame, pickClip, pickFrame } from "./asset-store.js";
 import { drawBackdropDecor, drawBarrier, drawOccluders } from "./backdrop-layer.js";
 import { drawEncounterBodies, drawEncounterGround, drawTelegraphOver } from "./combat-layer.js";
+import { createFlowEffects } from "./flow-effects.js";
+import { GUARDIAN_HEIGHT, createGuardianFigure } from "./guardian-figure.js";
 import { drawLever, drawSourceMarker, drawTrace } from "./marker-layer.js";
 import { createEnemySprite, drawSwing, getPlayerActions, getPlayerPose } from "./combat-sprites.js";
 
@@ -89,6 +92,9 @@ export function createCanvasRenderer(canvas, data) {
   // fallback; game rules and collision never depend on it.
   const pictures = createAssetStore(canvas, data.assets);
   const enemySprite = createEnemySprite();
+  const guardian = createGuardianFigure();
+  const flows = createFlowEffects(() => Date.now());
+  const eventOfMarker = new Map(Object.values(data.interactables).map((target) => [target.markerId, target.eventId]));
   // Gates seen closed on this page, and when each was seen to open.
   const gatesSeen = new Map();
 
@@ -146,7 +152,11 @@ export function createCanvasRenderer(canvas, data) {
       for (const obstacle of area.obstacles) drawObstacle(obstacle, isObstacleOpen(obstacle, state.flags));
       // Water overlays the canal surface after solid geometry is drawn.
       for (const item of area.decor) {
-        if (item.kind === "water" && isDecorShown(item, state.flags)) drawDecor(item);
+        if (item.kind === "water" && isDecorShown(item, state.flags)) drawDecor(flows.getAppearing(item, now));
+      }
+      for (const flow of area.refusalFlows ?? []) {
+        const water = flows.getRefused(flow, now);
+        if (water) drawDecor(water);
       }
     }
     const observed = getObservedMarkerIds(state, data);
@@ -155,11 +165,16 @@ export function createCanvasRenderer(canvas, data) {
     const inFront = (marker) => marker.sprite !== undefined && marker.y > player.y;
     const openGate = area.obstacles.some((obstacle) => obstacle.kind === "gate" && isObstacleOpen(obstacle, state.flags));
     // An opened barrier is no longer "the blocked entrance".
-    const hidden = (marker) => marker.kind === "barrier" && openGate;
-    for (const marker of area.markers) if (!inFront(marker) && !hidden(marker)) drawMarker(marker, observed.has(marker.id));
+    const hidden = (marker) => (marker.kind === "barrier" && openGate) || !isDecorShown(marker, state.flags);
+    // A device whose operation was just refused is seen moving there and back.
+    const isMoved = (marker) => observed.has(marker.id) || flows.isRefusing(eventOfMarker.get(marker.id), area.refusalFlows, now);
+    const stopped = area.markers.find((marker) => marker.kind === "guardian" && !hidden(marker));
+    for (const marker of area.markers) if (!inFront(marker) && !hidden(marker)) drawMarker(marker, isMoved(marker));
     const encounter = getEncounterView(state, data);
     const hero = area.backdrop === undefined ? null : pictures.get(data.config.playerSprite);
-    const enemy = encounter && pictures.get(data.enemyTypes[data.encounters[encounter.id].enemy.typeId].sprite);
+    const enemyType = encounter && data.enemyTypes[data.encounters[encounter.id].enemy.typeId];
+    const enemy = encounter && pictures.get(enemyType.sprite);
+    const figure = enemyType?.figure === "guardian" && encounter.enemy ? guardian : null;
     const sprites = Boolean(onBackdrop && hero && enemy);
     drawEncounterGround(context, encounter, sprites);
     // The cross marks where the autopilot is heading; a keyboard run has no such target.
@@ -168,15 +183,19 @@ export function createCanvasRenderer(canvas, data) {
     const enemyInFront = (encounter?.enemy?.y ?? 0) > player.y;
     if (sprites) enemySprite.drawFall(context, enemy, encounter, now);
     if (sprites && !enemyInFront) enemySprite.draw(context, enemy, encounter, now);
+    if (figure && !enemyInFront) figure.draw(context, encounter, now);
+    if (stopped && stopped.y <= player.y) guardian.drawStopped(context, stopped, now);
     drawPlayer(player, hero, encounter?.player, now);
     if (sprites) drawSwing(context, encounter?.player, player);
     if (sprites && enemyInFront) enemySprite.draw(context, enemy, encounter, now);
-    if (sprites) drawTelegraphOver(context, encounter);
+    if (figure && enemyInFront) figure.draw(context, encounter, now);
+    if (stopped && stopped.y > player.y) guardian.drawStopped(context, stopped, now);
+    if (sprites || figure) drawTelegraphOver(context, encounter);
     if (onBackdrop) {
       drawOccluders(context, { image: background.image, area, player, sprite: data.assets[data.config.playerSprite].draw });
     }
     for (const marker of area.markers) if (inFront(marker)) drawMarker(marker, observed.has(marker.id));
-    drawEncounterBodies(context, encounter, player, { playerHalfSize, labelUnits, area, text: data.text.combat, spriteHeight: sprites ? Math.max(hero.asset.draw.height, enemy.asset.draw.height) + BAR_ABOVE_PICTURE : undefined });
+    drawEncounterBodies(context, encounter, player, { playerHalfSize, labelUnits, area, text: data.text.combat, spriteHeight: sprites ? Math.max(hero.asset.draw.height, enemy.asset.draw.height) + BAR_ABOVE_PICTURE : undefined, figureHeight: figure ? GUARDIAN_HEIGHT : undefined });
   }
 
   /** 0 closed, 1 open; between them for a moment after the gate was seen to open on this page. */
@@ -268,6 +287,10 @@ export function createCanvasRenderer(canvas, data) {
       drawTrace(context, marker, observed, drawLabel);
       return;
     }
+    if (marker.kind === "guardian") {
+      drawLabel(marker.label, marker.x, marker.y + 26, COLORS.labelLight);
+      return;
+    }
     if (marker.kind === "lever") {
       drawLever(context, marker, observed, drawLabel);
       return;
@@ -355,7 +378,12 @@ export function createCanvasRenderer(canvas, data) {
     context.fillText(text, x, y);
   }
 
-  return Object.freeze({ resize, draw });
+  function handleEvents(events) {
+    flows.handleEvents(events);
+    guardian.handleEvents(events);
+  }
+
+  return Object.freeze({ resize, draw, handleEvents });
 }
 
 const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });

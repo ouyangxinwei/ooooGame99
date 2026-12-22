@@ -262,3 +262,33 @@ test("a barrier with its own opening clip plays it", (t) => {
   const open = { ch01_forest_gate_open: true };
   assert.deepEqual([cellAt(1000, {}), cellAt(1010, open), cellAt(1300, open), cellAt(1650, open), cellAt(1800, open)], [[0], [0], [2], [3], [4]]);
 });
+
+test("the guardian: every moment of its fight is drawn, it walks aside only after a win seen here, and stands after a load", () => {
+  const { renderer, calls } = createHarness();
+  const fight = (enemy) => {
+    const shot = snapshot("CH01-A04");
+    shot.state.events = { "CH01-E018": { status: "in_progress" } };
+    shot.state.world = { encounter: {
+      id: "CH01-ENC-GUARDIAN", status: "active",
+      player: { hp: 3, attackPhase: "none", attackSteps: 0, invulnSteps: 0, flashSteps: 0 },
+      enemy: { typeId: "CH01-BOSS-GUARDIAN", x: 700, y: 200, facing: "west", hp: 6, phase: "approach", phaseSteps: 4, cooldownSteps: 0, invulnSteps: 0, flashSteps: 0, telegraph: null, ...enemy },
+    } };
+    return shot;
+  };
+  const shadow = (shot) => {
+    calls.ellipse.length = 0;
+    renderer.draw(shot);
+    assert.ok(calls.ellipse.length > 0 && calls.ellipse.flat().every((v) => typeof v !== "number" || Number.isFinite(v)));
+    return calls.ellipse[0][0];
+  };
+  for (const phase of ["approach", "windup", "strike", "recovery"]) {
+    for (const attackId of ["slam", "quake"]) for (const late of [false, true]) shadow(fight({ phase, attackId, late, hp: late ? 2 : 6, guardSteps: 3 }));
+  }
+  const stopped = snapshot("CH01-A04", "south", false, { ch01_a04_guardian_stopped: true });
+  stopped.state.events = { "CH01-E018": { status: "completed" } };
+  const place = buildGameData().areas["CH01-A04"].markers.find((m) => m.kind === "guardian").x;
+  assert.ok(Math.abs(shadow(stopped) - place) < 5, "a loaded save: it stands in its place");
+  shadow(fight({}));
+  renderer.handleEvents([{ type: "encounter.completed", context: {} }]);
+  assert.ok(shadow(stopped) > place + 100, "after the win it starts where it fell");
+});

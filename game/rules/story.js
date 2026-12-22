@@ -110,14 +110,16 @@ export function startInteraction(story, player, data) {
     const done = completeEvent(operating, event, data, "operated");
     return { story: done.story, events: [started, ...done.events] };
   }
+  // The first variant whose flag is set replaces the event's usual lines.
+  const dialogueId = event.dialogueVariants?.find(({ flag }) => story.flags[flag] === true)?.dialogueId ?? event.dialogueId;
   return {
     story: {
       ...story,
-      events: { ...story.events, [event.id]: { status: EVENT_STATUS.IN_PROGRESS, dialogueId: event.dialogueId, lineIndex: 0 } },
+      events: { ...story.events, [event.id]: { status: EVENT_STATUS.IN_PROGRESS, dialogueId, lineIndex: 0 } },
     },
     events: [
       started,
-      ruleEvent(RULE_EVENT.DIALOGUE_ADVANCED, "DEBUG", { areaId, eventId: event.id, dialogueId: event.dialogueId, lineIndex: 0 }),
+      ruleEvent(RULE_EVENT.DIALOGUE_ADVANCED, "DEBUG", { areaId, eventId: event.id, dialogueId, lineIndex: 0 }),
     ],
   };
 }

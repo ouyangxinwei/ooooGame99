@@ -70,7 +70,13 @@ test("a current save without items is incomplete, not silently filled", () => {
 test("the version 3 fixture of a full run validates and restores (baseline for future migrations)", () => {
   const { state, migratedFrom } = readSaveText(FIXTURE_V3, loadGameData());
   assert.equal(migratedFrom, null);
-  assert.deepEqual(state, JSON.parse(FIXTURE_V3).state);
+  // 0167: the guardian and the branch board came before a diversion this save already has; no reward for them.
+  const saved = JSON.parse(FIXTURE_V3).state;
+  assert.deepEqual(state, {
+    ...saved,
+    flags: { ...saved.flags, ch01_a04_guardian_stopped: true, ch01_a04_branch_board_raised: true },
+    events: { ...saved.events, "CH01-E018": { status: "completed" }, "CH01-E020": { status: "completed" } },
+  });
   assert.deepEqual(state.player.items, { "weapon.gauging-pole": 1, "item.raider-bark": 1, "equipment.tooth-charm": 1 });
   assert.deepEqual([state.player.build.level, state.player.build.exp], [2, 20]);
 });

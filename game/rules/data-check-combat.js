@@ -16,8 +16,10 @@ const PLAYER_NUMBERS = ["playerHp"];
 const PLAYER_STEPS = ["playerInvulnSteps", "hitFlashSteps"];
 const WEAPON_NUMBERS = ["attackReach", "attackWidth", "attackDamage"];
 const WEAPON_STEPS = ["attackWindupSteps", "attackRecoverySteps"];
-const ENEMY_NUMBERS = ["hp", "speed", "halfSize", "attackStartDistance", "telegraphOffset", "telegraphRadius", "damage"];
-const ENEMY_STEPS = ["windupSteps", "strikeSteps", "recoverySteps", "cooldownSteps", "invulnSteps"];
+const ENEMY_NUMBERS = ["hp", "speed", "halfSize", "damage"];
+const ENEMY_STEPS = ["cooldownSteps", "invulnSteps"];
+const ATTACK_NUMBERS = ["attackStartDistance", "telegraphRadius"];
+const ATTACK_STEPS = ["windupSteps", "strikeSteps", "recoverySteps"];
 const FACINGS = new Set(["east", "west", "north", "south"]);
 
 /**
@@ -60,7 +62,19 @@ export function checkCombatData(data) {
     for (const key of ENEMY_STEPS) {
       if (!(Number.isInteger(type[key]) && type[key] > 0)) problems.push(`enemy type ${type.id}: ${key} must be a positive integer`);
     }
-    for (const weapon of weapons) problems.push(...checkAutopilotCanWin(type, weapon, config));
+    if (type.attacks) problems.push(...checkAttackRounds(type));
+    // An enemy without a list of attacks has its only one in the type itself.
+    for (const [attackId, attack] of Object.entries(type.attacks ?? { "": type })) {
+      const where = `enemy type ${type.id}${attackId && ` attack ${attackId}`}`;
+      for (const key of ATTACK_NUMBERS) {
+        if (!(attack[key] > 0)) problems.push(`${where}: ${key} must be positive`);
+      }
+      if (!(attack.telegraphOffset >= 0)) problems.push(`${where}: telegraphOffset must not be negative`);
+      for (const key of ATTACK_STEPS) {
+        if (!(Number.isInteger(attack[key]) && attack[key] > 0)) problems.push(`${where}: ${key} must be a positive integer`);
+      }
+      for (const weapon of weapons) problems.push(...checkAutopilotCanWin(where, { ...type, ...attack }, weapon, config));
+    }
   }
 
   for (const encounter of Object.values(data.encounters ?? {})) problems.push(...checkEncounter(encounter, data));
@@ -111,15 +125,31 @@ function checkSkills(data) {
   return problems;
 }
 
+/** The two rounds of an enemy with several attacks: known attacks, and an end to every chain. */
+function checkAttackRounds(type) {
+  const problems = [];
+  const where = `enemy type ${type.id}`;
+  for (const name of ["pattern", "latePattern"]) {
+    const pattern = type[name] ?? [];
+    if (pattern.length === 0) problems.push(`${where}: ${name} is empty`);
+    for (const id of pattern) if (!Object.hasOwn(type.attacks, id)) problems.push(`${where}: ${name} names unknown attack ${id}`);
+    if (pattern.length > 0 && pattern.every((id) => type.attacks[id]?.chained)) problems.push(`${where}: ${name} never leaves an opening`);
+  }
+  if (!(type.lateHp > 0 && type.lateHp < type.hp)) problems.push(`${where}: lateHp must lie between 0 and hp`);
+  if (!(Number.isInteger(type.hitRecoverySteps) && type.hitRecoverySteps > 0)) problems.push(`${where}: hitRecoverySteps must be a positive integer`);
+  if (!(type.hurtPhases?.includes("recovery"))) problems.push(`${where}: hurtPhases must include recovery, where the autopilot attacks`);
+  return problems;
+}
+
 /**
  * The autopilot's fixed fight wins only if the numbers allow it (0036 decision 5):
  * - the windup lasts long enough to walk out of the attack area from the worst place (the enemy's centre);
  * - a windup never starts while the player is locked in its own attack (cooldown covers one attack);
  * - the recovery lasts longer than the player's attack windup, so a counter-attack can land.
  */
-function checkAutopilotCanWin(type, weapon, config) {
+function checkAutopilotCanWin(attackWhere, type, weapon, config) {
   const problems = [];
-  const where = `enemy type ${type.id} against ${weapon.id}`;
+  const where = `${attackWhere} against ${weapon.id}`;
   const escape = type.telegraphOffset + type.telegraphRadius + config.playerHalfSize + (config.autopilot?.dodgeMargin ?? 0);
   const walked = type.windupSteps * config.playerSpeed * STEP_SECONDS;
   if (!(walked >= escape)) problems.push(`${where}: windup (${walked} units of walking) is too short to leave the attack area (${escape})`);
@@ -152,6 +182,8 @@ function checkEncounter(encounter, data) {
   } else if (space && !contains(space, { x: enemy.x - type.halfSize, y: enemy.y - type.halfSize, w: type.halfSize * 2, h: type.halfSize * 2 })) {
     problems.push(`${where}: enemy must start inside the reserved space ${space.id}`);
   }
+  const b = encounter.bounds;
+  if (b && !isInsideRect(enemy.x, enemy.y, b)) problems.push(`${where}: enemy must start inside its bounds`);
   if (!FACINGS.has(enemy.facing)) problems.push(`${where}: enemy facing is invalid`);
   for (const checkpoint of Object.values(data.checkpoints ?? {})) {
     if (checkpoint.areaId !== area.id || !t) continue;

@@ -70,7 +70,7 @@ const storyLog = (logger) =>
       return `${e.event}:${id}${e.event === "dialogue.advanced" ? `#${e.context.lineIndex}` : ""}`;
     });
 
-test("a new game runs: village, Eve, A02, A03 (encounter, barrier, mechanism), A04 (CP06, perception, valve), A05 (CP07, node) to the end", () => {
+test("a new game runs: village, Eve, A02, A03 (encounter, barrier, mechanism), A04 (CP06, perception, CP10, guardian, board, valve), A05 (CP07, node) to the end", () => {
   const { controller, logger } = newController();
   controller.start();
   runToEnd(controller);
@@ -83,6 +83,8 @@ test("a new game runs: village, Eve, A02, A03 (encounter, barrier, mechanism), A
     ch01_forest_barrier_found: true,
     ch01_forest_gate_open: true,
     ch01_perception_tutorial_done: true,
+    ch01_a04_guardian_stopped: true,
+    ch01_a04_branch_board_raised: true,
     ch01_diversion_aligned: true,
     ch01_node_stabilized: true,
     ch01_returned_to_village: true,
@@ -97,6 +99,8 @@ test("a new game runs: village, Eve, A02, A03 (encounter, barrier, mechanism), A
     "CH01-E012": { status: "completed" },
     "CH01-E005": { status: "completed" },
     "CH01-E003": { status: "completed" },
+    "CH01-E018": { status: "completed" },
+    "CH01-E020": { status: "completed" },
     "CH01-E006": { status: "completed" },
     "CH01-E007": { status: "completed" },
     "CH01-E008": { status: "completed" },
@@ -166,6 +170,13 @@ test("a new game runs: village, Eve, A02, A03 (encounter, barrier, mechanism), A
     "dialogue.advanced:CH01-E003#0",
     "dialogue.advanced:CH01-E003#1",
     "event.completed:CH01-E003",
+    "save.created:CH01-CP10",
+    "event.started:CH01-E018",
+    "encounter.started:CH01-E018",
+    "encounter.completed:CH01-E018",
+    "event.completed:CH01-E018",
+    "event.started:CH01-E020",
+    "event.completed:CH01-E020",
     "event.started:CH01-E006",
     "event.completed:CH01-E006",
     "exit.reached:CH01-A04-EXIT-NODE",
@@ -232,10 +243,10 @@ test("saves are made only at checkpoints, never during a dialogue, an observatio
   const { controller, storage, logger } = newController();
   controller.start();
   runToEnd(controller);
-  assert.equal(storage.writes, 10);
+  assert.equal(storage.writes, 11);
   assert.deepEqual(
     logger.entries.filter((e) => e.event === "save.created").map((e) => e.context.checkpointId),
-    ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP07", "CH01-CP08", "CH01-CP09", "CH01-CP09", "CH01-CP11"],
+    ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP10", "CH01-CP07", "CH01-CP08", "CH01-CP09", "CH01-CP09", "CH01-CP11"],
   );
   // The last save holds the finished chapter.
   const saved = JSON.parse(storage.items.get("silent-realm.save"));
@@ -277,7 +288,7 @@ test("restoring any checkpoint save (CP02 to CP11) finishes exactly like an unin
   const total = steps + 30;
   const uninterrupted = controller.getSnapshot().state;
 
-  const all = ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP07", "CH01-CP08", "CH01-CP09", "CH01-CP11"];
+  const all = ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP10", "CH01-CP07", "CH01-CP08", "CH01-CP09", "CH01-CP11"];
   assert.deepEqual(Object.keys(savesAt), all);
   for (const checkpointId of all) {
     const restored = newController().controller;

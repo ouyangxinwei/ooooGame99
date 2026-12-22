@@ -162,13 +162,34 @@ test("a CP09 save from before the village moved (0123) stands on the new road an
   assert.equal(migratedFrom, 2);
   const { position } = data.checkpoints["CH01-CP09"];
   assert.deepEqual([state.player.x, state.player.y], [position.x, position.y]);
-  for (const part of ["progress", "flags", "events", "rng"]) assert.deepEqual(state[part], old.state[part], part);
+  for (const part of ["progress", "rng"]) assert.deepEqual(state[part], old.state[part], part);
+  for (const part of ["flags", "events"]) assert.deepEqual({ ...state[part], ...old.state[part] }, state[part], `${part}: nothing lost`);
   assert.deepEqual(readSaveText(saveToText(save), data).save, save, "loading it again changes nothing");
 });
 
 test("only old village saves are moved: a current blocked CP09 save is still rejected", () => {
   const current = { ...JSON.parse(OLD_CP09), gameVersion: "0.1.13" };
   assert.throws(() => readSaveText(JSON.stringify(current), data), (e) => e.code === SAVE_ERROR.POSITION_BLOCKED);
+});
+
+test("saves from before the guardian (0167) still load: a diverted one counts as past it, one before it is unchanged", () => {
+  const read = (id) => readFileSync(new URL(`../fixtures/saves/v3-ch01-${id}-before-0167.json`, import.meta.url), "utf8");
+  const NEW_EVENTS = ["CH01-E018", "CH01-E020"];
+  const NEW_FLAGS = ["ch01_a04_guardian_stopped", "ch01_a04_branch_board_raised"];
+  for (const id of ["cp07", "cp11"]) {
+    const old = JSON.parse(read(id));
+    assert.equal(old.gameVersion, "0.1.34");
+    const { save, state, migratedFrom } = readSaveText(read(id), data);
+    assert.equal(migratedFrom, null, "the save structure is the same");
+    for (const eventId of NEW_EVENTS) assert.deepEqual(state.events[eventId], { status: "completed" }, id);
+    for (const flagId of NEW_FLAGS) assert.equal(state.flags[flagId], true, id);
+    assert.deepEqual(state.player, old.state.player, "no reward for a fight that did not happen");
+    assert.deepEqual(readSaveText(saveToText(save), data).save, save, "loading it again changes nothing");
+    // The same save claiming to be from now is not repaired.
+    assert.throws(() => readSaveText(JSON.stringify({ ...old, gameVersion: "0.1.35" }), data), (e) => e.code === SAVE_ERROR.STORY_INCONSISTENT);
+  }
+  const before = JSON.parse(read("cp06"));
+  assert.deepEqual(readSaveText(read("cp06"), data).state, before.state);
 });
 
 const FIXTURE_CP03 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp03.json", import.meta.url), "utf8");
