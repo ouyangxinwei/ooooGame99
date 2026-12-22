@@ -55,7 +55,7 @@ test("effects in the table come from the numbers, and every number of a fight sh
 
 test("notes: worn from the start is owned, an absent enemy gives nothing, and a covered cue is never heard", () => {
   const charm = Object.keys(data.equipment)[0];
-  const strip = (copy) => { for (const reward of Object.values(copy.rewards)) delete reward.items?.[charm]; };
+  const strip = (copy) => { for (const reward of Object.values(copy.rewards)) delete reward.items?.[charm]; delete copy.shops["shop.quarter"].stock[charm]; };
   assert.ok(findUnused(withChanges(strip)).some((note) => note.includes(charm)));
   assert.ok(!findUnused(withChanges((copy) => { strip(copy); copy.config.startBuild.equipment = { charm }; })).some((note) => note.includes(charm)));
   const absent = findUnused(withChanges((copy) => { for (const id of ["CH01-ENC-FOREST", "CH02-ENC-ROAD"]) delete copy.encounters[id]; }));

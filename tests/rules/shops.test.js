@@ -82,7 +82,7 @@ test("the shop window lists goods with prices and says what is not possible", ()
 
 test("the trial is off in the real game, and its saves load there", () => {
   const real = loadGameData();
-  assert.ok(Object.values(real.interactables).every((t) => t.shopId === undefined));
+  assert.ok(Object.values(real.interactables).filter(({ areaId }) => areaId.startsWith("CH01")).every((t) => t.shopId === undefined));
   assert.deepEqual(real.config.startItems, {});
   assert.deepEqual(buildGameData({ trial: "__proto__" }), real);
   assert.doesNotThrow(() => validateGameData(data));

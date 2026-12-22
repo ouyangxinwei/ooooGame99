@@ -73,6 +73,8 @@ export const UI_TEXT = {
     // 0182: working a valve in a fight, and why nothing comes yet.
     deviceAction: "放水",
     deviceEmpty: "上游的水还没积满，再等一会儿。",
+    // 0188: at a way out of the area during a fight.
+    fightExit: "还在战斗，现在走不开。",
     perceiveButton: "感知",
     itemButton: "道具",
     advanceButton: "继续",

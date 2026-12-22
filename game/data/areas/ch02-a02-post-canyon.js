@@ -91,5 +91,16 @@ export const AREA_CH02_A02 = {
   ],
   exits: [
     { id: "CH02-A02-EXIT-WEST", markerId: "CH02-A02-EXIT-WEST", trigger: { x: 0, y: 372, w: 16, h: 60 }, onReach: { transition: { areaId: "CH02-A01", position: { x: 912, y: 300 }, facing: "west" } } },
+    {
+      id: "CH02-A02-EXIT-EAST",
+      markerId: "CH02-A02-EXIT-EAST",
+      trigger: { x: 928, y: 372, w: 32, h: 60 },
+      requiresFlags: [OPEN, "ch02_vayne_joined"],
+      refusalHints: [
+        { flag: OPEN, text: "设施还关着。先弄清水断在哪里。" },
+        { flag: "ch02_vayne_joined", text: "先进设施，和维恩看看记录。" },
+      ],
+      onReach: { stage: "ch02_outskirts", objectiveId: "CH02-OBJ-CITY", transition: { areaId: "CH02-A03", position: { x: 30, y: 402 }, facing: "east" } },
+    },
   ],
 };

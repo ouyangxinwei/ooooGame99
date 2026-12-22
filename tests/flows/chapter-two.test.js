@@ -50,7 +50,7 @@ test("the chapter ends as before; going on keeps what the player has and saves a
   assert.equal(state.progress.quests["CH02-Q001"], "active");
   assert.equal(state.events["CH02-E001"].status, "completed");
   assert.deepEqual([state.player.x, state.player.y, state.player.facing], [60, 300, "east"]);
-  for (const key of ["hp", "exp", "items", "loadout"]) assert.deepEqual(state.player[key], end.player[key], key);
+  for (const key of ["build", "items"]) assert.deepEqual(state.player[key], end.player[key], key);
   assert.equal(save.checkpointId, "CH02-CP01");
   assert.equal(getNextChapter(state, data), null);
 
@@ -134,7 +134,7 @@ test("the demo goes through chapter 2 as far as it is made, and every save on it
     assert.deepEqual([other.progress, other.flags, other.events], [end.progress, end.flags, end.events], id);
   }
 });
-const LAST = { areaId: "CH02-A02", stage: "ch02_canyon", objectiveId: "CH02-OBJ-CITY", checkpoints: ["CH02-CP01", "CH02-CP02"] };
+const LAST = { areaId: "CH02-A04", stage: "ch02_quarter", objectiveId: "CH02-OBJ-STATION", checkpoints: ["CH02-CP01", "CH02-CP02", "CH02-CP03", "CH02-CP04"] };
 
 /** A player at the controls from the start of chapter 2. */
 function createPlayer(change = (state) => state) {
@@ -198,5 +198,45 @@ test("however the stones lie, perceiving shows one way of the water from the spr
     const parts = { a: i % 4, b: (i >> 2) % 4, c: (i >> 4) % 4, d: i >> 6 };
     const flags = withPuzzleFlags({}, { "puzzle.ch02-canyon": parts }, data);
     assert.equal(area.waterways.paths.filter((path) => isDecorShown(path, flags)).length, 1, JSON.stringify(parts));
+  }
+});
+
+test("the city opens after the fight at the gate, and the well comes before the way north", () => {
+  const player = createPlayer(standIn("CH02-A03", { x: 30, y: 402 }, { stage: "ch02_outskirts" }));
+  player.walk([700, 402]);
+  assert.equal(player.state.player.x < 470, true, "the gate is shut");
+  assert.equal(player.state.world.encounter?.id, "CH02-ENC-GATE");
+  const quarter = createPlayer(standIn("CH02-A04", { x: 620, y: 200 }, { stage: "ch02_quarter", objectiveId: "CH02-OBJ-WELL" }));
+  quarter.walk([620, 40]);
+  quarter.interact();
+  assert.equal(quarter.said.at(-1), "先和看井的人谈谈。");
+});
+
+test("the merchant talks once, then the same key opens the shop, with the prices of the design", () => {
+  const { x, y } = data.areas["CH02-A04"].markers.find(({ id }) => id === "CH02-A04-MERCHANT");
+  const player = createPlayer(standIn("CH02-A04", { x, y: y + 24 }, { stage: "ch02_quarter", objectiveId: "CH02-OBJ-WELL" }));
+  player.interact();
+  assert.equal(player.state.events["CH02-E028"].status, "completed");
+  assert.equal(getInteractionPrompt(player.state, data).kind, "shop");
+  assert.deepEqual([data.shops["shop.quarter"].stock, data.shops["shop.quarter"].buys], [data.shops["shop.village"].stock, data.shops["shop.village"].buys]);
+});
+
+test("nobody walks out of a fight into another area", () => {
+  const player = createPlayer(standIn("CH02-A03", { x: 30, y: 402 }, { stage: "ch02_outskirts" }));
+  player.walk([140, 402]);
+  assert.equal(player.state.world.encounter?.id, "CH02-ENC-GATE");
+  player.walk([8, 402]);
+  assert.deepEqual([player.state.progress.areaId, player.said.at(-1)], ["CH02-A03", "还在战斗，现在走不开。"]);
+});
+
+test("no way into the fight, or to the people, passes by the checkpoint", () => {
+  for (const [areaId, id] of [["CH02-A02", "CH02-CP02"], ["CH02-A03", "CH02-CP03"], ["CH02-A04", "CH02-CP04"]]) {
+    const { trigger } = data.checkpoints[id];
+    const area = data.areas[areaId];
+    const [x, half] = [trigger.x + trigger.w / 2, data.config.playerHalfSize];
+    for (let y = half; y <= area.height - half; y += 2) {
+      const solid = area.obstacles.some((o) => x + half > o.x && x - half < o.x + o.w && y + half > o.y && y - half < o.y + o.h);
+      if (!solid) assert.ok(y >= trigger.y && y <= trigger.y + trigger.h, `${id} at ${y}`);
+    }
   }
 });

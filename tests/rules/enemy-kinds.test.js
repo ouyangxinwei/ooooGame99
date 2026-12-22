@@ -200,9 +200,9 @@ test("whoever stands still is hit in every fight, wherever they stand", () => {
   }
 });
 
-test("the check finds numbers that could not work, and the chapter has none of these enemies", () => {
+test("the check finds numbers that could not work, and chapter 1 has none of these enemies", () => {
   validateGameData(data);
-  assert.deepEqual(Object.values(loadGameData().encounters).flatMap(({ enemies }) => enemies).filter(({ typeId }) => typeId.startsWith("ENEMY-")), []);
+  assert.deepEqual(Object.values(loadGameData().encounters).filter(({ id }) => id.startsWith("CH01")).flatMap(({ enemies }) => enemies).filter(({ typeId }) => typeId.startsWith("ENEMY-")), []);
   const check = (change) => {
     const copy = structuredClone(data);
     change(copy);

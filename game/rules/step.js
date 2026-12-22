@@ -175,7 +175,7 @@ export function stepGame(state, input, data) {
   }
 
   // 6. Exits. A move into another area takes effect in this step, with its own entry report and events.
-  const exitResult = collect(checkExit(story, state.player, player, data, { leaving, nextChapter }), events);
+  const exitResult = collect(checkExit(story, state.player, player, data, { leaving, nextChapter, fighting: getActiveEncounter(world) !== null }), events);
   story = exitResult.story;
   const transition = exitResult.transition;
   let autopilot = nextAutopilot;

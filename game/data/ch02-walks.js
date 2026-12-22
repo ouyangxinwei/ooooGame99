@@ -19,18 +19,24 @@ export const CH02_WALKS = {
   checkpoints: [
     // Reached by going on from chapter 1, never by walking.
     checkpoint("01", "商路起点", "CH02-A01", [60, 300], "east", "CH02-A01-PLAN"),
-    checkpoint("02", "驿站前", "CH02-A02", [60, 402], "east", "CH02-A02-PLAN", { trigger: { x: 56, y: 180, w: 12, h: 288 } }),
+    checkpoint("02", "驿站前", "CH02-A02", [50, 402], "east", "CH02-A02-PLAN", { trigger: { x: 44, y: 56, w: 12, h: 420 } }),
+    checkpoint("03", "城市外围", "CH02-A03", [50, 402], "east", "CH02-A03-PLAN", { trigger: { x: 44, y: 70, w: 12, h: 470 } }),
+    checkpoint("04", "生活区", "CH02-A04", [46, 300], "east", "CH02-A04-PLAN", { trigger: { x: 40, y: 0, w: 12, h: 540 } }),
   ],
   routes: [
     route("CH02-A01-R01", "CH02-A01", "CH02-A01-EXIT-EAST", "驿站峡谷", [[60, 300], [316, 300], [316, 440], [508, 440], [508, 300], [630, 300]]),
     route("CH02-A01-R02", "CH02-A01", "CH02-A01-EXIT-EAST", "驿站峡谷", [[880, 300], [936, 300]]),
-    route("CH02-A02-R01", "CH02-A02", "CH02-A02-VAYNE", "维恩", [[60, 402], [690, 402], [698, 392]]),
+    route("CH02-A02-R01", "CH02-A02", "CH02-A02-VAYNE", "维恩", [[50, 402], [690, 402], [698, 392]]),
     route("CH02-A02-R02", "CH02-A02", "CH02-A02-CORE", "源流核心", [[690, 402], [300, 402], [284, 226]]),
     route("CH02-A02-R03", "CH02-A02", "CH02-A02-STONE-A", "石槽一", [[300, 226], [354, 194]]),
     route("CH02-A02-R04", "CH02-A02", "CH02-A02-STONE-C", "石槽三", [[354, 300]]),
     route("CH02-A02-R05", "CH02-A02", "CH02-A02-STONE-D", "石槽四", [[354, 350], [520, 346]]),
     route("CH02-A02-R06", "CH02-A02", "CH02-A02-VAYNE-INSIDE", "维恩", [[560, 380], [762, 380], [762, 230], [780, 192]]),
-    route("CH02-A02-R07", "CH02-A02", "CH02-A02-EXIT-EAST", "古代城市", [[762, 230], [762, 402], [920, 402]]),
+    route("CH02-A02-R07", "CH02-A02", "CH02-A02-EXIT-EAST", "古代城市", [[762, 230], [762, 402], [936, 402]]),
+    route("CH02-A03-R01", "CH02-A03", "CH02-A03-EXIT-EAST", "城门", [[50, 402], [150, 402]]),
+    route("CH02-A03-R02", "CH02-A03", "CH02-A03-EXIT-EAST", "生活区", [[440, 402], [936, 402]]),
+    route("CH02-A04-R01", "CH02-A04", "CH02-A04-KEEPER", "看井的人", [[46, 300], [340, 300], [408, 330]]),
+    route("CH02-A04-R02", "CH02-A04", "CH02-A04-EXIT-NORTH", "调节分站", [[430, 344], [620, 344], [620, 40]]),
   ],
   plans: [
     {
@@ -42,6 +48,7 @@ export const CH02_WALKS = {
     {
       id: "CH02-A02-PLAN",
       areaId: "CH02-A02",
+      next: "CH02-A03-PLAN",
       steps: [
         walk("CH02-A02-R01"), act("CH02-A02-VAYNE", "CH02-E003"),
         walk("CH02-A02-R02"), act("CH02-A02-CORE", "CH02-E004"),
@@ -49,8 +56,15 @@ export const CH02_WALKS = {
         walk("CH02-A02-R04"), turn("CH02-A02-STONE-C", 0),
         walk("CH02-A02-R05"), turn("CH02-A02-STONE-D", 1),
         walk("CH02-A02-R06"), act("CH02-A02-VAYNE-INSIDE", "CH02-E006"),
-        walk("CH02-A02-R07"),
+        walk("CH02-A02-R07", { untilExit: "CH02-A02-EXIT-EAST" }),
       ],
     },
+    {
+      id: "CH02-A03-PLAN",
+      areaId: "CH02-A03",
+      next: "CH02-A04-PLAN",
+      steps: [walk("CH02-A03-R01"), { kind: "combat", encounterId: "CH02-ENC-GATE", eventId: "CH02-E007" }, walk("CH02-A03-R02", { untilExit: "CH02-A03-EXIT-EAST" })],
+    },
+    { id: "CH02-A04-PLAN", areaId: "CH02-A04", steps: [walk("CH02-A04-R01"), act("CH02-A04-KEEPER", "CH02-E008"), walk("CH02-A04-R02")] },
   ],
 };

@@ -97,7 +97,7 @@ export function checkStoryData(data, routeCrosses, growByBody) {
     }
     // The goal of a save is worked out from the areas in order, so it cannot change after walking back (0184).
     const eventArea = event.areaId ?? data.interactables?.[event.targetId]?.areaId;
-    if (result.objectiveId !== undefined && Object.values(data.stageInfo ?? {}).some(({ alsoAreaIds }) => alsoAreaIds?.includes(eventArea))) {
+    if (result.objectiveId !== undefined && Object.values(data.stageInfo ?? {}).some(({ alsoAreaIds }) => alsoAreaIds?.includes(eventArea)) && !isDoneBeforeLeaving(event, eventArea, data)) {
       problems.push(`event ${event.id}: cannot set an objective in an area the player walks back to`);
     }
     if (result.objectiveId !== undefined && !has("objectives", result.objectiveId)) {
@@ -166,6 +166,19 @@ export function checkStoryData(data, routeCrosses, growByBody) {
     }
   }
   return problems;
+}
+
+/** Whether the way out of an area into the next stage needs this event, itself or through what it asks for (0188). */
+function isDoneBeforeLeaving(event, areaId, data) {
+  const stages = data.stages ?? [];
+  const nextStage = stages[stages.findIndex((id) => data.stageInfo?.[id]?.areaId === areaId) + 1];
+  const exit = Object.values(data.areas ?? {}).flatMap(({ exits }) => exits ?? []).find(({ onReach }) => nextStage !== undefined && onReach?.stage === nextStage);
+  const needed = new Set(exit?.requiresFlags ?? []);
+  for (const flagId of needed) {
+    const sources = Object.values(data.events ?? {}).filter(({ onComplete }) => onComplete?.setFlags?.includes(flagId));
+    if (sources.length === 1) for (const before of sources[0].requires?.flags ?? []) needed.add(before);
+  }
+  return (event.onComplete?.setFlags ?? []).some((flagId) => needed.has(flagId));
 }
 
 /** Every refusal hint names an existing flag and has text to show. */

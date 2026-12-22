@@ -17,6 +17,8 @@ import { AREA_CH01_A05 } from "../data/areas/ch01-a05-sourceflow-node.js";
 import { AREA_CH01_A06 } from "../data/areas/ch01-a06-return-to-village.js";
 import { AREA_CH02_A01 } from "../data/areas/ch02-a01-old-trade-road.js";
 import { AREA_CH02_A02 } from "../data/areas/ch02-a02-post-canyon.js";
+import { AREA_CH02_A03 } from "../data/areas/ch02-a03-city-outskirts.js";
+import { AREA_CH02_A04 } from "../data/areas/ch02-a04-living-quarter.js";
 import { ASSETS } from "../data/assets.js";
 import { AUTOPILOT_PLANS, AUTOPILOT_ROUTES } from "../data/autopilot-routes.js";
 import { ENCOUNTERS, ENEMY_TYPES } from "../data/ch01-encounters.js";
@@ -25,6 +27,7 @@ import { CH02_PLAY } from "../data/ch02-play.js";
 import { CH02_STORY } from "../data/ch02-story.js";
 import { CH02_WALKS } from "../data/ch02-walks.js";
 import { CHECKPOINTS } from "../data/checkpoints.js";
+import { ENEMY_KINDS } from "../data/enemy-kinds.js";
 import { EQUIPMENT, EQUIPMENT_SLOTS } from "../data/equipment.js";
 import { GAME_CONFIG } from "../data/game-config.js";
 import { LEVELS } from "../data/growth.js";
@@ -65,7 +68,7 @@ export function buildGameData({ trial = null } = {}) {
   // Chapter 2 goes on where chapter 1 ends (0186).
   const stages = [...STAGES, ...CH02_STORY.stages];
   const data = {
-    areas: indexById([AREA_CH01_A01, AREA_CH01_A02, AREA_CH01_A03, AREA_CH01_A04, AREA_CH01_A05, assembleReturnVillage(), AREA_CH02_A01, AREA_CH02_A02]),
+    areas: indexById([AREA_CH01_A01, AREA_CH01_A02, AREA_CH01_A03, AREA_CH01_A04, AREA_CH01_A05, assembleReturnVillage(), AREA_CH02_A01, AREA_CH02_A02, AREA_CH02_A03, AREA_CH02_A04]),
     checkpoints: indexById([...CHECKPOINTS, ...CH02_WALKS.checkpoints]),
     autopilotRoutes: indexById([...AUTOPILOT_ROUTES, ...CH02_WALKS.routes]),
     autopilotPlans: indexById([...AUTOPILOT_PLANS, ...CH02_WALKS.plans]),
@@ -76,7 +79,7 @@ export function buildGameData({ trial = null } = {}) {
     events: indexById([...EVENTS, ...CH02_STORY.events]),
     dialogues: indexById([...DIALOGUES, ...CH02_STORY.dialogues]),
     encounters: indexById([...ENCOUNTERS, ...CH02_PLAY.encounters]),
-    enemyTypes: indexById(ENEMY_TYPES),
+    enemyTypes: indexById([...ENEMY_TYPES, ...ENEMY_KINDS]),
     stages: stages.map((stage) => stage.id),
     stageInfo: indexById(stages),
     weapons: indexById(WEAPONS),

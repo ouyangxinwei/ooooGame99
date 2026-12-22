@@ -10,6 +10,7 @@
  */
 const device = (area, name, puzzleId, label, more = {}) => ({ id: `CH02-${area}-${name}`, kind: "puzzle", name: label, areaId: `CH02-${area}`, markerId: `CH02-${area}-${name}`, interactRadius: 42, puzzleId, ...more });
 const RAIDER = "CH01-ENEMY-MELEE";
+const THROWER = "ENEMY-STONE-THROWER";
 const STONES = ["A", "B", "C", "D"];
 
 export const CH02_PLAY = {
@@ -21,6 +22,15 @@ export const CH02_PLAY = {
       trigger: { x: 600, y: 160, w: 270, h: 270 },
       enemies: [{ typeId: RAIDER, x: 800, y: 240, facing: "west" }, { typeId: RAIDER, x: 820, y: 360, facing: "west" }],
       startHint: "林间有两个身影，一起逼了过来。",
+    },
+    {
+      // The old defence beside the gate; there is no way into the city round it.
+      id: "CH02-ENC-GATE",
+      areaId: "CH02-A03",
+      eventId: "CH02-E007",
+      trigger: { x: 130, y: 80, w: 340, h: 450 },
+      enemies: [{ typeId: THROWER, x: 410, y: 270, facing: "west" }],
+      startHint: "城门旁的旧装置抬起了石臂。别站在原地。",
     },
   ],
   puzzles: [

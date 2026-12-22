@@ -315,21 +315,22 @@ export function explainExit(story, exit) {
  * One that ends the chapter while a commission is unfinished asks first, until leaving is true.
  * The exit into the next chapter (nextChapter: true, 0186) is no place to walk to: it is taken wherever the player stands
  * once nextChapter is true.
+ * Nobody leaves an area in the middle of a fight (fighting, 0188): it ends with one side beaten.
  * onReach sets the stage and objective and starts quests; with a transition it also returns where the
  * player now stands, so rules/step moves player and area in this same step (0032 section 4.1).
  * @returns {{ story: object, events: object[], transition: null | { exitId, fromAreaId, areaId, checkpointId?, player } }}
  */
-export function checkExit(story, previousPlayer, player, data, { leaving = false, nextChapter = false } = {}) {
+export function checkExit(story, previousPlayer, player, data, { leaving = false, nextChapter = false, fighting = false } = {}) {
   const area = data.areas[story.progress.areaId];
   let result = { story, events: [], transition: null };
   for (const exit of area.exits ?? []) {
     if (exit.nextChapter && !(nextChapter && getNextChapterExit(result.story, data))) continue;
     const inside = exit.nextChapter || isInsideRect(player.x, player.y, exit.trigger);
     if (!inside || (result.story.progress.stage === exit.onReach.stage && !exit.onReach.transition)) continue;
-    const problem = explainExit(result.story, exit);
+    const problem = fighting && exit.onReach.transition ? { code: "fighting", detail: exit.id } : explainExit(result.story, exit);
     if (problem) {
       if (!isInsideRect(previousPlayer.x, previousPlayer.y, exit.trigger)) {
-        const hint = getRefusalHint(result.story, exit);
+        const hint = problem.code === "fighting" ? data.text.hints.fightExit : getRefusalHint(result.story, exit);
         result.events.push(ruleEvent(RULE_EVENT.EXIT_BLOCKED, "INFO", { areaId: area.id, exitId: exit.id, reason: problem.code, detail: problem.detail, ...(hint ? { hint } : {}) }));
       }
       continue;

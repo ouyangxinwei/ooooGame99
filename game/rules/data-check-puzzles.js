@@ -55,7 +55,7 @@ export function createPlanFlags(data, { startsWithFlags = [] } = {}) {
   let puzzles = {};
   const complete = (event) => (event?.onComplete?.setFlags ?? []).forEach((id) => { flags[id] = true; });
   function follow(step) {
-    if (step.kind === "interact") complete(data.events?.[step.eventId]);
+    if (step.kind === "interact" || step.kind === "combat") complete(data.events?.[step.eventId]);
     const { puzzleId, partId } = step.kind === "operate" ? data.interactables?.[step.targetId] ?? {} : {};
     if (!Object.hasOwn(data.puzzles ?? {}, String(puzzleId))) return;
     const puzzle = data.puzzles[puzzleId];

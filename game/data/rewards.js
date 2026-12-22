@@ -20,4 +20,6 @@ export const REWARDS = [
   { id: "CH01-E017", exp: 5 },
   { id: "CH01-ENEMY-MELEE", exp: 10, items: { "item.raider-bark": 1, "item.coin": 5 } },
   { id: "CH01-BOSS-GUARDIAN", exp: 10, items: { "item.coin": 10 } },
+  // Chapter 2 (0188): an old machine leaves only what was put into it.
+  { id: "ENEMY-STONE-THROWER", exp: 5, items: { "item.coin": 5 } },
 ];

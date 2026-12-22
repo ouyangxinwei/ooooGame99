@@ -65,7 +65,7 @@ export const SOUNDS = [
 export const SOUND_LOOPS = [
   { id: "sound.water-near", pitch: 620, volume: 0.09, range: 230 },
   // 0179. Quieter than water and every effect. None at the node: its stillness ends with the water.
-  { id: "sound.wind", pitch: 420, volume: 0.05, swell: { seconds: 11, depth: 0.6 }, areas: { "CH01-A01": 0.6, "CH01-A02": 0.8, "CH01-A03": 1, "CH01-A04": 0.4, "CH01-A06": 0.6, "CH02-A01": 0.8, "CH02-A02": 1 } },
+  { id: "sound.wind", pitch: 420, volume: 0.05, swell: { seconds: 11, depth: 0.6 }, areas: { "CH01-A01": 0.6, "CH01-A02": 0.8, "CH01-A03": 1, "CH01-A04": 0.4, "CH01-A06": 0.6, "CH02-A01": 0.8, "CH02-A02": 1, "CH02-A03": 0.7, "CH02-A04": 0.5 } },
   // Two of them, never quite together.
   {
     id: "sound.insects",
