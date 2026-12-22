@@ -55,10 +55,10 @@
 | [00-现有游戏分析](现有游戏分析/README.md) | 盘点主线实际实现，提炼经验，避免重复设计 |
 | [00-总体规划](原总体规划说明.md) | 总体定位、体验目标、长期扩展、持续开发任务机制和执行提示词 |
 | [01-核心底座](../../06-engineering/foundation-proposals/core/README.md) | 核心架构、模块注册、生命周期、通信契约、事件、数据和资源 |
-| [02-通用游戏系统](../../../design/06-proposals/systems/README.md) | ARPG 系统全景、战斗、武器、技能、成长、探索、谜题、交互与跨系统组合玩法 |
+| [02-通用游戏系统](../../../design/99-history/proposals/systems/README.md) | ARPG 系统全景、战斗、武器、技能、成长、探索、谜题、交互与跨系统组合玩法 |
 | [03-扩展能力](../../06-engineering/foundation-proposals/extension/README.md) | 游戏系统组合、内容配置化、大规模内容生产、外部模块和资源管线 |
 | [04-开发工具](../../06-engineering/foundation-proposals/tools/README.md) | 调试、自动化测试、内容校验、资源检查和组合预检 |
-| [05-验证样例](../../../design/06-proposals/samples/README.md) | 后续用于检查设计质量的参考方案，不是当前主要工作目标 |
+| [05-验证样例](../../../design/99-history/proposals/samples/README.md) | 后续用于检查设计质量的参考方案，不是当前主要工作目标 |
 | [06-参考游戏研究](参考游戏研究/README.md) | 研究外部游戏的有趣机制，并转化为原创、可复用的玩法设计 |
 | [07-开发任务](../../work-orders/development-task-chain.md) | 唯一的任务清单、任务卡和各模块规格 |
 | [99-开发记录](../../03-progress-records/new-design-decision-log.md) | 设计决策、讨论结论和变更记录 |

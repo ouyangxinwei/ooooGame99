@@ -10,7 +10,7 @@
 - 设计依据：[战斗设计](../../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md)第 2.1、5.1 节。
 
 ## 2. 结果
-- 找到了死角，守护者和林间袭击者都有，见[敌人绕路提案](../../../design/06-proposals/samples/敌人绕路提案.md)。
+- 找到了死角，守护者和林间袭击者都有，见[敌人绕路提案](../../../design/99-history/proposals/samples/敌人绕路提案.md)。
 - 第三轮内没有修：有效的修法是让敌人绕路，但当时第 2.1 节写明“不会绕路”。按[协作总规范](../../00-governance/collaboration-standard-v0.1.md)第 12.4 节，要推翻已定的设计时只写提案，等制作人确认。
 - 制作人 2026-12-22 同意方案甲。新增 `game/rules/pursuit.js`：直线被挡住时，沿障碍的角找最短的路；没有挡住时直走。两种敌人共用。
 

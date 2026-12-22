@@ -14,7 +14,7 @@
 - 不做：代码、测试、图片；第二至四章 Boss。
 
 ## 4. 结果
-- 规格见[战斗设计](../../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md)第 5.1 节，方案比较和试跑记录见[草案](../../../design/06-proposals/samples/第一章Boss设计草案.md)。
+- 规格见[战斗设计](../../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md)第 5.1 节，方案比较和试跑记录见[草案](../../../design/99-history/proposals/samples/第一章Boss设计草案.md)。
 - 打法在临时副本里试跑过，副本已删除，没有进入仓库。
 - 未验证：真人难度、画面和声音、失败后从新存档点重来、旧存档。
 - 游戏未实现，等制作人恢复开发后另建任务。

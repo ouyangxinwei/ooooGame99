@@ -147,7 +147,7 @@
 ## 4. 等制作人决定
 
 - 是否做推送前的本地检查脚本（测试、链接、任务卡必填项）。设计与代码的比对已做成自动测试（0163）。
-- 提案区的哪些内容要采用（见[设计提案区](../../design/06-proposals/README.md)）。
+- 候选玩法先做哪一项（见[候选玩法清单](../../design/06-proposals/candidate-gameplay-list-v0.1.md)）。
 - 参考游戏研究原文移到哪个独立资料库。
 - 只改 `scripts/` 或 `production/` 时，GitHub 是否也自动运行测试（要改自动测试流程，见 [0150](archive/0150-content-check-and-number-table.md)）。
 
