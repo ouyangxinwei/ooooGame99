@@ -71,6 +71,41 @@ def remove_grid_guides(image):
                 removed += 1
     return removed
 
+def decontaminate_green_edges(image, radius=3):
+    """Reduce green-screen colour spill on partially transparent sprite edges."""
+    px = image.load()
+    w, h = image.size
+    # Work from the transparency mask before changing any RGB values.
+    transparent = bytearray(w * h)
+    for y in range(h):
+        for x in range(w):
+            if px[x, y][3] == 0:
+                transparent[y * w + x] = 1
+    edge_pixels = 0
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            near_transparency = False
+            for dy in range(-radius, radius + 1):
+                for dx in range(-radius, radius + 1):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < w and 0 <= ny < h and transparent[ny * w + nx]:
+                        near_transparency = True
+                        break
+                if near_transparency:
+                    break
+            if not near_transparency:
+                continue
+            # Remove only the excess green component; preserve alpha and the
+            # red/blue channels so hair and clothing silhouettes remain intact.
+            spill = max(0, g - max(r, b))
+            if spill:
+                px[x, y] = (r, max(r, b, g - spill), b, a)
+                edge_pixels += 1
+    return edge_pixels
+
 def main():
     report = []
     for src, dst in JOBS:
@@ -81,6 +116,7 @@ def main():
                 raise SystemExit(f"Expected 1024x1024 4x4 sheet: {src} got {im.size}")
             prepared, green_pixels = remove_border_connected_green(im)
         guide_pixels = remove_grid_guides(prepared)
+        despilled_pixels = decontaminate_green_edges(prepared)
         dst.parent.mkdir(parents=True, exist_ok=True)
         prepared.save(dst, format="PNG", optimize=True)
         with Image.open(dst) as check:
@@ -101,6 +137,7 @@ def main():
             "opaque_pixels": opaque,
             "removed_green_pixels": green_pixels,
             "removed_guide_pixels": guide_pixels,
+            "decontaminated_edge_pixels": despilled_pixels,
         })
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
