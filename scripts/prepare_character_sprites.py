@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Prepare 4x4 character sheets: remove edge-connected green and cell guide lines."""
+from pathlib import Path
+from collections import deque
+from PIL import Image
+import json
+
+ROOT = Path(__file__).resolve().parents[1]
+JOBS = [
+    (ROOT / "asset/characters/player/player-sprite-sheet.png.jpg",
+     ROOT / "game/asset/characters/player/player-sprite-sheet.png"),
+    (ROOT / "asset/characters/npc/eve-sprite-sheet.png.jpg",
+     ROOT / "game/asset/characters/npc/eve-sprite-sheet.png"),
+]
+
+def is_key_green(pixel):
+    r, g, b = pixel[:3]
+    return g >= 90 and g > r * 1.22 and g > b * 1.18 and (g - max(r, b)) >= 28
+
+def remove_border_connected_green(image):
+    image = image.convert("RGBA")
+    px = image.load()
+    w, h = image.size
+    seen = bytearray(w * h)
+    q = deque()
+
+    def add(x, y):
+        i = y * w + x
+        if not seen[i] and is_key_green(px[x, y]):
+            seen[i] = 1
+            q.append((x, y))
+
+    for x in range(w):
+        add(x, 0); add(x, h - 1)
+    for y in range(h):
+        add(0, y); add(w - 1, y)
+
+    while q:
+        x, y = q.popleft()
+        px[x, y] = (0, 0, 0, 0)
+        if x: add(x - 1, y)
+        if x + 1 < w: add(x + 1, y)
+        if y: add(x, y - 1)
+        if y + 1 < h: add(x, y + 1)
+    return image, sum(seen)
+
+def remove_grid_guides(image):
+    px = image.load()
+    w, h = image.size
+    removed = 0
+    # The supplied sheets are 1024x1024, divided into 4 equal 256px cells.
+    # Remove only dark guide pixels close to cell boundaries, never whole strips.
+    for y in range(h):
+        for x in range(w):
+            near_x = any(abs(x - k * 256) <= 4 for k in range(1, 4))
+            near_y = any(abs(y - k * 256) <= 4 for k in range(1, 4))
+            if not (near_x or near_y):
+                continue
+            r, g, b, a = px[x, y]
+            if a and max(r, g, b) < 75:
+                px[x, y] = (0, 0, 0, 0)
+                removed += 1
+    return removed
+
+def main():
+    report = []
+    for src, dst in JOBS:
+        if not src.is_file():
+            raise SystemExit(f"Missing source image: {src}")
+        with Image.open(src) as im:
+            if im.size != (1024, 1024):
+                raise SystemExit(f"Expected 1024x1024 4x4 sheet: {src} got {im.size}")
+            prepared, green_pixels = remove_border_connected_green(im)
+        guide_pixels = remove_grid_guides(prepared)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        prepared.save(dst, format="PNG", optimize=True)
+        with Image.open(dst) as check:
+            check.load()
+            if check.mode != "RGBA" or check.size != (1024, 1024):
+                raise SystemExit(f"Output validation failed: {dst}")
+            alpha = check.getchannel("A")
+            transparent = sum(1 for v in alpha.getdata() if v == 0)
+            opaque = sum(1 for v in alpha.getdata() if v > 0)
+            if not transparent or not opaque:
+                raise SystemExit(f"Alpha validation failed: {dst}")
+        report.append({
+            "source": str(src.relative_to(ROOT)),
+            "output": str(dst.relative_to(ROOT)),
+            "size": "1024x1024",
+            "grid": "4x4 (256x256 per cell)",
+            "transparent_pixels": transparent,
+            "opaque_pixels": opaque,
+            "removed_green_pixels": green_pixels,
+            "removed_guide_pixels": guide_pixels,
+        })
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+
+if __name__ == "__main__":
+    main()
