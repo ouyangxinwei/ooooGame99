@@ -4,10 +4,11 @@ import { buildGameData } from "../../game/app/game-data.js";
 import { createCanvasRenderer } from "../../game/render/canvas-renderer.js";
 
 function createHarness({ imagesLoaded = true } = {}) {
-  const calls = { drawImage: [], fillRect: [] };
+  const calls = { drawImage: [], fillRect: [], fillText: [] };
   const context = new Proxy({}, {
     get(target, key) {
       if (key === "drawImage") return (...args) => calls.drawImage.push(args);
+      if (key === "fillText") return (...args) => calls.fillText.push(args);
       if (key === "fillRect") return (...args) => calls.fillRect.push(args);
       if (!(key in target)) target[key] = () => {};
       return target[key];
@@ -50,7 +51,7 @@ test("A01 draws the village background and both character sprite sheets", () => 
   assert.equal(calls.drawImage[1][0], images[2], "Eve uses the NPC sheet");
   assert.deepEqual(calls.drawImage[1].slice(1, 5), [0, 0, 256, 256]);
   assert.deepEqual(calls.drawImage[2].slice(1, 5), [0, 0, 256, 256]);
-  assert.ok(calls.fillRect.length > 0, "runtime labels and overlays remain");
+  assert.ok(calls.fillText.length > 0, "runtime labels remain");
 });
 
 test("player facing selects the matching sprite row and moving selects the next frame", () => {

@@ -144,7 +144,7 @@ export function createCanvasRenderer(canvas, data) {
       }
     }
     const observed = getObservedMarkerIds(state, data);
-    for (const marker of area.markers) drawMarker(marker, observed.has(marker.id));
+    for (const marker of area.markers) drawMarker(marker, observed.has(marker.id), area.id);
     const encounter = getEncounterView(state, data);
     drawEncounterGround(context, encounter);
     drawTarget(getCurrentTarget(state, data));
@@ -226,7 +226,7 @@ export function createCanvasRenderer(canvas, data) {
     context.stroke();
   }
 
-  function drawMarker(marker, observed) {
+  function drawMarker(marker, observed, areaId) {
     if (marker.kind === "trace") {
       drawTrace(marker, observed);
       return;
@@ -239,7 +239,7 @@ export function createCanvasRenderer(canvas, data) {
       drawSourceMarker(marker, observed);
       return;
     }
-    if (marker.id === "CH01-A01-NPC-EVE" && isImageReady(eveSpriteSheet)) {
+    if (areaId === "CH01-A01" && marker.id === "CH01-A01-NPC-EVE" && isImageReady(eveSpriteSheet)) {
       // Sprite art is presentation-only; the marker remains the authoritative interaction point.
       drawSpriteCell(eveSpriteSheet, 0, 0, marker.x - 25, marker.y - 48, 50, 50);
       drawLabel(marker.label, marker.x, marker.y - 57, COLORS.labelLight);
