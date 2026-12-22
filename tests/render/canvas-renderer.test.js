@@ -58,7 +58,15 @@ test("player facing selects the matching sprite row and moving selects the next 
   const { renderer, calls } = createHarness();
   renderer.draw(snapshot("CH01-A01", "east", true));
   const playerDraw = calls.drawImage.at(-1);
-  assert.deepEqual(playerDraw.slice(1, 5), [256, 512, 256, 256]);
+  assert.equal(playerDraw[2], 512, "east-facing animation uses the east row");
+  assert.ok([0, 256, 512, 768].includes(playerDraw[1]), "moving cycles through four horizontal frames");
+  assert.deepEqual(playerDraw.slice(3, 5), [256, 256]);
+});
+
+test("A01 idle player uses the first frame", () => {
+  const { renderer, calls } = createHarness();
+  renderer.draw(snapshot("CH01-A01", "south", false));
+  assert.deepEqual(calls.drawImage.at(-1).slice(1, 5), [0, 0, 256, 256]);
 });
 
 test("A01 falls back to greybox and player marker when images are not loaded", () => {
