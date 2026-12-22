@@ -16,13 +16,15 @@ import { createAdvanceDialogueIntent, createAttackIntent, createInteractIntent, 
 
 const MOVE_KEYS = Object.freeze({ KeyW: [0, -1], KeyA: [-1, 0], KeyS: [0, 1], KeyD: [1, 0] });
 const ACTION_KEYS = Object.freeze({ KeyE: createInteractIntent, Space: createAdvanceDialogueIntent, KeyJ: createAttackIntent, KeyK: createSkillIntent, KeyF: createPerceiveIntent, KeyQ: () => createUseItemIntent() });
+// In a window the arrows go from button to button.
+const FOCUS_KEYS = Object.freeze({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 });
 const TEXT_FIELDS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 
 /**
  * @param {{ isActive: () => boolean, onPauseToggle: () => boolean, onBagToggle?: () => boolean }} options isActive: whether the game
  *   takes character keys now (manual mode, running). onPauseToggle and onBagToggle return whether they did anything.
  */
-export function createKeyboardInput({ isActive, onPauseToggle, onBagToggle = () => false }) {
+export function createKeyboardInput({ isActive, onPauseToggle, onBagToggle = () => false, onMapToggle = () => false, onFocusMove = () => false }) {
   const held = new Set();
   // Movement keys pressed since the last step: a tap shorter than one step still moves once.
   const tapped = new Set();
@@ -36,6 +38,14 @@ export function createKeyboardInput({ isActive, onPauseToggle, onBagToggle = () 
     }
     if (event.code === "KeyB") {
       if (!event.repeat && onBagToggle()) event.preventDefault();
+      return;
+    }
+    if (event.code === "KeyM") {
+      if (!event.repeat && onMapToggle()) event.preventDefault();
+      return;
+    }
+    if (Object.hasOwn(FOCUS_KEYS, event.code)) {
+      if (onFocusMove(FOCUS_KEYS[event.code])) event.preventDefault();
       return;
     }
     if (!isActive()) return;

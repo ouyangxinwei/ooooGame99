@@ -282,6 +282,69 @@ body {
   gap: 16px;
 }
 
+.menu {
+  width: min(100% - 16px, 300px);
+}
+
+.menu-wide,
+.menu-map {
+  width: min(100% - 16px, 600px);
+}
+
+.menu-title {
+  display: block;
+  text-align: center;
+  font-size: 16px;
+  color: #f0d78a;
+}
+
+.menu .bag-row {
+  justify-content: center;
+}
+
+.menu .bag-row > button:only-child {
+  min-width: 200px;
+}
+
+.menu-wide .bag-row > button:only-child {
+  min-width: 0;
+}
+
+.menu-label {
+  flex: 1 1 auto;
+}
+
+.menu .bag-dim {
+  text-align: center;
+}
+
+.map-sheet {
+  display: block;
+  width: min(100%, 560px);
+  max-height: 56vh;
+  object-fit: contain;
+  margin: 4px auto;
+}
+
+/* Fingers need larger targets than a mouse. */
+.stage-touch .bag button {
+  min-height: 40px;
+}
+
+@media (pointer: coarse) {
+  .controls button {
+    min-height: 36px;
+    min-width: 56px;
+  }
+}
+
+.text-large .story { font-size: 18px; }
+
+.text-large .hints,
+.text-large .notice,
+.text-large .bag,
+.text-large .story-speaker { font-size: 16px; }
+
 .save-note {
   position: absolute;
   right: 8px;
@@ -299,6 +362,7 @@ body {
 }
 
 .version-note {
+  top: 48px;
   z-index: 2;
 }
 

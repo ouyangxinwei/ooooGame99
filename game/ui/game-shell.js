@@ -42,9 +42,10 @@ export function createGameShell(root) {
   versionHost.className = "notice notice-warn version-note";
   const confirmHost = doc.createElement("div");
   confirmHost.className = "bag confirm";
-  stage.append(canvas, touchHost, hintHost, storyHost, bagHost, shopHost, saveNoteHost, noticeHost, versionHost, confirmHost);
+  const menuHost = doc.createElement("div");
+  stage.append(canvas, touchHost, hintHost, storyHost, bagHost, shopHost, menuHost, saveNoteHost, noticeHost, versionHost, confirmHost);
   const panelHost = doc.createElement("section");
   panelHost.className = "debug-panel";
   root.replaceChildren(controlsHost, stage, panelHost);
-  return { stage, canvas, controlsHost, noticeHost, storyHost, hintHost, touchHost, bagHost, shopHost, saveNoteHost, versionHost, confirmHost, panelHost };
+  return { stage, canvas, controlsHost, noticeHost, storyHost, hintHost, touchHost, bagHost, shopHost, menuHost, saveNoteHost, versionHost, confirmHost, panelHost };
 }

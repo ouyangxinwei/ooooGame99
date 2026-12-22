@@ -23,19 +23,17 @@ import { createShopPanel } from "../ui/shop-panel.js";
  * @param {{ shell: object, data: object, controller: object, menu: object, releaseInputs: () => void }} options
  *   menu is input/menu-input; releaseInputs lets go of keys and fingers, so the player does not keep walking.
  */
-export function createPageMenus({ shell, data, controller, menu, releaseInputs, onAnswered }) {
+export function createPageMenus({ shell, data, controller, menu, releaseInputs }) {
   const bag = createBagPanel(shell.bagHost, data, { onChoose: (slot, itemId) => menu.request(createEquipIntent(slot, itemId)), onClose: close });
   const shop = createShopPanel(shell.shopHost, data, { onTrade: (side, shopId, itemId) => menu.request(createTradeIntent(side, shopId, itemId)), onClose: close });
   const dialog = createConfirmDialog(shell.confirmHost, data.text.confirm);
 
   /**
-   * Ask first, with the game standing still; "no" goes on exactly where it was.
+   * Ask first. Questions come from the menus, where the game stands still already; "no" goes back to them.
    * @param {string} kind A question of data.text.confirm. @param {() => void} run
    */
   function confirm(kind, run) {
-    const paused = controller.pause();
-    dialog.ask(kind, { onYes: run, onNo: () => { if (paused) controller.resume(); releaseInputs(); onAnswered(); } });
-    onAnswered();
+    dialog.ask(kind, { onYes: run, onNo: releaseInputs });
   }
 
   const isOpen = () => bag.isOpen() || shop.isOpen();

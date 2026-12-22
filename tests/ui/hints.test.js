@@ -20,15 +20,15 @@ const snapshot = (place, extra = {}) => ({ runStatus: "running", controlMode: "m
 test("the hint line offers F only near water, beside whatever else can be done", () => {
   const line = host();
   const hints = createControlHints(line, data);
-  hints.update(snapshot({ x: 100, y: 330 }), false);
+  hints.update(snapshot({ x: 100, y: 330 }), "keyboard");
   assert.ok(!line.textContent.includes("F 感知"));
-  hints.update(snapshot({ x: 660, y: 340 }), false);
+  hints.update(snapshot({ x: 660, y: 340 }), "keyboard");
   assert.match(line.textContent, /^目标：.*F 感知/);
-  hints.update(snapshot({ x: 560, y: 340 }), false);
+  hints.update(snapshot({ x: 560, y: 340 }), "keyboard");
   assert.match(line.textContent, /^E 操作：导流阀　F 感知$/);
-  hints.update(snapshot({ x: 560, y: 340 }), true);
+  hints.update(snapshot({ x: 560, y: 340 }), "touch");
   assert.equal(line.textContent, "操作：导流阀", "on a touch screen the button says it");
-  hints.update(snapshot({ x: 240, y: 236 }, { events: { ...DONE, "CH01-E003": { status: "completed" } } }), false);
+  hints.update(snapshot({ x: 240, y: 236 }, { events: { ...DONE, "CH01-E003": { status: "completed" } } }), "keyboard");
   assert.equal(line.textContent, "E 再看一次：源流核心");
 });
 
@@ -49,9 +49,9 @@ test("the notice about perceiving names the controls in use", (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const box = host();
   const banner = createNoticeBanner(box, data.text);
-  banner.show({ id: 1, kind: "perceive_hint", code: null }, false);
+  banner.show({ id: 1, kind: "perceive_hint", code: null }, "keyboard");
   assert.equal(box.textContent, "按 F 感知附近的水流。");
-  banner.show({ id: 2, kind: "perceive_hint", code: null }, true);
+  banner.show({ id: 2, kind: "perceive_hint", code: null }, "touch");
   assert.equal(box.textContent, "点“感知”，感知附近的水流。");
   assert.equal(box.classList.contains("notice-warn"), false);
   t.mock.timers.tick(5000);

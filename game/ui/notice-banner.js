@@ -2,7 +2,7 @@
  * @module ui/notice-banner
  * Responsibility: show the latest player-visible notice from the snapshot for a few seconds.
  * Owns state: last shown notice id and the hide timer (interface state only).
- * Public API: createNoticeBanner(host, text, { durationMs }) -> { show(notice, touch), dispose() }
+ * Public API: createNoticeBanner(host, text, { durationMs }) -> { show(notice, device), dispose() }
  * Depends on: none
  */
 
@@ -17,12 +17,12 @@ export function createNoticeBanner(host, text, { durationMs = 5000 } = {}) {
   host.hidden = true;
 
   /** @param {{ id: number, kind: string, code: string|null, message?: string }|null} notice Shown once per id.
-   * @param {boolean} [touch] Whether the player uses the touch screen. */
-  function show(notice, touch = false) {
+   * @param {string} [device] keyboard, touch or gamepad: the controls to name. */
+  function show(notice, device = "keyboard") {
     if (!notice || notice.id === shownId) return;
     shownId = notice.id;
-    host.textContent = describe(notice, touch);
-    host.classList.toggle("notice-warn", !["import_ok", "reward", "perceive_hint", "auto_saved"].includes(notice.kind));
+    host.textContent = describe(notice, device);
+    host.classList.toggle("notice-warn", !["import_ok", "reward", "perceive_hint", "auto_saved", "slot_saved", "slot_loaded"].includes(notice.kind));
     host.hidden = false;
     if (timer !== null) clearTimeout(timer);
     timer = setTimeout(() => {
@@ -31,11 +31,11 @@ export function createNoticeBanner(host, text, { durationMs = 5000 } = {}) {
     }, durationMs);
   }
 
-  function describe(notice, touch) {
+  function describe(notice, device) {
     // An interaction hint (0083 decision B) and a reward (0133) carry their finished text.
     if (notice.message !== undefined) return notice.message;
     const base = text.notices[notice.kind] ?? notice.kind;
-    if (base.keys) return touch ? base.touch : base.keys;
+    if (base.keyboard) return base[device];
     if (notice.kind !== "import_rejected") return base;
     return `${base}${text.importReasons[notice.code] ?? text.importReasons.default}`;
   }

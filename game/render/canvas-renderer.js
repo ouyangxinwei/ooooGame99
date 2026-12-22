@@ -367,7 +367,8 @@ export function createCanvasRenderer(canvas, data) {
       return;
     }
     drawTraceMark(context, marker);
-    if (quiet || marker.trace) {
+    // A figure whose picture is missing still needs its simple shape.
+    if ((quiet && !marker.sprite) || marker.trace) {
       if (marker.kind === "exit") drawExitHint(context, marker);
       drawLabel(marker.label, marker.x, marker.labelBelow ? marker.y + 26 : marker.y - (marker.trace === "sign" ? 36 : 16), COLORS.labelLight);
       return;

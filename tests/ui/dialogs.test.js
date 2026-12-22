@@ -6,7 +6,6 @@ import { createController } from "../../game/app/controller.js";
 import { TRIAL_STORAGE_KEY, createSaveStore } from "../../game/app/save-store.js";
 import { STEP_MS } from "../../game/rules/constants.js";
 import { createBagPanel } from "../../game/ui/bag-panel.js";
-import { createControlHints } from "../../game/ui/control-hints.js";
 import { createVersionNote } from "../../game/ui/version-note.js";
 import { createFakeDocument, findButton } from "../fixtures/fake-dom.js";
 import { createFakeStorage, loadGameData, createRecordingLogger } from "../fixtures/game-data.js";
@@ -19,24 +18,19 @@ function newController(storage = createFakeStorage()) {
   return createController({ data, checkpointId: "CH01-CP01", seed: 1, logger: createRecordingLogger(), saveStore: createSaveStore(storage), now: () => "2026-12-22T00:00:00.000Z" });
 }
 
-test("a question holds the game still; no goes on at the same place, yes does it", () => {
+test("a question starts on the harmless answer; no changes nothing, yes does it", () => {
   const controller = newController();
   controller.start();
+  controller.pause();
   const shell = { bagHost: host(), shopHost: host(), confirmHost: host() };
-  const menus = createPageMenus({ shell, data, controller, menu: { request() {} }, releaseInputs() {}, onAnswered() {} });
+  const menus = createPageMenus({ shell, data, controller, menu: { request() {} }, releaseInputs() {} });
   let done = 0;
   menus.confirm("restart", () => { done += 1; });
-  assert.equal(controller.getSnapshot().runStatus, "paused");
   assert.ok(shell.confirmHost.textContent.startsWith("从头重新开始？"));
   assert.equal(doc.activeElement.textContent, "取消", "a hasty key press loses nothing");
   findButton(shell.confirmHost, "取消").click();
-  assert.equal(controller.getSnapshot().runStatus, "running");
   assert.equal(done, 0);
   assert.equal(shell.confirmHost.hidden, true);
-  controller.pause();
-  menus.confirm("restore", () => { done += 1; });
-  menus.dialog.cancel();
-  assert.equal(controller.getSnapshot().runStatus, "paused", "it was paused before the question");
   menus.confirm("restore", () => { done += 1; });
   findButton(shell.confirmHost, "确定").click();
   assert.equal(done, 1);
@@ -93,16 +87,4 @@ test("the bag says in words what is in use and why nothing can be changed", () =
   bag.update({ state, controlMode: "autopilot" });
   assert.ok(box.textContent.includes("自动演示时不能更换装备"));
   assert.equal(findButton(box, "✓ 使用中").disabled, true);
-});
-
-test("the start screen says which demo will run", () => {
-  const box = host();
-  const hints = createControlHints(box, data);
-  const { state } = newController().getSnapshot();
-  const line = (autopilotRoute) => {
-    hints.update({ state, runStatus: "not_started", controlMode: "autopilot", autopilotRoute }, false);
-    return box.textContent;
-  };
-  assert.match(line("main"), /主线路线/);
-  assert.match(line("full"), /全部可选内容/);
 });

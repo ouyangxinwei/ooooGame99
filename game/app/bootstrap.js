@@ -9,11 +9,14 @@
  *   render/canvas-renderer, ui/*
  */
 import { CONTROL_MODE } from "../core/control-mode.js";
+import { DEVICE } from "../core/input-device.js";
 import { configureLogging, createLogger, getRecentLogs } from "../core/logger.js";
 import { RUN_STATUS } from "../core/run-status.js";
 import { AUTOPILOT_ROUTE, RULE_EVENT } from "../rules/constants.js";
+import { getActiveDialogue } from "../rules/queries.js";
 import { GAME_VERSION } from "../core/version.js";
 import { UI_TEXT } from "../data/ui-text.js";
+import { createGamepadInput } from "../input/gamepad-device.js";
 import { createKeyboardInput } from "../input/keyboard.js";
 import { combineInputs } from "../input/manual-input.js";
 import { createMenuInput } from "../input/menu-input.js";
@@ -23,20 +26,23 @@ import { createControlHints } from "../ui/control-hints.js";
 import { createControls } from "../ui/controls.js";
 import { createDebugPanel } from "../ui/debug-panel.js";
 import { showErrorScreen } from "../ui/error-screen.js";
+import { createFilePicker } from "../ui/file-picker.js";
 import { createGameShell } from "../ui/game-shell.js";
+import { moveFocus } from "../ui/menu-window.js";
 import { createNoticeBanner } from "../ui/notice-banner.js";
 import { createStoryOverlay } from "../ui/story-overlay.js";
 import { createVersionNote } from "../ui/version-note.js";
 import { createTouchControls } from "../ui/touch-controls.js";
 import { buildGameData } from "./game-data.js";
 import { createPageMenus } from "./page-menus.js";
-import { TRIAL_STORAGE_KEY, createSaveStore } from "./save-store.js";
+import { createPageScreens } from "./page-screens.js";
+import { createSaveSlots } from "./save-slots.js";
+import { SAVE_STORAGE_KEY, TRIAL_STORAGE_KEY, createSaveStore } from "./save-store.js";
 import { createGameSession } from "./session.js";
+import { createSettings } from "./settings.js";
 import { createSoundPlayer } from "./sound-player.js";
 import { checkServerVersion } from "./version-check.js";
 import { fitViewport } from "./viewport.js";
-
-const SOUND_KEY = "silent-realm.sound";
 
 /**
  * Start the game in the given window. Never throws: failures are logged and shown on screen.
@@ -67,18 +73,35 @@ export function bootstrap(win) {
       const snapshot = controller?.getSnapshot();
       return snapshot?.controlMode === CONTROL_MODE.MANUAL && snapshot.runStatus === RUN_STATUS.RUNNING && page?.isMenuOpen() !== true;
     };
-    const keyboard = createKeyboardInput({ isActive, onPauseToggle: () => page?.togglePause() === true, onBagToggle: () => page?.toggleBag() === true });
+    const keyboard = createKeyboardInput({ isActive, onPauseToggle: () => page?.togglePause() === true, onBagToggle: () => page?.toggleBag() === true, onMapToggle: () => page?.toggleMap() === true, onFocusMove: (step) => page?.moveFocus(step) === true });
     const touch = createTouchInput({ isActive });
     const menu = createMenuInput();
+    const gamepad = createGamepadInput({
+      getPads: () => win.navigator.getGamepads?.() ?? [],
+      isActive,
+      isTalking: () => getActiveDialogue(controller.getSnapshot().state, data) !== null,
+      commands: {
+        isWindowOpen: () => page.isWindowOpen(),
+        focus: (step) => page.moveFocus(step),
+        press: () => page.pressFocused(),
+        back: () => page.goBack(),
+        togglePause: () => page.togglePause(),
+        toggleBag: () => page.toggleBag(),
+        toggleMap: () => page.toggleMap(),
+      },
+      onUsed: () => page.useDevice(DEVICE.GAMEPAD),
+    });
+    const storage = localStorageOrNull(win, log);
+    const saveKey = params.has("trial") ? TRIAL_STORAGE_KEY : SAVE_STORAGE_KEY;
     const session = createGameSession({
       autopilotRoute,
       // The full-content demo link starts in autopilot mode; the start screen can change it.
       controlMode: autopilotRoute === AUTOPILOT_ROUTE.FULL ? CONTROL_MODE.AUTOPILOT : CONTROL_MODE.MANUAL,
-      manualInput: combineInputs([keyboard, touch, menu]),
+      manualInput: combineInputs([keyboard, touch, gamepad, menu]),
       onEvents: (events) => page?.handleEvents(events),
       data,
       logger: createLogger("app/controller"),
-      saveStore: createSaveStore(localStorageOrNull(win, log), params.has("trial") ? TRIAL_STORAGE_KEY : undefined),
+      saveStore: createSaveStore(storage, saveKey),
       now: () => new Date().toISOString(),
     });
     if (!session.ok) {
@@ -86,7 +109,11 @@ export function bootstrap(win) {
       return;
     }
     controller = session.controller;
-    page = startPage(win, root, data, controller, { keyboard, touch, menu }, log);
+    page = startPage(win, root, data, controller, {
+      inputs: { keyboard, touch, menu, gamepad },
+      slots: createSaveSlots({ storage, keyPrefix: saveKey, data, logger: createLogger("app/save-slots") }),
+      settings: createSettings(storage),
+    }, log);
     keyboard.attach(win);
     win.addEventListener("blur", touch.clear);
     doc.addEventListener("visibilitychange", touch.clear);
@@ -107,36 +134,40 @@ function isTouchDevice(win) {
  *   handleEvents: (events: object[]) => void }} The commands of the pause and bag keys (false when there was
  *   nothing to do), and what the page does with rule events.
  */
-function startPage(win, root, data, controller, { keyboard, touch, menu }, log) {
+function startPage(win, root, data, controller, { inputs: { keyboard, touch, menu, gamepad }, slots, settings }, log) {
+  const doc = win.document;
   const shell = createGameShell(root);
   const renderer = createCanvasRenderer(shell.canvas, data);
   let panel = null;
   let controls = null;
   const notices = createNoticeBanner(shell.noticeHost, data.text);
   const saveNote = createNoticeBanner(shell.saveNoteHost, data.text, { durationMs: 2500 });
-  const versionNote = createVersionNote(shell.versionHost, data.text.versionNote, { onReload: () => win.location.reload() });
+  const versionNote = createVersionNote(shell.versionHost, data.text.versionNote, { onReload: () => commands.reload() });
   const story = createStoryOverlay(shell.storyHost, data);
   const hints = createControlHints(shell.hintHost, data);
   const touchControls = createTouchControls(shell.touchHost, shell.storyHost, touch, data);
-  const menus = createPageMenus({ shell, data, controller, menu, releaseInputs: () => { keyboard.clear(); touch.clear(); }, onAnswered: () => refreshControls() });
+  const menus = createPageMenus({ shell, data, controller, menu, releaseInputs: () => { for (const input of [keyboard, touch, gamepad]) input.clear(); } });
   const sound = createSoundPlayer({
     data,
     createContext: () => new (win.AudioContext ?? win.webkitAudioContext)(),
     loadFile: async (file) => (await win.fetch(new URL(`../${file}`, import.meta.url))).arrayBuffer(),
     logger: createLogger("app/sound-player"),
-    muted: readSetting(win, SOUND_KEY) === "off",
+    muted: !settings.get().sound,
+    volume: settings.get().volume / 100,
   });
   for (const type of ["pointerdown", "keydown"]) win.addEventListener(type, sound.unlock, true);
   // The device used last decides which controls are shown, for machines with both.
-  let usesTouch = isTouchDevice(win);
-  const setUsesTouch = (value) => {
-    usesTouch = value;
-    shell.stage.classList.toggle("stage-touch", value);
+  let device = isTouchDevice(win) ? DEVICE.TOUCH : DEVICE.KEYBOARD;
+  const useDevice = (value) => {
+    device = value;
+    shell.stage.classList.toggle("stage-touch", value === DEVICE.TOUCH);
   };
-  setUsesTouch(usesTouch);
-  win.addEventListener("pointerdown", (event) => { if (event.pointerType === "touch") setUsesTouch(true); }, true);
-  win.addEventListener("keydown", () => setUsesTouch(false), true);
+  useDevice(device);
+  win.addEventListener("pointerdown", (event) => { if (event.pointerType === "touch") useDevice(DEVICE.TOUCH); }, true);
+  win.addEventListener("keydown", () => useDevice(DEVICE.KEYBOARD), true);
+  shell.stage.classList.toggle("text-large", settings.get().largeText);
   let stopped = false;
+  let slotNotes = 0;
 
   // Any error escaping a frame, layout or panel refresh is unrecoverable: log ERROR, stop, show the
   // error screen (standard 9.1). Errors inside logic steps are already caught by the controller.
@@ -152,8 +183,9 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
 
   const refreshControls = () => {
     const snapshot = controller.getSnapshot();
-    controls.update({ runStatus: snapshot.runStatus, panelVisible: panel.isVisible(), hasSave: snapshot.save !== null, controlMode: snapshot.controlMode, soundOn: !sound.isMuted() });
-    notices.show(snapshot.notice, usesTouch);
+    controls.update({ runStatus: snapshot.runStatus, panelVisible: panel.isVisible() });
+    screens.render();
+    notices.show(snapshot.notice, device);
     panel.refresh();
   };
   // Every command runs through guard: an unexpected throw goes to fail() instead of escaping a handler.
@@ -175,6 +207,10 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
     if (needed) menus.confirm(kind, done);
     else done();
   };
+  const pickFile = createFilePicker(shell.stage, {
+    onText: (content) => commands.importSaveText(content),
+    onFailed: () => commands.importReadFailed(),
+  });
   const commands = {
     start: guard("start", () => askFirst("start", hasSave(), () => controller.start())),
     pause: guard("pause", () => { controller.pause(); refreshControls(); }),
@@ -197,12 +233,24 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
       controller.importSave(null);
       refreshControls();
     }),
+    chooseImport: guard("import", pickFile.open),
+    loadSlot: guard("load", (index) => askFirst("load", inRun() || hasSave(), () => controller.importSave(slots.read(index), { fromSlot: true }))),
+    writeSlot: guard("write", (index, used) => askFirst("overwrite", used, () => {
+      const written = slots.write(index, controller.exportSave().text);
+      saveNote.show({ id: `slot-${(slotNotes += 1)}`, kind: written ? "slot_saved" : "slot_failed", code: null });
+    })),
     toggleBag: guard("bag", menus.toggleBag),
-    toggleSound: guard("sound", () => {
-      sound.setMuted(!sound.isMuted());
-      writeSetting(win, SOUND_KEY, sound.isMuted() ? "off" : "on");
+    toggleMap: guard("map", () => { menus.close(); screens.toggleMap(); }),
+    changeSettings: guard("settings", (changes) => {
+      settings.set(changes);
+      sound.setMuted(!settings.get().sound);
+      sound.setVolume(settings.get().volume / 100);
+      shell.stage.classList.toggle("text-large", settings.get().largeText);
       refreshControls();
     }),
+    // The run stands still while the player decides, since only the last checkpoint survives a reload.
+    reload: guard("reload", () => { controller.pause(); refreshControls(); askFirst("reload", inRun(), () => win.location.reload()); }),
+    refresh: guard("refresh", () => refreshControls()),
     togglePanel: guard("panel", () => {
       panel.setVisible(!panel.isVisible());
       refreshControls();
@@ -214,8 +262,9 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
     data,
     onError: (error) => fail("panel", error),
   });
-  if (usesTouch) panel.setVisible(false);
+  if (device === DEVICE.TOUCH) panel.setVisible(false);
   controls = createControls(shell.controlsHost, commands, data.text);
+  const screens = createPageScreens({ host: shell.menuHost, data, controller, commands, slots, settings, getDevice: () => device, getPixelRatio: () => win.devicePixelRatio || 1 });
   refreshControls();
 
   const layout = () => {
@@ -251,6 +300,7 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
       // lastTime advances every frame, also while paused, so resuming never replays paused time.
       const elapsed = lastTime === null ? 0 : time - lastTime;
       lastTime = time;
+      gamepad.poll();
       controller.advance(elapsed);
       const snapshot = controller.getSnapshot();
       if (snapshot.runStatus === RUN_STATUS.FAILED) {
@@ -259,9 +309,9 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
         return;
       }
       renderer.draw({ ...snapshot, showSymbols: panel.isVisible() });
-      story.update(snapshot, usesTouch);
-      hints.update(snapshot, usesTouch);
-      touchControls.update(snapshot, usesTouch);
+      story.update(snapshot, device);
+      hints.update(snapshot, device);
+      touchControls.update(snapshot, device === DEVICE.TOUCH);
       menus.update(snapshot);
       saveNote.show(snapshot.autoSaveCount > 0 ? { id: snapshot.autoSaveCount, kind: "auto_saved", code: null } : null);
       if (snapshot.notice !== lastNotice || (snapshot.save !== null) !== hadSave) {
@@ -288,6 +338,7 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
       menus.close();
       return true;
     }
+    if (screens.back()) return true;
     const { runStatus } = controller.getSnapshot();
     if (runStatus !== RUN_STATUS.RUNNING && runStatus !== RUN_STATUS.PAUSED) return false;
     commands[runStatus === RUN_STATUS.RUNNING ? "pause" : "resume"]();
@@ -299,24 +350,37 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
     const opened = events.find((event) => event.type === RULE_EVENT.SHOP_OPENED);
     if (opened) menus.openShop(opened.context.shopId);
   };
-  return { togglePause, toggleBag: () => !stopped && menus.toggleBag(), isMenuOpen: menus.isOpen, handleEvents };
-}
-
-/** A small preference of this browser; without storage it lasts for the page only. */
-function readSetting(win, key) {
-  try {
-    return win.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function writeSetting(win, key, value) {
-  try {
-    win.localStorage.setItem(key, value);
-  } catch {
-    // The choice still holds until the page is closed.
-  }
+  /** The window on top, or null. */
+  const topWindow = () => {
+    if (menus.dialog.isOpen()) return shell.confirmHost;
+    if (menus.isOpen()) return shell.bagHost.hidden ? shell.shopHost : shell.bagHost;
+    return screens.isOpen() ? shell.menuHost : null;
+  };
+  const moveWindowFocus = (step) => {
+    const host = stopped ? null : topWindow();
+    if (!host) return false;
+    // Coming from elsewhere the first button is meant, not the one after it.
+    moveFocus(host, step);
+    return true;
+  };
+  return {
+    togglePause,
+    handleEvents,
+    useDevice: (value) => { if (value !== device) { useDevice(value); refreshControls(); } },
+    toggleBag: () => !stopped && menus.toggleBag(),
+    toggleMap: () => { if (stopped || menus.dialog.isOpen()) return false; commands.toggleMap(); return true; },
+    isMenuOpen: menus.isOpen,
+    isWindowOpen: () => !stopped && topWindow() !== null,
+    moveFocus: moveWindowFocus,
+    pressFocused: () => {
+      const host = topWindow();
+      const { activeElement } = doc;
+      if (host && [...host.querySelectorAll("button")].includes(activeElement)) activeElement.click();
+      else moveWindowFocus(0);
+    },
+    // The start menu is the last one: there is nothing behind it.
+    goBack: () => togglePause(),
+  };
 }
 
 /** localStorage may be missing or throw (privacy modes); the game then keeps session-only saves. */

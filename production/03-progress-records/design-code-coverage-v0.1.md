@@ -25,7 +25,7 @@
 | [00-overview/design-document-organization-history-and-plan.md](../../design/00-overview/design-document-organization-history-and-plan.md) | 不涉及游戏 |  |
 | [00-overview/design-document-overlap-review-v0.1.md](../../design/00-overview/design-document-overlap-review-v0.1.md) | 不涉及游戏 |  |
 | [00-overview/game-experience-targets-v0.1.md](../../design/00-overview/game-experience-targets-v0.1.md) | 已对齐 |  |
-| [00-overview/gameplay-and-presentation-decisions-v0.2.md](../../design/00-overview/gameplay-and-presentation-decisions-v0.2.md) | 有缺口 | G04–G06、G11 |
+| [00-overview/gameplay-and-presentation-decisions-v0.2.md](../../design/00-overview/gameplay-and-presentation-decisions-v0.2.md) | 有缺口 | G11 |
 | [00-overview/independent-design-principles-v0.1.md](../../design/00-overview/independent-design-principles-v0.1.md) | 已对齐 |  |
 | [00-overview/overall-production-direction-v0.1.md](../../design/00-overview/overall-production-direction-v0.1.md) | 已对齐 |  |
 | [01-story/character-relationships-and-character-arcs-v0.1.md](../../design/01-story/character-relationships-and-character-arcs-v0.1.md) | 已对齐 | 居民见 M13；第二至四章未做 |
@@ -48,7 +48,7 @@
 | [03-level-design/chapter-01/chapter-01-acceptance-checklist-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-acceptance-checklist-v1.0.md) | 有缺口 | 验收项随 G、M 完成 |
 | [03-level-design/chapter-01/chapter-01-area-map-and-connections-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-area-map-and-connections-v1.0.md) | 已对齐 |  |
 | [03-level-design/chapter-01/chapter-01-event-registry-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md) | 已对齐 |  |
-| [03-level-design/chapter-01/chapter-01-master-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-master-v1.0.md) | 有缺口 | G06 |
+| [03-level-design/chapter-01/chapter-01-master-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-master-v1.0.md) | 已对齐 |  |
 | [03-level-design/chapter-01/chapter-01-texts-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-texts-v1.0.md) | 已对齐 |  |
 | [03-level-design/chapter-02-level-design-v0.1.md](../../design/03-level-design/chapter-02-level-design-v0.1.md) | 未做 | 第二章 |
 | [03-level-design/chapter-03-level-design-v0.1.md](../../design/03-level-design/chapter-03-level-design-v0.1.md) | 未做 | 第三章 |
@@ -71,7 +71,7 @@
 | [04-visual-art/ui-vfx-props-asset-candidate-research-v0.1.md](../../design/04-visual-art/ui-vfx-props-asset-candidate-research-v0.1.md) | 不涉及游戏 | 候选研究 |
 | [04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md](../../design/04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md) | 已对齐 |  |
 | [05-ui-audio/game-presentation-consistency-and-feedback-guidelines-v0.1.md](../../design/05-ui-audio/game-presentation-consistency-and-feedback-guidelines-v0.1.md) | 已对齐 |  |
-| [05-ui-audio/game-ui-and-interaction-design-v0.1.md](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md) | 有缺口 | G04、G05、G06、G15、G28 |
+| [05-ui-audio/game-ui-and-interaction-design-v0.1.md](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md) | 有缺口 | G28 |
 | [05-ui-audio/music-and-sound-design-v0.1.md](../../design/05-ui-audio/music-and-sound-design-v0.1.md) | 有缺口 | G09、G10 |
 | [README.md](../../design/README.md) | 索引 | 已补视觉规范 |
 
@@ -82,8 +82,11 @@
 | 文件 | 结论 | 说明 |
 |---|---|---|
 | [app/bootstrap.js](../../game/app/bootstrap.js) | 有缺口 | G28 |
-| [app/controller.js](../../game/app/controller.js) | 有缺口 | G06 |
+| [app/controller.js](../../game/app/controller.js) | 已对齐 |  |
 | [app/game-data.js](../../game/app/game-data.js) | 已对齐 |  |
+| [app/page-screens.js](../../game/app/page-screens.js) | 已对齐 | |
+| [app/save-slots.js](../../game/app/save-slots.js) | 已对齐 | |
+| [app/settings.js](../../game/app/settings.js) | 已对齐 | |
 | [app/page-menus.js](../../game/app/page-menus.js) | 已对齐 |  |
 | [app/reward-notice.js](../../game/app/reward-notice.js) | 已对齐 |  |
 | [app/save-store.js](../../game/app/save-store.js) | 已对齐 |  |
@@ -97,6 +100,7 @@
 | [core/freeze.js](../../game/core/freeze.js) | 纯技术 |  |
 | [core/logger.js](../../game/core/logger.js) | 纯技术 |  |
 | [core/rng.js](../../game/core/rng.js) | 纯技术 |  |
+| [core/input-device.js](../../game/core/input-device.js) | 纯技术 | |
 | [core/run-status.js](../../game/core/run-status.js) | 纯技术 |  |
 | [core/version.js](../../game/core/version.js) | 纯技术 |  |
 | [data/areas/ch01-a01-border-village.js](../../game/data/areas/ch01-a01-border-village.js) | 有缺口 | M13 |
@@ -120,9 +124,11 @@
 | [data/sounds.js](../../game/data/sounds.js) | 有缺口 | G09、G10 |
 | [data/trial.js](../../game/data/trial.js) | 已对齐 |  |
 | [data/ui-text.js](../../game/data/ui-text.js) | 已对齐 |  |
+| [data/world-map.js](../../game/data/world-map.js) | 已对齐 | |
 | [data/weapons.js](../../game/data/weapons.js) | 已对齐 |  |
 | [index.html](../../game/index.html) | 纯技术 |  |
 | [input/autopilot.js](../../game/input/autopilot.js) | 已对齐 |  |
+| [input/gamepad-device.js](../../game/input/gamepad-device.js) | 已对齐 | |
 | [input/keyboard.js](../../game/input/keyboard.js) | 已对齐 |  |
 | [input/manual-input.js](../../game/input/manual-input.js) | 已对齐 |  |
 | [input/menu-input.js](../../game/input/menu-input.js) | 纯技术 |  |
@@ -137,6 +143,7 @@
 | [render/combat-sprites.js](../../game/render/combat-sprites.js) | 有缺口 | M04 |
 | [render/perception-layer.js](../../game/render/perception-layer.js) | 已对齐 | |
 | [render/scene-marks.js](../../game/render/scene-marks.js) | 已对齐 | |
+| [render/map-layer.js](../../game/render/map-layer.js) | 已对齐 | |
 | [render/marker-layer.js](../../game/render/marker-layer.js) | 已对齐 |  |
 | [rules/checkpoints.js](../../game/rules/checkpoints.js) | 已对齐 |  |
 | [rules/combat.js](../../game/rules/combat.js) | 已对齐 |  |
@@ -162,6 +169,7 @@
 | [rules/skill-effects.js](../../game/rules/skill-effects.js) | 已对齐 |  |
 | [rules/state.js](../../game/rules/state.js) | 纯技术 |  |
 | [rules/step.js](../../game/rules/step.js) | 已对齐 |  |
+| [rules/world-map.js](../../game/rules/world-map.js) | 已对齐 | |
 | [rules/story.js](../../game/rules/story.js) | 已对齐 |  |
 | [save/save-codec.js](../../game/save/save-codec.js) | 已对齐 |  |
 | [save/save-errors.js](../../game/save/save-errors.js) | 已对齐 |  |
@@ -173,6 +181,8 @@
 | [style.css](../../game/style.css) | 已对齐 |  |
 | [ui/confirm-dialog.js](../../game/ui/confirm-dialog.js) | 已对齐 | |
 | [ui/version-note.js](../../game/ui/version-note.js) | 已对齐 | |
+| [ui/menu-window.js](../../game/ui/menu-window.js) | 纯技术 | |
+| [ui/file-picker.js](../../game/ui/file-picker.js) | 纯技术 | |
 | [ui/bag-panel.js](../../game/ui/bag-panel.js) | 已对齐 |  |
 | [ui/control-hints.js](../../game/ui/control-hints.js) | 已对齐 |  |
 | [ui/controls.js](../../game/ui/controls.js) | 已对齐 |  |

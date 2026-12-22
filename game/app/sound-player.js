@@ -23,10 +23,12 @@ export function findSounds(events, cues) {
  * @param {{ data: object, createContext: () => AudioContext, loadFile: (file: string) => Promise<ArrayBuffer>,
  *   logger: object, muted?: boolean }} options
  */
-export function createSoundPlayer({ data, createContext, loadFile, logger, muted = false }) {
+export function createSoundPlayer({ data, createContext, loadFile, logger, muted = false, volume = 1 }) {
   let audio = null;
   let broken = false;
   const buffers = new Map();
+  // Every sound runs through this one, for the volume setting.
+  let output = null;
 
   function guard(run) {
     if (broken) return;
@@ -45,7 +47,12 @@ export function createSoundPlayer({ data, createContext, loadFile, logger, muted
   /** Browsers allow sound only after the player clicked or pressed something: call it from such a handler. */
   function unlock() {
     guard(() => {
-      audio ??= createContext();
+      if (!audio) {
+        audio = createContext();
+        output = audio.createGain();
+        output.gain.value = volume;
+        output.connect(audio.destination);
+      }
       if (audio.state === "suspended") audio.resume()?.catch?.(() => {});
     });
   }
@@ -73,7 +80,7 @@ export function createSoundPlayer({ data, createContext, loadFile, logger, muted
       // Fades out, so the end does not click.
       gain.gain.setValueAtTime(volume, start);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
-      oscillator.connect(gain).connect(audio.destination);
+      oscillator.connect(gain).connect(output);
       oscillator.start(start);
       oscillator.stop(start + seconds);
       start += seconds;
@@ -88,10 +95,16 @@ export function createSoundPlayer({ data, createContext, loadFile, logger, muted
       const gain = audio.createGain();
       source.buffer = buffer;
       gain.gain.value = volume;
-      source.connect(gain).connect(audio.destination);
+      source.connect(gain).connect(output);
       source.start();
     }).catch(giveUp);
   }
 
-  return Object.freeze({ unlock, handleEvents, setMuted: (value) => { muted = value; }, isMuted: () => muted });
+  /** @param {number} value 0 to 1. */
+  function setVolume(value) {
+    volume = value;
+    if (output) output.gain.value = value;
+  }
+
+  return Object.freeze({ unlock, handleEvents, setMuted: (value) => { muted = value; }, isMuted: () => muted, setVolume });
 }

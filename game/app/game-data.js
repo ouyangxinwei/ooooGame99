@@ -31,6 +31,7 @@ import { SOUNDS, SOUND_CUES } from "../data/sounds.js";
 import { TRIALS } from "../data/trial.js";
 import { UI_TEXT } from "../data/ui-text.js";
 import { WEAPONS } from "../data/weapons.js";
+import { WORLD_MAPS } from "../data/world-map.js";
 
 /**
  * @param {{ trial?: string|null }} [options] A name of data/trial; an unknown one changes nothing.
@@ -68,6 +69,7 @@ export function buildGameData({ trial = null } = {}) {
     shops: indexById(SHOPS),
     sounds: indexById(SOUNDS),
     soundCues: SOUND_CUES,
+    worldMaps: indexById(WORLD_MAPS),
     assets: indexById(ASSETS),
     config: { ...GAME_CONFIG, startItems },
     text: UI_TEXT,

@@ -1,0 +1,42 @@
+/**
+ * @module data/world-map
+ * Responsibility: the map window's places and ways (0170, UI design section 4): where each place lies on the
+ *   sheet and which areas it stands for.
+ * Owns state: none (static content).
+ * Public API: WORLD_MAPS
+ * Depends on: none
+ *
+ * One map per chapter. nodes: { id, name, areaIds, x, y, w, h, marks? }; the village is one place in two
+ * areas. ways: { from, to } in the order the player finds them; a way is drawn once its start is explored.
+ * marks: { x, y, flag, before, after } an important thing in area coordinates and its name by state.
+ */
+export const WORLD_MAPS = [
+  {
+    id: "CH01",
+    width: 560,
+    height: 250,
+    nodes: [
+      { id: "village", name: "边境村庄", areaIds: ["CH01-A01", "CH01-A06"], x: 20, y: 146, w: 144, h: 81 },
+      { id: "creek", name: "枯溪小径", areaIds: ["CH01-A02"], x: 20, y: 18, w: 144, h: 81 },
+      { id: "forest", name: "枯溪森林", areaIds: ["CH01-A03"], x: 208, y: 18, w: 144, h: 81 },
+      { id: "ruins", name: "旧水道遗迹", areaIds: ["CH01-A04"], x: 396, y: 18, w: 144, h: 81 },
+      {
+        id: "node",
+        name: "源流节点",
+        areaIds: ["CH01-A05"],
+        x: 396,
+        y: 146,
+        w: 144,
+        h: 81,
+        marks: [{ x: 480, y: 250, flag: "ch01_node_stabilized", before: "未恢复", after: "局部稳定" }],
+      },
+    ],
+    ways: [
+      { from: "village", to: "creek" },
+      { from: "creek", to: "forest" },
+      { from: "forest", to: "ruins" },
+      { from: "ruins", to: "node" },
+      { from: "node", to: "village" },
+    ],
+  },
+];

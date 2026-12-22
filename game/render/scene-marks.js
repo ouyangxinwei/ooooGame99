@@ -110,8 +110,10 @@ export function drawFlowingWater(context, { x, y, w, h }, now) {
   context.strokeStyle = COLORS.crest;
   context.lineWidth = 1.5;
   context.beginPath();
-  for (let at = (now * CREST_UNITS_PER_MS) % CREST_GAP; at < length - 6; at += CREST_GAP) {
-    const side = 2 + (Math.floor((at + 1) / CREST_GAP) % 2) * 3;
+  const run = now * CREST_UNITS_PER_MS;
+  const passed = Math.floor(run / CREST_GAP);
+  for (let at = run % CREST_GAP; at < length - 6; at += CREST_GAP) {
+    const side = 2 + (Math.abs(Math.floor(at / CREST_GAP) - passed) % 2) * 3;
     if (down) {
       context.moveTo(x + side, y + at);
       context.lineTo(x + side, y + at + 6);

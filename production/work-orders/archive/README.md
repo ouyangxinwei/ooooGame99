@@ -159,3 +159,4 @@
 | 0167 | [守护者和导流谜题](0167-guardian-and-diversion-puzzle.md) | 完成，游戏版本 0.1.35 |
 | 0168 | [感知操作、再看一次、返回村庄的水痕](0168-perceive-review-and-return.md) | 完成，游戏版本 0.1.36 |
 | 0169 | [第一轮小修](0169-round-1-small-fixes.md) | 完成，游戏版本 0.1.37 |
+| 0170 | [地图、菜单和设置、手动存档、手柄](0170-map-menus-slots-gamepad.md) | 完成，游戏版本 0.1.38 |

@@ -1,0 +1,178 @@
+/**
+ * @module app/page-screens
+ * Responsibility: the menus over the view (0170, UI design sections 4, 6 to 8): start menu, pause menu, map,
+ *   saves and settings: which one is open, what stands in it, and the way back.
+ * Owns state: the window opened over the start or pause menu, and whether closing the map goes on playing
+ *   (interface state only, never saved).
+ * Public API: createPageScreens(options) -> { render(), back(), toggleMap(), isOpen(), host }
+ * Depends on: app/save-slots, app/settings, core/control-mode, core/run-status, render/map-layer, rules/constants,
+ *   rules/queries, rules/world-map, ui/menu-window
+ *
+ * The start menu stands while no run is started and the pause menu while a run is paused; both follow the run
+ * status, so no command has to open or close them.
+ */
+import { CONTROL_MODE } from "../core/control-mode.js";
+import { RUN_STATUS } from "../core/run-status.js";
+import { drawMap } from "../render/map-layer.js";
+import { AUTOPILOT_ROUTE } from "../rules/constants.js";
+import { getObjective } from "../rules/queries.js";
+import { getMapView } from "../rules/world-map.js";
+import { createMenuWindow } from "../ui/menu-window.js";
+import { VOLUME_STEP } from "./settings.js";
+
+const SCREEN = Object.freeze({ MAIN: "main", PAUSE: "pause", MAP: "map", SAVES: "saves", SETTINGS: "settings" });
+
+/**
+ * @param {{ host: HTMLElement, data: object, controller: object, commands: object, slots: object,
+ *   settings: { get(): object }, getDevice: () => string, getPixelRatio: () => number }} options
+ *   commands are the page's guarded commands; the ones that lose something ask first.
+ */
+export function createPageScreens({ host, data, controller, commands, slots, settings, getDevice, getPixelRatio }) {
+  const text = data.text.menus;
+  const menuWindow = createMenuWindow(host);
+  let opened = null;
+  let resumeAfterMap = false;
+  let shown = null;
+
+  function current({ runStatus }) {
+    if (runStatus === RUN_STATUS.NOT_STARTED) return opened ?? SCREEN.MAIN;
+    if (runStatus === RUN_STATUS.PAUSED) return opened ?? SCREEN.PAUSE;
+    return null;
+  }
+
+  /** Called after every command and whenever a window changes. */
+  function render() {
+    const snapshot = controller.getSnapshot();
+    if (snapshot.runStatus === RUN_STATUS.RUNNING) opened = null;
+    const screen = current(snapshot);
+    if (screen === null) menuWindow.hide();
+    else menuWindow.show(CONTENT[screen](snapshot), screen !== shown);
+    shown = screen;
+  }
+
+  function open(screen) {
+    opened = screen;
+    render();
+  }
+
+  /** @returns {boolean} Whether a window over the start or pause menu was closed. */
+  function back() {
+    if (opened === null) return false;
+    const goOn = opened === SCREEN.MAP && resumeAfterMap;
+    opened = null;
+    resumeAfterMap = false;
+    if (goOn) commands.resume();
+    else render();
+    return true;
+  }
+
+  /** The map holds the game still while it is open, and goes back to what was there before. */
+  function toggleMap() {
+    if (opened === SCREEN.MAP) return void back();
+    const { runStatus } = controller.getSnapshot();
+    if (runStatus !== RUN_STATUS.RUNNING && runStatus !== RUN_STATUS.PAUSED) return undefined;
+    resumeAfterMap = controller.pause();
+    commands.refresh();
+    return open(SCREEN.MAP);
+  }
+
+  const one = (caption, run, disabled) => ({ buttons: [{ text: caption, run, disabled }] });
+  const backRow = () => one(text.back, back);
+
+  const CONTENT = {
+    [SCREEN.MAIN]({ save, controlMode, autopilotRoute }) {
+      const manual = controlMode === CONTROL_MODE.MANUAL;
+      return {
+        title: data.text.pageTitle,
+        className: "menu-main",
+        rows: [
+          one(text.continue, commands.restoreSave, save === null),
+          one(text.newGame, commands.start),
+          one(text.load, () => open(SCREEN.SAVES)),
+          one(text.settings, () => open(SCREEN.SETTINGS)),
+          one(`${text.controlMode}：${data.text.controlMode[controlMode]}`, commands.toggleControlMode),
+          { text: manual ? data.text.hints[getDevice()].keys : autopilotRoute === AUTOPILOT_ROUTE.FULL ? data.text.hints.autopilotFull : data.text.hints.autopilot, dim: true },
+        ],
+      };
+    },
+    [SCREEN.PAUSE]({ state }) {
+      const objective = getObjective(state, data);
+      return {
+        title: text.paused,
+        rows: [
+          ...(objective ? [{ text: `${data.text.hints.objective}：${objective.label}` }] : []),
+          one(text.resume, commands.resume),
+          one(text.map, toggleMap),
+          one(text.saves, () => open(SCREEN.SAVES)),
+          one(text.settings, () => open(SCREEN.SETTINGS)),
+          one(text.restart, commands.restart),
+          one(text.toMain, commands.returnToStart),
+        ],
+      };
+    },
+    [SCREEN.MAP]({ state }) {
+      const view = getMapView(state, data);
+      const canvas = host.ownerDocument.createElement("canvas");
+      canvas.className = "map-sheet";
+      if (view) drawMap(canvas, view, state, data, getPixelRatio());
+      const objective = getObjective(state, data);
+      return {
+        title: text.map,
+        className: "menu-map",
+        rows: [{ node: canvas }, ...(objective ? [{ text: `${data.text.hints.objective}：${objective.label}` }] : []), backRow()],
+      };
+    },
+    [SCREEN.SAVES]({ save }) {
+      return {
+        title: text.saves,
+        className: "menu-wide",
+        rows: [
+          { label: `${text.autoSlot}　${save ? describeSave(save) : text.emptySlot}`, buttons: [{ text: text.read, run: commands.restoreSave, disabled: save === null }] },
+          ...slots.list().map((slot, index) => ({
+            label: `${text.manualSlot} ${index + 1}　${slot === null ? text.emptySlot : slot.save ? describeSave(slot.save) : text.badSlot}`,
+            buttons: [
+              { text: text.read, run: () => commands.loadSlot(index), disabled: !slot?.save },
+              { text: text.write, run: () => commands.writeSlot(index, slot !== null), disabled: save === null },
+            ],
+          })),
+          { text: text.slotNote, dim: true },
+          { buttons: [{ text: text.exportSave, run: commands.exportSave, disabled: save === null }, { text: text.importSave, run: commands.chooseImport }] },
+          backRow(),
+        ],
+      };
+    },
+    [SCREEN.SETTINGS]() {
+      const { sound, volume, largeText } = settings.get();
+      const change = commands.changeSettings;
+      return {
+        title: text.settings,
+        className: "menu-wide",
+        rows: [
+          { label: text.sound, buttons: [{ text: text.on, run: () => change({ sound: true }), pressed: sound }, { text: text.off, run: () => change({ sound: false }), pressed: !sound }] },
+          {
+            label: `${text.volume} ${volume}%`,
+            buttons: [
+              { text: text.quieter, run: () => change({ volume: volume - VOLUME_STEP }), disabled: volume <= VOLUME_STEP },
+              { text: text.louder, run: () => change({ volume: volume + VOLUME_STEP }), disabled: volume >= 100 },
+            ],
+          },
+          { label: text.textSize, buttons: [{ text: text.normal, run: () => change({ largeText: false }), pressed: !largeText }, { text: text.large, run: () => change({ largeText: true }), pressed: largeText }] },
+          { text: text.keysTitle },
+          ...text.keyLists.map((line) => ({ text: line, dim: true })),
+          backRow(),
+        ],
+      };
+    },
+  };
+
+  /** Chapter, place and the player's local time. */
+  function describeSave({ checkpointId, createdAt }) {
+    const checkpoint = data.checkpoints[checkpointId];
+    const time = new Date(createdAt);
+    const pad = (value) => String(value).padStart(2, "0");
+    const when = Number.isNaN(time.getTime()) ? "" : ` · ${time.getMonth() + 1}月${time.getDate()}日 ${pad(time.getHours())}:${pad(time.getMinutes())}`;
+    return `${text.chapters[checkpoint.chapterId] ?? checkpoint.chapterId} · ${checkpoint.name}${when}`;
+  }
+
+  return Object.freeze({ render, back, toggleMap, isOpen: () => current(controller.getSnapshot()) !== null });
+}

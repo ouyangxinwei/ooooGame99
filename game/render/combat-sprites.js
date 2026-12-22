@@ -127,7 +127,7 @@ export function drawSwing(context, fighter, player) {
     drawThrust(context, { x, y, middle, reach: reach * Math.min(1, 0.6 + p), half: width / 2 }, p);
     return;
   }
-  const spread = Math.atan2(width / 2, reach * 0.55);
+  const spread = Math.asin(Math.min(1, width / 2 / reach));
   const from = middle - spread;
   const to = from + 2 * spread * Math.min(1, 0.45 + p * 1.4);
   context.fillStyle = `rgba(${COLORS.swing}, ${0.9 * (1 - p)})`;

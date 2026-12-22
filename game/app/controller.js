@@ -57,6 +57,8 @@ export const NOTICE = Object.freeze({
   LOCAL_READ_FAILED: "local_read_failed",
   WRITE_FAILED: "write_failed",
   IMPORT_OK: "import_ok",
+  // 0170: a manual slot was read; it goes the same way as an import.
+  SLOT_LOADED: "slot_loaded",
   IMPORT_OK_SESSION_ONLY: "import_ok_session_only",
   IMPORT_REJECTED: "import_rejected",
   // 0036: shown after the automatic restart that follows a failed encounter.
@@ -323,9 +325,10 @@ export function createController({
    * Import save text: parse -> migrate -> validate -> new state, then write locally, then replace.
    * Any failure before the write leaves state, session save and local save unchanged.
    * @param {string|null} text File text, or null when ui/ could not read the file.
+   * @param {{ fromSlot?: boolean }} [options] Whether the text comes from a manual save slot.
    * @returns {{ ok: true, persisted: boolean } | { ok: false, code: string }}
    */
-  function importSave(text) {
+  function importSave(text, { fromSlot = false } = {}) {
     if (runStatus === RUN_STATUS.FAILED) return { ok: false, code: "run.failed" };
     if (typeof text !== "string") {
       // ui/ could not read the chosen file.
@@ -354,8 +357,8 @@ export function createController({
     const persisted = persist(save);
     currentSave = { save, persisted };
     replaceRunningState(nextState);
-    setNotice(persisted ? NOTICE.IMPORT_OK : NOTICE.IMPORT_OK_SESSION_ONLY);
-    logger.info("save.restored", { source: "import", ...summarizeSave(save) });
+    setNotice(persisted ? (fromSlot ? NOTICE.SLOT_LOADED : NOTICE.IMPORT_OK) : NOTICE.IMPORT_OK_SESSION_ONLY);
+    logger.info("save.restored", { source: fromSlot ? "slot" : "import", ...summarizeSave(save) });
     return { ok: true, persisted };
   }
 
