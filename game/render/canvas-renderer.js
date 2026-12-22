@@ -326,7 +326,10 @@ export function createCanvasRenderer(canvas, data) {
       // 4x4 sheet: front, left-facing, right-facing, back. Keep the logical foot point
       // at the existing player position; collision remains the configured 8-unit half-size.
       const row = ({ south: 0, west: 1, east: 2, north: 3 })[player.facing] ?? 0;
-      const column = player.moving ? 1 : 0;
+      // Four columns are animation frames for the selected facing row.
+      // Frame zero is the idle pose; moving cycles through all four frames.
+      const frameDurationMs = 140;
+      const column = player.moving ? Math.floor(Date.now() / frameDurationMs) % 4 : 0;
       drawSpriteCell(playerSpriteSheet, column, row, player.x - 24, player.y - 48, 48, 48);
       return;
     }
