@@ -50,7 +50,9 @@ test("a version 1 'arrived' save becomes running on the last waypoint and stays 
   const { save: migrated } = migrateSave(save);
   assert.equal(migrated.state.autopilot.phase, "running");
   assert.equal(migrated.state.autopilot.stepIndex, 0);
-  assert.equal(migrated.state.autopilot.waypointIndex, 3);
+  // Since 0123 the village route is shorter: such a save goes on from the plaza checkpoint.
+  assert.equal(migrated.state.autopilot.waypointIndex, 1);
+  assert.deepEqual([migrated.state.player.x, migrated.state.player.y], [386, 350]);
   assert.doesNotThrow(() => validateSave(migrated, data));
 });
 
@@ -149,6 +151,24 @@ test("schema 2 rejects a completed plan and a stuck phase without a reason, whic
   const reasonWhileRunning = v2();
   reasonWhileRunning.state.autopilot.stuckReason = "no_progress";
   assertRejected(reasonWhileRunning, SAVE_ERROR.AUTOPILOT_INVALID);
+});
+
+const OLD_CP09 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp09-before-0123.json", import.meta.url), "utf8");
+
+test("a CP09 save from before the village moved (0123) stands on the new road and keeps its story", () => {
+  const old = JSON.parse(OLD_CP09);
+  assertRejected(old, SAVE_ERROR.POSITION_BLOCKED);
+  const { save, state, migratedFrom } = readSaveText(OLD_CP09, data);
+  assert.equal(migratedFrom, null, "the save structure did not change");
+  const { position } = data.checkpoints["CH01-CP09"];
+  assert.deepEqual([state.player.x, state.player.y], [position.x, position.y]);
+  for (const part of ["progress", "flags", "events", "rng"]) assert.deepEqual(state[part], old.state[part], part);
+  assert.deepEqual(readSaveText(saveToText(save), data).save, save, "loading it again changes nothing");
+});
+
+test("only old village saves are moved: a current blocked CP09 save is still rejected", () => {
+  const current = { ...JSON.parse(OLD_CP09), gameVersion: "0.1.13" };
+  assert.throws(() => readSaveText(JSON.stringify(current), data), (e) => e.code === SAVE_ERROR.POSITION_BLOCKED);
 });
 
 const FIXTURE_CP03 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp03.json", import.meta.url), "utf8");

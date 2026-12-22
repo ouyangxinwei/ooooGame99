@@ -80,15 +80,15 @@ test("validation finds story and plan problems: route end outside the exit, unkn
   });
   const shared = withChanges((copy) => {
     // R02 doubling back west through the plaza checkpoint would make a save there mismatch its plan step.
-    copy.autopilotRoutes["CH01-A01-R02"].waypoints.unshift({ x: 370, y: 315, tolerance: 6 }, { x: 530, y: 315, tolerance: 6 });
+    copy.autopilotRoutes["CH01-A01-R02"].waypoints.unshift({ x: 370, y: 350, tolerance: 6 }, { x: 512, y: 350, tolerance: 6 });
   });
   assert.throws(() => validateGameData(shared), /plan step 2 \(CH01-A01-R02\) also crosses its trigger/);
 });
 
 test("validation finds a route segment that cuts through an obstacle", () => {
   const broken = withChanges((copy) => {
-    copy.autopilotRoutes["CH01-A01-R01"].waypoints[2] = { x: 530, y: 265, tolerance: 6 };
-    copy.autopilotRoutes["CH01-A01-R01"].waypoints[1] = { x: 440, y: 265, tolerance: 6 };
+    copy.autopilotRoutes["CH01-A01-R01"].waypoints[1] = { x: 712, y: 260, tolerance: 6 };
+    copy.autopilotRoutes["CH01-A01-R01"].waypoints[0] = { x: 440, y: 260, tolerance: 6 };
   });
   assert.throws(() => validateGameData(broken), /path crosses an obstacle/);
 });

@@ -17,7 +17,7 @@ function atInteractStep(changes = {}) {
   return deepFreeze({
     ...s,
     progress: { ...s.progress, enteredAreaId: "CH01-A01", ...changes.progress },
-    player: { ...s.player, x: 530, y: 280, ...changes.player },
+    player: { ...s.player, x: 512, y: 350, ...changes.player },
     flags: changes.flags ?? {},
     events: { "CH01-E001": { status: "completed" }, ...changes.events },
     autopilot: { ...s.autopilot, stepIndex: 1, routeId: null, phase: AUTOPILOT_PHASE.RUNNING, ...changes.autopilot },
@@ -58,7 +58,7 @@ test("the interact step sends one interact and moves on only when the event real
 });
 
 test("a rejected interact makes the autopilot stuck with the reason and it never retries", () => {
-  let state = atInteractStep({ player: { x: 440, y: 315 } });
+  let state = atInteractStep({ player: { x: 440, y: 350 } });
   const first = tick(state);
   assert.deepEqual(first.intents.map((i) => i.type), [INTENT_TYPE.INTERACT]);
   state = first.state;
@@ -93,9 +93,9 @@ test("at the end of R02 with the exit closed, the autopilot waits, then reports 
   let state = deepFreeze({
     ...s,
     progress: { ...s.progress, enteredAreaId: "CH01-A01" },
-    player: { ...s.player, x: 912, y: 122 },
+    player: { ...s.player, x: 822, y: 20 },
     events: { "CH01-E001": { status: "completed" } },
-    autopilot: { ...s.autopilot, stepIndex: 2, routeId: "CH01-A01-R02", waypointIndex: 2, phase: AUTOPILOT_PHASE.RUNNING },
+    autopilot: { ...s.autopilot, stepIndex: 2, routeId: "CH01-A01-R02", waypointIndex: 8, phase: AUTOPILOT_PHASE.RUNNING },
   });
   let steps = 0;
   while (state.autopilot.phase !== AUTOPILOT_PHASE.STUCK) {

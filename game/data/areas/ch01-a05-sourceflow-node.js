@@ -63,7 +63,7 @@ export const AREA_CH01_A05 = {
         stage: "village_return",
         objectiveId: "CH01-OBJ-TALK-EVE-END",
         startQuests: ["CH01-Q005"],
-        transition: { areaId: "CH01-A06", position: { x: 944, y: 122 }, facing: "west" },
+        transition: { areaId: "CH01-A06", position: { x: 822, y: 16 }, facing: "south" },
       },
     },
   ],

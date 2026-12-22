@@ -13,7 +13,7 @@ const halfSize = 8;
 // CP01 is the A01 start/checkpoint anchor. R01 ends within Eve's interaction radius;
 // the player then continues from that same position into R02.
 const nominalMainline = [
-  { x: 30, y: 315, label: "CP01" },
+  { x: 60, y: 350, label: "CP01" },
   ...routeR01.waypoints.map((point, index) => ({ ...point, label: `R01-${index + 1}` })),
   ...routeR02.waypoints.map((point, index) => ({ ...point, label: `R02-${index + 1}` })),
 ];

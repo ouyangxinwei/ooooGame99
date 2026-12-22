@@ -16,6 +16,8 @@ const FIXTURE_CP04 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp04.json",
 const FIXTURE_CP05 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp05.json", import.meta.url), "utf8");
 const FIXTURE_CP06 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp06.json", import.meta.url), "utf8");
 const FIXTURE_CP07 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp07.json", import.meta.url), "utf8");
+const FIXTURE_CP08 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp08.json", import.meta.url), "utf8");
+const FIXTURE_OLD_CP09 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp09-before-0123.json", import.meta.url), "utf8");
 
 function newController(storage = createFakeStorage()) {
   const logger = createRecordingLogger();
@@ -282,8 +284,8 @@ test("restoring any checkpoint save (CP02 to CP09) finishes exactly like an unin
   }
 });
 
-test("saves from 0030 (schema 1), 0031, 0032 and 0035 import and run through the encounter, A04 and A05 to the end", () => {
-  for (const text of [FIXTURE_V1, FIXTURE_V2, FIXTURE_CP03, FIXTURE_CP04, FIXTURE_CP05, FIXTURE_CP06, FIXTURE_CP07]) {
+test("saves from 0030 (schema 1), 0031, 0032, 0035 and 0038 import and run through the encounter, A04 and A05 to the end", () => {
+  for (const text of [FIXTURE_V1, FIXTURE_V2, FIXTURE_CP03, FIXTURE_CP04, FIXTURE_CP05, FIXTURE_CP06, FIXTURE_CP07, FIXTURE_CP08, FIXTURE_OLD_CP09]) {
     const { controller, logger } = newController();
     assert.deepEqual(controller.importSave(text), { ok: true, persisted: true });
     runToEnd(controller);

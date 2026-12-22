@@ -59,10 +59,6 @@ function assembleReturnVillage() {
         { ...item, kind: "recoveredfield", label: item.label ? "农田暂时缓解" : "", showWhenFlag: "ch01_node_stabilized" },
       ];
     }
-    if (item.kind === "buckets") return [
-      { ...item, hideWhenFlag: "ch01_node_stabilized" },
-      { ...item, label: "居民取水", showWhenFlag: "ch01_node_stabilized" },
-    ];
     return [item];
   });
   return { ...AREA_CH01_A06, obstacles: AREA_CH01_A01.obstacles, decor: [...decor, ...AREA_CH01_A06.decor] };

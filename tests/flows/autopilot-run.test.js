@@ -96,7 +96,7 @@ test("a blocked main road makes the autopilot stuck, never crossing the wall or 
   assert.equal(stuck.level, "WARN");
   assert.equal(stuck.context.areaId, "CH01-A01");
   assert.equal(stuck.context.reason, "no_progress");
-  assert.deepEqual(stuck.context.target, { x: 440, y: 315 });
+  assert.deepEqual(stuck.context.target, { x: 512, y: 350 });
 
   // Stuck is final for this run: no more movement and no repeated stuck logs.
   for (let i = 0; i < 120; i += 1) controller.advance(STEP_MS);

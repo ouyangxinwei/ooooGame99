@@ -8,7 +8,7 @@ import { stepGame } from "../../game/rules/step.js";
 import { loadGameData, withChanges } from "../fixtures/game-data.js";
 
 const data = loadGameData();
-const NEAR_EVE = { x: 530, y: 280 };
+const NEAR_EVE = { x: 512, y: 350 };
 
 /** A state after the opening step, standing at (x, y). */
 function stateAt({ x, y } = NEAR_EVE, changes = {}) {
@@ -38,7 +38,7 @@ test("interact within Eve's radius starts CH01-E002 and shows the first line at 
 });
 
 test("interact out of range is rejected with the distance and changes nothing but the log", () => {
-  const before = stateAt({ x: 440, y: 315 });
+  const before = stateAt({ x: 440, y: 350 });
   const { state, events } = step(before, [createInteractIntent()]);
   assert.deepEqual(state.events, before.events);
   assert.deepEqual(state.flags, before.flags);
@@ -93,15 +93,15 @@ test("advance without a dialogue does nothing", () => {
 });
 
 test("the exit is blocked before the investigation goal, reported once, and reached after it", () => {
-  const outside = stateAt({ x: 895, y: 122 });
-  const entering = step(outside, [createMoveIntent(1, 0)]);
+  const outside = stateAt({ x: 822, y: 37 });
+  const entering = step(outside, [createMoveIntent(0, -1)]);
   assert.deepEqual(types(entering.events), [RULE_EVENT.EXIT_BLOCKED]);
   assert.equal(entering.events[0].context.detail, "ch01_investigation_started");
   assert.equal(entering.state.progress.stage, "village");
-  const staying = step(entering.state, [createMoveIntent(1, 0)]);
+  const staying = step(entering.state, [createMoveIntent(0, -1)]);
   assert.deepEqual(types(staying.events), [], "blocked is not repeated while inside");
 
-  const open = stateAt({ x: 900, y: 122 }, {
+  const open = stateAt({ x: 822, y: 20 }, {
     flags: { ch01_intro_talk_done: true, ch01_investigation_started: true },
     progress: { quests: { "CH01-Q001": "completed" }, objectiveId: "CH01-OBJ-VILLAGE-EXIT" },
     events: { "CH01-E002": { status: "completed" } },
@@ -123,11 +123,11 @@ test("the exit is blocked before the investigation goal, reported once, and reac
 const eveOnCheckpoint = withChanges((copy) => {
   const eve = copy.areas["CH01-A01"].markers.find((m) => m.id === "CH01-A01-NPC-EVE");
   eve.x = 386;
-  eve.y = 290;
+  eve.y = 325;
 });
 
 test("a checkpoint touched during a dialogue becomes current but this occurrence is not saveable", () => {
-  const before = stateAt({ x: 386, y: 315 }, talking(0));
+  const before = stateAt({ x: 386, y: 350 }, talking(0));
   const { state, events } = step(before, [], eveOnCheckpoint);
   assert.equal(state.progress.checkpointId, "CH01-CP02");
   const reached = events.find((e) => e.type === RULE_EVENT.CHECKPOINT_REACHED);
@@ -136,7 +136,7 @@ test("a checkpoint touched during a dialogue becomes current but this occurrence
 });
 
 test("on the step a dialogue ends, a checkpoint sees the completed state and is saveable", () => {
-  const before = stateAt({ x: 386, y: 315 }, talking(2));
+  const before = stateAt({ x: 386, y: 350 }, talking(2));
   const { state, events } = step(before, [createAdvanceDialogueIntent()], eveOnCheckpoint);
   assert.equal(state.events["CH01-E002"].status, "completed");
   const order = types(events);
@@ -145,7 +145,7 @@ test("on the step a dialogue ends, a checkpoint sees the completed state and is 
 });
 
 test("a rejected interaction names the event it would have started", () => {
-  const { events } = step(stateAt({ x: 440, y: 315 }), [createInteractIntent()]);
+  const { events } = step(stateAt({ x: 440, y: 350 }), [createInteractIntent()]);
   assert.equal(events[0].context.eventId, "CH01-E002");
   assert.equal(events[0].context.targetId, "CH01-NPC-EVE");
   assert.equal(events[0].context.targetKind, "npc");

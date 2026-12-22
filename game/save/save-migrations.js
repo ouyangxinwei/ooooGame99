@@ -6,12 +6,13 @@
  *
  * Version history: 1 (0030: position, checkpoint, autopilot route progress, rng);
  *   2 (0031: quests, objective, stage, flags, events, autopilot plan step and dialogue wait).
- * Depends on: save/save-errors
+ * Depends on: save/save-errors, save/save-relocations
  *
  * To change the save structure: raise SAVE_SCHEMA_VERSION, add MIGRATIONS[old] = (save) => newSave,
  * and keep a fixture of the old version in tests/fixtures/saves/ with a "migrates and restores" test.
  */
 import { SAVE_ERROR, rejectSave } from "./save-errors.js";
+import { relocateSave } from "./save-relocations.js";
 
 export const SAVE_SCHEMA_VERSION = 2;
 
@@ -93,5 +94,5 @@ export function migrateSave(saveObject) {
     }
     save = migrate(save);
   }
-  return { save, migratedFrom: version === SAVE_SCHEMA_VERSION ? null : version };
+  return { save: relocateSave(save), migratedFrom: version === SAVE_SCHEMA_VERSION ? null : version };
 }

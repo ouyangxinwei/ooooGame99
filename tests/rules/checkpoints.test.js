@@ -23,20 +23,20 @@ function stepEast(state) {
 }
 
 test("entering the plaza trigger makes CH01-CP02 current and returns a saveable checkpoint event", () => {
-  const { state, events } = stepEast(stateAt(379, 315));
+  const { state, events } = stepEast(stateAt(379, 350));
   assert.equal(state.progress.checkpointId, "CH01-CP02");
   const reached = events.filter((e) => e.type === RULE_EVENT.CHECKPOINT_REACHED);
   assert.deepEqual(reached.map((e) => e.context), [{ checkpointId: "CH01-CP02", areaId: "CH01-A01", saveable: true, checkpointSaveable: true }]);
 });
 
 test("a step that ends outside the trigger changes nothing", () => {
-  const { state, events } = stepEast(stateAt(370, 315));
+  const { state, events } = stepEast(stateAt(370, 350));
   assert.equal(state.progress.checkpointId, "CH01-CP01");
   assert.ok(!events.some((e) => e.type === RULE_EVENT.CHECKPOINT_REACHED));
 });
 
 test("staying inside the trigger of the current checkpoint does not trigger again", () => {
-  const { state, events } = stepEast(stateAt(382, 315, "CH01-CP02"));
+  const { state, events } = stepEast(stateAt(382, 350, "CH01-CP02"));
   assert.equal(state.progress.checkpointId, "CH01-CP02");
   assert.ok(!events.some((e) => e.type === RULE_EVENT.CHECKPOINT_REACHED));
 });

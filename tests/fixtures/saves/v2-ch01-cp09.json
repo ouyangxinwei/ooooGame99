@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "createdAt": "2026-12-21T00:00:00.000Z",
-  "gameVersion": "0.1.8",
+  "createdAt": "2026-12-22T00:00:00.000Z",
+  "gameVersion": "0.1.13",
   "checkpointId": "CH01-CP09",
   "state": {
     "progress": {
@@ -20,8 +20,8 @@
       "stage": "village_return"
     },
     "player": {
-      "x": 594.6299029432544,
-      "y": 204.45006090285662,
+      "x": 713.700961153426,
+      "y": 251.36415171710163,
       "facing": "south",
       "moving": true
     },
@@ -75,8 +75,8 @@
       "stepIndex": 1,
       "phase": "running",
       "routeId": "CH01-A06-R02",
-      "waypointIndex": 1,
-      "bestDistance": 77.09569886622525,
+      "waypointIndex": 3,
+      "bestDistance": 76.15522833501542,
       "stallSteps": 0,
       "stuckReason": null,
       "actionSent": false,

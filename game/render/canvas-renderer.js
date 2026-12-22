@@ -25,6 +25,8 @@ const COLORS = Object.freeze({
   buckets: "#4f6f8f",
   house: "#6b4a36",
   tree: "#2f5a2a",
+  hedge: "#3a6332",
+  fence: "#7d6243",
   well: "#5c5c5c",
   canal: "#a3906a",
   canalEdge: "#5a4c36",
@@ -248,9 +250,11 @@ export function createCanvasRenderer(canvas, data) {
     context.fillStyle = COLORS[marker.kind] ?? COLORS.clue;
     context.beginPath();
     if (marker.kind === "exit") {
-      context.moveTo(marker.x + 12, marker.y);
-      context.lineTo(marker.x - 6, marker.y - 10);
-      context.lineTo(marker.x - 6, marker.y + 10);
+      // The arrow points where the exit leads: marker.facing, east when the data names none.
+      const [dx, dy] = { north: [0, -1], south: [0, 1], west: [-1, 0] }[marker.facing] ?? [1, 0];
+      context.moveTo(marker.x + 12 * dx, marker.y + 12 * dy);
+      context.lineTo(marker.x - 6 * dx + 10 * dy, marker.y - 6 * dy - 10 * dx);
+      context.lineTo(marker.x - 6 * dx - 10 * dy, marker.y - 6 * dy + 10 * dx);
       context.closePath();
     } else {
       context.arc(marker.x, marker.y, marker.kind === "npc" ? 9 : 5, 0, Math.PI * 2);

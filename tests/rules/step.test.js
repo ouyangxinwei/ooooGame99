@@ -28,7 +28,7 @@ test("intents are applied in order", () => {
     { intents: [createMoveIntent(1, 0), createMoveIntent(1, 0)], autopilot: state.autopilot },
     data,
   );
-  assert.ok(Math.abs(next.player.x - (30 + 2 * data.config.playerSpeed / 60)) < 1e-9);
+  assert.ok(Math.abs(next.player.x - (60 + 2 * data.config.playerSpeed / 60)) < 1e-9);
 });
 
 test("the autopilot state passed in is written into the autopilot partition", () => {

@@ -49,25 +49,25 @@ test("A06 reuses village geometry without inheriting opening objects, events, ex
 
 test("direction is rejected before the epilogue; only E010 completes the chapter and the quest", () => {
   let state = cp09.state;
-  const rejected = step(at(state, 45, 315), [createInteractIntent()]);
+  const rejected = step(at(state, 156, 350), [createInteractIntent()]);
   assert.equal(rejected.events[0].context.reason, "precondition");
   assert.match(rejected.events[0].context.detail, /ch01_epilogue_talk_done/);
   assert.equal(rejected.state.flags.ch01_completed, undefined);
 
-  state = step(at(state, 548, 280), [createInteractIntent()]).state;
+  state = step(at(state, 568, 350), [createInteractIntent()]).state;
   assert.equal(state.flags.ch01_epilogue_talk_done, undefined);
   state = readDialogue(state, "CH01-E009");
   assert.equal(state.flags.ch01_epilogue_talk_done, true);
   assert.equal(state.progress.quests["CH01-Q005"], "active");
   assert.equal(state.flags.ch01_completed, undefined);
-  state = step(at(state, 45, 315), [createInteractIntent()]).state;
+  state = step(at(state, 156, 350), [createInteractIntent()]).state;
   assert.equal(state.flags.ch01_completed, undefined);
   state = readDialogue(state, "CH01-E010");
   assert.equal(state.flags.ch01_completed, true);
   assert.equal(state.progress.quests["CH01-Q005"], "completed");
   assert.equal(isResultStage(state, data), false);
   assert.equal(step(state, [createInteractIntent()]).events[0].context.reason, "already_completed");
-  state = step(at(state, 16, 315)).state;
+  state = step(at(state, 34, 350)).state;
   assert.equal(state.progress.stage, "chapter_complete");
   assert.equal(state.progress.chapterId, "CH01");
   assert.equal(isResultStage(state, data), true);

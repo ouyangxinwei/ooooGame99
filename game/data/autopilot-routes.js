@@ -16,11 +16,9 @@ export const AUTOPILOT_ROUTES = [
     // Marker shown as the current target once the route is completed.
     targetMarkerId: "CH01-A01-NPC-EVE",
     waypoints: [
-      { x: 200, y: 315, tolerance: 6 },
-      { x: 440, y: 315, tolerance: 6 },
-      // Pass east of the ancient tree before turning north, so the body never clips it.
-      { x: 530, y: 315, tolerance: 6 },
-      { x: 530, y: 280, tolerance: 6 },
+      // Along the main road between the houses and the dry canal, onto the plaza's south edge.
+      { x: 256, y: 350, tolerance: 6 },
+      { x: 512, y: 350, tolerance: 6 },
     ],
   },
   {
@@ -29,11 +27,17 @@ export const AUTOPILOT_ROUTES = [
     targetLabel: "村庄出口",
     targetMarkerId: "CH01-A01-EXIT-FOREST",
     waypoints: [
-      // East along the plaza, north on the side road, then east along the forest road.
-      { x: 592, y: 280, tolerance: 6 },
-      { x: 592, y: 122, tolerance: 6 },
-      // Inside the exit trigger (896..928, 106..138); reaching it is confirmed by rules, not by this point.
-      { x: 912, y: 122, tolerance: 6 },
+      // East past Eve, between the tree bed and the field fence, then up the paved forest road.
+      { x: 512, y: 356, tolerance: 4 },
+      { x: 604, y: 356, tolerance: 6 },
+      { x: 604, y: 326, tolerance: 4 },
+      { x: 712, y: 326, tolerance: 4 },
+      { x: 712, y: 205, tolerance: 4 },
+      { x: 785, y: 205, tolerance: 4 },
+      { x: 785, y: 160, tolerance: 4 },
+      { x: 822, y: 160, tolerance: 4 },
+      // Inside the exit trigger (802..846, 8..36); reaching it is confirmed by rules, not by this point.
+      { x: 822, y: 20, tolerance: 6 },
     ],
   },
   {
@@ -167,35 +171,40 @@ export const AUTOPILOT_ROUTES = [
     areaId: "CH01-A06",
     targetLabel: "回程起点",
     targetMarkerId: "CH01-A06-NPC-EVE",
-    waypoints: [{ x: 944, y: 122, tolerance: 6 }, { x: 700, y: 122, tolerance: 6 }],
+    waypoints: [{ x: 822, y: 40, tolerance: 6 }, { x: 822, y: 160, tolerance: 4 }],
   },
   {
     id: "CH01-A06-R02",
     areaId: "CH01-A06",
     targetLabel: "村庄古树广场",
     targetMarkerId: "CH01-A06-NPC-EVE",
-    waypoints: [{ x: 592, y: 122, tolerance: 6 }, { x: 592, y: 280, tolerance: 6 }],
+    waypoints: [
+      { x: 785, y: 160, tolerance: 4 },
+      { x: 785, y: 205, tolerance: 4 },
+      { x: 712, y: 205, tolerance: 4 },
+      { x: 712, y: 326, tolerance: 4 },
+    ],
   },
   {
     id: "CH01-A06-R03",
     areaId: "CH01-A06",
     targetLabel: "伊芙",
     targetMarkerId: "CH01-A06-NPC-EVE",
-    waypoints: [{ x: 548, y: 280, tolerance: 6 }],
+    waypoints: [{ x: 604, y: 326, tolerance: 4 }, { x: 604, y: 350, tolerance: 6 }, { x: 568, y: 350, tolerance: 6 }],
   },
   {
     id: "CH01-A06-R04",
     areaId: "CH01-A06",
     targetLabel: "上游方向标记",
     targetMarkerId: "CH01-A06-DIRECTION",
-    waypoints: [{ x: 530, y: 315, tolerance: 6 }, { x: 45, y: 315, tolerance: 6 }],
+    waypoints: [{ x: 568, y: 356, tolerance: 4 }, { x: 480, y: 356, tolerance: 6 }, { x: 480, y: 350, tolerance: 4 }, { x: 156, y: 350, tolerance: 6 }],
   },
   {
     id: "CH01-A06-R05",
     areaId: "CH01-A06",
     targetLabel: "前往上游",
     targetMarkerId: "CH01-A06-EXIT-UPSTREAM",
-    waypoints: [{ x: 45, y: 315, tolerance: 4 }, { x: 16, y: 315, tolerance: 4 }],
+    waypoints: [{ x: 60, y: 350, tolerance: 4 }, { x: 34, y: 350, tolerance: 4 }],
   },
   // 0093: detour routes of the full-content demo route; the main route never walks them.
   {
