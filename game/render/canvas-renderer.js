@@ -214,12 +214,14 @@ export function createCanvasRenderer(canvas, data) {
     };
     for (const marker of area.markers) if (!inFront(marker) && !hidden(marker)) showMarker(marker, isMoved(marker));
     const encounter = getEncounterView(state, data);
-    const hero = area.backdrop === undefined ? null : pictures.get(data.config.playerSprite);
+    const hero = pictures.get(data.config.playerSprite);
     const enemyType = encounter && data.enemyTypes[data.encounters[encounter.id].enemy.typeId];
     const enemy = encounter && pictures.get(enemyType.sprite);
     const figure = enemyType?.figure === "guardian" && encounter.enemy ? guardian : null;
     const sprites = Boolean(onBackdrop && hero && enemy);
-    drawEncounterGround(context, encounter, sprites);
+    // An enemy without a picture keeps the simple shapes of both, unless it has a figure of its own.
+    const heroShown = Boolean(hero) && (sprites || !encounter?.enemy || figure !== null);
+    drawEncounterGround(context, encounter, heroShown);
     // The cross marks where the autopilot is heading; a keyboard run has no such target.
     if (snapshot.controlMode !== CONTROL_MODE.MANUAL) drawTarget(getCurrentTarget(state, data));
     // Whoever stands further south is drawn over the other.
@@ -228,8 +230,8 @@ export function createCanvasRenderer(canvas, data) {
     if (sprites && !enemyInFront) enemySprite.draw(context, enemy, encounter, now);
     if (figure && !enemyInFront) figure.draw(context, encounter, now);
     if (stopped && stopped.y <= player.y) guardian.drawStopped(context, stopped, now);
-    drawPlayer(player, hero, encounter?.player, now);
-    if (sprites) drawSwing(context, encounter?.player, player);
+    drawPlayer(player, heroShown ? hero : null, encounter?.player, now);
+    if (heroShown) drawSwing(context, encounter?.player, player);
     if (sprites && enemyInFront) enemySprite.draw(context, enemy, encounter, now);
     if (figure && enemyInFront) figure.draw(context, encounter, now);
     if (stopped && stopped.y > player.y) guardian.drawStopped(context, stopped, now);
@@ -238,7 +240,11 @@ export function createCanvasRenderer(canvas, data) {
       drawOccluders(context, { image: background.image, area, player, sprite: data.assets[data.config.playerSprite].draw });
     }
     for (const marker of area.markers) if (inFront(marker)) showMarker(marker, observed.has(marker.id));
-    drawEncounterBodies(context, encounter, player, { playerHalfSize, spriteHeight: sprites ? Math.max(hero.asset.draw.height, enemy.asset.draw.height) + BAR_ABOVE_PICTURE : undefined, figureHeight: figure ? GUARDIAN_HEIGHT : undefined });
+    drawEncounterBodies(context, encounter, player, {
+      playerHalfSize,
+      playerHeight: heroShown ? (sprites ? Math.max(hero.asset.draw.height, enemy.asset.draw.height) : hero.asset.draw.height) + BAR_ABOVE_PICTURE : undefined,
+      enemyHeight: sprites ? Math.max(hero.asset.draw.height, enemy.asset.draw.height) + BAR_ABOVE_PICTURE : figure ? GUARDIAN_HEIGHT : undefined,
+    });
   }
 
   /** 0 closed, 1 open; between them for a moment after the gate was seen to open on this page. */

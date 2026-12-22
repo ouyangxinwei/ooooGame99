@@ -194,10 +194,10 @@ test("A02 falls back to its greybox when images are not loaded", () => {
   assert.ok(calls.fillRect.length > 1);
 });
 
-test("areas without a backdrop keep the greybox and the plain player marker", () => {
-  const { renderer, calls } = createHarness();
+test("areas without a picture show the player's picture on the drawn ground", () => {
+  const { renderer, calls, images } = createHarness();
   renderer.draw(snapshot("CH01-A04"));
-  assert.equal(calls.drawImage.length, 0);
+  assert.deepEqual(calls.drawImage.map(([image]) => image), [images.player]);
   assert.ok(calls.fillRect.length > 1);
 });
 

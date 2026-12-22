@@ -75,25 +75,23 @@ export function drawTelegraphOver(context, view) {
  * @param {CanvasRenderingContext2D} context
  * @param {object|null} view getEncounterView result.
  * @param {{ x: number, y: number }} player Player position.
- * @param {{ playerHalfSize: number, spriteHeight?: number }} options spriteHeight: set when
- *   sprites show the bodies; the bars then go above them, the enemy's higher so that both can be read.
- *   figureHeight: set when the enemy alone is drawn by a figure of its own.
+ * @param {{ playerHalfSize: number, playerHeight?: number, enemyHeight?: number }} options Heights are set when
+ *   a picture or figure shows that body; its bar then goes above it, the enemy's higher so that both can be read.
  */
 export function drawEncounterBodies(context, view, player, options) {
   if (!view) return;
   const enemy = view.enemy;
-  const { spriteHeight, figureHeight } = options;
-  const drawnHeight = spriteHeight ?? figureHeight;
-  if (enemy && !drawnHeight) drawEnemy(context, enemy);
-  if (enemy && view.status !== "idle") drawBar(context, enemy.x, enemy.y - (drawnHeight ? drawnHeight + 9 : enemy.halfSize + 10), enemy.hp, enemy.maxHp, COLORS.hpEnemy);
+  const { playerHeight, enemyHeight } = options;
+  if (enemy && !enemyHeight) drawEnemy(context, enemy);
+  if (enemy && view.status !== "idle") drawBar(context, enemy.x, enemy.y - (enemyHeight ? enemyHeight + 9 : enemy.halfSize + 10), enemy.hp, enemy.maxHp, COLORS.hpEnemy);
   if (view.player) {
     const half = options.playerHalfSize;
-    if (view.player.flashing && !spriteHeight) {
+    if (view.player.flashing && !playerHeight) {
       context.strokeStyle = COLORS.flash;
       context.lineWidth = 3;
       context.strokeRect(player.x - half - 3, player.y - half - 3, half * 2 + 6, half * 2 + 6);
     }
-    drawBar(context, player.x, player.y - (spriteHeight ?? half + 8), view.player.hp, view.player.maxHp, COLORS.hpPlayer);
+    drawBar(context, player.x, player.y - (playerHeight ?? half + 8), view.player.hp, view.player.maxHp, COLORS.hpPlayer);
   }
 }
 
