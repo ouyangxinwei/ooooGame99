@@ -77,6 +77,19 @@ export function createCanvasRenderer(canvas, data) {
   const { logicalWidth, logicalHeight, playerHalfSize } = data.config;
   let scale = 1;
   let labelUnits = BASE_LABEL_UNITS;
+  // A01's approved village candidate is presentation-only. If it cannot load, the original
+  // greybox renderer remains the complete fallback; game data and collision never depend on it.
+  let villageBackground = null;
+  try {
+    const image = canvas.ownerDocument?.createElement?.("img");
+    if (image) {
+      image.decoding = "async";
+      image.src = new URL("../asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png", canvas.ownerDocument.baseURI).href;
+      villageBackground = image;
+    }
+  } catch {
+    villageBackground = null;
+  }
 
   /**
    * @param {number} cssWidth Display width in CSS pixels (already 16:9).
@@ -102,19 +115,27 @@ export function createCanvasRenderer(canvas, data) {
     if (!area) return;
     context.setTransform(scale, 0, 0, scale, 0, 0);
 
-    // Each area gets its own ground tone so the forest reads apart from the village (graybox FOR-01);
-    // the ruins (0037) name theirs in the area data.
-    context.fillStyle = area.ground === "ruins" ? COLORS.ruinsGround : area.ground === "village" || area.id === "CH01-A01" ? COLORS.ground : COLORS.forestGround;
-    context.fillRect(0, 0, area.width, area.height);
-    // Decor with showWhenFlag/hideWhenFlag (0037) follows the real flags, through the same query as tests.
-    for (const item of area.decor) {
-      if (item.kind !== "water" && isDecorShown(item, state.flags)) drawDecor(item);
-    }
-    // Whether a gate blocks comes from the same rule the movement uses, never from the picture.
-    for (const obstacle of area.obstacles) drawObstacle(obstacle, isObstacleOpen(obstacle, state.flags));
-    // Water overlays the canal surface after solid geometry is drawn.
-    for (const item of area.decor) {
-      if (item.kind === "water" && isDecorShown(item, state.flags)) drawDecor(item);
+    // A01 uses the selected full-scene background only when it has loaded successfully.
+    // All other areas, and failed image loads, retain the original greybox rendering.
+    const useVillageBackground = area.id === "CH01-A01"
+      && villageBackground?.complete === true
+      && villageBackground.naturalWidth > 0;
+    if (useVillageBackground) {
+      context.drawImage(villageBackground, 0, 0, area.width, area.height);
+    } else {
+      // Each area gets its own ground tone; A06 intentionally keeps its state-aware greybox overlays.
+      context.fillStyle = area.ground === "ruins" ? COLORS.ruinsGround : area.ground === "village" || area.id === "CH01-A01" ? COLORS.ground : COLORS.forestGround;
+      context.fillRect(0, 0, area.width, area.height);
+      // Decor with showWhenFlag/hideWhenFlag follows the real flags, through the same query as tests.
+      for (const item of area.decor) {
+        if (item.kind !== "water" && isDecorShown(item, state.flags)) drawDecor(item);
+      }
+      // Whether a gate blocks comes from the same rule the movement uses, never from the picture.
+      for (const obstacle of area.obstacles) drawObstacle(obstacle, isObstacleOpen(obstacle, state.flags));
+      // Water overlays the canal surface after solid geometry is drawn.
+      for (const item of area.decor) {
+        if (item.kind === "water" && isDecorShown(item, state.flags)) drawDecor(item);
+      }
     }
     const observed = getObservedMarkerIds(state, data);
     for (const marker of area.markers) drawMarker(marker, observed.has(marker.id));
