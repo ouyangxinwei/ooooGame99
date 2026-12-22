@@ -141,6 +141,7 @@ export const UI_TEXT = {
       import: "导入这个存档？它会盖掉现在的存档，没有存档的进度也会丢失。",
     },
   },
+  turnNote: { message: "请把手机横过来玩。如果画面没有跟着转，请关闭手机的方向锁定。", close: "关闭" },
   versionNote: { message: "游戏已更新，当前页面是旧的。请刷新页面。", reload: "刷新", close: "关闭", working: "正在取得新文件……" },
   notices: {
     auto_saved: "已自动存档",

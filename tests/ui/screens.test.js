@@ -267,6 +267,17 @@ test("the note about an old page asks during a run, then stops the game and load
   assert.equal(byClass("menu").hidden, false);
 });
 
+test("the note to turn the phone stays closed once closed", () => {
+  const { win, press } = openPage();
+  const note = () => allElements(win.root).find((element) => element.classList.contains("turn-note"));
+  assert.match(note().textContent, /请把手机横过来玩。如果画面没有跟着转，请关闭手机的方向锁定。/);
+  assert.notEqual(note().hidden, true, "the style sheet decides when it shows");
+  press("关闭", note());
+  press("新游戏");
+  win.frame(3);
+  assert.equal(note().hidden, true);
+});
+
 test("an error while the game is put together offers the same reload", () => {
   const win = createFakeWindow();
   let reloads = 0;

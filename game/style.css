@@ -371,6 +371,72 @@ body {
   font: inherit;
 }
 
+/* An upright phone (0178): the picture moves up, the note takes its place below, above stick and buttons. */
+.turn-note {
+  display: none;
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+  .stage {
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  /* Room for the notices; gives way when the picture needs the height. */
+  .stage::before {
+    content: "";
+    flex: 0 1 44px;
+  }
+
+  .stage-touch .hints {
+    width: max-content;
+  }
+
+  .stage canvas {
+    flex: none;
+  }
+
+  .turn-note:not([hidden]) {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 94%;
+    margin-top: 8px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(16, 20, 16, 0.78);
+    font-size: 13px;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+
+  .turn-note button {
+    flex: none;
+    min-width: 56px;
+    min-height: 40px;
+    border: 1px solid #8a8370;
+    border-radius: 4px;
+    background: rgba(20, 24, 20, 0.85);
+    color: #f2eee2;
+    font: inherit;
+    pointer-events: auto;
+  }
+
+  /* Never half behind a text box or a window. */
+  .stage:has(> .bag:not([hidden]), > .story:not([hidden])) .turn-note,
+  .stage:has(+ .debug-panel:not([hidden])) .turn-note {
+    visibility: hidden;
+  }
+}
+
+@media (orientation: portrait) and (pointer: coarse) and (max-height: 600px) {
+  .stage::before {
+    display: none;
+  }
+}
+
 .bag-slot {
   min-width: 3em;
   color: #f0d78a;

@@ -9,7 +9,7 @@
  *   app/viewport, core/control-mode, core/input-device, core/logger, core/run-status, core/version,
  *   render/canvas-renderer, rules/constants, ui/control-hints, ui/controls, ui/debug-panel,
  *   ui/error-screen, ui/file-picker, ui/game-shell, ui/menu-window, ui/notice-banner, ui/story-overlay,
- *   ui/touch-controls, ui/version-note
+ *   ui/touch-controls, ui/turn-note, ui/version-note
  */
 import { CONTROL_MODE } from "../core/control-mode.js";
 import { DEVICE } from "../core/input-device.js";
@@ -28,6 +28,7 @@ import { moveFocus } from "../ui/menu-window.js";
 import { createNoticeBanner } from "../ui/notice-banner.js";
 import { createStoryOverlay } from "../ui/story-overlay.js";
 import { createTouchControls } from "../ui/touch-controls.js";
+import { createTurnNote } from "../ui/turn-note.js";
 import { createVersionNote } from "../ui/version-note.js";
 import { downloadText, isTouchDevice } from "./browser.js";
 import { createPageMenus } from "./page-menus.js";
@@ -50,6 +51,7 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
   const notices = createNoticeBanner(shell.noticeHost, data.text);
   const saveNote = createNoticeBanner(shell.saveNoteHost, data.text, { durationMs: 2500 });
   const versionNote = createVersionNote(shell.versionHost, data.text.versionNote, { onReload: () => commands.reload() });
+  createTurnNote(shell.turnHost, data.text.turnNote);
   const story = createStoryOverlay(shell.storyHost, data);
   const hints = createControlHints(shell.hintHost, data);
   const touchControls = createTouchControls(shell.touchHost, shell.storyHost, touch, data);

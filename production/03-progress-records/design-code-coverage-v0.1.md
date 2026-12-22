@@ -191,6 +191,7 @@
 | [style.css](../../game/style.css) | 已对齐 |  |
 | [ui/confirm-dialog.js](../../game/ui/confirm-dialog.js) | 已对齐 | |
 | [ui/version-note.js](../../game/ui/version-note.js) | 已对齐 | |
+| [ui/turn-note.js](../../game/ui/turn-note.js) | 已对齐 | |
 | [ui/menu-window.js](../../game/ui/menu-window.js) | 纯技术 | |
 | [ui/file-picker.js](../../game/ui/file-picker.js) | 纯技术 | |
 | [ui/bag-panel.js](../../game/ui/bag-panel.js) | 已对齐 |  |
