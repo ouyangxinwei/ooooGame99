@@ -1,0 +1,16 @@
+batch,region_id,region,logic_reference,expected_check,pass_criteria,evidence_status
+A,A-01,出生点与CP01,"CP01=(30,315)",spawn and 16x16 body envelope,spawn stable and controllable,NOT_RUN
+A,A-02,西侧主路,"candidate x=0..400 y=303..327",continuous movement and return,no collision gaps or false blocks,NOT_RUN
+A,A-03,房屋绕行,"OBS-01..OBS-04",four-side and corner collision,solid buildings and intended bypass clear,NOT_RUN
+A,A-04,古树广场与CP02,"tree=(465,240,50,50); CP02=(380,299,12,32)",tree trunk collision and checkpoint trigger,correct collision and trigger,NOT_RUN
+A,A-05,井与桶列,"well=(405,205,22,22)",approach from multiple sides,decoration does not create false collision,NOT_RUN
+A,A-06,伊芙交互,"Eve=(548,262), radius=40",approach and interact from multiple sides,interaction works within intended radius,NOT_RUN
+B,B-01,东北主路,"greybox decor candidates only",continuous route from plaza to exit,no logical gaps and no wall clipping,NOT_RUN
+B,B-02,A02出口,"trigger=(896,106,32,32)",gate false/true tests,flag gate preserved and transition correct,NOT_RUN
+C,C-01,南侧水渠,"OBS-07/OBS-08",shoreline collision review,collision matches designed crossing,NOT_RUN
+C,C-02,桥,"decor=(680,386,40,26)",bidirectional crossing test,16x16 body clearance if bridge is walkable,NOT_RUN
+C,C-03,菜地与南侧空地,"visual boundary pending",boundary patrol,no unapproved walkable areas,NOT_RUN
+C,C-04,西南小径,"no formal exit",transition guard,no accidental exit or new route,NOT_RUN
+D,D-01,obstacle alignment,"8 obstacle rectangles",pixel-to-world overlay and clearance,only evidence-backed minimal diffs,NOT_RUN
+E,E-01,R01/R02 autopilot,"existing fixed waypoint routes",route event and position logs,each waypoint and event recorded,NOT_RUN
+E,E-02,A06 regression,"shared A01 geometry/data",A06 render and gameplay regression,no unintended A06 changes,NOT_RUN
