@@ -200,6 +200,13 @@
 - **适用范围与限制：** 只有一种敌人、一个遭遇、一次只一个遭遇；没有“解除”方式、连招、技能、击退、远程攻击、声音；主角生命值只在遭遇中存在，不带出战斗、不进存档。所有数值是占位值，待试玩调整。
 - **最近变更：** 0036，提交见 [0036 执行记录](../work-orders/0036-a03-forest-encounter-minimum-combat.md)（新增）。
 
+### SYS-BUILD｜物品、装备、成长与背包（0129–0136）
+
+- **成熟度：** 已实现（部分验证）：自动化测试与本地浏览器通过；真机待验收。
+- **职责、接口、规则与替换方法：** 见 [模块规格](../../newDesign/07-开发任务/规格-角色构筑与物品.md)。
+- **代码入口：** `game/rules/rewards.js`、`game/rules/player-build.js`、`game/rules/player-stats.js`、`game/ui/bag-panel.js`；数据在 `game/data/` 的 weapons、equipment、items、growth、rewards。
+- **测试入口：** `tests/rules/rewards.test.js`、`tests/rules/player-build.test.js`、`tests/save/save-build.test.js`。
+
 ### SYS-DEBUG-LOG｜调试面板与日志
 
 - **能力摘要：** 结构化分级日志、500 条内存环形缓冲、控制台输出、规则事件记录、运行状态/目标/任务/战斗状态（0036）/存档/版本状态面板。
