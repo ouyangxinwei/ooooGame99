@@ -2,7 +2,8 @@
 
 - 状态：第一版登记（0034 文档交付）；独立审查与制作人最终验收待完成。
 - 最近更新：2026-12-20。
-- 适用范围：当前 MPG 第一阶段，第一章 A01–A03 已实现能力；A04–A06 已登记设计需求与实现缺口，并作为当前第一章主线的近期推进范围。
+- 适用范围：第一章 A01–A06，均已实现。
+- **2026-12-22 核对（0.1.33）：** 全部自动化测试通过，主线和含可选内容的自动演示都能从 A01 走到章节结束。各条目“成熟度”里的 A01–A02、A01–A03 是登记当时的验证范围，相关流程测试现已覆盖 A01–A06。第 4.1、5 节是当时的推进建议，只供追溯。设计有、游戏没有的内容见[差异清单](../03-progress-records/design-development-sync-register-v0.1.md)第 0 节。
 - 依据：[共用系统复用登记册与影响范围分析规范 V0.1](reusable-system-registry-and-impact-analysis-v0.1.md)、[工程规范 V0.1](software-development-standard-v0.1.md)、[AGENTS.md](../../AGENTS.md)。
 
 ## 1. 使用方法
@@ -257,7 +258,7 @@
 | A06 | 返回路线、恢复后村庄状态复用、结尾对话与章节完成 | **已实现（0038）**：独立区域复用 A01 几何，E008–E010、Q005 与结果出口已接通。 | [A06 区域设计](../../design/03-level-design/chapter-01/areas/06-return-to-village.md)；[0038 记录](../work-orders/archive/0038-a06-return-to-village-and-chapter1-ending.md) |
 | 通用 | 手柄输入 | **已确认缺失**：键盘（SYS-KEYBOARD）和触屏（SYS-TOUCH）已实现，手柄未实现 | [0125](../work-orders/archive/0125-chapter1-touch-controls.md) |
 | 通用 | 滚动摄像机 | **当前无需求**：A01/A02 均为单屏 960×540，A03–A06 当前设计未要求超过单屏的地图 | [A03](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md)–[A06](../../design/03-level-design/chapter-01/areas/06-return-to-village.md) 区域设计；当前视口固定 16:9 |
-| 通用 | 音频播放与事件接入 | **待设计决定**：已有音频方向设计，但 MPG 第一阶段何时接入尚未确定 | [设计—开发同步登记册](../03-progress-records/design-development-sync-register-v0.1.md) 音频模块；[A05 区域设计](../../design/03-level-design/chapter-01/areas/05-sourceflow-node.md)“事件与反馈”要求设施、水流、环境和视听反馈由节点状态驱动；当前 `game/` 无音频模块 |
+| 通用 | 音频播放与事件接入 | **部分支持**：9 种占位音效和总开关已实现（SYS-ACTIONS）；音乐、环境声和音量分组未实现 | [设计—开发同步登记册](../03-progress-records/design-development-sync-register-v0.1.md) 音频模块；[A05 区域设计](../../design/03-level-design/chapter-01/areas/05-sourceflow-node.md)“事件与反馈”要求设施、水流、环境和视听反馈由节点状态驱动；当前 `game/` 无音频模块 |
 
 
 ### 4.1 A04–A06 当前推进建议（自动跑通优先）

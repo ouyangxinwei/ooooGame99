@@ -20,7 +20,7 @@
 
 ## 实现差异与验证（0035）
 
-- **实现 ID（已在代码中使用；改名需提供存档迁移）：** 区域 `CH01-A03`；检查点 `CH01-CP04`（森林入口，(106, 300)）；障碍可观察物 `CH01-OBS-FOREST-BARRIER`（事件 `CH01-E012`，线索 `CH01-CLUE-002`）；机关 `CH01-MECH-FOREST-GATE`（事件 `CH01-E005`）；条件障碍 `CH01-A03-GATE`（旗标 `ch01_forest_gate_open` 为真时打开）；出口 `CH01-A03-EXIT-RUINS`；阶段 `forest_deep`、`forest_exit_reached`；任务 `CH01-Q003`。
+- **实现 ID（已在代码中使用；改名需提供存档迁移）：** 区域 `CH01-A03`；检查点 `CH01-CP04`（森林入口，(106, 300)）；障碍可观察物 `CH01-OBS-FOREST-BARRIER`（事件 `CH01-E012`，线索 `CH01-CLUE-002`）；机关 `CH01-MECH-FOREST-GATE`（事件 `CH01-E005`）；条件障碍 `CH01-A03-GATE`（旗标 `ch01_forest_gate_open` 为真时打开）；出口 `CH01-A03-EXIT-RUINS`；阶段 `forest_deep`（`forest_exit_reached` 已废弃）；任务 `CH01-Q003`。
 - **使用的共用系统：** 见[共用系统能力索引](../../../../production/06-engineering/system-capability-index.md)；本区域扩展了 SYS-MOVEMENT（条件障碍）、SYS-INTERACT（机关/操作事件）、SYS-STORY（事件开始任务）。
 - **本地图数据：** `game/data/areas/ch01-a03-dry-creek-forest.js`；剧情 `game/data/ch01-story.js`；路线/计划 `game/data/autopilot-routes.js`；检查点 `game/data/checkpoints.js`。
 - **布局（灰盒）：** 西侧入口 → 主路向东穿过开阔区 → 北转 → 东进岩石通道 → 维护入口障碍 → 东侧出口。操作装置在通道西南、观察位置可见，与障碍之间有同色连线。南侧短支路通向可选的“动物痕迹”，不影响主线。
@@ -36,7 +36,7 @@
 - **玩法决定（0036 决定 8）：** 每场遭遇开始时主角满血，生命值不带出战斗；战斗状态只在遭遇进行中存在于游戏状态的 `world` 分区，不进存档。以后需要跨遭遇保留生命值时，按工程规范 13.2 重新评估存档结构。
 - **失败与重来：** 主角生命值归零 → 遭遇“已失败”、战斗停止 → 下一个逻辑步前自动回到实际最近的存档（正常流程为 CP04），敌人复原，运行状态为“运行中”，显示提示“战斗失败，已回到最近的存档点重来。”。
 - **出口：** A03 出口同时要求 `ch01_forest_encounter_done` 与 `ch01_forest_gate_open`。到达后进入 A04。
-- **占位数值（待试玩调整，`game/data/game-config.js` 与 `game/data/ch01-encounters.js`）：** 主角生命 3、攻击距离 28、宽 24、起手 6 步、收招 14 步、伤害 1、受击无敌 45 步；敌人生命 3、速度 60、预警 40 步、出招 8 步、收招 45 步、冷却 30 步、伤害 1、预警圆心距 22、半径 22。
+- **占位数值（待试玩调整）：** 不在设计里重复填写，以 `game/data/game-config.js`、`game/data/weapons.js`（主角）和 `game/data/ch01-encounters.js`（敌人）为准。
 - **未实现（0036 交付时）：** 遭遇“解除”方式；真人键盘/触屏输入（含攻击）；声音；第二种敌人与 Boss；进入 A04。其中真人输入、占位音效和进入 A04 后来已实现。
 - **奖励（制作人 2026-12-22）：** 击倒敌人得硬树皮 1、旧铜钱 5、经验 10，规则见[角色构筑、道具、技能与交易设计](../../../02-gameplay/character-build-items-and-trade-v0.1.md)。
 - **验证维度：** 自动化测试：有（`tests/rules/combat.test.js`、`tests/input/autopilot-combat.test.js`、`tests/flows/encounter-failure.test.js`、`tests/data/combat-data.test.js` 等，0036 交付时 224 项通过）；本地浏览器：有（CP04 重开后看到敌人待机、预警、命中、击倒、CP05 存档、到达出口；用临时改动的数据验证了失败自动重来；含手机横屏尺寸）；线上运行：有（0.1.6 部署后新游戏打赢遭遇、CP05 存档、跑到终点）；真机、战斗可读性与手感：待人工验收。

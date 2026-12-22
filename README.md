@@ -3,7 +3,7 @@
 这是《沉寂之境》（Sad Saga）的原创游戏项目仓库，集中维护本作的设计、制作管理、原型与研究资料。
 
 - **项目性质**：独立原创动作冒险游戏，不是任何既有游戏系列的续作、复刻或换皮作品。
-- **当前阶段**：A 线已调整为最小可运行游戏（MPG）优先。现有单文件 Canvas 原型保留为早期可运行参考；下一步先核对可复用逻辑与结构限制，再建立第一章真实可探索场景和主线流程。
+- **当前阶段**：第一章主线 A01–A06 已在 `game/` 实现，可以从头玩到章节结束（[在线试玩](https://ouyangxinwei.github.io/ooooGame99/)）。新功能开发自 2026-12-22 起暂停，等制作人恢复。
 - **重要区分**：旧原型包含四章事件占位和部分真实交互，但不代表四章玩法均已实现，也不代表它具备可扩展的正式场景架构。当前完成目标以真实可运行、可操作的主线内容为准。
 - **技术方向**：当前原型使用轻量 Web 技术进行概念验证，正式游戏引擎尚未确定。
 
@@ -20,7 +20,8 @@
 | 开发路线、制作计划、工程与资源管理 | [Production 文档入口](production/README.md) |
 | Production 文档职责和权威来源 | [Production 权威文档关系索引](production/production-document-index-v0.1.md) |
 | 任务队列、执行记录和验收状态 | [Work Orders 任务中心](production/work-orders/README.md) |
-| 当前可运行的灰盒原型 | [打开原型](prototype/index.html) · [原型运行与试玩说明](prototype/README.md) |
+| 设计有、游戏还没有的内容 | [第一章差异清单](production/03-progress-records/design-development-sync-register-v0.1.md) |
+| 早期灰盒原型（只读参考） | [打开原型](prototype/index.html) · [原型运行与试玩说明](prototype/README.md) |
 | 画面风格与视觉要求 | [统一视觉风格规范](design/04-visual-art/game-visual-style-standard-v0.1.md) |
 | 图片规格与 AI 生图提示词 | [图片素材目录](production/05-assets-and-tools/art-asset-catalog-v0.1.md) |
 | 研究与工具调查 | [PREP-04 工具链初步调查](research/prep-04-toolchain-initial-research-2026-12-19.md) |
@@ -31,12 +32,12 @@
 ## 当前进展
 
 - 四章 L1 主线骨架和主要设计基线已建立；各主题的当前有效设计以 Design 权威索引指向的专项文档为准。
-- 早期原型已包含第一章部分实际移动、战斗、交互和 Sourceflow 状态逻辑，并以横向长地图承载四章事件。
-- 该原型尚缺独立场景/地图管理、通用碰撞和可扩展的内容组织，不宜继续无边界地向单文件追加章节。
+- 正式游戏在 `game/`：第一章 A01–A06 主线、可选探索、战斗、装备、升级、道具、技能、存档、键盘和触屏操作都有第一版。A04、A05 画面仍是灰盒，本章 Boss 还没有。
+- 早期原型在 `prototype/`，只读，不再追加功能。
 - **当前内容制作范围：第一章是唯一重点；第二至第四章暂缓实际内容开发**，既有设计保留，不自动启动。详细规则见 [第一章当前唯一重点制作规则](production/00-governance/chapter-1-first-priority-policy-v0.1.md)。
 - 地图/区域开发遵循“先复用、后扩展”：先检查已实现系统，优先通过配置和数据复用；只有存在真实能力缺口时才新增代码。详细规则见 [开发推进方法与成熟度规范 §6.1](production/01-roadmap/development-approach-and-maturity-standard-v0.1.md)。
 - AI 开发按需读取系统索引和相关地图，不默认遍历全部历史地图；系统变更按影响范围检查和回归。详见 [共用系统复用登记册与影响范围分析规范](production/06-engineering/reusable-system-registry-and-impact-analysis-v0.1.md)。
-- 下一步按 MPG 原则检查可复用行为，建立第一章真实可跑图场景；旧版四项灰盒门禁记录保留为历史验证参考，不再定义 A 线的唯一完成目标。
+- 旧版四项灰盒门禁记录保留为历史验证参考，不再定义 A 线的唯一完成目标。
 - 新想法先按 [许愿池流程](production/00-governance/wish-pool-workflow-v0.1.md) 快速收集，集中整理后再决定是否转为设计或任务。
 - 已记录浏览器本机高品质 2D/2.5D 表现目标及中央小画面战斗原型构想；0096 已确认沿用精致高清像素风，该实验已于 2026-12-22 关闭，正式画面见 `game/`。
 

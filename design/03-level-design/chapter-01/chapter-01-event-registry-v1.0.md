@@ -1,14 +1,15 @@
 # 第一章任务与事件登记表 V1.0
 
 - 职责：登记本章任务、关键事件、逻辑前置和存档恢复关注点。
-- 状态：E001–E017、Q001–Q005 和第 3 节状态键均已在代码中使用，改名需提供存档迁移。对白和线索原文见[正式文本](chapter-01-texts-v1.0.md)。
+- 状态：E001–E017、Q001–Q005 和第 3 节状态键均已在代码中使用，改名需提供存档迁移。对白、线索和目标原文见[正式文本](chapter-01-texts-v1.0.md)。
+- 路线、自动计划、画面标记和障碍的编号由 `game/data/` 维护，不在本表登记。
 - 代码使用情况（0031，2026-12-20）：`CH01-Q001`、`CH01-E001`、`CH01-E002`、`ch01_intro_talk_done`、`ch01_investigation_started` 已在代码中使用（`game/data/ch01-story.js`），改名需提供存档迁移。
 - 代码使用情况（0032，2026-12-20）：`CH01-Q002`（由 A01 出口开始，0032 范围内保持进行中，未完成）、`CH01-E011`（A02 观察异常水痕，观察线索 `CH01-CLUE-001`）、`ch01_creek_trace_observed` 已在代码中使用，改名需提供存档迁移。
 - 代码使用情况（0035，2026-12-20）：`CH01-Q002` 现由 `CH01-E012` 完成；`CH01-Q003`（由 `CH01-E012` 开始、`CH01-E005` 完成）、`CH01-E012`（A03 发现道路障碍，观察线索 `CH01-CLUE-002`）、`CH01-E005`（A03 道路机关开启，操作即完成，无文字）、`ch01_forest_barrier_found`、`ch01_forest_gate_open` 已在代码中使用，改名需提供存档迁移。对象 ID：障碍 `CH01-OBS-FOREST-BARRIER`（可观察物）、操作点 `CH01-MECH-FOREST-GATE`（机关）。
 - 代码使用情况（0036，2026-12-20）：`CH01-E004`（A03 森林遭遇，事件类型“遭遇”：走进遭遇触发区开始，击倒敌人完成，不改变任务和目标）与 `ch01_forest_encounter_done` 已在代码中使用，改名需提供存档迁移。对象 ID：遭遇 `CH01-ENC-FOREST`、敌人类型 `CH01-ENEMY-MELEE`（显示名“林间袭击者”）、检查点 `CH01-CP05`“道路机关前”（存档必须含该旗标）。A03 出口同时要求该旗标与 `ch01_forest_gate_open`。“解除”方式尚未设计，当前只能击倒。
 - 设计修订决定（0033，2026-12-20）：A02 只进行普通观察；首次感知发生在 A04 入口维护室接触仍有微弱反应的源流核心后。沿用 CH01-E003，事件定义为“接触源流核心与首次感知”；ch01_perception_tutorial_done 作为该教学完成状态。两者已由 0037 实现。
 - 制作人决定（2026-12-20）：E003 通过与源流核心的普通 `interact` 触发一次剧情化首次感知反馈；不新增专用 perception 输入意图。该映射仅适用于 E003，不合并全局 interact/perception 语义；玩家跳过时不伪造完成状态且不得软锁。A05 节点恢复唯一玩法前置为 E006 导流有效；节点可达及交互范围属于正常操作条件。
-- 代码使用情况（0037，2026-12-21）：`CH01-E003`（A04 与源流核心普通交互触发剧情化首次感知；观察线索 `CH01-PERC-001`；可跳过，任何事件/出口/检查点都不要求它）、`CH01-E006`（A04 导流阀操作即完成，打开导流闸门，目标改为 `CH01-OBJ-GO-NODE`）、`CH01-E007`（A05 节点恢复操作即完成，唯一前置旗标 `ch01_diversion_aligned`，完成 `CH01-Q004`）、`CH01-Q004`（由 A04→A05 出口开始，即进入 A05 时开始）、`ch01_perception_tutorial_done`、`ch01_diversion_aligned`、`ch01_node_stabilized` 已在代码中使用，改名需提供存档迁移。对象 ID：源流核心 `CH01-OBS-SOURCE-CORE`（可观察物）、导流阀 `CH01-MECH-DIVERSION-VALVE`（机关）、源流节点 `CH01-MECH-SOURCE-NODE`（机关）；条件障碍 `CH01-A04-SLUICE`；检查点 `CH01-CP06`“遗迹入口”、`CH01-CP07`“节点恢复前”（存档必须含 `ch01_diversion_aligned`）。0035 的版本终点阶段 `forest_exit_reached` 与目标 `CH01-OBJ-A03-DONE` 已废弃（不复用）；新阶段 `waterway_ruins`（A04）、`source_node`（A05）、`node_restored`（A05 出口）。
+- 代码使用情况（0037，2026-12-21）：`CH01-E003`（A04 与源流核心普通交互触发剧情化首次感知；观察线索 `CH01-PERC-001`；可跳过，任何事件/出口/检查点都不要求它）、`CH01-E006`（A04 导流阀操作即完成，打开导流闸门，目标改为 `CH01-OBJ-GO-NODE`）、`CH01-E007`（A05 节点恢复操作即完成，唯一前置旗标 `ch01_diversion_aligned`，完成 `CH01-Q004`）、`CH01-Q004`（由 A04→A05 出口开始，即进入 A05 时开始）、`ch01_perception_tutorial_done`、`ch01_diversion_aligned`、`ch01_node_stabilized` 已在代码中使用，改名需提供存档迁移。对象 ID：源流核心 `CH01-OBS-SOURCE-CORE`（可观察物）、导流阀 `CH01-MECH-DIVERSION-VALVE`（机关）、源流节点 `CH01-MECH-SOURCE-NODE`（机关）；条件障碍 `CH01-A04-SLUICE`；检查点 `CH01-CP06`“遗迹入口”、`CH01-CP07`“节点恢复前”（存档必须含 `ch01_diversion_aligned`）。0035 的版本终点阶段 `forest_exit_reached` 与目标 `CH01-OBJ-A03-DONE` 已废弃（不复用）；新阶段 `waterway_ruins`（A04）、`source_node`（A05）；A05 出口的 `node_restored` 后来由 0038 改为 `village_return`，不再使用。
 - 剧情/玩法权威边界见第一章主设计文档及其引用的专项规则。
 
 ## 1. 主线任务

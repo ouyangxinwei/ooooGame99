@@ -19,7 +19,7 @@
 ## 状态/检查点/验收
 建议检查点：枯溪入口。
 
-**实现 ID（0032 确定，已在代码中使用；改名需提供存档迁移）：** 区域 `CH01-A02`；检查点 `CH01-CP03`（枯溪入口，(106, 130)）；异常水痕可观察物 `CH01-OBS-CREEK-TRACE` / 标记 `CH01-A02-TRACE`；观察事件 `CH01-E011`、线索 `CH01-CLUE-001`、状态键 `ch01_creek_trace_observed`；旧设施观察点标记 `CH01-A02-LOOKOUT`（可选支路）；出口 `CH01-A02-EXIT-DEEP-FOREST`（需 `CH01-Q002` 进行中，观察不是前置）；路线 `CH01-A02-R01` / `CH01-A02-R02`、计划 `CH01-A02-PLAN`；目标 `CH01-OBJ-FOLLOW-CREEK` / `CH01-OBJ-A02-DONE`。坐标为灰盒数据，不是最终契约。
+**实现 ID（0032 确定，已在代码中使用；改名需提供存档迁移）：** 区域 `CH01-A02`；检查点 `CH01-CP03`（枯溪入口，(106, 130)）；异常水痕可观察物 `CH01-OBS-CREEK-TRACE` / 标记 `CH01-A02-TRACE`；观察事件 `CH01-E011`、线索 `CH01-CLUE-001`、状态键 `ch01_creek_trace_observed`；旧设施观察点标记 `CH01-A02-LOOKOUT`（可选支路）；出口 `CH01-A02-EXIT-DEEP-FOREST`（需 `CH01-Q002` 进行中，观察不是前置）；路线 `CH01-A02-R01` / `CH01-A02-R02`、计划 `CH01-A02-PLAN`；目标 `CH01-OBJ-FOLLOW-CREEK`（`CH01-OBJ-A02-DONE` 已不再使用）。坐标为灰盒数据，不是最终契约。
 
 **状态与检查点：** 可记录水痕观察状态 `ch01_creek_trace_observed`；本区域不记录或触发首次感知教学，感知教学状态由 A04 的 `CH01-E003` 负责。
 
