@@ -93,6 +93,10 @@ def main() -> None:
         "logical_dimensions": {"width": LOGIC_W, "height": LOGIC_H},
         "mapping": {
             "method": "independent_axis_scale",
+            "runtime_renderer": "context.drawImage(villageBackground, 0, 0, area.width, area.height)",
+            "runtime_target_dimensions": {"width": LOGIC_W, "height": LOGIC_H},
+            "runtime_uses_full_source_image": True,
+            "runtime_crops_source_image": False,
             "logical_x_per_source_pixel": sx,
             "logical_y_per_source_pixel": sy,
             "source_pixels_per_logical_x": 1 / sx,
@@ -102,9 +106,10 @@ def main() -> None:
             "relative_aspect_error": relative_aspect_error,
         },
         "interpretation": (
-            "Image panels are coordinate-review aids only. Similar aspect ratios do not prove "
-            "that the source art was authored with this exact crop or mapping. Confirm landmarks "
-            "before tracing visual boundaries. No walkable area or collision geometry is inferred."
+            "The runtime renderer draws the full source image directly into the area rectangle (0, 0, 960, 540), "
+            "so these independent X/Y scales reproduce the runtime image-to-logic transform. "
+            "This proves coordinate projection, not semantic alignment between depicted objects and "
+            "collision rectangles. No walkable area or collision geometry is inferred."
         ),
     }
     (OUT / "0120-a01-image-mapping-metrics-v0.1.json").write_text(
