@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { loadGameData, withChanges } from "../fixtures/game-data.js";
+import * as sync from "./chapter-01-sync.js";
+
+// 0163: chapter 1 of the design and the game data must say the same. When one of these fails, decide which
+// side is right by the collaboration standard section 4, then change the other side in the same commit.
+const design = sync.readDesign();
+const data = loadGameData();
+const CHECKS = {
+  "dialogue and observation lines": sync.checkDialogues,
+  objectives: sync.checkObjectives,
+  "item descriptions": sync.checkItems,
+  "names and hints in the scenes": sync.checkSceneTexts,
+  "quests, events and flags": sync.checkRegistry,
+  "event rewards": sync.checkRewards,
+  checkpoints: sync.checkCheckpoints,
+};
+
+for (const [name, check] of Object.entries(CHECKS)) {
+  test(`design and game agree on ${name}`, () => assert.deepEqual(check(design, data), []));
+}
+
+test("a change on one side only is reported", () => {
+  const changed = withChanges((copy) => {
+    copy.dialogues["CH01-CLUE-001"].lines[0].text = "改过";
+    copy.objectives["CH01-OBJ-TALK-EVE"].label = "改过";
+    copy.items["item.coin"].description = "改过";
+    copy.areas["CH01-A01"].markers[0].label = "没写进设计的名称";
+    delete copy.quests["CH01-Q005"];
+    copy.flags.ch01_new = { id: "ch01_new", label: "" };
+    copy.rewards["CH01-E011"].items["item.herb-pouch"] = 2;
+    copy.checkpoints["CH01-CP02"].name = "改过";
+  });
+  const count = (check) => check(design, changed).length;
+  assert.equal(count(sync.checkDialogues), 1);
+  assert.equal(count(sync.checkObjectives), 1);
+  assert.equal(count(sync.checkItems), 1);
+  assert.equal(count(sync.checkSceneTexts), 1);
+  assert.equal(count(sync.checkRegistry), 2);
+  assert.equal(count(sync.checkRewards), 1);
+  assert.equal(count(sync.checkCheckpoints), 1);
+});
+
+test("a planned row may be missing, but must lose its mark once the game has it", () => {
+  const done = withChanges((copy) => {
+    copy.events["CH01-E018"] = { id: "CH01-E018" };
+  });
+  assert.deepEqual(sync.checkRegistry(design, done), ["事件 CH01-E018: 游戏已有，请去掉设计里的“未实现”"]);
+});

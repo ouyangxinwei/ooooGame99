@@ -152,3 +152,4 @@
 | 0160 | [美术设计并入 design/](0160-merge-art-design-into-design.md) | 完成。`design/` 以外不再维护美术设计 |
 | 0161 | [第一章设计与代码对照，补齐设计](0161-sync-chapter1-design-with-game.md) | 完成。设计已补；游戏缺少的内容列入差异清单 |
 | 0162 | [第一章 Boss 设计](0162-chapter1-boss-design.md) | 完成。设计已批准并写入 `design/`；游戏未实现 |
+| 0163 | [美术对比和设计代码自动检查](0163-art-gaps-and-design-sync-check.md) | 完成。美术缺口列为 M01–M14；第一章比对进入自动测试 |

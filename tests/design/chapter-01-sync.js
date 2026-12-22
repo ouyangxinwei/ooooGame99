@@ -1,0 +1,119 @@
+// Compares chapter 1 of the design with the game data; not a test file itself.
+// Every function returns a list of problems, empty when both sides agree. Rows of the design marked
+// "未实现" may be missing from the game; once the game has them, the mark must be removed.
+import { readFileSync } from "node:fs";
+
+const CHAPTER = new URL("../../design/03-level-design/chapter-01/", import.meta.url);
+const NOT_YET = "未实现";
+
+export function readDesign() {
+  const read = (name) => readFileSync(new URL(name, CHAPTER), "utf8").replaceAll("\r\n", "\n");
+  return {
+    texts: read("chapter-01-texts-v1.0.md"),
+    registry: read("chapter-01-event-registry-v1.0.md"),
+    map: read("chapter-01-area-map-and-connections-v1.0.md"),
+  };
+}
+
+/** The table rows (without header) of the section whose heading contains title, as lists of cells. */
+export function tableRows(markdown, title) {
+  const lines = markdown.split("\n");
+  const start = lines.findIndex((line) => /^#+ /.test(line) && line.includes(title));
+  if (start < 0) throw new Error(`design section not found: ${title}`);
+  const rows = [];
+  for (const line of lines.slice(start + 1)) {
+    if (/^#+ /.test(line)) break;
+    if (line.startsWith("|")) rows.push(line.split("|").slice(1, -1).map((cell) => cell.trim()));
+  }
+  if (rows.length < 3) throw new Error(`design section has no table: ${title}`);
+  return rows.slice(2);
+}
+
+/** Compares two maps id -> text. planned: ids the design marks as not in the game yet. */
+function compare(what, design, game, planned = new Set()) {
+  const problems = [];
+  for (const [id, text] of design) {
+    if (!game.has(id)) {
+      if (!planned.has(id)) problems.push(`${what} ${id}: 设计有，游戏没有`);
+    } else if (planned.has(id)) problems.push(`${what} ${id}: 游戏已有，请去掉设计里的“${NOT_YET}”`);
+    else if (game.get(id) !== text) problems.push(`${what} ${id}: 设计“${text}”，游戏“${game.get(id)}”`);
+  }
+  for (const id of game.keys()) if (!design.has(id)) problems.push(`${what} ${id}: 游戏有，设计没有`);
+  return problems;
+}
+
+const isPlanned = (cells) => cells.some((cell) => cell.includes(NOT_YET));
+const byId = (table, value) => new Map(Object.values(table).map((entry) => [entry.id, value(entry)]));
+
+/** Dialogue and observation lines: speaker and exact text. A row without an id continues the one above. */
+export function checkDialogues({ texts }, data) {
+  const design = new Map();
+  const planned = new Set();
+  let id = "";
+  for (const cells of [...tableRows(texts, "1. 主线"), ...tableRows(texts, "2. 可选探索")]) {
+    const found = cells[0].match(/^[A-Z0-9-]+/)?.[0];
+    if (found) id = found;
+    if (isPlanned(cells)) planned.add(id);
+    design.set(id, [...(design.get(id) ?? []), `${cells[2]}：${cells[3]}`]);
+  }
+  const joined = new Map([...design].map(([key, lines]) => [key, lines.join(" / ")]));
+  return compare("文本", joined, byId(data.dialogues, (d) => d.lines.map((line) => `${line.speaker}：${line.text}`).join(" / ")), planned);
+}
+
+export function checkObjectives({ texts }, data) {
+  return compare("目标", new Map(tableRows(texts, "4. 当前目标").map(([id, text]) => [id, text])), byId(data.objectives, (o) => o.label));
+}
+
+export function checkItems({ texts }, data) {
+  const game = new Map(Object.values(data.items).map((item) => [item.name, item.description]));
+  return compare("物品", new Map(tableRows(texts, "5. 物品说明").map(([name, text]) => [name, text])), game);
+}
+
+/** Names and hints shown in the scene only have to appear somewhere in the text file. */
+export function checkSceneTexts({ texts }, data) {
+  const shown = new Set();
+  for (const area of Object.values(data.areas)) {
+    for (const item of [...area.markers, ...(area.decor ?? []), ...(area.backdropDecor ?? [])]) if (item.label) shown.add(item.label);
+  }
+  for (const thing of Object.values(data.interactables)) shown.add(thing.name);
+  for (const event of Object.values(data.events)) if (event.missingFlagHint) shown.add(event.missingFlagHint.text ?? event.missingFlagHint);
+  return [...shown].filter((text) => !texts.includes(text)).map((text) => `画面文字“${text}”: 游戏有，设计没有`);
+}
+
+export function checkRegistry({ registry }, data) {
+  const quests = tableRows(registry, "1. 主线任务");
+  const events = tableRows(registry, "2. 关键事件");
+  const flags = tableRows(registry, "3. 状态键");
+  const ids = (rows, column) => new Map(rows.map((cells) => [cells[column], ""]));
+  const planned = (rows, column) => new Set(rows.filter(isPlanned).map((cells) => cells[column]));
+  return [
+    ...compare("任务", new Map(quests.map(([id, name]) => [id, name])), byId(data.quests, (quest) => quest.name)),
+    ...compare("事件", ids(events, 0), byId(data.events, () => ""), planned(events, 0)),
+    ...compare("状态键", ids(flags, 1), byId(data.flags, () => ""), planned(flags, 1)),
+  ];
+}
+
+/** Rewards per event. An encounter's row stands for the reward of the enemy defeated in it. */
+export function checkRewards({ registry }, data) {
+  const names = new Map([data.items, data.weapons, data.equipment].flatMap((table) => Object.values(table)).map((thing) => [thing.id, thing.name]));
+  const eventOf = new Map(Object.values(data.encounters).map((encounter) => [encounter.enemy.typeId, encounter.eventId]));
+  const describe = (parts) => parts.sort().join("、");
+  const game = new Map();
+  for (const { id, exp, items } of Object.values(data.rewards)) {
+    const parts = Object.entries(items ?? {}).map(([itemId, count]) => `${names.get(itemId)} ${count}`);
+    if (exp) parts.push(`经验 ${exp}`);
+    const key = eventOf.get(id) ?? id;
+    game.set(key, describe([...(game.get(key)?.split("、") ?? []), ...parts]));
+  }
+  const rows = tableRows(registry, "2.1 事件奖励");
+  const idOf = (cells) => cells[0].match(/^[A-Z0-9-]+/)[0];
+  // A thing without a count means one.
+  const design = new Map(rows.map((cells) => [idOf(cells), describe(cells[1].split("、").map((part) => (/ \d+$/.test(part) ? part : `${part} 1`)))]));
+  return compare("奖励", design, game, new Set(rows.filter(isPlanned).map(idOf)));
+}
+
+export function checkCheckpoints({ map }, data) {
+  const rows = tableRows(map, "3.1 存档点总表").map((cells) => [cells[0].match(/^(CP\d+) ([^（]+)/), isPlanned(cells)]);
+  const design = new Map(rows.map(([match]) => [`CH01-${match[1]}`, match[2]]));
+  return compare("存档点", design, byId(data.checkpoints, (c) => c.name), new Set(rows.filter(([, planned]) => planned).map(([match]) => `CH01-${match[1]}`)));
+}
