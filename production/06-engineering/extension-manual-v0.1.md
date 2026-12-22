@@ -39,6 +39,7 @@ npm test
 | 新的敌人行为 | `rules/enemy-behaviours.js` 加一个函数 | 自动演示也要能打赢，见第 4 节 |
 | 一场战斗 | 同一文件的 `ENCOUNTERS`，加 `data/ch01-story.js` 的事件 | 目前一场只能有一个敌人 |
 | 可以调查的东西、人物、对话 | `data/ch01-story.js`，加区域文件里的标记 | 见第 3 节 |
+| 对话里提到玩家看过的东西 | `data/ch01-story.js` 里事件的 `replies` | 例子是 `CH01-E009`；看没看过按事件是否完成判断 |
 | 文字 | 剧情在 `data/ch01-story.js`，界面在 `data/ui-text.js` | 剧情文字要同时写进[正式文本](../../design/03-level-design/chapter-01/chapter-01-texts-v1.0.md)，测试会对照 |
 | 图片 | `data/assets.js` | 按[素材目录](../05-assets-and-tools/art-asset-catalog-v0.1.md)，来源和许可也要登记 |
 | 声音 | `data/sounds.js` | `SOUNDS` 是声音，`SOUND_CUES` 是什么时候响；换成录音只要把 `tones` 改成 `file` 和 `volume` |

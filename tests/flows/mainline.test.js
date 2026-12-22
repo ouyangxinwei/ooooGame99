@@ -200,6 +200,9 @@ test("a new game runs: village, Eve, A02, A03 (encounter, barrier, mechanism), A
     "dialogue.advanced:CH01-E009#2",
     // 0088: the approved epilogue CH01-DLG-002 has four lines.
     "dialogue.advanced:CH01-E009#3",
+    // 0176: two more, about the water trace seen in A02.
+    "dialogue.advanced:CH01-E009#4",
+    "dialogue.advanced:CH01-E009#5",
     "event.completed:CH01-E009",
     // Back past the same checkpoint: what happened since is saved too.
     "save.created:CH01-CP09",

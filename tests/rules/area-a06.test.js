@@ -7,10 +7,11 @@ import { createController } from "../../game/app/controller.js";
 import { createSaveStore } from "../../game/app/save-store.js";
 import { AUTOPILOT_PHASE, RULE_EVENT, STEP_MS } from "../../game/rules/constants.js";
 import { createAdvanceDialogueIntent, createInteractIntent, createMoveIntent } from "../../game/rules/intents.js";
-import { isDecorShown, isResultStage } from "../../game/rules/queries.js";
+import { getActiveDialogue, isDecorShown, isResultStage } from "../../game/rules/queries.js";
+import { validateGameData } from "../../game/rules/data-check.js";
 import { stepGame } from "../../game/rules/step.js";
 import { validateSave } from "../../game/save/save-validation.js";
-import { currentSave, createFakeStorage, createRecordingLogger, loadGameData } from "../fixtures/game-data.js";
+import { currentSave, createFakeStorage, createRecordingLogger, loadGameData, withChanges } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 const fixture = (id) => currentSave(readFileSync(new URL(`../fixtures/saves/v2-ch01-${id}.json`, import.meta.url), "utf8"));
@@ -113,4 +114,49 @@ test("reimporting CP09 does not repeat the return event or start Q005 again", ()
   assert.deepEqual(completed, ["CH01-E009", "CH01-E010"]);
   assert.ok(!logger.entries.some((e) => e.event === "quest.started" && e.context.questId === "CH01-Q005"));
   assert.equal(controller.getSnapshot().state.progress.stage, "chapter_complete");
+});
+
+// 0176: the epilogue with what the player saw on the way.
+function readEpilogue(seen) {
+  const events = Object.fromEntries(Object.entries(cp09.state.events).filter(([id]) => !["CH01-E011", "CH01-E013", "CH01-E014", "CH01-E017", "CH01-E021"].includes(id)));
+  for (const id of seen) events[id] = { status: "completed" };
+  let state = step(at({ ...cp09.state, events }, 568, 350), [createInteractIntent()]).state;
+  const lines = [];
+  for (let line = getActiveDialogue(state, data); line; line = getActiveDialogue(state, data)) {
+    assert.equal(line.lineIndex, lines.length);
+    lines.push(`${line.speaker}：${line.text}`);
+    assert.ok(lines.length <= line.lineCount);
+    state = step(state, [createAdvanceDialogueIntent()]).state;
+  }
+  assert.deepEqual(state.events["CH01-E009"], { status: "completed" }, "nothing of the choice stays");
+  assert.equal(state.flags.ch01_epilogue_talk_done, true);
+  return lines;
+}
+const linesOf = (id) => data.dialogues[id].lines.map(({ speaker, text }) => `${speaker}：${text}`);
+
+test("Eve takes up what the player saw: of each group the first, before Lan's answer", () => {
+  const usual = linesOf("CH01-DLG-002");
+  const talk = (...ids) => [...usual.slice(0, 2), ...ids.flatMap(linesOf), ...usual.slice(2)];
+  assert.deepEqual(readEpilogue([]), usual, "nothing seen: as before");
+  const cases = [
+    [["CH01-E011"], ["CH01-DLG-005"]],
+    [["CH01-E013"], ["CH01-DLG-004"]],
+    [["CH01-E017"], ["CH01-DLG-003"]],
+    [["CH01-E014"], ["CH01-DLG-006"]],
+    [["CH01-E021"], ["CH01-DLG-007"]],
+    [["CH01-E011", "CH01-E013"], ["CH01-DLG-004"]],
+    [["CH01-E011", "CH01-E021"], ["CH01-DLG-005", "CH01-DLG-007"]],
+    [["CH01-E011", "CH01-E013", "CH01-E014", "CH01-E017", "CH01-E021"], ["CH01-DLG-003", "CH01-DLG-006"]],
+  ];
+  for (const [seen, expected] of cases) assert.deepEqual(readEpilogue(seen), talk(...expected), seen.join());
+});
+
+test("replies with an unknown event or dialogue, or a wrong place, are reported", () => {
+  for (const [change, message] of [
+    [(c) => { c.events["CH01-E009"].replies.groups[0][0].eventId = "nope"; }, /reply nope/],
+    [(c) => { c.events["CH01-E009"].replies.groups[1][0].dialogueId = "nope"; }, /-> nope is missing/],
+    [(c) => { c.events["CH01-E009"].replies.afterLine = 5; }, /afterLine/],
+    [(c) => { delete c.events["CH01-E009"].replies.groups; }, /need groups/],
+    [(c) => { c.events["CH01-E009"].replies.groups = c.events["CH01-E009"].replies.groups.flat(); }, /need groups/],
+  ]) assert.throws(() => validateGameData(withChanges(change)), (error) => message.test(error.context.problems.join("\n")));
 });

@@ -168,3 +168,4 @@
 | 0174 | [拆分过长的文件](0174-split-long-files.md) | 完成，游戏版本 0.1.43 |
 | 0094 | [浏览器缓存新旧文件混用](0094-browser-module-cache-consistency-investigation-and-fix.md) | 完成，游戏版本 0.1.44 |
 | 0175 | [伊芙转身](0175-eve-turns-to-the-player.md) | 完成，游戏版本 0.1.46 |
+| 0176 | [伊芙按线索回应](0176-eve-answers-what-was-found.md) | 完成，游戏版本 0.1.47 |

@@ -12,7 +12,7 @@
  * - player: x, y, facing, moving, build ({ weaponId, equipment: { slot: pieceId }, level, exp }), items
  *   ({ id: count }; what the player owns, worn pieces included) (0132)
  * - flags: { flagId: true } (only flags set by events)
- * - events: { eventId: { status: "completed" } | { status: "in_progress", dialogueId, lineIndex } }
+ * - events: { eventId: { status: "completed" } | { status: "in_progress", dialogueId, lineIndex, replies? } }
  * - world: {} (nothing changes the world before A03)
  * - autopilot: planId, stepIndex, phase, routeId, waypointIndex, bestDistance, stallSteps, stuckReason,
  *   actionSent (interact step: intent already sent), waitSteps (steps the current dialogue line has

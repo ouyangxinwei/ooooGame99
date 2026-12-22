@@ -559,6 +559,22 @@ export const EVENTS = [
     kind: "npc_dialogue",
     targetId: "CH01-NPC-EVE-END",
     dialogueId: "CH01-DLG-002",
+    // 0176: what the player looked at on the way comes up between her second line and Lan's answer: of each
+    // group the first one seen, hardest to find first.
+    replies: {
+      afterLine: 2,
+      groups: [
+        [
+          { eventId: "CH01-E017", dialogueId: "CH01-DLG-003" },
+          { eventId: "CH01-E013", dialogueId: "CH01-DLG-004" },
+          { eventId: "CH01-E011", dialogueId: "CH01-DLG-005" },
+        ],
+        [
+          { eventId: "CH01-E014", dialogueId: "CH01-DLG-006" },
+          { eventId: "CH01-E021", dialogueId: "CH01-DLG-007" },
+        ],
+      ],
+    },
     requires: { quests: { "CH01-Q005": "active" }, flags: [], flagsNot: ["ch01_epilogue_talk_done"] },
     onComplete: { setFlags: ["ch01_epilogue_talk_done"], objectiveId: "CH01-OBJ-GO-UPSTREAM" },
   },
@@ -599,6 +615,46 @@ export const DIALOGUES = [
       { speaker: "伊芙", text: "不过，恢复的只是旧水路上的一个节点。上游的问题还在，水量也还没有稳定下来。" },
       { speaker: "岚", text: "我继续沿着旧水路往上游查。" },
       { speaker: "伊芙", text: "村里的水道交给我。你继续往上游查吧。" },
+    ],
+  },
+  {
+    id: "CH01-DLG-003",
+    style: "dialogue",
+    lines: [
+      { speaker: "岚", text: "旧水道里还留着维修记录。每次检修，都要写下状态，再把工具放回原处。" },
+      { speaker: "伊芙", text: "我们一直是哪里坏了修哪里。这个办法，村里也用得上。" },
+    ],
+  },
+  {
+    id: "CH01-DLG-004",
+    style: "dialogue",
+    lines: [
+      { speaker: "岚", text: "枯溪边有一座刻着刻度的石台。以前有人定期去那里记录水位。" },
+      { speaker: "伊芙", text: "取水点也该刻上记号。水位有了变化，就能早点看出来。" },
+    ],
+  },
+  {
+    id: "CH01-DLG-005",
+    style: "dialogue",
+    lines: [
+      { speaker: "岚", text: "枯溪的河床早就干了，岸边的石头上却还留着湿痕。" },
+      { speaker: "伊芙", text: "难怪你会顺着那里找过去。" },
+    ],
+  },
+  {
+    id: "CH01-DLG-006",
+    style: "dialogue",
+    lines: [
+      { speaker: "岚", text: "森林的溪床边有动物的痕迹，像是也在找水。" },
+      { speaker: "伊芙", text: "原来缺水的不只是村里。" },
+    ],
+  },
+  {
+    id: "CH01-DLG-007",
+    style: "dialogue",
+    lines: [
+      { speaker: "岚", text: "渠里的水，离石壁上的旧水痕还差得远。" },
+      { speaker: "伊芙", text: "我也看见了。眼下先顾着取水和菜地。" },
     ],
   },
   {

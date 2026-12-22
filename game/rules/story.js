@@ -125,7 +125,7 @@ export function startInteraction(story, player, data) {
   return {
     story: {
       ...story,
-      events: { ...story.events, [event.id]: { status: EVENT_STATUS.IN_PROGRESS, dialogueId, lineIndex: 0, ...(review ? { review } : {}) } },
+      events: { ...story.events, [event.id]: { status: EVENT_STATUS.IN_PROGRESS, dialogueId, lineIndex: 0, ...chooseReplies(story, event), ...(review ? { review } : {}) } },
     },
     events: [
       started,
@@ -144,7 +144,7 @@ export function advanceDialogue(story, data) {
   if (!current) return { story, events: [] };
   const areaId = story.progress.areaId;
   const { eventId, entry } = current;
-  const lines = data.dialogues[entry.dialogueId].lines;
+  const lines = getLines(current, data);
   if (entry.lineIndex < lines.length - 1) {
     const lineIndex = entry.lineIndex + 1;
     return {
@@ -233,13 +233,14 @@ export function getDialogueInProgress(events, data) {
   const current = hasDialogueInProgress(events);
   if (!current) return null;
   const dialogue = data.dialogues[current.entry.dialogueId];
-  const line = dialogue.lines[current.entry.lineIndex];
+  const lines = getLines(current, data);
+  const line = lines[current.entry.lineIndex];
   return {
     eventId: current.eventId,
     dialogueId: dialogue.id,
     style: dialogue.style ?? "dialogue",
     lineIndex: current.entry.lineIndex,
-    lineCount: dialogue.lines.length,
+    lineCount: lines.length,
     speaker: line.speaker,
     text: line.text,
   };
@@ -305,6 +306,24 @@ export function checkExit(story, previousPlayer, player, data) {
     if (transition) break;
   }
   return result;
+}
+
+/**
+ * What the player saw before and the speaker takes up (0176): of each group the first whose event is done.
+ * Chosen once, when the talk starts; without any the entry stays as it always was.
+ */
+function chooseReplies(story, event) {
+  const seen = ({ eventId }) => story.events[eventId]?.status === EVENT_STATUS.COMPLETED;
+  const replies = (event.replies?.groups ?? []).map((group) => group.find(seen)?.dialogueId).filter(Boolean);
+  return replies.length > 0 ? { replies } : {};
+}
+
+/** The lines of the talk in progress, with the chosen replies in their place. */
+function getLines({ eventId, entry }, data) {
+  const { lines } = data.dialogues[entry.dialogueId];
+  if (!entry.replies) return lines;
+  const { afterLine } = data.events[eventId].replies;
+  return [...lines.slice(0, afterLine), ...entry.replies.flatMap((id) => data.dialogues[id].lines), ...lines.slice(afterLine)];
 }
 
 function missingRequirement(story, requires = {}) {

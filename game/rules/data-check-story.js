@@ -58,6 +58,15 @@ export function checkStoryData(data, routeCrosses, growByBody) {
         for (const { flag, dialogueId } of event.dialogueVariants ?? []) {
           if (!has("flags", flag) || !has("dialogues", dialogueId)) problems.push(`event ${event.id}: dialogue variant ${flag} -> ${dialogueId} is missing`);
         }
+        if (event.replies) {
+          const { afterLine, groups } = event.replies;
+          if (!(Number.isInteger(afterLine) && afterLine > 0 && afterLine <= (lines?.length ?? 0))) problems.push(`event ${event.id}: replies need afterLine within its dialogue`);
+          const wellFormed = Array.isArray(groups) && groups.length > 0 && groups.every((group) => Array.isArray(group) && group.length > 0);
+          if (!wellFormed) problems.push(`event ${event.id}: replies need groups, each a list`);
+          for (const { eventId, dialogueId } of wellFormed ? groups.flat() : []) {
+            if (!has("events", eventId) || !has("dialogues", dialogueId)) problems.push(`event ${event.id}: reply ${eventId} -> ${dialogueId} is missing`);
+          }
+        }
       }
       const requires = event.requires ?? {};
       for (const questId of Object.keys(requires.quests ?? {})) {
