@@ -162,13 +162,13 @@ A01 decor 包含居民生活区、干枯菜地、古树广场、多个 road 矩�
 - [0112 A01 村庄背景图正式运行时接入](0112-a01-village-background-runtime-integration.md)
 - [0113 A01 玩家与伊芙角色图集接入](0113-a01-character-sprite-integration.md)
 - [0114 A01 玩家走路动画后续课题](0114-a01-walking-animation-follow-up.md)
-- [A01 地图数据](../../../game/data/areas/ch01-a01-border-village.js)
-- [移动与碰撞规则](../../../game/rules/movement.js)
-- [A01 自动路线与计划](../../../game/data/autopilot-routes.js)
-- [检查点定义](../../../game/data/checkpoints.js)
-- [角色/交互故事数据](../../../game/data/ch01-story.js)
-- [A01/A06 数据装配与共享几何](../../../game/app/game-data.js)
-- [Canvas 渲染器](../../../game/render/canvas-renderer.js)
+- [A01 地图数据](../../game/data/areas/ch01-a01-border-village.js)
+- [移动与碰撞规则](../../game/rules/movement.js)
+- [A01 自动路线与计划](../../game/data/autopilot-routes.js)
+- [检查点定义](../../game/data/checkpoints.js)
+- [角色/交互故事数据](../../game/data/ch01-story.js)
+- [A01/A06 数据装配与共享几何](../../game/app/game-data.js)
+- [Canvas 渲染器](../../game/render/canvas-renderer.js)
 
 ---
 
