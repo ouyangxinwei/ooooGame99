@@ -111,7 +111,7 @@ test("a save taken on the full route finishes on the main route, and the other w
   assert.equal(demo.importSave(cp04).ok, true);
   const end = runToEnd(demo).state;
   for (const id of ["CH01-E014", "CH01-E015", "CH01-E016", "CH01-E017"]) assert.equal(end.events[id]?.status, "completed", id);
-  assert.equal(end.build.exp, 20, "A03 and A04 finds give 5 each, the raider 10");
+  assert.equal(end.player.build.exp, 20, "A03 and A04 finds give 5 each, the raider 10");
   assert.equal(end.events["CH01-E013"], undefined, "A02 lay before that save");
 });
 
