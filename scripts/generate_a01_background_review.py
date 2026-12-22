@@ -87,6 +87,83 @@ def main() -> None:
         OUT / "0120-a01-logic-overlay-review-v0.1.jpg", quality=90, optimize=True
     )
 
+
+    # High-resolution logical-coordinate crops. Each tile preserves the crop aspect ratio,
+    # records the corresponding source-pixel bounds, and highlights only the current
+    # configured obstacle rectangle (never an inferred visual boundary).
+    obstacle_specs = [
+        ("house-01", (70, 0, 290, 190), (140, 60, 220, 120)),
+        ("house-02", (220, 0, 460, 190), (300, 55, 380, 115)),
+        ("house-03", (0, 300, 260, 540), (80, 380, 170, 450)),
+        ("house-04", (150, 300, 400, 540), (230, 390, 310, 450)),
+        ("ancient-tree", (380, 130, 680, 390), (465, 240, 515, 290)),
+        ("well", (220, 80, 450, 300), (405, 205, 427, 227)),
+        ("dry-canal-west", (520, 300, 780, 500), (600, 390, 680, 408)),
+        ("dry-canal-east", (660, 300, 960, 500), (720, 390, 960, 408)),
+    ]
+    landmark_specs = [
+        ("upper-left-house", (0, 0, 280, 210)),
+        ("upper-middle-house", (220, 0, 470, 180)),
+        ("left-middle-house", (0, 140, 220, 360)),
+        ("visible-stone-well", (220, 80, 430, 300)),
+        ("central-tree-and-plaza", (380, 0, 720, 370)),
+        ("wooden-bridge", (300, 300, 540, 540)),
+        ("lower-farmland", (580, 290, 960, 540)),
+        ("northeast-exit-approach", (650, 0, 960, 220)),
+    ]
+
+    def contact_sheet(specs, destination, include_rectangles):
+        tile_w, tile_h, title_h = 420, 270, 30
+        columns = 4
+        rows = (len(specs) + columns - 1) // columns
+        sheet = Image.new("RGB", (columns * tile_w, rows * (tile_h + title_h)), (24, 28, 34))
+        sheet_draw = ImageDraw.Draw(sheet)
+        for index, spec in enumerate(specs):
+            name, bounds = spec[0], spec[1]
+            lx0, ly0, lx1, ly1 = bounds
+            crop = logical.crop((lx0, ly0, lx1, ly1))
+            crop.thumbnail((tile_w - 12, tile_h - 12), Image.Resampling.LANCZOS)
+            tile = Image.new("RGB", (tile_w, tile_h), (12, 14, 18))
+            px = (tile_w - crop.width) // 2
+            py = (tile_h - crop.height) // 2
+            tile.paste(crop, (px, py))
+            if include_rectangles and len(spec) > 2:
+                rx0, ry0, rx1, ry1 = spec[2]
+                sx0 = px + (rx0 - lx0) * crop.width / (lx1 - lx0)
+                sy0 = py + (ry0 - ly0) * crop.height / (ly1 - ly0)
+                sx1 = px + (rx1 - lx0) * crop.width / (lx1 - lx0)
+                sy1 = py + (ry1 - ly0) * crop.height / (ly1 - ly0)
+                ImageDraw.Draw(tile).rectangle((sx0, sy0, sx1, sy1), outline=(255, 45, 45), width=3)
+            col, row = index % columns, index // columns
+            x, y = col * tile_w, row * (tile_h + title_h)
+            sheet.paste(tile, (x, y + title_h))
+            sheet_draw.text((x + 8, y + 7), name, fill=(245, 245, 245), font=font)
+        sheet.save(destination, quality=91, optimize=True)
+
+    contact_sheet(
+        obstacle_specs,
+        OUT / "0122-a01-obstacle-detail-contact-sheet-v0.1.jpg",
+        True,
+    )
+    contact_sheet(
+        landmark_specs,
+        OUT / "0122-a01-visual-landmark-contact-sheet-v0.1.jpg",
+        False,
+    )
+    crop_rows = ["panel_id,logic_x0,logic_y0,logic_x1,logic_y1,source_px_x0,source_px_y0,source_px_x1,source_px_y1"]
+    for spec in obstacle_specs:
+        name, (x0, y0, x1, y1), *_ = spec
+        crop_rows.append(
+            f"{name},{x0},{y0},{x1},{y1},{round(x0 / LOGIC_W * sw)},{round(y0 / LOGIC_H * sh)},{round(x1 / LOGIC_W * sw)},{round(y1 / LOGIC_H * sh)}"
+        )
+    for name, (x0, y0, x1, y1) in landmark_specs:
+        crop_rows.append(
+            f"{name},{x0},{y0},{x1},{y1},{round(x0 / LOGIC_W * sw)},{round(y0 / LOGIC_H * sh)},{round(x1 / LOGIC_W * sw)},{round(y1 / LOGIC_H * sh)}"
+        )
+    (OUT / "0122-a01-detail-crop-coordinate-index-v0.1.csv").write_text(
+        "\\n".join(crop_rows) + "\\n", encoding="utf-8"
+    )
+
     metrics = {
         "source": "game/asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png",
         "source_dimensions_px": {"width": sw, "height": sh},
