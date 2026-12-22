@@ -27,6 +27,8 @@ export const NOTICE = Object.freeze({
   INTERACTION_HINT: "interaction_hint",
   // 0133: items, experience or a level gained; message is the finished line.
   REWARD: "reward",
+  // 0184: a commission taken or finished; message is the finished line, with what it gave.
+  COMMISSION: "commission",
   // 0168: the first time in a run that the perceive action can be used.
   PERCEIVE_HINT: "perceive_hint",
 });
@@ -76,13 +78,26 @@ export function createPlayerNotices(data) {
     const gained = describeRewards(events, data);
     // The line of a won encounter comes with its reward: a second notice would replace the first.
     const won = events.find((event) => event.type === RULE_EVENT.ENCOUNTER_COMPLETED)?.context.hint;
-    if (gained) set(NOTICE.REWARD, null, won ? `${won} ${gained}` : gained);
+    const commission = describeCommission(events);
+    if (commission) set(NOTICE.COMMISSION, null, gained ? `${commission} ${gained}` : commission);
+    else if (gained) set(NOTICE.REWARD, null, won ? `${won} ${gained}` : gained);
     // Last and patient: it never cuts off another notice, and none of the same step can replace it.
     const free = notice === null || stepCount - noticeAtStep >= HINT_REPEAT_STEPS;
     if (!perceiveHintShown && free && canPerceiveNow()) {
       perceiveHintShown = true;
       set(NOTICE.PERCEIVE_HINT);
     }
+  }
+
+  /** The line about a commission just taken or finished, or null. */
+  function describeCommission(events) {
+    const { taken, done } = data.text.commission;
+    for (const { type, context } of events) {
+      const quest = data.quests[context.questId];
+      if (quest?.commission && type === RULE_EVENT.QUEST_STARTED) return `${taken}：${quest.name}。${data.text.commission.whereToLook}`;
+      if (quest?.commission && type === RULE_EVENT.QUEST_COMPLETED) return `${done}：${quest.name}。`;
+    }
+    return null;
   }
 
   /** A run from the opening shows the perceive hint again. */

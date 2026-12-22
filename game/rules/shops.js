@@ -16,7 +16,7 @@ import { getWeaponLevel } from "./weapon-upgrades.js";
 
 /** The shop of the nearest interactable: only once its own event is completed, so stories come first. */
 export function getShopInReach({ story, world, player }, data) {
-  const target = findNearestInteractable(story.progress.areaId, player, data)?.target;
+  const target = findNearestInteractable(story.progress.areaId, player, data, story.flags)?.target;
   if (!target?.shopId || world.encounter) return null;
   return explainInteraction(story, player, target.id, data)?.code === "already_completed" ? data.shops[target.shopId] : null;
 }

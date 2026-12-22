@@ -115,12 +115,12 @@
 
 ### SYS-STORY｜事件、旗标、任务、目标与阶段
 
-- **能力摘要：** 数据驱动的事件状态、完成结果（设置旗标、完成任务、开始任务〔0035〕、更新目标）、旗标、任务、目标、阶段和出口前置；包含区域进入事件、立即完成的操作事件和遭遇事件（0036：走进触发区开始、击倒敌人完成，由 SYS-COMBAT 调用 `completeEvent`）。
-- **职责边界 / 关联系统：** `rules/story.js` 是纯状态转换；`data/ch01-story.js` 只放 ID 和数据；不允许 UI/自动驾驶直接写剧情状态。与 SYS-INTERACT、SYS-DIALOGUE、SYS-AREA、SYS-SAVE 关联。
+- **能力摘要：** 数据驱动的事件状态、完成结果（设置旗标、完成任务、开始任务〔0035〕、更新目标）、旗标、任务、目标、阶段和出口前置；包含区域进入事件、立即完成的操作事件和遭遇事件（0036：走进触发区开始、击倒敌人完成，由 SYS-COMBAT 调用 `completeEvent`）。委托、可以走回的出口和捷径（0184，目前只用在 `?trial=explore`）。
+- **职责边界 / 关联系统：** `rules/commissions.js` 判断哪个委托还没做完、什么时候结束；`rules/story.js` 是纯状态转换；`data/ch01-story.js` 只放 ID 和数据；不允许 UI/自动驾驶直接写剧情状态。与 SYS-INTERACT、SYS-DIALOGUE、SYS-AREA、SYS-SAVE 关联。
 - **成熟度：** 已实现（A01–A02 当前剧情范围内已验证）。
 - **权威依据：** [第一章事件登记表](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md)、[0031](../work-orders/archive/0031-eve-dialogue-and-mainline-entry.md)、[0032](../work-orders/archive/0032-a02-dry-creek-trail-and-water-trace-observation.md)。
-- **代码入口：** `game/rules/story.js`、`game/rules/step.js`、`game/rules/queries.js`、`game/data/ch01-story.js`。
-- **测试入口：** 直接：`tests/rules/story.test.js`；间接：`tests/flows/mainline.test.js`、`tests/flows/save-restore.test.js`；A02 专项：`tests/rules/area-a02.test.js`。
+- **代码入口：** `game/rules/story.js`、`game/rules/commissions.js`、`game/rules/step.js`、`game/rules/queries.js`、`game/data/ch01-story.js`。
+- **测试入口：** 直接：`tests/rules/story.test.js`、`tests/rules/explore.test.js`；间接：`tests/flows/mainline.test.js`、`tests/flows/save-restore.test.js`；A02 专项：`tests/rules/area-a02.test.js`。
 - **验证证据：** 自动化：有；本地浏览器：有（A01 主线及 A02 观察）；线上：有（0031/0032）；真机：待制作人验收。
 - **适用范围与限制：** 代码包含 E001、E002、E011、E004（0036）、E012、E005、E003、E006、E007（0037）及 Q001–Q004；E008–E010、Q005 已实现（0038）。事件进行中分两种：对话/观察（有 `dialogueId`，主角停住、接受推进意图，`hasDialogueInProgress`）和遭遇（无 `dialogueId`，主角可移动）；两者都让检查点不可存档。当前目标是独立于任务的流程提示。
 - **最近变更：** 0036，提交见 [0036 执行记录](../work-orders/archive/0036-a03-forest-encounter-minimum-combat.md)（`rules/story.js` 导出 `completeEvent`、新增 `hasDialogueInProgress`；`data/ch01-story.js` 新增 E004 与旗标）；0035，提交 [31421e8](https://github.com/ouyangxinwei/ooooGame99/commit/31421e8)。
@@ -162,7 +162,7 @@
 ### SYS-MENUS 菜单、地图和设置（0170）
 
 - **能力：** 主菜单、暂停菜单、地图、存档列表、设置；会丢进度的操作先确认。
-- **职责边界：** `app/page-screens.js` 决定显示哪个窗口；`ui/menu-window.js` 只画；地图能显示什么由 `rules/world-map.js` 从已完成事件推出，`render/map-layer.js` 用区域自己的数据画。新区域只加 `data/world-map.js`。
+- **职责边界：** `app/page-screens.js` 决定显示哪个窗口；`ui/menu-window.js` 只画；地图能显示什么由 `rules/world-map.js` 从已完成事件和走过的阶段推出（标记只写 `after` 时，发现后才显示），`render/map-layer.js` 用区域自己的数据画。新区域只加 `data/world-map.js`。
 - **测试入口：** `tests/ui/screens.test.js`、`tests/ui/dialogs.test.js`；整页测试用 `tests/fixtures/fake-window.js`。
 - **限制：** 没有真机验收。
 

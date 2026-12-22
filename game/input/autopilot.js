@@ -3,14 +3,16 @@
  * Responsibility: follow the current autopilot plan step by step and produce the intents of one logic step.
  * Owns state: none (pure function; its state lives in GameState.autopilot, standard 5.3).
  * Public API: planAutopilot(snapshot, data, { route }?) -> { intents, autopilot }
- * Depends on: rules/combat, rules/constants, rules/enemy-behaviours, rules/enemy-turns, rules/fight-devices, rules/intents, rules/puzzles,
+ * Depends on: rules/combat, rules/commissions, rules/constants, rules/enemy-behaviours, rules/enemy-turns, rules/fight-devices, rules/intents, rules/puzzles,
  *   rules/story
  *
  * The autopilot never changes coordinates, flags, events or quests: it only returns intents and its own
  * next state, which rules/step writes into GameState.autopilot. Every step is judged done from the real
  * state in the snapshot, never from "the intent was sent" (0031 section 4.4):
- * - walk: all waypoints reached, or rules have set progress.stage to untilStage;
+ * - walk: all waypoints reached, or rules have set progress.stage to untilStage, or moved the player through
+ *   untilExit (0184);
  * - interact: the event is completed (it was started by rules after one interact intent);
+ *   One marked optional is left out when rules would refuse it (0184);
  * - operate (0149): the part of a puzzle stands in the position "to"; until then one interact after another;
  * - combat (0036): the encounter's event is completed (rules completed it when the enemy fell);
  * - probe (0093): one interact was sent, its event did not start, and the short wait is over.
@@ -21,13 +23,14 @@
  * No pathfinding and no re-planning: being stuck ends the run until a restart.
  */
 import { ENCOUNTER_STATUS, ENEMY_PHASE, getActiveEncounter, isBodyInTelegraph, isEnemyInAttackRange, isPlayerAttacking } from "../rules/combat.js";
+import { asksBeforeLeaving } from "../rules/commissions.js";
 import { AUTOPILOT_PHASE, AUTOPILOT_ROUTE, EVENT_STATUS, STEP_SECONDS, STUCK_REASON } from "../rules/constants.js";
 import { isExposed } from "../rules/enemy-behaviours.js";
 import { isStanding } from "../rules/enemy-turns.js";
 import { DEVICE_PHASE, findDeviceInReach, isDeviceReady, touches } from "../rules/fight-devices.js";
-import { createAdvanceDialogueIntent, createAttackIntent, createInteractIntent, createMoveIntent } from "../rules/intents.js";
+import { createAdvanceDialogueIntent, createAnswerIntent, createAttackIntent, createInteractIntent, createLeaveIntent, createMoveIntent } from "../rules/intents.js";
 import { getPuzzlePlaces } from "../rules/puzzles.js";
-import { explainExit, explainInteraction } from "../rules/story.js";
+import { explainExit, explainInteraction, isOfferWaiting } from "../rules/story.js";
 
 const FLANK_GAP = 22;
 
@@ -187,6 +190,7 @@ function moveAway(player, telegraph, enemy) {
 
 function walkStep(snapshot, autopilot, plan, step, data) {
   if (step.untilStage && snapshot.progress.stage === step.untilStage) return nextStep(snapshot, autopilot, plan, data);
+  if (step.untilExit && snapshot.progress.areaId !== plan.areaId) return nextStep(snapshot, autopilot, plan, data);
   const route = data.autopilotRoutes[step.routeId];
   const player = snapshot.player;
   const { stallStepLimit, progressEpsilon } = data.config.autopilot;
@@ -205,7 +209,7 @@ function walkStep(snapshot, autopilot, plan, step, data) {
   }
 
   if (index >= route.waypoints.length) {
-    if (!step.untilStage) return nextStep(snapshot, autopilot, plan, data);
+    if (!step.untilStage && !step.untilExit) return nextStep(snapshot, autopilot, plan, data);
     // At the route's end but rules have not confirmed the stage (e.g. the exit is not open): wait,
     // then report why.
     const last = route.waypoints.length - 1;
@@ -213,8 +217,9 @@ function walkStep(snapshot, autopilot, plan, step, data) {
     if (waited > stallStepLimit) {
       return stuck(autopilot, { waypointIndex: last, bestDistance: null, stallSteps: waited }, exitReason(snapshot, step, data));
     }
+    const exit = findStepExit(snapshot, step, data);
     return {
-      intents: [],
+      intents: exit && asksBeforeLeaving(snapshot, exit, data) ? [createLeaveIntent()] : [],
       autopilot: { ...autopilot, phase: AUTOPILOT_PHASE.RUNNING, waypointIndex: last, bestDistance: null, stallSteps: waited },
     };
   }
@@ -248,9 +253,11 @@ function interactStep(snapshot, autopilot, plan, step, data) {
       return stuck(next, {}, STUCK_REASON.DIALOGUE_NOT_ADVANCING);
     }
     // Sent once per line, when its reading time is up; if rules ignore it, the stuck limit above reports it.
-    return { intents: waitSteps === dialogueReadSteps ? [createAdvanceDialogueIntent()] : [], autopilot: next };
+    const goOn = isOfferWaiting({ eventId: step.eventId, entry }, data) ? createAnswerIntent(true) : createAdvanceDialogueIntent();
+    return { intents: waitSteps === dialogueReadSteps ? [goOn] : [], autopilot: next };
   }
   if (!autopilot.actionSent) {
+    if (step.optional && ["precondition", "no_target"].includes(explainInteraction(snapshot, snapshot.player, step.targetId, data)?.code)) return nextStep(snapshot, autopilot, plan, data);
     return {
       intents: [createInteractIntent()],
       autopilot: { ...autopilot, phase: AUTOPILOT_PHASE.RUNNING, actionSent: true },
@@ -299,8 +306,12 @@ function stuck(autopilot, fields, reason) {
   return { intents: [], autopilot: { ...autopilot, ...fields, phase: AUTOPILOT_PHASE.STUCK, stuckReason: reason } };
 }
 
+function findStepExit(snapshot, { untilStage, untilExit }, data) {
+  return (data.areas[snapshot.progress.areaId].exits ?? []).find((e) => (untilExit ? e.id === untilExit : e.onReach.stage === untilStage));
+}
+
 function exitReason(snapshot, step, data) {
-  const exit = (data.areas[snapshot.progress.areaId].exits ?? []).find((e) => e.onReach.stage === step.untilStage);
+  const exit = findStepExit(snapshot, step, data);
   const problem = exit ? explainExit(snapshot, exit) : null;
   return `${STUCK_REASON.EXIT_BLOCKED}:${problem ? `${problem.code} ${problem.detail}` : "not_reached"}`;
 }

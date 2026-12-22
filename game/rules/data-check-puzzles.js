@@ -2,7 +2,7 @@
  * @module rules/data-check-puzzles
  * Responsibility: consistency checks for the water puzzles (0149), and what the flags are along an autopilot plan.
  * Owns state: none.
- * Public API: checkPuzzleData(data) -> string[] problems, createPlanFlags(data) -> { flags, follow(step) }
+ * Public API: checkPuzzleData(data) -> string[] problems, createPlanFlags(data, plan?) -> { flags, follow(step) }
  * Depends on: rules/puzzles
  */
 import { getNextPosition, getPuzzlePlaces, withPuzzleFlags } from "./puzzles.js";
@@ -50,8 +50,8 @@ export function checkPuzzleData(data) {
 }
 
 /** The flags as they are after the steps followed so far: those events set, and those of the puzzles' parts. */
-export function createPlanFlags(data) {
-  const flags = { ...withPuzzleFlags({}, {}, data) };
+export function createPlanFlags(data, { startsWithFlags = [] } = {}) {
+  const flags = { ...withPuzzleFlags({}, {}, data), ...Object.fromEntries(startsWithFlags.map((id) => [id, true])) };
   let puzzles = {};
   const complete = (event) => (event?.onComplete?.setFlags ?? []).forEach((id) => { flags[id] = true; });
   function follow(step) {

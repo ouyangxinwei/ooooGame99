@@ -45,7 +45,10 @@ npm test
 | 战斗中放水的阀门 | 遭遇写 `devices`：阀门标记、水道、上游水池和水流方向 | 数值在 `data/game-config.js` 的 `fightDevices`；自动演示要用它时，战斗步骤写 `deviceStand`；例子是 `data/trial-devices.js` |
 | 谜题 | 区域里放 `puzzle` 类标记和 `puzzle` 类交互物；`puzzles` 表写部件、位置和由位置算出的旗标；事件类型 `puzzle` | 水面、闸门和路按旗标显示和开关；检查会确认解得开；写法见 `rules/puzzles.js` 开头，例子是 `data/trial-puzzles.js` |
 | 谜题的提示 | 第一章在 `data/puzzle-hints.js`，试玩场地在自己的 `puzzleHints` | 每个谜题三句；漏写时检查会报 |
-| 试玩场地 | 新建 `data/trial-….js`，在 `app/game-data.js` 的 `TRIAL_PLACES` 登记 | 网址加 `?trial=名称`；内容代替第一章，另有存档；例子是 `data/trial-enemies.js`、`data/trial-boss.js`、`data/trial-puzzles.js`、`data/trial-devices.js`、`data/trial-foes.js` |
+| 试玩场地 | 新建 `data/trial-….js`，在 `app/game-data.js` 的 `TRIAL_PLACES` 登记 | 网址加 `?trial=名称`；内容代替第一章，另有存档；例子是 `data/trial-enemies.js`、`data/trial-boss.js`、`data/trial-puzzles.js`、`data/trial-devices.js`、`data/trial-foes.js`、`data/trial-explore.js` |
+| 委托 | 任务写 `commission`（委托人、1–3 步）；提出它的对话事件写 `offers: true`；人物写 `repeats: true` 可以再谈 | 规则在 `rules/commissions.js`；例子是 `data/trial-explore.js` |
+| 可以走回的区域、捷径 | 出口只写 `onReach.transition`，不写阶段；阶段写 `alsoAreaIds`；捷径两边的门用同一个旗标 | 自动演示用 `untilExit` 走这种出口，计划写 `startsWithFlags` |
+| 隐藏区域 | 用 `cover: true` 加 `openWhenFlag` 的障碍盖住，外面放一个能查看的线索 | 地图标记只写 `after`，发现后才显示 |
 | 可以调查的东西、人物、对话 | `data/ch01-story.js`，加区域文件里的标记 | 见第 3 节 |
 | 地图上能捡走的东西 | 区域文件的 `pickups`：物品、给它的事件和位置 | 事件完成就消失，不用改存档；新物品要在 `render/pickup-marks.js` 画一个小图 |
 | 对话里提到玩家看过的东西 | `data/ch01-story.js` 里事件的 `replies` | 例子是 `CH01-E009`；看没看过按事件是否完成判断 |

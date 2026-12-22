@@ -5,7 +5,7 @@
  * Owns state: the window opened over the start or pause menu, and whether closing the map goes on playing
  *   (interface state only, never saved).
  * Public API: createPageScreens(options) -> { render(), back(), toggleMap(), isOpen(), getDepth() }
- * Depends on: app/save-slots, app/settings, core/control-mode, core/run-status, render/map-layer, rules/constants,
+ * Depends on: app/save-slots, app/settings, core/control-mode, core/run-status, render/map-layer, rules/commissions, rules/constants,
  *   rules/puzzle-hints, rules/queries, rules/world-map, ui/menu-window
  *
  * The start menu stands while no run is started and the pause menu while a run is paused; both follow the run
@@ -14,6 +14,7 @@
 import { CONTROL_MODE } from "../core/control-mode.js";
 import { RUN_STATUS } from "../core/run-status.js";
 import { drawMap } from "../render/map-layer.js";
+import { getOpenCommissions } from "../rules/commissions.js";
 import { AUTOPILOT_ROUTE } from "../rules/constants.js";
 import { getOpenHint } from "../rules/puzzle-hints.js";
 import { getObjective } from "../rules/queries.js";
@@ -21,7 +22,7 @@ import { getMapView } from "../rules/world-map.js";
 import { createMenuWindow } from "../ui/menu-window.js";
 import { VOLUME_STEP } from "./settings.js";
 
-const SCREEN = Object.freeze({ MAIN: "main", PAUSE: "pause", MAP: "map", SAVES: "saves", SETTINGS: "settings", HINT: "hint" });
+const SCREEN = Object.freeze({ MAIN: "main", PAUSE: "pause", MAP: "map", SAVES: "saves", SETTINGS: "settings", HINT: "hint", COMMISSIONS: "commissions" });
 
 /**
  * @param {{ host: HTMLElement, data: object, controller: object, commands: object, slots: object,
@@ -110,6 +111,7 @@ export function createPageScreens({ host, data, controller, commands, slots, set
         rows: [
           ...(objective ? [{ text: `${data.text.hints.objective}：${objective.label}` }] : []),
           one(text.resume, commands.resume),
+          ...(getOpenCommissions(state, data).length > 0 ? [one(text.commissions, () => open(SCREEN.COMMISSIONS))] : []),
           ...(hint ? [one(text.hint, () => open(SCREEN.HINT))] : []),
           one(text.map, toggleMap),
           one(text.saves, () => open(SCREEN.SAVES)),
@@ -118,6 +120,10 @@ export function createPageScreens({ host, data, controller, commands, slots, set
           one(text.toMain, commands.returnToStart),
         ],
       };
+    },
+    [SCREEN.COMMISSIONS]({ state }) {
+      const rows = getOpenCommissions(state, data).flatMap(({ name, from, step }) => [{ text: name }, { text: `${text.commissionStep}：${step}` }, { text: `${text.commissionFrom}：${from}`, dim: true }]);
+      return { title: text.commissions, rows: [...rows, { text: text.commissionNote, dim: true }, backRow()] };
     },
     [SCREEN.HINT]({ state, runCount }) {
       const hint = getOpenHint(state, data);

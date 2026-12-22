@@ -3,31 +3,38 @@
  * Responsibility: interaction (NPCs, observable things and mechanisms), events, dialogue and clues,
  *   quests, flags and exits, including the move into another area (pure state transitions).
  * Owns state: none (pure functions over plain state parts).
- * Public API: findNearestInteractable, explainInteraction, canReview, getRefusalHint, startInteraction, advanceDialogue,
+ * Public API: findNearestInteractable, explainInteraction, canReview, getRefusalHint, startInteraction, advanceDialogue, answerOffer, isOfferWaiting,
  *   completeAreaEnterEvents, completeEvent, hasEventInProgress, hasDialogueInProgress,
  *   getDialogueInProgress, checkExit, explainExit
- * Depends on: rules/constants, rules/checkpoints
+ * Depends on: rules/checkpoints, rules/commissions, rules/constants
  *
  * Every function takes a "story" object { progress, flags, events } and returns a new one plus the
  * rule events produced; rules/step threads it through one logic step.
  */
-import { EVENT_STATUS, QUEST_STATUS, RULE_EVENT } from "./constants.js";
 import { isInsideRect } from "./checkpoints.js";
+import { asksBeforeLeaving, isCommissionOver } from "./commissions.js";
+import { EVENT_STATUS, QUEST_STATUS, RULE_EVENT } from "./constants.js";
 
 /**
- * Nearest interactable object (NPC or observable thing) of the area; ties keep data order.
+ * Nearest interactable object (NPC or observable thing) of the area; ties keep data order. One whose marker the
+ * flags hide is not there.
  * @returns {{ target: object, marker: object, distance: number } | null}
  */
-export function findNearestInteractable(areaId, player, data) {
+export function findNearestInteractable(areaId, player, data, flags = {}) {
   const area = data.areas[areaId];
   let best = null;
   for (const target of Object.values(data.interactables)) {
     if (target.areaId !== areaId) continue;
     const marker = area.markers.find((m) => m.id === target.markerId);
+    if (isHidden(marker, flags)) continue;
     const distance = Math.hypot(marker.x - player.x, marker.y - player.y);
     if (!best || distance < best.distance) best = { target, marker, distance };
   }
   return best;
+}
+
+function isHidden({ showWhenFlag, hideWhenFlag }, flags) {
+  return (showWhenFlag !== undefined && flags[showWhenFlag] !== true) || flags[hideWhenFlag] === true;
 }
 
 /**
@@ -60,6 +67,7 @@ export function explainInteraction(story, player, targetId, data) {
   const target = Object.hasOwn(data.interactables, targetId) ? data.interactables[targetId] : null;
   if (!target || target.areaId !== story.progress.areaId) return { code: "no_target", detail: String(targetId) };
   const marker = data.areas[target.areaId].markers.find((m) => m.id === target.markerId);
+  if (isHidden(marker, story.flags)) return { code: "no_target", detail: `${targetId} is hidden` };
   const distance = Math.hypot(marker.x - player.x, marker.y - player.y);
   if (distance > target.interactRadius) {
     return { code: "too_far", detail: `${round(distance)} > ${target.interactRadius}` };
@@ -71,6 +79,7 @@ export function explainInteraction(story, player, targetId, data) {
   if (story.events[event.id]?.status === EVENT_STATUS.COMPLETED) {
     return { code: "already_completed", detail: event.id };
   }
+  if (isCommissionOver(event, story, data)) return { code: "precondition", detail: "commission is over" };
   const missing = missingRequirement(story, event.requires);
   return missing ? { code: "precondition", detail: missing } : null;
 }
@@ -83,10 +92,12 @@ function isPuzzleLocked({ puzzleId, partId }, events, data) {
 
 /**
  * Whether a clue read before can be read again (0168): any observable thing, until what it describes is gone
- * (the target's reviewUntilFlag). People and mechanisms never repeat.
- * @param {{ flags: object }} story
+ * (the target's reviewUntilFlag). Mechanisms never repeat, and people only with repeats (0184), until their
+ * commission is over.
+ * @param {{ flags: object, progress: object }} story
  */
-export function canReview(story, target) {
+export function canReview(story, target, data) {
+  if (target.kind === "npc") return target.repeats === true && !isCommissionOver(data.events[target.eventId], story, data);
   return target.kind === "observable" && story.flags[target.reviewUntilFlag] !== true;
 }
 
@@ -109,11 +120,11 @@ export function getRefusalHint(story, holder) {
  */
 export function startInteraction(story, player, data) {
   const areaId = story.progress.areaId;
-  const nearest = findNearestInteractable(areaId, player, data);
+  const nearest = findNearestInteractable(areaId, player, data, story.flags);
   const targetId = nearest?.target.id ?? null;
   const targetKind = nearest?.target.kind ?? null;
   const problem = targetId ? explainInteraction(story, player, targetId, data) : { code: "no_target", detail: "" };
-  const review = problem?.code === "already_completed" && canReview(story, nearest.target);
+  const review = problem?.code === "already_completed" && canReview(story, nearest.target, data);
   if (problem && !review) {
     const eventId = nearest?.target.eventId ?? null;
     const context = { areaId, targetId, targetKind, eventId, reason: problem.code, detail: problem.detail };
@@ -144,7 +155,8 @@ export function startInteraction(story, player, data) {
 
 /**
  * Apply an advance_dialogue intent: next line, or complete the event after its last line.
- * Without a dialogue in progress the intent does nothing.
+ * Without a dialogue in progress the intent does nothing. The last line of an offer (event.offers) asks, and stays
+ * until answerOffer.
  * @returns {{ story: object, events: object[] }}
  */
 export function advanceDialogue(story, data) {
@@ -167,7 +179,29 @@ export function advanceDialogue(story, data) {
       events: [ruleEvent(RULE_EVENT.EVENT_REVIEWED, "INFO", { areaId, eventId })],
     };
   }
-  return completeEvent(story, data.events[eventId], data, "dialogue_finished");
+  const event = data.events[eventId];
+  if (event.offers) return { story, events: [ruleEvent(RULE_EVENT.OFFER_ASKED, "INFO", { areaId, eventId })] };
+  return completeEvent(story, event, data, "dialogue_finished");
+}
+
+/**
+ * Apply an answer intent on the last line of an offer: yes completes its event, which starts the quest; no leaves
+ * everything as if nobody had talked, so it can be taken later.
+ * @returns {{ story: object, events: object[] }}
+ */
+export function answerOffer(story, accepted, data) {
+  const current = hasDialogueInProgress(story.events);
+  if (!current || !isOfferWaiting(current, data)) return { story, events: [] };
+  const { eventId } = current;
+  if (accepted) return completeEvent(story, data.events[eventId], data, "offer_accepted");
+  const { [eventId]: _declined, ...events } = story.events;
+  return { story: { ...story, events }, events: [ruleEvent(RULE_EVENT.OFFER_DECLINED, "INFO", { areaId: story.progress.areaId, eventId })] };
+}
+
+/** Whether the dialogue in progress is an offer on its last line. */
+export function isOfferWaiting(current, data) {
+  const { eventId, entry } = current;
+  return data.events[eventId].offers === true && !entry.review && entry.lineIndex === getLines(current, data).length - 1;
 }
 
 /**
@@ -267,16 +301,18 @@ export function explainExit(story, exit) {
 /**
  * Exit check at the end of a logic step. Reaching (inside, open, not yet at the exit's stage) is
  * state-based and therefore idempotent; "blocked" is reported only on the step that enters the trigger.
+ * An exit without a stage, or with one passed already, is a way between two areas (0184): it only moves the player.
+ * One that ends the chapter while a commission is unfinished asks first, until leaving is true.
  * onReach sets the stage and objective and starts quests; with a transition it also returns where the
  * player now stands, so rules/step moves player and area in this same step (0032 section 4.1).
  * @returns {{ story: object, events: object[], transition: null | { exitId, fromAreaId, areaId, player } }}
  */
-export function checkExit(story, previousPlayer, player, data) {
+export function checkExit(story, previousPlayer, player, data, { leaving = false } = {}) {
   const area = data.areas[story.progress.areaId];
   let result = { story, events: [], transition: null };
   for (const exit of area.exits ?? []) {
     const inside = isInsideRect(player.x, player.y, exit.trigger);
-    if (!inside || result.story.progress.stage === exit.onReach.stage) continue;
+    if (!inside || (result.story.progress.stage === exit.onReach.stage && !exit.onReach.transition)) continue;
     const problem = explainExit(result.story, exit);
     if (problem) {
       if (!isInsideRect(previousPlayer.x, previousPlayer.y, exit.trigger)) {
@@ -285,8 +321,15 @@ export function checkExit(story, previousPlayer, player, data) {
       }
       continue;
     }
+    if (!leaving && asksBeforeLeaving(result.story, exit, data)) {
+      // Asked when the player comes in, and again when they set off further out after they stayed.
+      const goesOn = previousPlayer.moving === false && player.moving && toEdge(player, area) < toEdge(previousPlayer, area);
+      if (goesOn || !isInsideRect(previousPlayer.x, previousPlayer.y, exit.trigger)) result.events.push(ruleEvent(RULE_EVENT.EXIT_ASKED, "INFO", { areaId: area.id, exitId: exit.id }));
+      continue;
+    }
     const progress = result.story.progress;
-    const onReach = exit.onReach;
+    const isNew = data.stages.indexOf(exit.onReach.stage) > data.stages.indexOf(progress.stage);
+    const onReach = isNew ? exit.onReach : { transition: exit.onReach.transition, stage: progress.stage, objectiveId: progress.objectiveId };
     const events = [ruleEvent(RULE_EVENT.EXIT_REACHED, "INFO", { areaId: area.id, exitId: exit.id, from: progress.stage, to: onReach.stage })];
     const quests = { ...progress.quests };
     for (const questId of onReach.startQuests ?? []) {
@@ -314,6 +357,10 @@ export function checkExit(story, previousPlayer, player, data) {
     if (transition) break;
   }
   return result;
+}
+
+function toEdge({ x, y }, { width, height }) {
+  return Math.min(x, y, width - x, height - y);
 }
 
 /**

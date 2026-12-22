@@ -79,6 +79,10 @@ export const RULE_EVENT = Object.freeze({
   OBJECTIVE_CHANGED: "objective.changed",
   EXIT_REACHED: "exit.reached",
   EXIT_BLOCKED: "exit.blocked",
+  // 0184: the last line of an offer waits for a yes or no; the chapter's end asks about an unfinished commission.
+  OFFER_ASKED: "offer.asked",
+  OFFER_DECLINED: "offer.declined",
+  EXIT_ASKED: "exit.asked",
   // 0036 combat. Enemy phase changes are DEBUG; the others INFO.
   ENCOUNTER_STARTED: "encounter.started",
   ENCOUNTER_COMPLETED: "encounter.completed",

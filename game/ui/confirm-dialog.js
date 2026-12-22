@@ -7,7 +7,7 @@
  */
 import { createPanelElements } from "./panel-elements.js";
 
-/** @param {HTMLElement} host @param {object} text data.text.confirm: { yes, no, questions: { kind: text } }. */
+/** @param {HTMLElement} host @param {object} text data.text.confirm: { yes, no, questions: { kind: text }, answers: { kind: { yes, no } } }. */
 export function createConfirmDialog(host, text) {
   const { element, button, replace } = createPanelElements(host);
   let pending = null;
@@ -25,8 +25,9 @@ export function createConfirmDialog(host, text) {
     asker = answers.returnFocus ? host.ownerDocument.activeElement : null;
     host.hidden = false;
     const row = element("div", "bag-row");
-    const no = button(text.no, cancel);
-    row.append(button(text.yes, () => close()?.onYes()), no);
+    const { yes, no: refusal } = text.answers?.[kind] ?? text;
+    const no = button(refusal, cancel);
+    row.append(button(yes, () => close()?.onYes()), no);
     replace([element("div", "", text.questions[kind]), row]);
     // The harmless answer is the one a hasty key press gives.
     no.focus();

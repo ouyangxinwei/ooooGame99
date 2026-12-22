@@ -30,7 +30,7 @@ export function checkStoryData(data, routeCrosses, growByBody) {
   if (!has("objectives", config.startObjectiveId)) problems.push(`start objective ${config.startObjectiveId} is missing`);
   if (!has("flags", config.perception?.learnedFlag) || !(config.perception.showSteps > 0)) problems.push("config.perception needs a known learnedFlag and positive showSteps");
   if (!Array.isArray(data.stages) || data.stages.length === 0) problems.push("stages must be a non-empty list");
-  problems.push(...checkStages(data));
+  problems.push(...checkStages(data), ...checkCommissions(data));
 
   for (const target of Object.values(data.interactables ?? {})) {
     const area = data.areas?.[target.areaId];
@@ -95,6 +95,11 @@ export function checkStoryData(data, routeCrosses, growByBody) {
         problems.push(`event ${event.id}: started quest ${questId} is missing or already active in a new game`);
       }
     }
+    // The goal of a save is worked out from the areas in order, so it cannot change after walking back (0184).
+    const eventArea = event.areaId ?? data.interactables?.[event.targetId]?.areaId;
+    if (result.objectiveId !== undefined && Object.values(data.stageInfo ?? {}).some(({ alsoAreaIds }) => alsoAreaIds?.includes(eventArea))) {
+      problems.push(`event ${event.id}: cannot set an objective in an area the player walks back to`);
+    }
     if (result.objectiveId !== undefined && !has("objectives", result.objectiveId)) {
       problems.push(`event ${event.id}: objective ${result.objectiveId} is missing`);
     }
@@ -128,6 +133,11 @@ export function checkStoryData(data, routeCrosses, growByBody) {
         }
       }
       problems.push(...checkTransition(exit, area.id, data), ...checkRefusalHints(`exit ${exit.id}`, exit, data));
+      // Without a stage it is a way between two areas (0184).
+      if (exit.onReach?.stage === undefined && exit.onReach?.transition) {
+        if (exit.onReach.objectiveId !== undefined || exit.onReach.startQuests !== undefined) problems.push(`exit ${exit.id}: a way without a stage only moves the player`);
+        continue;
+      }
       if (!data.stages?.includes(exit.onReach?.stage)) problems.push(`exit ${exit.id}: stage ${exit.onReach?.stage} is unknown`);
       if (!has("objectives", exit.onReach?.objectiveId)) problems.push(`exit ${exit.id}: objective is missing`);
     }
@@ -170,7 +180,7 @@ function checkPlanRoute(plan, area, route, data, routeCrosses, growByBody) {
   const problems = [];
   const has = (kind, id) => Object.hasOwn(data[kind] ?? {}, id);
   // Flags set by the route's interact steps so far: a walk may cross an obstacle only once it is open.
-  const { flags: flagsSoFar, follow } = createPlanFlags(data);
+  const { flags: flagsSoFar, follow } = createPlanFlags(data, plan);
   route.forEach((step, position) => {
     const where = `plan ${plan.id} step ${plan.steps.indexOf(step)}`;
     follow(step);
@@ -186,10 +196,10 @@ function checkPlanRoute(plan, area, route, data, routeCrosses, growByBody) {
           problems.push(`${where}: route ${walk.id} crosses ${obstacle.id} before ${obstacle.openWhenFlag} is set`);
         }
       }
-      if (step.untilStage !== undefined) {
-        const exit = (area.exits ?? []).find((e) => e.onReach?.stage === step.untilStage);
+      if (step.untilStage !== undefined || step.untilExit !== undefined) {
+        const exit = findStepExit(area, step);
         const last = walk.waypoints.at(-1);
-        if (!exit) problems.push(`${where}: no exit reaches stage ${step.untilStage}`);
+        if (!exit) problems.push(`${where}: no exit reaches ${step.untilExit ?? `stage ${step.untilStage}`}`);
         else if (!isInsideRect(last.x, last.y, exit.trigger)) problems.push(`${where}: route ${walk.id} must end inside exit ${exit.id}`);
         else if (!routeCrosses(walk, exit.trigger)) problems.push(`${where}: route ${walk.id} does not cross exit ${exit.id}`);
       }
@@ -232,6 +242,10 @@ function checkStages(data) {
       problems.push(`stage ${stageId}: area is missing`);
       return;
     }
+    for (const areaId of info.alsoAreaIds ?? []) if (!data.areas[areaId]) problems.push(`stage ${stageId}: area ${areaId} is missing`);
+    // Where ways and exits already passed lead during the stage (0184): elsewhere no save would be accepted.
+    const walked = getWalkedAreas(info.areaId, index, data);
+    for (const areaId of walked) if (areaId !== info.areaId && !info.alsoAreaIds?.includes(areaId)) problems.push(`stage ${stageId}: alsoAreaIds needs ${areaId}, which can be walked to`);
     if (index === 0) {
       const start = data.checkpoints?.[data.config?.startCheckpointId];
       if (start && start.areaId !== info.areaId) problems.push(`stage ${stageId}: must be in the start checkpoint's area`);
@@ -249,6 +263,27 @@ function checkStages(data) {
     if (previous && previous.areaId !== area.id) problems.push(`stage ${stageId}: exit ${exit.id} is not in the previous stage's area`);
   });
   return problems;
+}
+
+/** Areas within reach during a stage. A way whose flag is only set in an area out of reach is still shut. */
+function getWalkedAreas(startAreaId, stageIndex, data) {
+  const walked = new Set([startAreaId]);
+  const areaOf = (event) => event.areaId ?? data.interactables?.[event.targetId]?.areaId;
+  const canBeOpen = (flagId) => {
+    const sources = Object.values(data.events ?? {}).filter((event) => event.onComplete?.setFlags?.includes(flagId));
+    return sources.length === 0 || sources.some((event) => walked.has(areaOf(event)));
+  };
+  let before = 0;
+  while (walked.size > before) {
+    before = walked.size;
+    for (const areaId of [...walked]) {
+      for (const { onReach, requiresFlags = [] } of data.areas[areaId]?.exits ?? []) {
+        const passed = onReach?.stage === undefined || data.stages.indexOf(onReach.stage) <= stageIndex;
+        if (passed && onReach?.transition && requiresFlags.every(canBeOpen)) walked.add(onReach.transition.areaId);
+      }
+    }
+  }
+  return walked;
 }
 
 /** A move into another area must land on a free spot that does not sit on a checkpoint trigger. */
@@ -281,16 +316,45 @@ function checkTransition(exit, exitAreaId, data) {
   return problems;
 }
 
+function findStepExit(area, { untilStage, untilExit }) {
+  return (area.exits ?? []).find((e) => (untilExit ? e.id === untilExit && e.onReach?.transition : e.onReach?.stage === untilStage));
+}
+
 /** A plan with a next plan must end on a walk whose stage is reached by moving into the next plan's area. */
 function checkPlanNext(plan, area, data) {
   if (plan.next === undefined) return [];
   const next = data.autopilotPlans?.[plan.next];
   if (!next) return [`plan ${plan.id}: next plan ${plan.next} is missing`];
   const last = plan.steps?.at(-1);
-  const exit = last?.kind === "walk" && last.untilStage ? (area.exits ?? []).find((e) => e.onReach?.stage === last.untilStage) : null;
+  const exit = last?.kind === "walk" && (last.untilStage || last.untilExit) ? findStepExit(area, last) : null;
   if (!exit?.onReach.transition) return [`plan ${plan.id}: must end on a walk to an exit that moves into the next plan's area`];
   if (exit.onReach.transition.areaId !== next.areaId) return [`plan ${plan.id}: next plan ${next.id} is not in ${exit.onReach.transition.areaId}`];
   return [];
+}
+
+/** A commission (0184) is offered by one event, has one to three steps, and its last one completes it. */
+function checkCommissions(data) {
+  const problems = [];
+  const events = Object.values(data.events ?? {});
+  for (const { id, initialStatus, commission } of Object.values(data.quests ?? {})) {
+    if (!commission) continue;
+    const { from, steps } = commission;
+    if (initialStatus === "active") problems.push(`commission ${id}: must not be active in a new game`);
+    if (typeof from !== "string" || !Array.isArray(steps) || steps.length < 1 || steps.length > 3) {
+      problems.push(`commission ${id}: needs from and one to three steps`);
+      continue;
+    }
+    for (const { eventId, label } of steps) if (!Object.hasOwn(data.events, String(eventId)) || !label) problems.push(`commission ${id}: step ${eventId} needs an event and a label`);
+    if (!data.events[steps.at(-1).eventId]?.onComplete?.completeQuests?.includes(id)) problems.push(`commission ${id}: its last step does not complete it`);
+    if (!events.some(({ offers, onComplete }) => offers === true && onComplete?.startQuests?.includes(id))) problems.push(`commission ${id}: nobody offers it`);
+  }
+  for (const { id, kind, offers, onComplete } of events) {
+    if (offers === undefined) continue;
+    const started = onComplete?.startQuests ?? [];
+    if (offers !== true || kind !== "npc_dialogue" || started.length !== 1 || !data.quests?.[started[0]]?.commission) problems.push(`event ${id}: an offer is a talk that starts one commission`);
+  }
+  for (const { id, kind, repeats } of Object.values(data.interactables ?? {})) if (repeats !== undefined && kind !== "npc") problems.push(`interactable ${id}: only a person repeats`);
+  return problems;
 }
 
 /** A quest that is not active in a new game is started by exactly one exit or event (0035 item 8). */

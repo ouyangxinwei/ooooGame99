@@ -44,7 +44,9 @@ export function validateStory(state, data, reject) {
 
   // Stage, area and visited areas. Stages are passed in order; each later stage was set by one exit.
   const stageIndex = data.stages.indexOf(progress.stage);
-  if (data.stageInfo[progress.stage].areaId !== progress.areaId) inconsistent("stage_area", progress.stage);
+  // 0184: with ways back a stage may be spent in more than one area.
+  const { areaId: stageAreaId, alsoAreaIds = [] } = data.stageInfo[progress.stage];
+  if (stageAreaId !== progress.areaId && !alsoAreaIds.includes(progress.areaId)) inconsistent("stage_area", progress.stage);
   // After the first move between areas the player has entered the current area (it was entered on arrival).
   if (stageIndex > 0 && progress.enteredAreaId !== progress.areaId) inconsistent("entered_area", progress.enteredAreaId);
   const reachedExits = [];
@@ -53,7 +55,7 @@ export function validateStory(state, data, reject) {
     if (!exit) inconsistent("stage", data.stages[index]);
     reachedExits.push(exit);
   }
-  const visited = new Set(data.stages.slice(0, stageIndex).map((stageId) => data.stageInfo[stageId].areaId));
+  const visited = new Set(data.stages.slice(0, stageIndex + (alsoAreaIds.length > 0 ? 1 : 0)).map((stageId) => data.stageInfo[stageId].areaId));
   if (progress.enteredAreaId !== null) visited.add(progress.enteredAreaId);
 
   // Every event result must be present, and every flag/quest result must come from a completed event.

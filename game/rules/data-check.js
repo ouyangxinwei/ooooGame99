@@ -92,7 +92,8 @@ export function validateGameData(data) {
     }
     route.waypoints.forEach((waypoint, index) => {
       if (!(waypoint.tolerance > 0)) problems.push(`route ${route.id} waypoint ${index}: tolerance must be positive`);
-      if (isBodyBlocked(waypoint.x, waypoint.y, half, area)) {
+      // Under the cover of a hidden place (0184) a route goes on once it is found.
+      if (isBodyBlocked(waypoint.x, waypoint.y, half, { ...area, obstacles: area.obstacles.filter((o) => !o.cover) })) {
         problems.push(`route ${route.id} waypoint ${index}: position is blocked`);
       }
       const previous = route.waypoints[index - 1];
@@ -162,7 +163,7 @@ function checkRouteJoins(data, half) {
   for (const [plan, steps] of Object.values(data.autopilotPlans ?? {}).flatMap((p) => routesOf(p).map((s) => [p, s]))) {
     let end = null;
     // Same rule as the plan's walks in data-check-story: an obstacle opened by an earlier step's flag is passable.
-    const { flags: flagsSoFar, follow } = createPlanFlags(data);
+    const { flags: flagsSoFar, follow } = createPlanFlags(data, plan);
     for (const step of steps) {
       follow(step);
       const route = step.kind === "walk" ? routeOf(step) : null;
@@ -173,7 +174,7 @@ function checkRouteJoins(data, half) {
     }
     const next = data.autopilotPlans?.[plan.next];
     const lastStep = plan.steps?.at(-1);
-    const exit = Object.values(data.areas ?? {}).flatMap((a) => a.exits ?? []).find((e) => e.onReach?.stage === lastStep?.untilStage);
+    const exit = Object.values(data.areas ?? {}).flatMap((a) => a.exits ?? []).find((e) => (lastStep?.untilExit ? e.id === lastStep.untilExit : e.onReach?.stage === lastStep?.untilStage));
     const transition = exit?.onReach?.transition;
     const nextRoute = routeOf(firstWalk(next, 0));
     if (steps !== plan.steps) continue;

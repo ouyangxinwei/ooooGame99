@@ -6,6 +6,8 @@
  * Public API: drawMap(canvas, view, state, data, pixelRatio)
  * Depends on: rules/movement
  *
+ * An area the player walks to and fro in names its road itself (mapRoad, 0184).
+ *
  * The outline comes from the area's own data (walk routes and obstacles), so it can never differ from the
  * area and a new area needs no drawing of its own.
  */
@@ -124,7 +126,7 @@ function drawOutline(context, area, state, data) {
   context.lineCap = "round";
   const steps = Object.values(data.autopilotPlans).filter((plan) => plan.areaId === area.id).flatMap((plan) => plan.steps);
   // One line from the way in to the way out: between two routes something is done on the road itself.
-  const points = steps.filter(({ kind, detour }) => kind === "walk" && !detour).flatMap(({ routeId }) => data.autopilotRoutes[routeId].waypoints);
+  const points = area.mapRoad?.map(([x, y]) => ({ x, y })) ?? steps.filter(({ kind, detour }) => kind === "walk" && !detour).flatMap(({ routeId }) => data.autopilotRoutes[routeId].waypoints);
   context.beginPath();
   points.forEach((point, index) => (index === 0 ? context.moveTo(point.x, point.y) : context.lineTo(point.x, point.y)));
   context.stroke();

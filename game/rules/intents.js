@@ -4,7 +4,7 @@
  * Owns state: none.
  * Public API: INTENT_TYPE, createMoveIntent(dx, dy), createInteractIntent(), createAdvanceDialogueIntent(),
  *   createAttackIntent(), createEquipIntent(slot, itemId), createSkillIntent(), createUseItemIntent(itemId?),
- *   createTradeIntent(side, shopId, itemId)
+ *   createTradeIntent(side, shopId, itemId), createAnswerIntent(accepted), createLeaveIntent()
  * Depends on: none
  *
  * Every input source (autopilot, keyboard, touch later) must produce only these objects.
@@ -34,7 +34,20 @@ export const INTENT_TYPE = Object.freeze({
   TRADE: "trade",
   // 0168: make the water nearby visible for a moment, once this has been learned.
   PERCEIVE: "perceive",
+  // 0184: yes or no to what someone asks for on the last line; and leaving the chapter with it unfinished.
+  ANSWER: "answer",
+  LEAVE: "leave",
 });
+
+/** @returns {{ type: "answer", accepted: boolean }} */
+export function createAnswerIntent(accepted) {
+  return { type: INTENT_TYPE.ANSWER, accepted };
+}
+
+/** @returns {{ type: "leave" }} */
+export function createLeaveIntent() {
+  return { type: INTENT_TYPE.LEAVE };
+}
 
 /**
  * @param {string} slot "weapon" or a slot of data/equipment.

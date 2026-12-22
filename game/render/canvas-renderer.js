@@ -282,6 +282,8 @@ export function createCanvasRenderer(canvas, data) {
   }
 
   function drawObstacle(obstacle, open, opening = 1, area = null) {
+    // The cover of a hidden place (0184) is gone once it is found.
+    if (obstacle.cover && open) return;
     if (inRuins) {
       if (obstacle.kind === "gate") ruins.drawSluice(context, obstacle, open ? Math.min(1, opening) : 0);
       else ruins.drawItem(context, obstacle, area);

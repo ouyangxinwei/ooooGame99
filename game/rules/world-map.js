@@ -6,14 +6,16 @@
  * Public API: getMapView(state, data) -> { width, height, places, ways } | null
  * Depends on: rules/constants
  *
- * A place counts as explored when the player is in it or something in one of its areas has happened. That
- * follows from the saved events, so old saves show their map too and the save format needs nothing new.
+ * A place counts as explored when the player is in it, has passed its stage or something in one of its areas has
+ * happened. That follows from the saved state, so old saves show their map too and the save format needs nothing new.
+ * A mark without a name for "before" is shown only once its flag is set (0184: hidden places, shortcuts).
  */
 import { EVENT_STATUS } from "./constants.js";
 
 /** @returns {Set<string>} Ids of the areas the player has been to. */
 function getExploredAreas(state, data) {
-  const explored = new Set([state.progress.areaId]);
+  const passed = data.stages.slice(0, data.stages.indexOf(state.progress.stage) + 1).map((stage) => data.stageInfo[stage].areaId);
+  const explored = new Set([state.progress.areaId, ...passed]);
   for (const { eventId, areaId } of [...Object.values(data.interactables), ...Object.values(data.encounters)]) {
     if (state.events[eventId]?.status === EVENT_STATUS.COMPLETED) explored.add(areaId);
   }
@@ -38,7 +40,7 @@ export function getMapView(state, data) {
     const { id, x, y, w, h } = node;
     if (explored.has(id)) {
       const areaId = here(node) ? state.progress.areaId : node.areaIds.findLast((area) => areas.has(area));
-      const marks = (node.marks ?? []).map((mark) => ({ x: mark.x, y: mark.y, label: state.flags[mark.flag] ? mark.after : mark.before }));
+      const marks = (node.marks ?? []).filter((mark) => mark.before || state.flags[mark.flag] === true).map((mark) => ({ x: mark.x, y: mark.y, label: state.flags[mark.flag] ? mark.after : mark.before }));
       places.push({ id, name: node.name, x, y, w, h, areaId, player: here(node) ? { x: state.player.x, y: state.player.y } : null, marks });
     } else if (known.has(id)) {
       places.push({ id, name: null, x, y, w, h, areaId: null, player: null, marks: [] });

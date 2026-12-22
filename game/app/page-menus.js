@@ -4,7 +4,7 @@
  *   choices into intents.
  * Owns state: whether the open question came from the bag (the panels know whether they are open).
  * Public API: createPageMenus({ shell, data, controller, menu, releaseInputs }) ->
- *   { isOpen(), toggleBag(), openShop(shopId), close(), update(snapshot) }
+ *   { isOpen(), askInRun(kind, onYes, onNo), toggleBag(), openShop(shopId), close(), update(snapshot) }
  * Depends on: core/control-mode, core/run-status, rules/intents, rules/queries, rules/shops, ui/bag-panel, ui/shop-panel
  *
  * The game goes on behind a menu: nothing can start a fight or a dialogue while the player stands still,
@@ -42,6 +42,13 @@ export function createPageMenus({ shell, data, controller, menu, releaseInputs }
     askedByBag = true;
     const answered = (run) => () => { askedByBag = false; run(); };
     dialog.ask("upgrade", { onYes: answered(() => menu.request(createUpgradeIntent(weaponId))), onNo: answered(() => {}), returnFocus: true });
+  }
+
+  /** A question the game itself asks a player at the controls (0184); they stand still until it is answered. */
+  function askInRun(kind, onYes, onNo = null) {
+    if (dialog.isOpen() || controller.getSnapshot().controlMode !== CONTROL_MODE.MANUAL) return;
+    close();
+    dialog.ask(kind, { onYes: () => menu.request(onYes), onNo: () => { if (onNo) menu.request(onNo); } });
   }
 
   const isOpen = () => bag.isOpen() || shop.isOpen();
@@ -82,5 +89,5 @@ export function createPageMenus({ shell, data, controller, menu, releaseInputs }
     shop.update(snapshot);
   }
 
-  return Object.freeze({ confirm, dialog, isOpen, toggleBag, openShop, close, update });
+  return Object.freeze({ confirm, askInRun, dialog, isOpen, toggleBag, openShop, close, update });
 }

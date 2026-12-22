@@ -39,7 +39,7 @@ import { findPuzzleTarget, operatePuzzle } from "./puzzles.js";
 import { grantRewards } from "./rewards.js";
 import { getShopInReach, trade } from "./shops.js";
 import { changeSkills, getFightSkills } from "./skill-tree.js";
-import { advanceDialogue, checkExit, completeAreaEnterEvents, hasDialogueInProgress, hasEventInProgress, startInteraction } from "./story.js";
+import { advanceDialogue, answerOffer, checkExit, completeAreaEnterEvents, hasDialogueInProgress, hasEventInProgress, startInteraction } from "./story.js";
 import { upgradeWeapon } from "./weapon-upgrades.js";
 
 /**
@@ -85,6 +85,7 @@ export function stepGame(state, input, data) {
   let puzzles = state.puzzles;
   let action = null;
   let direction = null;
+  let leaving = false;
   for (const intent of intents) {
     if (intent.type === INTENT_TYPE.MOVE) {
       // Also of a step in which the player cannot walk: a dash goes where they are pushing.
@@ -129,6 +130,10 @@ export function stepGame(state, input, data) {
       ({ world } = collect(perceive({ story, world, player }, data), events));
     } else if (intent.type === INTENT_TYPE.ADVANCE_DIALOGUE) {
       ({ story } = collect(advanceDialogue(story, data), events));
+    } else if (intent.type === INTENT_TYPE.ANSWER) {
+      ({ story } = collect(answerOffer(story, intent.accepted === true, data), events));
+    } else if (intent.type === INTENT_TYPE.LEAVE) {
+      leaving = true;
     } else {
       throw new FatalError(`Unknown intent type: ${intent.type}`, {
         code: "intent.unknown",
@@ -165,7 +170,7 @@ export function stepGame(state, input, data) {
   }
 
   // 6. Exits. A move into another area takes effect in this step, with its own entry report and events.
-  const exitResult = collect(checkExit(story, state.player, player, data), events);
+  const exitResult = collect(checkExit(story, state.player, player, data, { leaving }), events);
   story = exitResult.story;
   const transition = exitResult.transition;
   if (transition) {

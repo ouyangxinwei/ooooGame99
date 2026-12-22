@@ -118,11 +118,11 @@ export function getActiveDialogue(state, data) {
  * @returns {{ targetId: string, name: string, kind: "npc"|"observable"|"mechanism"|"puzzle"|"shop"|"review" } | null}
  */
 export function getInteractionPrompt(state, data) {
-  const target = findNearestInteractable(state.progress.areaId, state.player, data)?.target;
+  const target = findNearestInteractable(state.progress.areaId, state.player, data, state.flags)?.target;
   if (!target) return null;
   if (getShopInReach({ story: state, world: state.world, player: state.player }, data)) return { targetId: target.id, name: target.name, kind: "shop" };
   const problem = explainInteraction(state, state.player, target.id, data);
-  if (problem?.code === "already_completed" && canReview(state, target)) return { targetId: target.id, name: target.name, kind: "review" };
+  if (problem?.code === "already_completed" && canReview(state, target, data)) return { targetId: target.id, name: target.name, kind: target.kind === "npc" ? "npc" : "review" };
   if (problem && !(problem.code === "precondition" && getRefusalHint(state, data.events[target.eventId]))) return null;
   return { targetId: target.id, name: target.name, kind: target.kind };
 }

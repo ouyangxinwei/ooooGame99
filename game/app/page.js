@@ -7,7 +7,7 @@
  * Public API: startPage(win, root, data, controller, parts, log) -> the page's commands for the input devices
  * Depends on: app/browser, app/page-menus, app/page-screens, app/page-sound, app/version-check,
  *   app/viewport, core/control-mode, core/input-device, core/logger, core/run-status, core/version,
- *   render/canvas-renderer, rules/constants, ui/control-hints, ui/controls, ui/debug-panel,
+ *   render/canvas-renderer, rules/constants, rules/intents, ui/control-hints, ui/controls, ui/debug-panel,
  *   ui/error-screen, ui/file-picker, ui/game-shell, ui/menu-window, ui/notice-banner, ui/story-overlay,
  *   ui/touch-controls, ui/turn-note, ui/version-note
  */
@@ -18,6 +18,7 @@ import { RUN_STATUS } from "../core/run-status.js";
 import { GAME_VERSION } from "../core/version.js";
 import { createCanvasRenderer } from "../render/canvas-renderer.js";
 import { RULE_EVENT } from "../rules/constants.js";
+import { createAnswerIntent, createLeaveIntent } from "../rules/intents.js";
 import { createControlHints } from "../ui/control-hints.js";
 import { createControls } from "../ui/controls.js";
 import { createDebugPanel } from "../ui/debug-panel.js";
@@ -265,6 +266,9 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
     renderer.handleEvents(events);
     const opened = events.find((event) => event.type === RULE_EVENT.SHOP_OPENED);
     if (opened) menus.openShop(opened.context.shopId);
+    const happened = (type) => events.some((event) => event.type === type);
+    if (happened(RULE_EVENT.OFFER_ASKED)) menus.askInRun("offer", createAnswerIntent(true), createAnswerIntent(false));
+    if (happened(RULE_EVENT.EXIT_ASKED)) menus.askInRun("leaveUnfinished", createLeaveIntent());
   };
   /** The window on top, or null. */
   const topWindow = () => {
@@ -285,7 +289,7 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
     useDevice: (value) => { if (value !== device) { useDevice(value); refreshControls(); } },
     toggleBag: () => !stopped && !menus.dialog.isOpen() && menus.toggleBag(),
     toggleMap: () => { if (stopped || menus.dialog.isOpen()) return false; commands.toggleMap(); return true; },
-    isMenuOpen: menus.isOpen,
+    isMenuOpen: () => menus.isOpen() || menus.dialog.isOpen(),
     isWindowOpen: () => !stopped && topWindow() !== null,
     moveFocus: moveWindowFocus,
     pressFocused: () => {

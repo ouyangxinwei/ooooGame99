@@ -21,6 +21,11 @@ export const UI_TEXT = {
     saves: "存档",
     hint: "提示",
     moreHint: "再说一点",
+    // 0184: only while one is open.
+    commissions: "委托",
+    commissionStep: "现在要做",
+    commissionFrom: "委托人",
+    commissionNote: "不限时。离开这一章时还没做完，委托就结束。",
     puzzleReminder: "谜题提醒",
     restart: "重新开始",
     toMain: "返回主菜单",
@@ -152,12 +157,16 @@ export const UI_TEXT = {
     nothingToSell: "没有可以卖的东西",
     reasons: { too_expensive: "钱不够", in_use: "正在使用", upgraded: "已升级，不能卖" },
   },
+  commission: { taken: "接下委托", done: "委托完成", whereToLook: "暂停菜单里可以再看。" },
   rewards: { gained: "获得", exp: "经验", levelUp: "升到等级", skillPoint: "，得到技能点（在背包里学）" },
   // 0169: asked before progress or a save is lost (ui/confirm-dialog).
   confirm: {
     yes: "确定",
     no: "取消",
+    answers: { offer: { yes: "接下", no: "先不接" }, leaveUnfinished: { yes: "离开", no: "先留下" } },
     questions: {
+      offer: "接下这件事吗？不接也没关系，以后还可以再来。",
+      leaveUnfinished: "还有委托没做完。离开这一章后，委托就结束了。现在离开吗？",
       upgrade: "升级这把武器？用掉的材料不能退回。",
       start: "开始新游戏？走到古树广场后，新的自动存档会盖掉现在的存档。",
       restart: "从头重新开始？没有存档的进度会丢失。走到古树广场后，新的自动存档会盖掉现在的存档。",

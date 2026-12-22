@@ -1,0 +1,40 @@
+/**
+ * @module rules/commissions
+ * Responsibility: commissions (0184), the side quests someone asks for in person: which one is open and at which step,
+ *   when it is over, and the question before a chapter is left with one unfinished.
+ * Owns state: none (pure functions).
+ * Public API: getOpenCommissions(story, data), isCommissionOver(event, story, data), asksBeforeLeaving(story, exit, data)
+ * Depends on: rules/constants
+ *
+ * A commission is a quest with commission: { from, steps: [{ eventId, label }] }; its first event (offers: true) starts
+ * it once the player agrees, the last step's event completes it. It ends with its chapter: that follows from the stage,
+ * so a save needs nothing new.
+ */
+import { EVENT_STATUS, QUEST_STATUS } from "./constants.js";
+
+const isResult = (stage, data) => data.stageInfo[stage]?.result === true;
+
+/** @returns {Array<{ id: string, name: string, from: string, step: string }>} step is what is to be done now. */
+export function getOpenCommissions({ progress, events }, data) {
+  if (isResult(progress.stage, data)) return [];
+  return Object.values(data.quests)
+    .filter(({ id, commission }) => commission && progress.quests[id] === QUEST_STATUS.ACTIVE)
+    .map(({ id, name, commission: { from, steps } }) => ({
+      id,
+      name,
+      from,
+      step: (steps.find(({ eventId }) => events[eventId]?.status !== EVENT_STATUS.COMPLETED) ?? steps.at(-1)).label,
+    }));
+}
+
+/** Whether the event belongs to a commission that ended with the chapter, taken or not. */
+export function isCommissionOver(event, { progress }, data) {
+  if (!isResult(progress.stage, data)) return false;
+  const quests = [...(event.onComplete?.startQuests ?? []), ...(event.onComplete?.completeQuests ?? []), ...Object.keys(event.requires?.quests ?? {})];
+  return quests.some((id) => data.quests[id]?.commission && progress.quests[id] !== QUEST_STATUS.COMPLETED);
+}
+
+/** Whether this exit ends the chapter while a commission is unfinished: then the player is asked first. */
+export function asksBeforeLeaving(story, exit, data) {
+  return exit.onReach.stage !== story.progress.stage && isResult(exit.onReach.stage, data) && getOpenCommissions(story, data).length > 0;
+}

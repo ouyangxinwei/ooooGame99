@@ -22,7 +22,7 @@ export function createNoticeBanner(host, text, { durationMs = 5000 } = {}) {
     if (!notice || notice.id === shownId) return;
     shownId = notice.id;
     host.textContent = describe(notice, device);
-    host.classList.toggle("notice-warn", !["import_ok", "reward", "perceive_hint", "auto_saved", "slot_saved", "slot_loaded"].includes(notice.kind));
+    host.classList.toggle("notice-warn", !["import_ok", "reward", "commission", "perceive_hint", "auto_saved", "slot_saved", "slot_loaded"].includes(notice.kind));
     host.hidden = false;
     if (timer !== null) clearTimeout(timer);
     timer = setTimeout(() => {

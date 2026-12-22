@@ -66,7 +66,7 @@ export function isPuzzleFlag(flagId, data) {
 
 /** The thing of a puzzle an interact intent would operate now, or null. */
 export function findPuzzleTarget({ story, player }, data) {
-  const target = findNearestInteractable(story.progress.areaId, player, data)?.target;
+  const target = findNearestInteractable(story.progress.areaId, player, data, story.flags)?.target;
   return target?.kind === "puzzle" && explainInteraction(story, player, target.id, data) === null ? target : null;
 }
 
