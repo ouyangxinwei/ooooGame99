@@ -220,7 +220,7 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
       }
       renderer.draw({ ...snapshot, showSymbols: panel.isVisible() });
       story.update(snapshot, device);
-      hints.update(snapshot, device);
+      hints.update({ ...snapshot, puzzleReminder: snapshot.puzzleReminder && settings.get().puzzleReminder }, device);
       touchControls.update(snapshot, device === DEVICE.TOUCH);
       menus.update(snapshot);
       sound.update(snapshot, menus.dialog.isOpen() ? 9 : screens.getDepth() + (menus.isOpen() ? 1 : 0));

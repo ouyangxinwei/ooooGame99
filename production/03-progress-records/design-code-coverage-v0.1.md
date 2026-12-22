@@ -35,7 +35,7 @@
 | [02-gameplay/character-build-items-and-trade-v0.1.md](../../design/02-gameplay/character-build-items-and-trade-v0.1.md) | 已对齐 |  |
 | [02-gameplay/combat-enemy-and-boss-design-v0.1.md](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 有缺口 | G40、G41；第二至四章未做 |
 | [02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md](../../design/02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md) | 已对齐 | 连接部分属第二至四章，未做 |
-| [02-gameplay/puzzle-design-v0.1.md](../../design/02-gameplay/puzzle-design-v0.1.md) | 有缺口 | G43；正式谜题从第二章开始 |
+| [02-gameplay/puzzle-design-v0.1.md](../../design/02-gameplay/puzzle-design-v0.1.md) | 已对齐 | 正式谜题从第二章开始 |
 | [02-gameplay/sourceflow-rules-v0.1.md](../../design/02-gameplay/sourceflow-rules-v0.1.md) | 已对齐 | 连接能力未做 |
 | [03-level-design/README.md](../../design/03-level-design/README.md) | 索引 |  |
 | [03-level-design/chapter-01-level-design-v0.1.md](../../design/03-level-design/chapter-01-level-design-v0.1.md) | 不作依据 | 旧版，以第一章主设计为准 |
@@ -50,7 +50,7 @@
 | [03-level-design/chapter-01/chapter-01-area-map-and-connections-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-area-map-and-connections-v1.0.md) | 已对齐 |  |
 | [03-level-design/chapter-01/chapter-01-event-registry-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md) | 已对齐 |  |
 | [03-level-design/chapter-01/chapter-01-master-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-master-v1.0.md) | 已对齐 |  |
-| [03-level-design/chapter-01/chapter-01-texts-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-texts-v1.0.md) | 有缺口 | G43 |
+| [03-level-design/chapter-01/chapter-01-texts-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-texts-v1.0.md) | 已对齐 |  |
 | [03-level-design/chapter-02-level-design-v0.1.md](../../design/03-level-design/chapter-02-level-design-v0.1.md) | 未做 | 第二章 |
 | [03-level-design/chapter-03-level-design-v0.1.md](../../design/03-level-design/chapter-03-level-design-v0.1.md) | 未做 | 第三章 |
 | [03-level-design/chapter-04-level-design-v0.1.md](../../design/03-level-design/chapter-04-level-design-v0.1.md) | 未做 | 第四章 |
@@ -72,7 +72,7 @@
 | [04-visual-art/ui-vfx-props-asset-candidate-research-v0.1.md](../../design/04-visual-art/ui-vfx-props-asset-candidate-research-v0.1.md) | 不涉及游戏 | 候选研究 |
 | [04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md](../../design/04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md) | 已对齐 |  |
 | [05-ui-audio/game-presentation-consistency-and-feedback-guidelines-v0.1.md](../../design/05-ui-audio/game-presentation-consistency-and-feedback-guidelines-v0.1.md) | 已对齐 |  |
-| [05-ui-audio/game-ui-and-interaction-design-v0.1.md](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md) | 有缺口 | G28、G40、G42、G43 |
+| [05-ui-audio/game-ui-and-interaction-design-v0.1.md](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md) | 有缺口 | G28、G40、G42 |
 | [05-ui-audio/music-and-sound-design-v0.1.md](../../design/05-ui-audio/music-and-sound-design-v0.1.md) | 有缺口 | G09 |
 | [README.md](../../design/README.md) | 索引 | 已补视觉规范 |
 
@@ -119,6 +119,7 @@
 | [data/game-config.js](../../game/data/game-config.js) | 已对齐 |  |
 | [data/growth.js](../../game/data/growth.js) | 已对齐 |  |
 | [data/items.js](../../game/data/items.js) | 已对齐 |  |
+| [data/puzzle-hints.js](../../game/data/puzzle-hints.js) | 已对齐 |  |
 | [data/rewards.js](../../game/data/rewards.js) | 已对齐 |  |
 | [data/shops.js](../../game/data/shops.js) | 已对齐 |  |
 | [data/skills.js](../../game/data/skills.js) | 已对齐 |  |
@@ -152,6 +153,7 @@
 | [render/scene-marks.js](../../game/render/scene-marks.js) | 已对齐 | |
 | [render/map-layer.js](../../game/render/map-layer.js) | 已对齐 | |
 | [app/player-notices.js](../../game/app/player-notices.js) | 已对齐 | |
+| [app/puzzle-reminder.js](../../game/app/puzzle-reminder.js) | 已对齐 |  |
 | [app/session-saves.js](../../game/app/session-saves.js) | 已对齐 | |
 | [app/page.js](../../game/app/page.js) | 已对齐 | |
 | [app/page-sound.js](../../game/app/page-sound.js) | 已对齐 | |
@@ -175,6 +177,7 @@
 | [rules/enemy-behaviours.js](../../game/rules/enemy-behaviours.js) | 已对齐 |  |
 | [rules/enemy-turns.js](../../game/rules/enemy-turns.js) | 已对齐 |  |
 | [rules/pursuit.js](../../game/rules/pursuit.js) | 已对齐 |  |
+| [rules/puzzle-hints.js](../../game/rules/puzzle-hints.js) | 已对齐 |  |
 | [rules/geometry.js](../../game/rules/geometry.js) | 纯技术 |  |
 | [rules/intents.js](../../game/rules/intents.js) | 纯技术 |  |
 | [rules/item-effects.js](../../game/rules/item-effects.js) | 已对齐 |  |

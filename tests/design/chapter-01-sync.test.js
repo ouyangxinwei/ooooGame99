@@ -12,6 +12,7 @@ const CHECKS = {
   objectives: sync.checkObjectives,
   "item descriptions": sync.checkItems,
   "names and hints in the scenes": sync.checkSceneTexts,
+  "the hints for the diversion puzzle": sync.checkPuzzleHints,
   "quests, events and flags": sync.checkRegistry,
   "event rewards": sync.checkRewards,
   checkpoints: sync.checkCheckpoints,
@@ -34,6 +35,7 @@ test("a change on one side only is reported", () => {
     copy.checkpoints["CH01-CP02"].name = "改过";
     copy.skills["skill.pole-shove"].staminaCost = 9;
     copy.equipment["equipment.tooth-charm"].modifiers.maxHp = 2;
+    copy.puzzleHints["hints.ch01-diversion"].lines[1] = "改过";
     copy.shops["shop.village"].stock["item.herb-pouch"] = 9;
   });
   const count = (check) => check(design, changed).length;
@@ -41,6 +43,7 @@ test("a change on one side only is reported", () => {
   assert.equal(count(sync.checkObjectives), 1);
   assert.equal(count(sync.checkItems), 1);
   assert.equal(count(sync.checkSceneTexts), 1);
+  assert.equal(count(sync.checkPuzzleHints), 1);
   assert.equal(count(sync.checkRegistry), 2);
   assert.equal(count(sync.checkRewards), 1);
   assert.equal(count(sync.checkCheckpoints), 1);

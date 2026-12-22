@@ -19,6 +19,9 @@ export const UI_TEXT = {
     resume: "继续",
     map: "地图",
     saves: "存档",
+    hint: "提示",
+    moreHint: "再说一点",
+    puzzleReminder: "谜题提醒",
     restart: "重新开始",
     toMain: "返回主菜单",
     back: "返回",
@@ -67,6 +70,7 @@ export const UI_TEXT = {
     autopilotFull: "自动演示：程序会走完主线和全部可选内容",
     interact: { npc: "交谈", observable: "查看", mechanism: "操作", puzzle: "操作", shop: "交易", review: "再看一次" },
     objective: "目标",
+    puzzleReminder: "想要提示，可以打开暂停菜单。",
   },
   panel: {
     area: "当前区域",

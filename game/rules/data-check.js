@@ -4,7 +4,8 @@
  * Owns state: none.
  * Public API: validateGameData(data) -> void
  * Depends on: core/errors, rules/checkpoints, rules/data-check-assets, rules/data-check-build,
- *   rules/data-check-combat, rules/data-check-puzzles, rules/data-check-sounds, rules/data-check-story, rules/geometry, rules/movement
+ *   rules/data-check-combat, rules/data-check-puzzles, rules/data-check-sounds, rules/data-check-story, rules/geometry, rules/movement,
+ *   rules/puzzle-hints
  *
  * Called once at startup by app/ and by tests/data; never per frame (standard 6.6).
  */
@@ -13,6 +14,7 @@ import { isInsideRect } from "./checkpoints.js";
 import { checkAssetData } from "./data-check-assets.js";
 import { checkBuildData } from "./data-check-build.js";
 import { checkCombatData } from "./data-check-combat.js";
+import { checkPuzzleHints } from "./puzzle-hints.js";
 import { checkPuzzleData, createPlanFlags } from "./data-check-puzzles.js";
 import { checkSoundData } from "./data-check-sounds.js";
 import { checkStoryData } from "./data-check-story.js";
@@ -103,7 +105,7 @@ export function validateGameData(data) {
   }
 
   const puzzleProblems = checkPuzzleData(data);
-  problems.push(...puzzleProblems);
+  problems.push(...puzzleProblems, ...checkPuzzleHints(data));
   // The plans are followed through the puzzles, which must be sound for that.
   const followed = puzzleProblems.length === 0 ? data : { ...data, puzzles: {} };
   problems.push(...checkRouteJoins(followed, half));

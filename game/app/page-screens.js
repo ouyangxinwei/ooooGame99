@@ -1,12 +1,12 @@
 /**
  * @module app/page-screens
  * Responsibility: the menus over the view (0170, UI design sections 4, 6 to 8): start menu, pause menu, map,
- *   saves and settings: which one is open, what stands in it, and the way back.
+ *   saves, settings and the hints for a puzzle: which one is open, what stands in it, and the way back.
  * Owns state: the window opened over the start or pause menu, and whether closing the map goes on playing
  *   (interface state only, never saved).
  * Public API: createPageScreens(options) -> { render(), back(), toggleMap(), isOpen(), getDepth() }
  * Depends on: app/save-slots, app/settings, core/control-mode, core/run-status, render/map-layer, rules/constants,
- *   rules/queries, rules/world-map, ui/menu-window
+ *   rules/puzzle-hints, rules/queries, rules/world-map, ui/menu-window
  *
  * The start menu stands while no run is started and the pause menu while a run is paused; both follow the run
  * status, so no command has to open or close them.
@@ -15,12 +15,13 @@ import { CONTROL_MODE } from "../core/control-mode.js";
 import { RUN_STATUS } from "../core/run-status.js";
 import { drawMap } from "../render/map-layer.js";
 import { AUTOPILOT_ROUTE } from "../rules/constants.js";
+import { getOpenHint } from "../rules/puzzle-hints.js";
 import { getObjective } from "../rules/queries.js";
 import { getMapView } from "../rules/world-map.js";
 import { createMenuWindow } from "../ui/menu-window.js";
 import { VOLUME_STEP } from "./settings.js";
 
-const SCREEN = Object.freeze({ MAIN: "main", PAUSE: "pause", MAP: "map", SAVES: "saves", SETTINGS: "settings" });
+const SCREEN = Object.freeze({ MAIN: "main", PAUSE: "pause", MAP: "map", SAVES: "saves", SETTINGS: "settings", HINT: "hint" });
 
 /**
  * @param {{ host: HTMLElement, data: object, controller: object, commands: object, slots: object,
@@ -35,6 +36,8 @@ export function createPageScreens({ host, data, controller, commands, slots, set
   // The window the map was opened over.
   let underMap = null;
   let shown = null;
+  // How many lines of a puzzle's hints were asked for: { runCount, id, lines }. Another run begins with one again.
+  let asked = null;
 
   function current({ runStatus }) {
     if (runStatus === RUN_STATUS.NOT_STARTED) return opened ?? SCREEN.MAIN;
@@ -99,19 +102,31 @@ export function createPageScreens({ host, data, controller, commands, slots, set
         ],
       };
     },
-    [SCREEN.PAUSE]({ state }) {
+    [SCREEN.PAUSE]({ state, controlMode }) {
       const objective = getObjective(state, data);
+      const hint = controlMode === CONTROL_MODE.MANUAL ? getOpenHint(state, data) : null;
       return {
         title: text.paused,
         rows: [
           ...(objective ? [{ text: `${data.text.hints.objective}：${objective.label}` }] : []),
           one(text.resume, commands.resume),
+          ...(hint ? [one(text.hint, () => open(SCREEN.HINT))] : []),
           one(text.map, toggleMap),
           one(text.saves, () => open(SCREEN.SAVES)),
           one(text.settings, () => open(SCREEN.SETTINGS)),
           one(text.restart, commands.restart),
           one(text.toMain, commands.returnToStart),
         ],
+      };
+    },
+    [SCREEN.HINT]({ state, runCount }) {
+      const hint = getOpenHint(state, data);
+      if (asked?.runCount !== runCount || asked.id !== hint.id) asked = { runCount, id: hint.id, lines: 1 };
+      const { lines } = asked;
+      const more = () => { asked = { ...asked, lines: lines + 1 }; render(); };
+      return {
+        title: text.hint,
+        rows: [...hint.lines.slice(0, lines).map((line) => ({ text: line })), one(text.moreHint, more, lines >= hint.lines.length), backRow()],
       };
     },
     [SCREEN.MAP]({ state }) {
@@ -146,7 +161,7 @@ export function createPageScreens({ host, data, controller, commands, slots, set
       };
     },
     [SCREEN.SETTINGS]() {
-      const { sound, largeText } = settings.get();
+      const { sound, largeText, puzzleReminder } = settings.get();
       const change = commands.changeSettings;
       return {
         title: text.settings,
@@ -157,6 +172,7 @@ export function createPageScreens({ host, data, controller, commands, slots, set
           volumeRow("effects", 0),
           volumeRow("ambience", 0),
           { label: text.textSize, buttons: [{ text: text.normal, run: () => change({ largeText: false }), pressed: !largeText }, { text: text.large, run: () => change({ largeText: true }), pressed: largeText }] },
+          { label: text.puzzleReminder, buttons: [{ text: text.on, run: () => change({ puzzleReminder: true }), pressed: puzzleReminder }, { text: text.off, run: () => change({ puzzleReminder: false }), pressed: !puzzleReminder }] },
           { text: text.keysTitle },
           ...text.keyLists.map((line) => ({ text: line, dim: true })),
           backRow(),

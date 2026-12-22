@@ -84,6 +84,14 @@ export function checkSceneTexts({ texts }, data) {
   return [...shown].filter((text) => !texts.includes(text)).map((text) => `画面文字“${text}”: 游戏有，设计没有`);
 }
 
+/** The reminder and the three lines for the diversion puzzle (section 3.1). */
+export function checkPuzzleHints({ texts }, data) {
+  const rows = tableRows(texts, "3.1 A04 导流谜题的分层提示");
+  const [hint] = Object.values(data.puzzleHints);
+  const game = new Map([["提醒", data.text.hints.puzzleReminder], ...hint.lines.map((line, index) => [`第 ${index + 1} 层`, line])]);
+  return compare("谜题提示", new Map(rows.map(([name, text]) => [name, text])), game);
+}
+
 export function checkRegistry({ registry }, data) {
   const quests = tableRows(registry, "1. 主线任务");
   const events = tableRows(registry, "2. 关键事件");

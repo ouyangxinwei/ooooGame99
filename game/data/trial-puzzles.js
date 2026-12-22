@@ -279,6 +279,44 @@ export const TRIAL_PUZZLES = {
       exits: [],
     },
   ],
+  // Design puzzle-design section 2.1.
+  puzzleHints: [
+    {
+      id: "hints.trial-split",
+      areaId: SPLIT,
+      eventId: "TRIAL-PUZZLES-E-SPLIT",
+      markerIds: [`${SPLIT}-GATE`, `${SPLIT}-BOARD-WEST`, `${SPLIT}-BOARD-EAST`],
+      lines: ["看看两边的水池，水是不是都留住了。", "水只有这么多，漏掉的水不会进水池。", "先把漏水的地方堵上，再调分水闸。"],
+    },
+    {
+      id: "hints.trial-join",
+      areaId: JOIN,
+      eventId: "TRIAL-PUZZLES-E-JOIN",
+      markerIds: [`${JOIN}-A`, `${JOIN}-B`, `${JOIN}-C`, `${JOIN}-D`],
+      lines: ["看看水停在哪一块石槽。", "相邻两块石槽的开口要对上，水才会过去。", "从有水的那一块开始，一块一块往下接。"],
+    },
+    {
+      id: "hints.trial-ways",
+      areaId: WAYS,
+      eventId: "TRIAL-PUZZLES-E-WAYS",
+      markerIds: [`${WAYS}-WEST`, `${WAYS}-MIDDLE`, `${WAYS}-EAST`],
+      lines: ["比一比三条水路旁边的地面。", "还通着的水路，旁边会留下潮湿的痕迹。", "找到又湿又有绿芽的那一边。"],
+    },
+    {
+      id: "hints.trial-pair",
+      areaId: PAIR,
+      eventId: "TRIAL-PUZZLES-E-PAIR",
+      markerIds: [`${PAIR}-VALVE-WEST`, `${PAIR}-VALVE-EAST`],
+      lines: ["调一处时，看看另一处的水。", "两处用的是同一股水，一处多了，另一处就少。", "先让缺水的那一处多一点，再回头看另一处。"],
+    },
+    {
+      id: "hints.trial-level",
+      areaId: LEVEL,
+      eventId: "TRIAL-PUZZLES-E-LEVEL",
+      markerIds: [`${LEVEL}-WHEEL-WEST`, `${LEVEL}-WHEEL-EAST`],
+      lines: ["看看墙上的水痕和浮板。", "水高时浮板能走，水低时露出下面的路。", "先降低水位，找到对岸的水轮。"],
+    },
+  ],
   puzzles: [
     {
       id: "puzzle.trial-split",

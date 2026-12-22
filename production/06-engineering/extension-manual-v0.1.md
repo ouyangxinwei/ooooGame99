@@ -42,6 +42,7 @@ npm test
 | 新的敌人行为 | `rules/enemy-behaviours.js` 加一个函数 | 自动演示也要能打赢，见第 4 节 |
 | 一场战斗 | 同一文件的 `ENCOUNTERS`，加 `data/ch01-story.js` 的事件 | `enemies` 写 1 到 3 个；轮流出手的数值在 `data/game-config.js` 的 `combat` |
 | 谜题 | 区域里放 `puzzle` 类标记和 `puzzle` 类交互物；`puzzles` 表写部件、位置和由位置算出的旗标；事件类型 `puzzle` | 水面、闸门和路按旗标显示和开关；检查会确认解得开；写法见 `rules/puzzles.js` 开头，例子是 `data/trial-puzzles.js` |
+| 谜题的提示 | 第一章在 `data/puzzle-hints.js`，试玩场地在自己的 `puzzleHints` | 每个谜题三句；漏写时检查会报 |
 | 试玩场地 | 新建 `data/trial-….js`，在 `app/game-data.js` 的 `TRIAL_PLACES` 登记 | 网址加 `?trial=名称`；内容代替第一章，另有存档；例子是 `data/trial-enemies.js`、`data/trial-boss.js`、`data/trial-puzzles.js` |
 | 可以调查的东西、人物、对话 | `data/ch01-story.js`，加区域文件里的标记 | 见第 3 节 |
 | 地图上能捡走的东西 | 区域文件的 `pickups`：物品、给它的事件和位置 | 事件完成就消失，不用改存档；新物品要在 `render/pickup-marks.js` 画一个小图 |

@@ -80,6 +80,7 @@ export function bootstrap(win, { reload = () => win.location.reload() } = {}) {
       onUsed: () => page.useDevice(DEVICE.GAMEPAD),
     });
     const storage = localStorageOrNull(win, log);
+    const settings = createSettings(storage);
     const saveKey = params.has("trial") ? getTrialStorageKey(params.get("trial")) : SAVE_STORAGE_KEY;
     const session = createGameSession({
       autopilotRoute,
@@ -87,6 +88,7 @@ export function bootstrap(win, { reload = () => win.location.reload() } = {}) {
       controlMode: autopilotRoute === AUTOPILOT_ROUTE.FULL ? CONTROL_MODE.AUTOPILOT : CONTROL_MODE.MANUAL,
       manualInput: combineInputs([keyboard, touch, gamepad, menu]),
       onEvents: (events) => page?.handleEvents(events),
+      canRemind: () => isActive() && settings.get().puzzleReminder,
       data,
       logger: createLogger("app/controller"),
       saveStore: createSaveStore(storage, saveKey),
@@ -101,7 +103,7 @@ export function bootstrap(win, { reload = () => win.location.reload() } = {}) {
       reload,
       inputs: { keyboard, touch, menu, gamepad },
       slots: createSaveSlots({ storage, keyPrefix: saveKey, data, logger: createLogger("app/save-slots") }),
-      settings: createSettings(storage),
+      settings,
     }, log);
     keyboard.attach(win);
     win.addEventListener("blur", touch.clear);

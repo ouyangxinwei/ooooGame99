@@ -31,11 +31,11 @@ export function createSettings(storage) {
     }
   }
 
-  /** @param {{ sound?: boolean, volume?: number, effects?: number, ambience?: number, largeText?: boolean }} changes Volumes in percent. */
+  /** @param {{ sound?: boolean, volume?: number, effects?: number, ambience?: number, largeText?: boolean, puzzleReminder?: boolean }} changes Volumes in percent. */
   function set(changes) {
     current = Object.freeze({ ...current, ...changes });
     write(SOUND_KEY, current.sound ? "on" : "off");
-    write(SETTINGS_KEY, JSON.stringify({ volume: current.volume, effects: current.effects, ambience: current.ambience, largeText: current.largeText }));
+    write(SETTINGS_KEY, JSON.stringify({ volume: current.volume, effects: current.effects, ambience: current.ambience, largeText: current.largeText, puzzleReminder: current.puzzleReminder }));
   }
 
   return Object.freeze({ get: () => current, set });
@@ -51,5 +51,5 @@ function parse(text) {
   }
   // The volume of everything cannot be turned down to nothing: that is what the switch is for. A group can.
   const percent = (value, least) => (Number.isInteger(value) ? Math.min(100, Math.max(least, value)) : 100);
-  return { volume: percent(stored?.volume, VOLUME_STEP), effects: percent(stored?.effects, 0), ambience: percent(stored?.ambience, 0), largeText: stored?.largeText === true };
+  return { volume: percent(stored?.volume, VOLUME_STEP), effects: percent(stored?.effects, 0), ambience: percent(stored?.ambience, 0), largeText: stored?.largeText === true, puzzleReminder: stored?.puzzleReminder !== false };
 }

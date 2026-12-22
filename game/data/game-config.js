@@ -49,6 +49,9 @@ export const GAME_CONFIG = {
   currencyItemId: "item.coin",
   // The perceive action (0168): learned with this flag; how long the water stays visible (3 s).
   perception: { learnedFlag: "ch01_perception_tutorial_done", showSteps: 180 },
+  // Hints for puzzles (0185): how near a part they are offered, and after how long at an unsolved puzzle (90 s) or
+  // how many times putting it back the player is told once that there are some.
+  puzzleHints: { nearDistance: 320, remindSteps: 5400, remindResets: 3 },
   // Player combat numbers (0036): greybox placeholders awaiting play-testing. Steps are logic steps.
   combat: {
     // Health at the start of every encounter; it is never carried out of one (0036 decision 8).

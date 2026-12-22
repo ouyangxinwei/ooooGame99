@@ -22,7 +22,8 @@ export function createControlHints(host, data) {
   let shown = null;
 
   /**
-   * @param {{ state: object, runStatus: string, controlMode: string }} snapshot
+   * @param {{ state: object, runStatus: string, controlMode: string, puzzleReminder?: boolean }} snapshot
+   *   puzzleReminder: say now that there are hints for the puzzle (0185).
    * @param {string} device keyboard, touch or gamepad: the controls to name.
    */
   function update(snapshot, device) {
@@ -33,7 +34,7 @@ export function createControlHints(host, data) {
     host.hidden = line === "";
   }
 
-  function describe({ state, runStatus, controlMode }, names) {
+  function describe({ state, runStatus, controlMode, puzzleReminder = false }, names) {
     const manual = controlMode === CONTROL_MODE.MANUAL;
     // The menus name the controls themselves.
     if (runStatus !== RUN_STATUS.RUNNING) return "";
@@ -41,7 +42,9 @@ export function createControlHints(host, data) {
     if (getEncounterView(state, data)?.status === "active") return `${names.combat}${describeActions(getFightActions(state, data), names)}`;
     const prompt = getInteractionPrompt(state, data);
     const perceive = names.perceive && canPerceive({ story: state, world: state.world, player: state.player }, data) ? `${names.perceive} ${text.perceiveButton}　` : "";
-    if (prompt) return `${names.interact ? `${names.interact} ` : ""}${text.interact[prompt.kind]}：${prompt.name}${perceive && `　${perceive.trim()}`}`;
+    const reminder = puzzleReminder ? `${text.puzzleReminder}　` : "";
+    if (prompt) return `${reminder}${names.interact ? `${names.interact} ` : ""}${text.interact[prompt.kind]}：${prompt.name}${perceive && `　${perceive.trim()}`}`;
+    if (reminder) return `${reminder}${perceive}`.trim();
     const objective = getObjective(state, data);
     return `${objective ? `${text.objective}：${objective.label}　` : ""}${perceive}${names.keys}`;
   }

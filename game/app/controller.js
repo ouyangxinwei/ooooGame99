@@ -5,11 +5,11 @@
  * Owns state: current GameState (deep-frozen), run status, version check result, step scheduler,
  *   the control mode, and the "restart pending" mark of a failed encounter (run control, never in
  *   GameState or saves).
- * Public API: createController({ data, checkpointId, seed, logger, saveStore?, now?, controlMode?, manualInput?, onEvents? }) ->
+ * Public API: createController({ data, checkpointId, seed, logger, saveStore?, now?, controlMode?, manualInput?, onEvents?, canRemind? }) ->
  *   { start, pause, resume, restart, returnToStart, setControlMode(mode), restoreFromSave, importSave(text), exportSave(),
  *     advance(elapsedMs), getSnapshot(), setVersionStatus(result) }
  * Depends on: core/control-mode, core/freeze, core/run-status, rules/constants, rules/perception, rules/state,
- *   rules/step, input/autopilot, app/player-notices, app/session-saves, app/step-scheduler
+ *   rules/step, input/autopilot, app/player-notices, app/puzzle-reminder, app/session-saves, app/step-scheduler
  *
  * Uses no browser API, so the whole run loop can be exercised from Node tests.
  *
@@ -34,6 +34,7 @@ import { canPerceive } from "../rules/perception.js";
 import { createInitialState } from "../rules/state.js";
 import { stepGame } from "../rules/step.js";
 import { NOTICE, createPlayerNotices } from "./player-notices.js";
+import { createPuzzleReminder } from "./puzzle-reminder.js";
 import { createSessionSaves } from "./session-saves.js";
 import { createStepScheduler } from "./step-scheduler.js";
 
@@ -51,6 +52,7 @@ export { NOTICE };
  *   autopilotRoute (0093) defaults to the main line; "full" also follows the detours (optional content).
  *   planInput defaults to the autopilot on that route; tests pass another one.
  *   onEvents(events) is told every step's rule events, for sound and windows; it must not throw.
+ *   canRemind: whether the time at a puzzle counts now, which it does not behind a window or when the player wants no reminder.
  *   manualInput (input/keyboard) is the source of a manual run.
  * @throws {FatalError} When the initial state cannot be built from data.
  */
@@ -66,6 +68,7 @@ export function createController({
   controlMode: initialControlMode = CONTROL_MODE.AUTOPILOT,
   manualInput = null,
   onEvents = () => {},
+  canRemind = () => true,
 }) {
   const scheduler = createStepScheduler({ stepMs: STEP_MS, maxStepsPerFrame: MAX_STEPS_PER_FRAME });
   let state = openingState();
@@ -75,7 +78,10 @@ export function createController({
   let dropping = false;
   let restartPending = false;
   let controlMode = initialControlMode;
+  // How often the state was replaced as a whole: what the interface remembers of the old one ends with it.
+  let runCount = 0;
   const notices = createPlayerNotices(data);
+  const reminder = createPuzzleReminder(data);
   const saves = createSessionSaves({ data, saveStore, now, logger });
   const localProblem = saves.loadLocal();
   if (localProblem) notices.set(localProblem.notice, localProblem.code);
@@ -88,11 +94,17 @@ export function createController({
     return { areaId: state.progress.areaId, x: round(state.player.x), y: round(state.player.y) };
   }
 
+  function beginAgain() {
+    runCount += 1;
+    notices.startRun();
+    reminder.startRun();
+  }
+
   /** Start a new run from the opening checkpoint. Only valid before the first start. */
   function start() {
     if (runStatus !== RUN_STATUS.NOT_STARTED) return false;
     state = openingState();
-    notices.startRun();
+    beginAgain();
     scheduler.reset();
     manualInput?.clear();
     runStatus = RUN_STATUS.RUNNING;
@@ -126,7 +138,7 @@ export function createController({
     if (runStatus !== RUN_STATUS.RUNNING && runStatus !== RUN_STATUS.PAUSED) return false;
     state = openingState();
     restartPending = false;
-    notices.startRun();
+    beginAgain();
     scheduler.reset();
     manualInput?.clear();
     runStatus = RUN_STATUS.RUNNING;
@@ -173,6 +185,7 @@ export function createController({
 
   function replaceRunningState(nextState) {
     state = nextState;
+    runCount += 1;
     restartPending = false;
     failure = null;
     scheduler.reset();
@@ -251,6 +264,7 @@ export function createController({
         if (event.type === RULE_EVENT.ENCOUNTER_FAILED) restartPending = true;
       }
       notices.showStep(result.events, () => controlMode === CONTROL_MODE.MANUAL && canPerceive({ story: state, world: state.world, player: state.player }, data));
+      if (controlMode === CONTROL_MODE.MANUAL && canRemind()) reminder.step(state, result.events);
       // Save the state of exactly this step, before the next step of the same frame runs.
       if (saveDue && !saves.saveCheckpoint(state, controlMode === CONTROL_MODE.MANUAL)) notices.set(NOTICE.WRITE_FAILED);
       if (result.events.length > 0) onEvents(result.events);
@@ -274,11 +288,12 @@ export function createController({
    * @returns {{ state: object, runStatus: string, versionStatus: object, failure: object|null,
    *   save: { checkpointId: string, createdAt: string, schemaVersion: number, persisted: boolean }|null,
    *   notice: { id: number, kind: string, code: string|null, message?: string }|null, restartPending: boolean,
-   *   autopilotRoute: "main"|"full", controlMode: "manual"|"autopilot", autoSaveCount: number }}
+   *   autopilotRoute: "main"|"full", controlMode: "manual"|"autopilot", autoSaveCount: number,
+   *   runCount: number, puzzleReminder: boolean }}
    *   Frozen; state is the deep-frozen current GameState.
    */
   function getSnapshot() {
-    return Object.freeze({ state, runStatus, versionStatus, failure, save: saves.getSummary(), notice: notices.get(), restartPending, autopilotRoute, controlMode, autoSaveCount: saves.getAutoSaveCount() });
+    return Object.freeze({ state, runStatus, versionStatus, failure, save: saves.getSummary(), notice: notices.get(), restartPending, autopilotRoute, controlMode, autoSaveCount: saves.getAutoSaveCount(), runCount, puzzleReminder: reminder.isShown() });
   }
 
   /** @param {{ status: "ok"|"mismatch"|"unknown", serverVersion: string|null }} result */
