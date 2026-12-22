@@ -10,7 +10,7 @@ on:
       - ".github/workflows/prepare-character-sprites.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   prepare:
@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -30,6 +32,25 @@ jobs:
 
       - name: Prepare transparent sprite sheets
         run: python scripts/prepare_character_sprites.py
+
+      - name: Mirror prepared sheets to source asset directory
+        run: |
+          mkdir -p asset/characters/player asset/characters/npc
+          cp game/asset/characters/player/player-sprite-sheet.png asset/characters/player/player-sprite-sheet.png
+          cp game/asset/characters/npc/eve-sprite-sheet.png game/asset/characters/npc/eve-sprite-sheet.png
+          cp game/asset/characters/npc/eve-sprite-sheet.png asset/characters/npc/eve-sprite-sheet.png
+
+      - name: Commit prepared sprite sheets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add game/asset/characters/player/player-sprite-sheet.png game/asset/characters/npc/eve-sprite-sheet.png asset/characters/player/player-sprite-sheet.png asset/characters/npc/eve-sprite-sheet.png
+          if git diff --cached --quiet; then
+            echo "Prepared sprite sheets are already up to date."
+          else
+            git commit -m "Update processed character sprite sheets"
+            git push
+          fi
 
       - name: Upload prepared sprite sheets
         uses: actions/upload-artifact@v4
