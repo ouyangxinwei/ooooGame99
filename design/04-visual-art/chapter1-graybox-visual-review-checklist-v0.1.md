@@ -3,7 +3,7 @@
 - 项目：**《沉寂之境》**
 - 文档类型：灰盒画面核对 / 美术基线验证准备
 - 版本：V0.1
-- 状态：**待实际运行画面核对**
+- 状态：**历史记录，不再使用**。本清单针对早期原型 `prototype/`；正式游戏的画面核对见[差异清单](../../production/03-progress-records/design-development-sync-register-v0.1.md)第 0.4 节
 - 核对对象：`main` 分支 `prototype/index.html`；第一章村庄、枯溪森林、旧水道遗迹
 - 关联规范：[统一视觉风格规范 V0.1](https://github.com/ouyangxinwei/ooooGame99/blob/docs/game-visual-style-standard-v0.1/design/04-visual-art/game-visual-style-standard-v0.1.md)
 - 关联资源计划：[GitHub 优先素材复用与视觉生产任务 V0.1](../../production/02-production-plans/github-first-asset-reuse-and-visual-production-task-v0.1.md)

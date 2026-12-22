@@ -43,6 +43,7 @@
 
 ## 美术资产准备资料
 
+- [统一视觉风格规范 V0.1](./04-visual-art/game-visual-style-standard-v0.1.md)（视角、尺寸和绘制规则的权威文件）
 - [四位主角动画需求矩阵 V0.1](./04-visual-art/four-protagonists-animation-requirements-matrix-v0.1.md)
 - [主角动画候选横向评估 V0.1](./04-visual-art/protagonist-animation-candidate-comparison-v0.1.md)
 - [第一章场景资产候选研究 V0.1](./04-visual-art/chapter1-scene-asset-candidate-research-v0.1.md)

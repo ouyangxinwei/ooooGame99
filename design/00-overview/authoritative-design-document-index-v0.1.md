@@ -38,6 +38,7 @@
 | 第一章地图空间组织、动线、探索节奏与灰盒边界 | [第一章场景与地图整体设计 V0.1](../04-visual-art/chapter1-scene-and-map-overall-design-v0.1.md) | 该文件继续维护物理空间与地图制作边界；第一章区域地图与连接表只维护逻辑区域映射、连接和返回路线。 |
 | 第一章场景视觉基线与阶段决策 | [第一章场景视觉设计阶段记录 V0.1](../04-visual-art/chapter1-environment-visual-design-progress-v0.1.md) | 作为阶段记录保留视觉选择和决策过程；地图细节以场景与地图整体设计为准。 |
 | 第一章环境资产类别、资源需求与复用要求 | [第一章场景美术与环境资源需求 V0.1](../04-visual-art/chapter1-environment-art-and-asset-requirements-v0.1.md) | 场景地图和视觉阶段记录提供空间/视觉依据；资源文档负责资产需求，不重新定义关卡布局。 |
+| 视角、缩放、像素密度、图片尺寸、绘制规则和动画状态 | [统一视觉风格规范 V0.1](../04-visual-art/game-visual-style-standard-v0.1.md) | 整体制作方向只定风格基调；场景、角色和特效文档写各自的资源需求，不另定尺寸和绘制规则。 |
 | 角色、敌人和 Boss 的视觉概念方向 | [角色、敌人与 Boss 概念方向简表 V0.1](../04-visual-art/character-enemy-boss-concept-brief-v0.1.md) | 人物弧线由角色关系文档维护；战斗行为由战斗设计维护；角色美术与动画需求负责制作层级和动画需求。 |
 | 角色美术与动画需求、动作分级 | [角色美术与动画需求设计 V0.1](../04-visual-art/character-art-and-animation-requirements-v0.1.md) | 角色概念简表提供视觉方向；岚角色阶段记录保存主角具体候选与审阅进度。 |
 | 岚的具体视觉探索与阶段选择 | [岚角色设计阶段记录 V0.1](../04-visual-art/character-lan-design-progress-v0.1.md) | 属于主角视觉阶段记录；若阶段选择转为正式制作需求，应同步到角色美术与动画需求文档。 |

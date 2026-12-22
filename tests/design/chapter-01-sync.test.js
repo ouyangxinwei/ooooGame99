@@ -15,6 +15,7 @@ const CHECKS = {
   "quests, events and flags": sync.checkRegistry,
   "event rewards": sync.checkRewards,
   checkpoints: sync.checkCheckpoints,
+  "weapons, skills, equipment, levels and shop": sync.checkBuild,
 };
 
 for (const [name, check] of Object.entries(CHECKS)) {
@@ -31,6 +32,9 @@ test("a change on one side only is reported", () => {
     copy.flags.ch01_new = { id: "ch01_new", label: "" };
     copy.rewards["CH01-E011"].items["item.herb-pouch"] = 2;
     copy.checkpoints["CH01-CP02"].name = "改过";
+    copy.skills["skill.pole-shove"].cooldownSteps = 240;
+    copy.equipment["equipment.tooth-charm"].modifiers.maxHp = 2;
+    copy.shops["shop.village"].stock["item.herb-pouch"] = 9;
   });
   const count = (check) => check(design, changed).length;
   assert.equal(count(sync.checkDialogues), 1);
@@ -40,6 +44,7 @@ test("a change on one side only is reported", () => {
   assert.equal(count(sync.checkRegistry), 2);
   assert.equal(count(sync.checkRewards), 1);
   assert.equal(count(sync.checkCheckpoints), 1);
+  assert.equal(count(sync.checkBuild), 3);
 });
 
 test("a planned row may be missing, but must lose its mark once the game has it", () => {
@@ -47,4 +52,9 @@ test("a planned row may be missing, but must lose its mark once the game has it"
     copy.events["CH01-E018"] = { id: "CH01-E018" };
   });
   assert.deepEqual(sync.checkRegistry(design, done), ["事件 CH01-E018: 游戏已有，请去掉设计里的“未实现”"]);
+});
+
+test("every design file and code file has a row in the coverage table", () => {
+  assert.deepEqual(sync.checkCoverage(), []);
+  assert.ok(sync.checkCoverage("").length > 100);
 });

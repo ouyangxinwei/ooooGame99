@@ -1,7 +1,7 @@
 // Compares chapter 1 of the design with the game data; not a test file itself.
 // Every function returns a list of problems, empty when both sides agree. Rows of the design marked
 // "未实现" may be missing from the game; once the game has them, the mark must be removed.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const CHAPTER = new URL("../../design/03-level-design/chapter-01/", import.meta.url);
 const NOT_YET = "未实现";
@@ -12,6 +12,7 @@ export function readDesign() {
     texts: read("chapter-01-texts-v1.0.md"),
     registry: read("chapter-01-event-registry-v1.0.md"),
     map: read("chapter-01-area-map-and-connections-v1.0.md"),
+    build: read("../../02-gameplay/character-build-items-and-trade-v0.1.md"),
   };
 }
 
@@ -116,4 +117,47 @@ export function checkCheckpoints({ map }, data) {
   const rows = tableRows(map, "3.1 存档点总表").map((cells) => [cells[0].match(/^(CP\d+) ([^（]+)/), isPlanned(cells)]);
   const design = new Map(rows.map(([match]) => [`CH01-${match[1]}`, match[2]]));
   return compare("存档点", design, byId(data.checkpoints, (c) => c.name), new Set(rows.filter(([, planned]) => planned).map(([match]) => `CH01-${match[1]}`)));
+}
+
+const STAT_NAMES = { maxHp: "生命上限" };
+const describeModifiers = (modifiers) => Object.entries(modifiers).map(([stat, change]) => `${STAT_NAMES[stat] ?? stat} +${change}`).join("、") || "无";
+const byName = (table, value) => new Map(Object.values(table).map((entry) => [entry.name, value(entry)]));
+
+/** Weapons with their skill, equipment, levels and the shop: names, effects and prices. */
+export function checkBuild({ build }, data) {
+  const STEPS_PER_SECOND = 60;
+  const weapons = new Map(tableRows(build, "2. 武器").map(([name, trait]) => [name, trait.match(/带“(.+?)”/)?.[1] ?? "无技能"]));
+  const cooldowns = new Map(Object.values(data.skills).map((skill) => [skill.name, `${skill.cooldownSteps / STEPS_PER_SECOND} 秒`]));
+  const written = new Map([...build.matchAll(/^- (.+?)：.*冷却 (\d+) 秒/gm)].map(([, name, seconds]) => [name, `${seconds} 秒`]));
+  const slots = { body: "身体", charm: "饰品" };
+  const goods = (id) => (data.items[id] ?? data.weapons[id] ?? data.equipment[id]).name;
+  const prices = (list) => new Map(Object.entries(list).map(([id, price]) => [goods(id), String(price)]));
+  const shopRows = tableRows(build, "8. 货币与商店");
+  const column = (index) => new Map(shopRows.filter((cells) => cells[index]).map((cells) => [cells[index], cells[index + 1]]));
+  const [shop] = Object.values(data.shops);
+  return [
+    ...compare("武器", weapons, byName(data.weapons, (weapon) => data.skills[weapon.skillId]?.name ?? "无技能")),
+    ...compare("技能冷却", written, cooldowns),
+    ...compare("装备", new Map(tableRows(build, "3. 装备").map(([name, slot, effect]) => [name, `${slot} ${effect}`])), byName(data.equipment, (e) => `${slots[e.slot]} ${describeModifiers(e.modifiers)}`)),
+    ...compare("等级", new Map(tableRows(build, "4. 经验与等级").map(([level, exp, bonus]) => [level, `${exp} ${bonus}`])), new Map(Object.values(data.levels).map((l) => [String(l.level), `${l.exp} ${describeModifiers(l.modifiers)}`]))),
+    ...compare("出售", column(0), prices(shop.stock)),
+    ...compare("收购", column(2), prices(shop.buys)),
+  ];
+}
+
+const COVERAGE = "production/03-progress-records/design-code-coverage-v0.1.md";
+
+/** Every design file and code file needs a row in the coverage table, and every row an existing file. */
+export function checkCoverage(table = readFileSync(new URL(`../../${COVERAGE}`, import.meta.url), "utf8")) {
+  const root = new URL("../../", import.meta.url);
+  const list = (folder) => readdirSync(new URL(folder, root), { recursive: true }).map((name) => `${folder}/${name.replaceAll("\\", "/")}`);
+  const files = [
+    ...list("design").filter((file) => file.endsWith(".md") && !/^design\/(06-proposals|99-history)\//.test(file)),
+    ...list("game").filter((file) => /\.(js|html|css)$/.test(file)),
+  ];
+  const rows = new Set([...table.matchAll(/^\| \[.+?\]\(\.\.\/\.\.\/(.+?)\)/gm)].map(([, file]) => file));
+  return [
+    ...files.filter((file) => !rows.has(file)).map((file) => `${file}: 对照表里没有这一行`),
+    ...[...rows].filter((file) => !files.includes(file)).map((file) => `${file}: 对照表里有，文件不存在`),
+  ];
 }
