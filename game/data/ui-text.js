@@ -178,7 +178,7 @@ export const UI_TEXT = {
     "save.story_inconsistent": "存档中的剧情与任务状态互相矛盾。",
     "save.event_in_progress": "存档停在对话进行中，无法恢复。",
     "save.unexpected": "读取存档时发生意外错误。",
-    "save.file_read_failed": "无法读取所选文件。",
+    "save.file_read_failed": "无法读取这份存档。",
     default: "存档无效。",
   },
   facing: { east: "朝东", west: "朝西", north: "朝北", south: "朝南" },

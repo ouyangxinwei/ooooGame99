@@ -143,7 +143,7 @@
 - **能力：** WASD、E、空格、J 转成与自动驾驶相同的意图；Esc 暂停/继续；开始界面选择键盘操作或自动演示，运行中锁定。
 - **代码入口：** `game/input/keyboard.js`、`game/core/control-mode.js`、`game/ui/control-hints.js`、`game/app/controller.js`（来源选择）、`game/rules/state.js`（`createCheckpointAutopilot`，键盘存档的自动计划位置）。
 - **测试入口：** `tests/input/keyboard.test.js`、`tests/flows/keyboard-run.test.js`。
-- **限制：** 不支持改键和手柄；新增检查点触发区时，该区域到下一路径点必须畅通（已有测试检查）。
+- **限制：** 不支持改键；新增检查点触发区时，该区域到下一路径点必须畅通（已有测试检查）。
 
 ### SYS-TOUCH 触屏输入（0125）
 
@@ -151,6 +151,20 @@
 - **代码入口：** `game/input/touch.js`、`game/input/manual-input.js`、`game/ui/touch-controls.js`。
 - **测试入口：** `tests/input/touch.test.js`、`tests/flows/keyboard-run.test.js`。
 - **限制：** 真机未验收；按钮位置不可自定义。
+
+### SYS-GAMEPAD 手柄输入（0170）
+
+- **能力：** 标准布局手柄产生与键盘相同的意图，也能操作所有窗口；提示按最后使用的设备显示。
+- **代码入口：** `game/input/gamepad-device.js`、`game/core/input-device.js`、`game/app/bootstrap.js`（每帧读取）。
+- **测试入口：** `tests/ui/screens.test.js`（模拟手柄运行整页）。
+- **限制：** 没有用真实手柄试过；不支持非标准布局。
+
+### SYS-MENUS 菜单、地图和设置（0170）
+
+- **能力：** 主菜单、暂停菜单、地图、存档列表、设置；会丢进度的操作先确认。
+- **职责边界：** `app/page-screens.js` 决定显示哪个窗口；`ui/menu-window.js` 只画；地图能显示什么由 `rules/world-map.js` 从已完成事件推出，`render/map-layer.js` 用区域自己的数据画。新区域只加 `data/world-map.js`。
+- **测试入口：** `tests/ui/screens.test.js`、`tests/ui/dialogs.test.js`；整页测试用 `tests/fixtures/fake-window.js`。
+- **限制：** 没有真机验收。
 
 ### SYS-AUTOPILOT｜自动跑图
 
@@ -174,7 +188,7 @@
 - **代码入口：** `game/save/save-codec.js`、`game/save/save-migrations.js`、`game/save/save-validation.js`、`game/save/save-validation-story.js`、`game/app/save-store.js`、`game/app/controller.js`。
 - **测试入口：** 直接：`tests/save/save-codec.test.js`、`tests/save/save-migration.test.js`、`tests/app/save-store.test.js`；流程：`tests/flows/save-restore.test.js`；样例：`tests/fixtures/saves/v1-ch01-cp02.json`、`v2-ch01-cp02.json`、`v2-ch01-cp03.json`、`v2-ch01-cp04.json`、`v2-ch01-cp05.json`（0036）、`v2-ch01-cp06.json`、`v2-ch01-cp07.json`（0037）；遭遇相关存档测试：`tests/flows/encounter-failure.test.js`。
 - **验证证据：** 自动化：有（0030 120 项；0031 152 项；0032 全套 173 项）；本地浏览器：有（导出/导入/恢复检查）；线上：有（0030/0032 冒烟）；真机：待制作人验收。
-- **适用范围与限制：** schema v2，单槽本地存储；不含云存档/多槽。**存档中的 `world` 分区必须为空**（`game/save/save-validation.js:37-38`，`EMPTY_PARTITIONS`），要等新的 schema 版本定义它之后才能写入；因此在 schema 升级前，世界状态变化只能通过旗标、事件等已校验的分区表达。新增剧情 flag/event 时必须同步 `save-validation-story.js` 的允许值和语义校验，并验证旧样例仍可迁移/恢复；是否需要升 schema 由实际字段结构变化决定，不能仅因新增内容 ID 自动升级。0036：遭遇运行状态放在游戏状态 `world` 中但从不存档（检查点在遭遇中不可存档；`world` 必须为空是第二道保护）；存档校验按检查点的 `requiresFlags` 核对旗标；schema 仍为 2。0037 未改存档结构和校验代码：新增旗标/事件/任务/阶段经现有通用语义校验覆盖。
+- **适用范围与限制：** schema v3；一份自动存档加 3 个手动位置（`game/app/save-slots.js`，0170），不含云存档。**存档中的 `world` 分区必须为空**（`game/save/save-validation.js:37-38`，`EMPTY_PARTITIONS`），要等新的 schema 版本定义它之后才能写入；因此在 schema 升级前，世界状态变化只能通过旗标、事件等已校验的分区表达。新增剧情 flag/event 时必须同步 `save-validation-story.js` 的允许值和语义校验，并验证旧样例仍可迁移/恢复；是否需要升 schema 由实际字段结构变化决定，不能仅因新增内容 ID 自动升级。0036：遭遇运行状态放在游戏状态 `world` 中但从不存档（检查点在遭遇中不可存档；`world` 必须为空是第二道保护）；存档校验按检查点的 `requiresFlags` 核对旗标；schema 仍为 2。0037 未改存档结构和校验代码：新增旗标/事件/任务/阶段经现有通用语义校验覆盖。
 - **最近变更：** 0036，提交见 [0036 执行记录](../work-orders/archive/0036-a03-forest-encounter-minimum-combat.md)（`save-validation-story.js` 检查点旗标）；0035，提交 [31421e8](https://github.com/ouyangxinwei/ooooGame99/commit/31421e8)（位置校验使用存档自身旗标；事件开始的任务纳入来源规则）；0032 存档一致性校验 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)；schema v2/迁移来自 0031 [fa498ec](https://github.com/ouyangxinwei/ooooGame99/commit/fa498ec)，基础存档来自 0030 [38aa696](https://github.com/ouyangxinwei/ooooGame99/commit/38aa696)。
 
 ### SYS-DATA-CHECK｜数据检查
@@ -256,7 +270,7 @@
 | A04 | 导流设施状态与有效反馈（CH01-E006） | **已实现（0037）**：机关 `operate` + 旗标 `ch01_diversion_aligned` + 条件障碍（闸门）+ 按旗标显示的水流装饰；未用 `world`。以下依据栏为 0034 登记时的情况 | [A04 区域设计](../../design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md)、[事件登记表](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md)；当前 `world` 为空，且存档校验要求为空（`game/save/save-validation.js:37-38`），如需用 `world` 记录设施状态须先升级 schema（工程规范 §7 存档实现、§13.2 结构变更须先提案） |
 | A05 | 节点状态转换、恢复条件和环境反馈（CH01-E007） | **已实现（0037）**：机关 `operate` + 旗标 `ch01_node_stabilized`（唯一前置 `ch01_diversion_aligned`）+ 按旗标显示的出水渠/设施灯；无音频。以下依据栏为 0034 登记时的情况 | [A05 区域设计](../../design/03-level-design/chapter-01/areas/05-sourceflow-node.md)；当前代码无节点恢复模块或对应事件数据 |
 | A06 | 返回路线、恢复后村庄状态复用、结尾对话与章节完成 | **已实现（0038）**：独立区域复用 A01 几何，E008–E010、Q005 与结果出口已接通。 | [A06 区域设计](../../design/03-level-design/chapter-01/areas/06-return-to-village.md)；[0038 记录](../work-orders/archive/0038-a06-return-to-village-and-chapter1-ending.md) |
-| 通用 | 手柄输入 | **已确认缺失**：键盘（SYS-KEYBOARD）和触屏（SYS-TOUCH）已实现，手柄未实现 | [0125](../work-orders/archive/0125-chapter1-touch-controls.md) |
+| 通用 | 手柄输入 | **已实现（0170）**：SYS-GAMEPAD，待真实手柄验证 | [0125](../work-orders/archive/0125-chapter1-touch-controls.md) |
 | 通用 | 滚动摄像机 | **当前无需求**：A01/A02 均为单屏 960×540，A03–A06 当前设计未要求超过单屏的地图 | [A03](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md)–[A06](../../design/03-level-design/chapter-01/areas/06-return-to-village.md) 区域设计；当前视口固定 16:9 |
 | 通用 | 音频播放与事件接入 | **部分支持**：9 种占位音效和总开关已实现（SYS-ACTIONS）；音乐、环境声和音量分组未实现 | [设计—开发同步登记册](../03-progress-records/design-development-sync-register-v0.1.md) 音频模块；[A05 区域设计](../../design/03-level-design/chapter-01/areas/05-sourceflow-node.md)“事件与反馈”要求设施、水流、环境和视听反馈由节点状态驱动；当前 `game/` 无音频模块 |
 

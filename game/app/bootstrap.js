@@ -77,7 +77,7 @@ export function bootstrap(win) {
     const touch = createTouchInput({ isActive });
     const menu = createMenuInput();
     const gamepad = createGamepadInput({
-      getPads: () => win.navigator.getGamepads?.() ?? [],
+      getPads: () => readGamepads(win),
       isActive,
       isTalking: () => getActiveDialogue(controller.getSnapshot().state, data) !== null,
       commands: {
@@ -164,7 +164,11 @@ function startPage(win, root, data, controller, { inputs: { keyboard, touch, men
   };
   useDevice(device);
   win.addEventListener("pointerdown", (event) => { if (event.pointerType === "touch") useDevice(DEVICE.TOUCH); }, true);
-  win.addEventListener("keydown", () => useDevice(DEVICE.KEYBOARD), true);
+  win.addEventListener("keydown", () => {
+    if (device === DEVICE.KEYBOARD) return;
+    useDevice(DEVICE.KEYBOARD);
+    refreshControls();
+  }, true);
   shell.stage.classList.toggle("text-large", settings.get().largeText);
   let stopped = false;
   let slotNotes = 0;
@@ -199,6 +203,8 @@ function startPage(win, root, data, controller, { inputs: { keyboard, touch, men
       fail(stage, error);
     }
   };
+  /** Questions are asked over the pause menu, never over a running game. */
+  const holdStill = () => { if (controller.pause()) refreshControls(); };
   const hasSave = () => controller.getSnapshot().save !== null;
   const inRun = () => controller.getSnapshot().runStatus !== RUN_STATUS.NOT_STARTED;
   /** Run now, or after a yes when something would be lost. */
@@ -228,14 +234,14 @@ function startPage(win, root, data, controller, { inputs: { keyboard, touch, men
       if (exported) downloadText(win, exported.fileName, exported.text);
       refreshControls();
     }),
-    importSaveText: guard("import", (content) => askFirst("import", inRun() || hasSave(), () => controller.importSave(content))),
+    importSaveText: guard("import", (content) => { holdStill(); askFirst("import", inRun() || hasSave(), () => controller.importSave(content)); }),
     importReadFailed: guard("import", () => {
       controller.importSave(null);
       refreshControls();
     }),
     chooseImport: guard("import", pickFile.open),
     loadSlot: guard("load", (index) => askFirst("load", inRun() || hasSave(), () => controller.importSave(slots.read(index), { fromSlot: true }))),
-    writeSlot: guard("write", (index, used) => askFirst("overwrite", used, () => {
+    writeSlot: guard("write", (index) => askFirst("overwrite", slots.list()[index] !== null, () => {
       const written = slots.write(index, controller.exportSave().text);
       saveNote.show({ id: `slot-${(slotNotes += 1)}`, kind: written ? "slot_saved" : "slot_failed", code: null });
     })),
@@ -249,7 +255,7 @@ function startPage(win, root, data, controller, { inputs: { keyboard, touch, men
       refreshControls();
     }),
     // The run stands still while the player decides, since only the last checkpoint survives a reload.
-    reload: guard("reload", () => { controller.pause(); refreshControls(); askFirst("reload", inRun(), () => win.location.reload()); }),
+    reload: guard("reload", () => { holdStill(); askFirst("reload", inRun(), () => win.location.reload()); }),
     refresh: guard("refresh", () => refreshControls()),
     togglePanel: guard("panel", () => {
       panel.setVisible(!panel.isVisible());
@@ -292,6 +298,7 @@ function startPage(win, root, data, controller, { inputs: { keyboard, touch, men
   });
 
   let lastTime = null;
+  let autoSavesShown = 0;
   let lastNotice = controller.getSnapshot().notice;
   let hadSave = controller.getSnapshot().save !== null;
   const frame = (time) => {
@@ -313,7 +320,10 @@ function startPage(win, root, data, controller, { inputs: { keyboard, touch, men
       hints.update(snapshot, device);
       touchControls.update(snapshot, device === DEVICE.TOUCH);
       menus.update(snapshot);
-      saveNote.show(snapshot.autoSaveCount > 0 ? { id: snapshot.autoSaveCount, kind: "auto_saved", code: null } : null);
+      if (snapshot.autoSaveCount !== autoSavesShown) {
+        autoSavesShown = snapshot.autoSaveCount;
+        saveNote.show({ id: `auto-${autoSavesShown}`, kind: "auto_saved", code: null });
+      }
       if (snapshot.notice !== lastNotice || (snapshot.save !== null) !== hadSave) {
         // A checkpoint save happened during this frame: refresh buttons and show its notice.
         lastNotice = snapshot.notice;
@@ -381,6 +391,15 @@ function startPage(win, root, data, controller, { inputs: { keyboard, touch, men
     // The start menu is the last one: there is nothing behind it.
     goBack: () => togglePause(),
   };
+}
+
+/** A page inside another site may be refused the gamepads; the other controls go on working. */
+function readGamepads(win) {
+  try {
+    return win.navigator.getGamepads?.() ?? [];
+  } catch {
+    return [];
+  }
 }
 
 /** localStorage may be missing or throw (privacy modes); the game then keeps session-only saves. */

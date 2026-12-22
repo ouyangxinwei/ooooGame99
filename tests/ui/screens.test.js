@@ -107,6 +107,79 @@ test("a full or missing storage never breaks the slots", () => {
   assert.match(menu().textContent, /手动存档 1　空/);
 });
 
+test("a slot's own message is not replaced by the note of an earlier automatic save", () => {
+  const storage = createFakeStorage();
+  const { win, press } = openPage({ storage });
+  const note = () => allElements(win.root).find((element) => element.classList.contains("save-note")).textContent;
+  press("新游戏");
+  win.key("KeyD");
+  for (let i = 0; i < 600 && !storage.getItem(KEY); i += 1) win.frame();
+  win.keyUp("KeyD");
+  assert.equal(note(), "已自动存档");
+  win.key("Escape");
+  press("存档");
+  press("存到这里");
+  win.frame(3);
+  assert.equal(note(), "已存到手动存档");
+  storage.setItem = () => { throw new Error("full"); };
+  press("存到这里");
+  press("确定", allElements(win.root).find((element) => element.classList.contains("confirm")));
+  win.frame(3);
+  assert.match(note(), /没有存成功/);
+});
+
+test("a storage that stops answering and a refused gamepad leave the game running", () => {
+  const storage = createFakeStorage({ [KEY]: CP07, [`${KEY}.slot-1`]: CP07 });
+  const { win, press, title, menu, confirm } = openPage({ storage });
+  win.navigator.getGamepads = () => { throw new Error("SecurityError"); };
+  win.frame(2);
+  press("读取存档");
+  storage.getItem = () => { throw new Error("gone"); };
+  allElements(menu()).filter((element) => element.textContent === "读取" && element.tagName === "BUTTON")[1].click();
+  press("确定", confirm());
+  win.frame(2);
+  assert.equal(title(), "存档");
+});
+
+test("the map goes back to the window it was opened over", () => {
+  const { win, press, title } = openPage();
+  press("新游戏");
+  win.key("Escape");
+  press("设置");
+  win.key("KeyM");
+  assert.equal(title(), "地图");
+  win.key("KeyM");
+  assert.equal(title(), "设置");
+});
+
+test("a stick held while the menu opens does not move in it, and an idle pad does not block another", () => {
+  const { win, press } = openPage();
+  press("新游戏");
+  const { pad, tap } = createPad();
+  win.pads = [createPad().pad, pad];
+  pad.axes = [0, 1];
+  win.frame(3);
+  tap(win, 9);
+  win.frame(3);
+  assert.equal(win.document.activeElement.textContent, "继续");
+  pad.axes = [0, 0];
+  win.frame();
+  pad.axes = [0, 1];
+  win.frame();
+  assert.equal(win.document.activeElement.textContent, "地图");
+});
+
+test("a button at its limit passes the focus on", () => {
+  const { win, press, menu } = openPage();
+  press("设置");
+  for (let i = 0; i < 4; i += 1) {
+    findButton(menu(), "小一点").focus();
+    press("小一点");
+  }
+  assert.equal(findButton(menu(), "小一点").disabled, true);
+  assert.equal(win.document.activeElement.textContent, "大一点");
+});
+
 test("settings are kept for the next visit, and unreadable ones fall back", () => {
   const storage = createFakeStorage({ "silent-realm.settings": "{broken" });
   const { win, press, menu } = openPage({ storage });

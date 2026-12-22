@@ -43,5 +43,16 @@ export function createSaveSlots({ storage, keyPrefix, data, logger }) {
     }
   }
 
-  return Object.freeze({ list, write, read: (index) => stores[index].read() });
+  /** @returns {string|null} Null when the browser no longer gives it; the import then says so. */
+  function read(index) {
+    try {
+      return stores[index].read();
+    } catch (error) {
+      if (!(error instanceof RecoverableError)) throw error;
+      logger.warn("save.slot.read_failed", { slot: index + 1, code: error.code });
+      return null;
+    }
+  }
+
+  return Object.freeze({ list, write, read });
 }

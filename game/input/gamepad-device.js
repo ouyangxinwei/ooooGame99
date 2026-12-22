@@ -35,7 +35,9 @@ export function createGamepadInput({ getPads, isActive, isTalking, commands, onU
   let ignored = false;
 
   function poll() {
-    const pad = [...getPads()].find((item) => item?.connected && item.mapping === "standard");
+    const pads = [...getPads()].filter((item) => item?.connected && item.mapping === "standard");
+    // The one in the player's hands, when several are connected.
+    const pad = pads.find(isUsed) ?? pads[0];
     if (!pad) {
       down = new Set();
       direction = null;
@@ -50,7 +52,8 @@ export function createGamepadInput({ getPads, isActive, isTalking, commands, onU
     direction = ignored || !isActive() ? null : stick;
     for (const index of pressed) handlePress(index);
     if (commands.isWindowOpen()) moveFocus(stick, pressed);
-    else focusStep = 0;
+    // A stick already pushed when a window opens must not move the focus in it.
+    else focusStep = readPush(stick);
   }
 
   function handlePress(index) {
@@ -71,8 +74,7 @@ export function createGamepadInput({ getPads, isActive, isTalking, commands, onU
   /** One step for each push of the stick or the cross. */
   function moveFocus(stick, pressed) {
     const cross = pressed.includes(BUTTON.DOWN) || pressed.includes(BUTTON.RIGHT) ? 1 : pressed.includes(BUTTON.UP) || pressed.includes(BUTTON.LEFT) ? -1 : 0;
-    const main = stick && (Math.abs(stick.dy) >= Math.abs(stick.dx) ? stick.dy : stick.dx);
-    const pushed = stick && stick.length >= FOCUS_ZONE ? Math.sign(main) : 0;
+    const pushed = readPush(stick);
     if (cross !== 0) commands.focus(cross);
     else if (pushed !== 0 && focusStep === 0) commands.focus(pushed);
     focusStep = pushed;
@@ -92,6 +94,16 @@ export function createGamepadInput({ getPads, isActive, isTalking, commands, onU
   }
 
   return Object.freeze({ poll, takeIntents, clear });
+}
+
+/** @returns {number} 1 down or right, -1 up or left, 0 not far enough. */
+function readPush(stick) {
+  if (!stick || stick.length < FOCUS_ZONE) return 0;
+  return Math.sign(Math.abs(stick.dy) >= Math.abs(stick.dx) ? stick.dy : stick.dx);
+}
+
+function isUsed(pad) {
+  return pad.buttons.some((button) => button.pressed) || Math.hypot(pad.axes[0] ?? 0, pad.axes[1] ?? 0) > DEAD_ZONE;
 }
 
 /** @returns {{ dx: number, dy: number, length: number }|null} A direction of length 1 and how far it was pushed. */

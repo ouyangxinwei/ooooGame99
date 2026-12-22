@@ -35,7 +35,11 @@ export function createPanelElements(host) {
   function replace(nodes) {
     const focused = [...host.querySelectorAll("button")].indexOf(doc.activeElement);
     host.replaceChildren(...nodes);
-    if (focused >= 0) host.querySelectorAll("button")[focused]?.focus();
+    if (focused < 0) return;
+    // A button that has just reached its limit cannot hold the focus: its neighbour takes it.
+    const buttons = [...host.querySelectorAll("button")];
+    const place = [focused, focused + 1, focused - 1].find((index) => buttons[index] && !buttons[index].disabled);
+    buttons[place]?.focus();
   }
 
   return Object.freeze({ element, button, header, replace });

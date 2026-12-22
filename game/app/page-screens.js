@@ -32,6 +32,8 @@ export function createPageScreens({ host, data, controller, commands, slots, set
   const menuWindow = createMenuWindow(host);
   let opened = null;
   let resumeAfterMap = false;
+  // The window the map was opened over.
+  let underMap = null;
   let shown = null;
 
   function current({ runStatus }) {
@@ -43,7 +45,7 @@ export function createPageScreens({ host, data, controller, commands, slots, set
   /** Called after every command and whenever a window changes. */
   function render() {
     const snapshot = controller.getSnapshot();
-    if (snapshot.runStatus === RUN_STATUS.RUNNING) opened = null;
+    if (snapshot.runStatus === RUN_STATUS.RUNNING) opened = underMap = null;
     const screen = current(snapshot);
     if (screen === null) menuWindow.hide();
     else menuWindow.show(CONTENT[screen](snapshot), screen !== shown);
@@ -59,7 +61,8 @@ export function createPageScreens({ host, data, controller, commands, slots, set
   function back() {
     if (opened === null) return false;
     const goOn = opened === SCREEN.MAP && resumeAfterMap;
-    opened = null;
+    opened = opened === SCREEN.MAP ? underMap : null;
+    underMap = null;
     resumeAfterMap = false;
     if (goOn) commands.resume();
     else render();
@@ -72,6 +75,7 @@ export function createPageScreens({ host, data, controller, commands, slots, set
     const { runStatus } = controller.getSnapshot();
     if (runStatus !== RUN_STATUS.RUNNING && runStatus !== RUN_STATUS.PAUSED) return undefined;
     resumeAfterMap = controller.pause();
+    underMap = opened;
     commands.refresh();
     return open(SCREEN.MAP);
   }
@@ -132,7 +136,7 @@ export function createPageScreens({ host, data, controller, commands, slots, set
             label: `${text.manualSlot} ${index + 1}　${slot === null ? text.emptySlot : slot.save ? describeSave(slot.save) : text.badSlot}`,
             buttons: [
               { text: text.read, run: () => commands.loadSlot(index), disabled: !slot?.save },
-              { text: text.write, run: () => commands.writeSlot(index, slot !== null), disabled: save === null },
+              { text: text.write, run: () => commands.writeSlot(index), disabled: save === null },
             ],
           })),
           { text: text.slotNote, dim: true },
