@@ -1,0 +1,49 @@
+/**
+ * @module save/save-validation-build
+ * Responsibility: validation of what a saved player holds, wears, has become and owns (0132).
+ * Owns state: none.
+ * Public API: validateBuild(player, data) -> void
+ * Depends on: rules/player-items, save/save-errors
+ *
+ * Ids of released weapons, equipment and items must therefore never be removed from data/: a save that
+ * names an unknown one is rejected, not silently changed.
+ */
+import { getItemInfo, isWeaponOwned } from "../rules/player-items.js";
+import { SAVE_ERROR, rejectSave } from "./save-errors.js";
+
+const BUILD_KEYS = ["weaponId", "equipment", "level", "exp"];
+
+/**
+ * @param {{ build: unknown, items: unknown }} player Saved player partition, content not yet trusted.
+ * @param {object} data Frozen game data.
+ * @throws {RecoverableError} save.missing_field / save.build_invalid.
+ */
+export function validateBuild(player, data) {
+  for (const key of ["build", "items"]) {
+    if (!Object.hasOwn(player, key)) rejectSave(SAVE_ERROR.MISSING_FIELD, `Missing field state.player.${key}`, { field: `state.player.${key}` });
+  }
+  const { build, items } = player;
+  check(isObject(items) && Object.entries(items).every(([id, count]) => getItemInfo(id, data) && isCount(count) && count > 0), "items");
+  check(isObject(build) && Object.keys(build).length === BUILD_KEYS.length && BUILD_KEYS.every((key) => Object.hasOwn(build, key)), "build");
+  check(Object.hasOwn(data.weapons, build.weaponId) && isWeaponOwned(player, build.weaponId, data), "build.weaponId");
+  check(isObject(build.equipment), "build.equipment");
+  for (const [slot, id] of Object.entries(build.equipment)) {
+    // The slots are known through the pieces: data-check ties every piece to an existing slot.
+    check(Object.hasOwn(data.equipment, id) && data.equipment[id].slot === slot && Object.hasOwn(items, id), "build.equipment");
+  }
+  check(data.levels.some((entry) => entry.level === build.level), "build.level");
+  // Not compared with the level: thresholds may be tuned later without rejecting older saves.
+  check(isCount(build.exp), "build.exp");
+}
+
+function check(ok, field) {
+  if (!ok) rejectSave(SAVE_ERROR.BUILD_INVALID, `Invalid player ${field}`, { field: `state.player.${field}` });
+}
+
+function isCount(value) {
+  return Number.isSafeInteger(value) && value >= 0;
+}
+
+function isObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}

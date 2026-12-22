@@ -12,11 +12,11 @@ import { isBodyBlocked, isObstacleOpen, moveBody } from "../../game/rules/moveme
 import { stepGame } from "../../game/rules/step.js";
 import { SAVE_ERROR } from "../../game/save/save-errors.js";
 import { validateSave } from "../../game/save/save-validation.js";
-import { createFakeStorage, createRecordingLogger, loadGameData, mainRoutes, withChanges } from "../fixtures/game-data.js";
+import { currentSave, createFakeStorage, createRecordingLogger, loadGameData, mainRoutes, withChanges } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 const FIXTURE_CP04 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp04.json", import.meta.url), "utf8");
-const CP04 = JSON.parse(FIXTURE_CP04).state;
+const CP04 = currentSave(FIXTURE_CP04).state;
 const A03 = data.areas["CH01-A03"];
 const GATE = A03.obstacles.find((o) => o.id === "CH01-A03-GATE");
 const HALF = data.config.playerHalfSize;
@@ -130,7 +130,7 @@ test("spawn, checkpoint and route checks use the same rule and treat the gate as
 });
 
 test("a restored save keeps the collision of its own flags: a position in the gate is valid only once it is open", () => {
-  const save = (changes) => ({ ...JSON.parse(FIXTURE_CP04), state: inA03({ x: GATE.x + GATE.w / 2, y: 140 }, changes) });
+  const save = (changes) => ({ ...currentSave(FIXTURE_CP04), state: inA03({ x: GATE.x + GATE.w / 2, y: 140 }, changes) });
   const closed = structuredClone(save({}));
   assert.throws(() => validateSave(closed, data), (error) => error.code === SAVE_ERROR.POSITION_BLOCKED);
   const open = structuredClone(save(OPENED));
@@ -306,7 +306,7 @@ test("the CH01-CP04 save holds the state of 0035 section 4 item 6, round-trips a
   assert.deepEqual([CP04.autopilot.planId, CP04.autopilot.stepIndex], ["CH01-A03-PLAN", 0]);
   const { controller } = newController();
   assert.deepEqual(controller.importSave(FIXTURE_CP04), { ok: true, persisted: true });
-  assert.equal(controller.exportSave().text, JSON.stringify(JSON.parse(FIXTURE_CP04), null, 2));
+  assert.equal(controller.exportSave().text, JSON.stringify(currentSave(FIXTURE_CP04), null, 2));
   for (let frame = 0; controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.COMPLETED; frame += 1) {
     assert.ok(frame < 60 * 180 && controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.STUCK, "did not reach the A05 end");
     controller.advance(STEP_MS);
@@ -328,7 +328,7 @@ test("CP04 and the end of A03 plan step 0 lie west of the reserved encounter spa
 });
 
 test("A03 saves are rejected when a forest flag or quest has no source", () => {
-  const save = (changes) => structuredClone({ ...JSON.parse(FIXTURE_CP04), state: inA03(CP04.player, changes) });
+  const save = (changes) => structuredClone({ ...currentSave(FIXTURE_CP04), state: inA03(CP04.player, changes) });
   assert.doesNotThrow(() => validateSave(save(FOUND), data));
   assert.doesNotThrow(() => validateSave(save(OPENED), data));
   const assertInconsistent = (changes, what) =>
@@ -455,7 +455,7 @@ test("the tracks are out of reach of every A03 main-route waypoint, so the main 
 });
 
 test("saves holding the optional observations are valid under schema 2; a flag without E013 is not", () => {
-  const save = (changes) => structuredClone({ ...JSON.parse(FIXTURE_CP04), state: inA03(CP04.player, changes) });
+  const save = (changes) => structuredClone({ ...currentSave(FIXTURE_CP04), state: inA03(CP04.player, changes) });
   assert.doesNotThrow(() => validateSave(save({ events: { "CH01-E014": { status: "completed" } } }), data));
   assert.doesNotThrow(() =>
     validateSave(save({ flags: { ch01_old_facility_observed: true }, events: { "CH01-E013": { status: "completed" }, "CH01-E014": { status: "completed" } } }), data),

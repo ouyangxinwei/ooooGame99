@@ -98,6 +98,7 @@ export const UI_TEXT = {
     "save.position_blocked": "存档中的角色位置不可到达。",
     "save.route_invalid": "存档中的自动路线无效。",
     "save.autopilot_invalid": "存档中的自动模式状态无效。",
+    "save.build_invalid": "存档中的武器、装备、等级或物品无效。",
     "save.rng_invalid": "存档中的随机数状态无效。",
     "save.story_invalid": "存档中的剧情或任务内容无效。",
     "save.story_inconsistent": "存档中的剧情与任务状态互相矛盾。",

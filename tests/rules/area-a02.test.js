@@ -6,10 +6,10 @@ import { planAutopilot } from "../../game/input/autopilot.js";
 import { AUTOPILOT_PHASE, RULE_EVENT, STUCK_REASON } from "../../game/rules/constants.js";
 import { createAdvanceDialogueIntent, createInteractIntent, createMoveIntent } from "../../game/rules/intents.js";
 import { stepGame } from "../../game/rules/step.js";
-import { loadGameData, mainRoutes, stepOf, withChanges } from "../fixtures/game-data.js";
+import { currentSave, loadGameData, mainRoutes, stepOf, withChanges } from "../fixtures/game-data.js";
 
 const data = loadGameData();
-const CP03 = JSON.parse(readFileSync(new URL("../fixtures/saves/v2-ch01-cp03.json", import.meta.url), "utf8")).state;
+const CP03 = currentSave(readFileSync(new URL("../fixtures/saves/v2-ch01-cp03.json", import.meta.url), "utf8")).state;
 const NEAR_TRACE = { x: 302, y: 190 };
 
 /** A real A02 state (the CH01-CP03 save) moved to (x, y), with optional changes. */

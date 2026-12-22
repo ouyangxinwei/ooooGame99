@@ -10,10 +10,10 @@ import { createAdvanceDialogueIntent, createInteractIntent } from "../../game/ru
 import { isDecorShown, isResultStage } from "../../game/rules/queries.js";
 import { stepGame } from "../../game/rules/step.js";
 import { validateSave } from "../../game/save/save-validation.js";
-import { createFakeStorage, createRecordingLogger, loadGameData } from "../fixtures/game-data.js";
+import { currentSave, createFakeStorage, createRecordingLogger, loadGameData } from "../fixtures/game-data.js";
 
 const data = loadGameData();
-const fixture = (id) => JSON.parse(readFileSync(new URL(`../fixtures/saves/v2-ch01-${id}.json`, import.meta.url), "utf8"));
+const fixture = (id) => currentSave(readFileSync(new URL(`../fixtures/saves/v2-ch01-${id}.json`, import.meta.url), "utf8"));
 const cp09 = fixture("cp09");
 
 function at(state, x, y) {

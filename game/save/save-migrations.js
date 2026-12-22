@@ -5,7 +5,8 @@
  * Public API: SAVE_SCHEMA_VERSION, migrateSave(saveObject) -> { save, migratedFrom }
  *
  * Version history: 1 (0030: position, checkpoint, autopilot route progress, rng);
- *   2 (0031: quests, objective, stage, flags, events, autopilot plan step and dialogue wait).
+ *   2 (0031: quests, objective, stage, flags, events, autopilot plan step and dialogue wait);
+ *   3 (0132: player.build and player.items).
  * Depends on: save/save-errors, save/save-relocations
  *
  * To change the save structure: raise SAVE_SCHEMA_VERSION, add MIGRATIONS[old] = (save) => newSave,
@@ -14,10 +15,10 @@
 import { SAVE_ERROR, rejectSave } from "./save-errors.js";
 import { relocateSave } from "./save-relocations.js";
 
-export const SAVE_SCHEMA_VERSION = 2;
+export const SAVE_SCHEMA_VERSION = 3;
 
 // MIGRATIONS[n] turns a version n save into a version n + 1 save.
-const MIGRATIONS = Object.freeze({ 1: migrateV1ToV2 });
+const MIGRATIONS = Object.freeze({ 1: migrateV1ToV2, 2: migrateV2ToV3 });
 
 // Content IDs of the only chapter/plan that schema 1 saves can come from (0029/0030). A migration
 // describes a frozen past version, so these stay literal even if data/ changes later.
@@ -64,6 +65,18 @@ function migrateV1ToV2(save) {
       },
     },
   };
+}
+
+/**
+ * Schema 2 -> 3 (0132). Version 2 code had no way to gain or change anything, so every version 2 save has
+ * the starting weapon, no equipment, level 1 and no items. Literals: a frozen past version, as above.
+ */
+function migrateV2ToV3(save) {
+  const state = save.state;
+  if (!isObject(state) || !isObject(state.player)) return { ...save, schemaVersion: 3 };
+  const build = { weaponId: "weapon.basic", equipment: {}, level: 1, exp: 0 };
+  // The save's own fields win, so a wrong one is rejected by validation instead of being replaced.
+  return { ...save, schemaVersion: 3, state: { ...state, player: { build, items: {}, ...state.player } } };
 }
 
 function isObject(value) {

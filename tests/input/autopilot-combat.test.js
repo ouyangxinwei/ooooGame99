@@ -7,10 +7,10 @@ import { ENEMY_PHASE, isBodyInTelegraph } from "../../game/rules/combat.js";
 import { AUTOPILOT_PHASE, RULE_EVENT, STUCK_REASON } from "../../game/rules/constants.js";
 import { INTENT_TYPE } from "../../game/rules/intents.js";
 import { stepGame } from "../../game/rules/step.js";
-import { loadGameData, withChanges } from "../fixtures/game-data.js";
+import { currentSave, loadGameData, withChanges } from "../fixtures/game-data.js";
 
 const data = loadGameData();
-const CP04 = deepFreeze(JSON.parse(readFileSync(new URL("../fixtures/saves/v2-ch01-cp04.json", import.meta.url), "utf8")).state);
+const CP04 = deepFreeze(currentSave(readFileSync(new URL("../fixtures/saves/v2-ch01-cp04.json", import.meta.url), "utf8")).state);
 const HALF = data.config.playerHalfSize;
 
 /**

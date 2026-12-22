@@ -5,7 +5,7 @@ import { createController } from "../../game/app/controller.js";
 import { createSaveStore } from "../../game/app/save-store.js";
 import { RUN_STATUS } from "../../game/core/run-status.js";
 import { AUTOPILOT_PHASE, STEP_MS } from "../../game/rules/constants.js";
-import { createRecordingLogger, createFakeStorage, loadGameData } from "../fixtures/game-data.js";
+import { currentSave, createRecordingLogger, createFakeStorage, loadGameData } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 const KEY = "silent-realm.save";
@@ -70,7 +70,7 @@ test("passing CH01-CP02 creates exactly one save holding the state of the trigge
   assert.deepEqual(controller.getSnapshot().save, {
     checkpointId: "CH01-CP02",
     createdAt: "2026-12-20T00:00:00.000Z",
-    schemaVersion: 2,
+    schemaVersion: 3,
     persisted: true,
   });
 });
@@ -146,9 +146,9 @@ test("importing a valid save replaces the whole state, writes it locally and run
   runSteps(controller, 10);
   const result = controller.importSave(FIXTURE_V2);
   assert.deepEqual(result, { ok: true, persisted: true });
-  assert.deepEqual(controller.getSnapshot().state, JSON.parse(FIXTURE_V2).state);
+  assert.deepEqual(controller.getSnapshot().state, currentSave(FIXTURE_V2).state);
   assert.equal(controller.getSnapshot().runStatus, RUN_STATUS.RUNNING);
-  assert.equal(storage.items.get(KEY), JSON.stringify(JSON.parse(FIXTURE_V2), null, 2));
+  assert.equal(storage.items.get(KEY), JSON.stringify(currentSave(FIXTURE_V2), null, 2));
   assert.equal(controller.getSnapshot().notice.kind, "import_ok");
 });
 

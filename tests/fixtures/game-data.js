@@ -1,9 +1,15 @@
 // Test helpers for building game data; not a test file itself.
 import { buildGameData } from "../../game/app/game-data.js";
 import { deepFreeze } from "../../game/core/freeze.js";
+import { migrateSave } from "../../game/save/save-migrations.js";
 
 export function loadGameData() {
   return buildGameData();
+}
+
+/** The save object of a fixture of any version, brought up to the current one. */
+export function currentSave(text) {
+  return migrateSave(JSON.parse(text)).save;
 }
 
 /** Copy of the real data with extra obstacles added to one area, frozen like real data. */

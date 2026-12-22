@@ -3,7 +3,7 @@
  * Responsibility: complete structural and semantic validation of a current-version save.
  * Owns state: none.
  * Public API: validateSave(saveObject, data) -> void
- * Depends on: rules/constants, rules/movement, save/save-errors, save/save-migrations, save/save-validation-story
+ * Depends on: rules/constants, rules/movement, save/save-errors, save/save-migrations, save/save-validation-build, save/save-validation-story
  *
  * Called on every external save (import, localStorage) before any state is replaced (standard 9.2).
  */
@@ -11,14 +11,15 @@ import { AUTOPILOT_PHASE } from "../rules/constants.js";
 import { isBodyBlocked } from "../rules/movement.js";
 import { SAVE_ERROR, rejectSave } from "./save-errors.js";
 import { SAVE_SCHEMA_VERSION } from "./save-migrations.js";
+import { validateBuild } from "./save-validation-build.js";
 import { validateStory } from "./save-validation-story.js";
 
 const PARTITIONS = ["progress", "player", "flags", "events", "world", "autopilot", "rng"];
-// Schema version 2 is closed: every object accepts exactly these keys.
+// Schema version 3 is closed: every object accepts exactly these keys.
 const TOP_KEYS = ["schemaVersion", "createdAt", "gameVersion", "checkpointId", "state"];
 const KEYS = {
   progress: ["chapterId", "areaId", "enteredAreaId", "checkpointId", "quests", "objectiveId", "stage"],
-  player: ["x", "y", "facing", "moving"],
+  player: ["x", "y", "facing", "moving", "build", "items"],
   autopilot: [
     "planId",
     "stepIndex",
@@ -88,6 +89,7 @@ export function validateSave(saveObject, data) {
   requireField(player, "moving", "state.player.moving");
   if (typeof player.moving !== "boolean") invalidType("state.player.moving");
 
+  validateBuild(player, data);
   validateRng(rng);
 
   const checkpoint = ownValue(data.checkpoints, saveObject.checkpointId);

@@ -7,12 +7,12 @@ import { RUN_STATUS } from "../../game/core/run-status.js";
 import { AUTOPILOT_PHASE, STEP_MS } from "../../game/rules/constants.js";
 import { SAVE_ERROR } from "../../game/save/save-errors.js";
 import { validateSave } from "../../game/save/save-validation.js";
-import { createFakeStorage, createRecordingLogger, loadGameData, withChanges } from "../fixtures/game-data.js";
+import { currentSave, createFakeStorage, createRecordingLogger, loadGameData, withChanges } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 const FIXTURE_CP04 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp04.json", import.meta.url), "utf8");
 const FIXTURE_CP05 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp05.json", import.meta.url), "utf8");
-const CP04_STATE = JSON.parse(FIXTURE_CP04).state;
+const CP04_STATE = currentSave(FIXTURE_CP04).state;
 
 // Test data in which the player always loses: one hit kills, and the windup is too short to step out.
 const MUST_FAIL = withChanges((c) => {
@@ -174,7 +174,7 @@ test("no save is ever created while the encounter runs or has failed", () => {
 test("the CP05 save round-trips and runs to the A05 end", () => {
   const { controller } = newController();
   assert.deepEqual(controller.importSave(FIXTURE_CP05), { ok: true, persisted: true });
-  assert.equal(controller.exportSave().text, JSON.stringify(JSON.parse(FIXTURE_CP05), null, 2));
+  assert.equal(controller.exportSave().text, JSON.stringify(currentSave(FIXTURE_CP05), null, 2));
   for (let frame = 0; controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.COMPLETED; frame += 1) {
     assert.ok(frame < 60 * 180 && controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.STUCK, "did not reach the exit");
     controller.advance(STEP_MS);
@@ -183,7 +183,7 @@ test("the CP05 save round-trips and runs to the A05 end", () => {
 });
 
 test("CP05 saves need the won encounter; other legal A03 progress is accepted; world must be empty", () => {
-  const base = JSON.parse(FIXTURE_CP05);
+  const base = currentSave(FIXTURE_CP05);
   const variant = (mutate) => {
     const save = structuredClone(base);
     mutate(save.state);
@@ -216,7 +216,7 @@ test("CP05 saves need the won encounter; other legal A03 progress is accepted; w
 test("importing a save with a running encounter in world is rejected and changes nothing", () => {
   const { controller } = newController();
   const before = controller.getSnapshot().state;
-  const save = JSON.parse(FIXTURE_CP04);
+  const save = currentSave(FIXTURE_CP04);
   save.state.world = { encounter: { id: "CH01-ENC-FOREST", status: "active" } };
   const result = controller.importSave(JSON.stringify(save));
   assert.equal(result.ok, false);

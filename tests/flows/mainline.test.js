@@ -5,7 +5,7 @@ import { createController } from "../../game/app/controller.js";
 import { createSaveStore } from "../../game/app/save-store.js";
 import { AUTOPILOT_PHASE, STEP_MS } from "../../game/rules/constants.js";
 import { isObstacleOpen } from "../../game/rules/movement.js";
-import { createFakeStorage, createRecordingLogger, loadGameData } from "../fixtures/game-data.js";
+import { currentSave, createFakeStorage, createRecordingLogger, loadGameData } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 const MAX_STEPS = 60 * 240; // 240 seconds of logic; the run from A01 to the A05 end takes well under that
@@ -210,7 +210,7 @@ test("the move into A02 happens in one step: area, position, quest and objective
   }
   const after = controller.getSnapshot().state;
   const spawn = data.areas["CH01-A01"].exits[0].onReach.transition;
-  assert.deepEqual(after.player, { x: spawn.position.x, y: spawn.position.y, facing: spawn.facing, moving: false });
+  assert.deepEqual(after.player, { ...after.player, x: spawn.position.x, y: spawn.position.y, facing: spawn.facing, moving: false });
   assert.equal(after.progress.enteredAreaId, "CH01-A02");
   assert.equal(after.progress.stage, "creek_trail");
   assert.equal(after.progress.objectiveId, "CH01-OBJ-FOLLOW-CREEK");
@@ -320,7 +320,7 @@ test("a valid CP07 save that skipped E003 can finish without inventing perceptio
 test("the CH01-CP03 save (0032) round-trips and runs to the A05 end", () => {
   const { controller } = newController();
   assert.deepEqual(controller.importSave(FIXTURE_CP03), { ok: true, persisted: true });
-  assert.equal(controller.exportSave().text, JSON.stringify(JSON.parse(FIXTURE_CP03), null, 2));
+  assert.equal(controller.exportSave().text, JSON.stringify(currentSave(FIXTURE_CP03), null, 2));
   assert.equal(controller.getSnapshot().state.progress.areaId, "CH01-A02");
   runToEnd(controller);
   assert.equal(controller.getSnapshot().state.progress.stage, "chapter_complete");

@@ -15,11 +15,11 @@ import { findNearestInteractable } from "../../game/rules/story.js";
 import { deserializeSave, serializeSave } from "../../game/save/save-codec.js";
 import { SAVE_ERROR } from "../../game/save/save-errors.js";
 import { validateSave } from "../../game/save/save-validation.js";
-import { createRecordingLogger, loadGameData, mainRoutes, withChanges } from "../fixtures/game-data.js";
+import { currentSave, createRecordingLogger, loadGameData, mainRoutes, withChanges } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 const FIXTURE_CP06 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp06.json", import.meta.url), "utf8");
-const CP06 = JSON.parse(FIXTURE_CP06).state;
+const CP06 = currentSave(FIXTURE_CP06).state;
 const A04 = data.areas["CH01-A04"];
 const marker = (id) => A04.markers.find((m) => m.id === id);
 const TRAY = marker("CH01-A04-TOOL-TRAY");
@@ -282,13 +282,13 @@ test("each side room stage survives save and load under schema 2; a flag without
   ];
   for (const changes of stages) {
     const save = serializeSave(at(CP06, AT_LOCK, changes), { createdAt: "t", gameVersion: "test" });
-    assert.equal(save.schemaVersion, 2);
+    assert.equal(save.schemaVersion, 3);
     assert.doesNotThrow(() => validateSave(structuredClone(save), data));
     const restored = deserializeSave(structuredClone(save), data);
     for (const flagId of SIDE_FLAGS) assert.equal(restored.flags[flagId], changes.flags[flagId]);
     for (const eventId of SIDE_EVENTS) assert.deepEqual(restored.events[eventId], changes.events[eventId]);
   }
-  const fixture = JSON.parse(FIXTURE_CP06);
+  const fixture = currentSave(FIXTURE_CP06);
   assert.doesNotThrow(() => validateSave(structuredClone(fixture), data), "an old save without the side room loads");
   const old = deserializeSave(structuredClone(fixture), data);
   for (const flagId of SIDE_FLAGS) assert.equal(old.flags[flagId], undefined);

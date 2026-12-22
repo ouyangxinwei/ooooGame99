@@ -6,7 +6,7 @@
  *   parseSaveText(text), deserializeSave(saveObject, data), readSaveText(text, data), summarizeSave(saveObject)
  * Depends on: save/save-errors, save/save-migrations, save/save-validation
  *
- * Save object (schemaVersion 1): { schemaVersion, createdAt, gameVersion, checkpointId, state }, where
+ * Save object (schemaVersion 3): { schemaVersion, createdAt, gameVersion, checkpointId, state }, where
  * state is the complete GameState (all seven partitions, including autopilot and rng).
  */
 import { SAVE_ERROR, rejectSave } from "./save-errors.js";

@@ -269,7 +269,7 @@ export function checkExit(story, previousPlayer, player, data) {
           exitId: exit.id,
           fromAreaId: area.id,
           areaId: onReach.transition.areaId,
-          player: { x: onReach.transition.position.x, y: onReach.transition.position.y, facing: onReach.transition.facing, moving: false },
+          player: { ...player, x: onReach.transition.position.x, y: onReach.transition.position.y, facing: onReach.transition.facing, moving: false },
         }
       : null;
     result = {

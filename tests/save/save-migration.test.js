@@ -4,15 +4,15 @@ import { readFileSync } from "node:fs";
 import { RecoverableError } from "../../game/core/errors.js";
 import { readSaveText, saveToText } from "../../game/save/save-codec.js";
 import { SAVE_ERROR } from "../../game/save/save-errors.js";
-import { migrateSave } from "../../game/save/save-migrations.js";
+import { SAVE_SCHEMA_VERSION, migrateSave } from "../../game/save/save-migrations.js";
 import { validateSave } from "../../game/save/save-validation.js";
-import { loadGameData } from "../fixtures/game-data.js";
+import { currentSave, loadGameData } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 const FIXTURE_V1 = readFileSync(new URL("../fixtures/saves/v1-ch01-cp02.json", import.meta.url), "utf8");
 const FIXTURE_V2 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp02.json", import.meta.url), "utf8");
 const v1 = () => JSON.parse(FIXTURE_V1);
-const v2 = () => JSON.parse(FIXTURE_V2);
+const v2 = () => currentSave(FIXTURE_V2);
 
 function assertRejected(save, code, what) {
   assert.throws(() => validateSave(save, data), (error) => {
@@ -23,10 +23,10 @@ function assertRejected(save, code, what) {
   });
 }
 
-test("the real version 1 save at CH01-CP02 migrates to exactly the version 2 save of the same run", () => {
+test("the real version 1 save at CH01-CP02 migrates to exactly the state of the version 2 save of the same run", () => {
   const { save, state, migratedFrom } = readSaveText(FIXTURE_V1, data);
   assert.equal(migratedFrom, 1);
-  assert.equal(save.schemaVersion, 2);
+  assert.equal(save.schemaVersion, SAVE_SCHEMA_VERSION);
   assert.equal(save.createdAt, v1().createdAt, "migration keeps the original creation time");
   assert.deepEqual(state, v2().state);
   // Route progress is carried over unchanged.
@@ -157,9 +157,9 @@ const OLD_CP09 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp09-before-012
 
 test("a CP09 save from before the village moved (0123) stands on the new road and keeps its story", () => {
   const old = JSON.parse(OLD_CP09);
-  assertRejected(old, SAVE_ERROR.POSITION_BLOCKED);
+  assertRejected({ ...currentSave(OLD_CP09), state: { ...currentSave(OLD_CP09).state, player: { ...currentSave(OLD_CP09).state.player, ...old.state.player } } }, SAVE_ERROR.POSITION_BLOCKED);
   const { save, state, migratedFrom } = readSaveText(OLD_CP09, data);
-  assert.equal(migratedFrom, null, "the save structure did not change");
+  assert.equal(migratedFrom, 2);
   const { position } = data.checkpoints["CH01-CP09"];
   assert.deepEqual([state.player.x, state.player.y], [position.x, position.y]);
   for (const part of ["progress", "flags", "events", "rng"]) assert.deepEqual(state[part], old.state[part], part);
@@ -172,11 +172,11 @@ test("only old village saves are moved: a current blocked CP09 save is still rej
 });
 
 const FIXTURE_CP03 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp03.json", import.meta.url), "utf8");
-const cp03 = () => JSON.parse(FIXTURE_CP03);
+const cp03 = () => currentSave(FIXTURE_CP03);
 
-test("the CH01-CP03 save (A02, same schema 2) validates and round-trips", () => {
+test("the CH01-CP03 save (A02, schema 2) migrates and round-trips", () => {
   const { save, migratedFrom } = readSaveText(FIXTURE_CP03, data);
-  assert.equal(migratedFrom, null);
+  assert.equal(migratedFrom, 2);
   assert.equal(save.state.progress.areaId, "CH01-A02");
   assert.deepEqual(readSaveText(saveToText(save), data).save, save);
 });

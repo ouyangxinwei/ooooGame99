@@ -6,10 +6,11 @@
  *   createCheckpointAutopilot(checkpoint, data) -> autopilot partition
  * Depends on: core/errors, core/rng, rules/constants, rules/geometry
  *
- * GameState top-level partitions (standard 5.1) and their fields (save schema 2):
+ * GameState top-level partitions (standard 5.1) and their fields (save schema 3):
  * - progress: chapterId, areaId, enteredAreaId (null before the first step), checkpointId,
  *   quests ({ questId: "active"|"completed" }), objectiveId, stage
- * - player: x, y, facing, moving
+ * - player: x, y, facing, moving, build ({ weaponId, equipment: { slot: pieceId }, level, exp }), items
+ *   ({ id: count }; what the player owns, worn pieces included) (0132)
  * - flags: { flagId: true } (only flags set by events)
  * - events: { eventId: { status: "completed" } | { status: "in_progress", dialogueId, lineIndex } }
  * - world: {} (nothing changes the world before A03)
@@ -98,6 +99,8 @@ export function createInitialState({ data, checkpointId, seed }) {
       y: checkpoint.position.y,
       facing: checkpoint.facing,
       moving: false,
+      build: structuredClone(data.config.startBuild),
+      items: {},
     },
     flags: {},
     events: {},

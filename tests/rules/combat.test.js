@@ -6,10 +6,10 @@ import { ENCOUNTER_STATUS, ENEMY_PHASE, PLAYER_ATTACK_PHASE, isBodyInTelegraph, 
 import { RULE_EVENT } from "../../game/rules/constants.js";
 import { createAttackIntent, createMoveIntent } from "../../game/rules/intents.js";
 import { stepGame } from "../../game/rules/step.js";
-import { loadGameData, withChanges } from "../fixtures/game-data.js";
+import { currentSave, loadGameData, withChanges } from "../fixtures/game-data.js";
 
 const data = loadGameData();
-const CP04 = JSON.parse(readFileSync(new URL("../fixtures/saves/v2-ch01-cp04.json", import.meta.url), "utf8")).state;
+const CP04 = currentSave(readFileSync(new URL("../fixtures/saves/v2-ch01-cp04.json", import.meta.url), "utf8")).state;
 const ENCOUNTER = data.encounters["CH01-ENC-FOREST"];
 const TYPE = data.enemyTypes["CH01-ENEMY-MELEE"];
 const COMBAT = { ...data.config.combat, ...data.weapons[data.config.startBuild.weaponId] };

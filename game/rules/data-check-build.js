@@ -1,7 +1,7 @@
 /**
  * @module rules/data-check-build
- * Responsibility: consistency checks for what the player can hold, wear and become (0129, 0130): the
- *   starting build, equipment and levels. Weapon numbers are checked with the enemies in data-check-combat.
+ * Responsibility: consistency checks for what the player can hold, wear and become (0129, 0130, 0133): the
+ *   starting build, equipment, levels and items. Weapon numbers are checked with the enemies in data-check-combat.
  * Owns state: none.
  * Public API: checkBuildData(data) -> string[] problems
  * Depends on: rules/player-stats
@@ -24,6 +24,14 @@ export function checkBuildData(data) {
     problems.push(...checkModifiers(where, piece.modifiers));
   }
 
+  for (const item of Object.values(data.items ?? {})) {
+    if (!item.name || !item.description) problems.push(`item ${item.id}: name or description is missing`);
+    if (has(data.weapons, item.id) || has(data.equipment, item.id)) problems.push(`item ${item.id}: id is also a weapon or equipment`);
+  }
+  for (const id of Object.keys(data.weapons ?? {})) {
+    if (has(data.equipment, id)) problems.push(`weapon ${id}: id is also equipment`);
+  }
+
   const levels = data.levels ?? [];
   if (levels.length === 0) problems.push("levels must not be empty");
   levels.forEach((entry, index) => {
@@ -34,6 +42,7 @@ export function checkBuildData(data) {
   const start = data.config?.startBuild ?? {};
   if (!has(data.weapons, start.weaponId)) problems.push(`config.startBuild: weapon ${start.weaponId} is missing`);
   if (!levels.some((entry) => entry.level === start.level)) problems.push(`config.startBuild: level ${start.level} is missing`);
+  if (start.exp !== 0) problems.push("config.startBuild: exp must be 0");
   if (!start.equipment) problems.push("config.startBuild: equipment is missing");
   for (const [slot, id] of Object.entries(start.equipment ?? {})) {
     if (!has(data.equipment, id) || data.equipment[id].slot !== slot) problems.push(`config.startBuild: equipment ${id} does not fit slot ${slot}`);

@@ -16,14 +16,14 @@ import { getObservedMarkerIds, isDecorShown, isResultStage } from "../../game/ru
 import { stepGame } from "../../game/rules/step.js";
 import { SAVE_ERROR } from "../../game/save/save-errors.js";
 import { validateSave } from "../../game/save/save-validation.js";
-import { createFakeStorage, createRecordingLogger, loadGameData, stepOf, withChanges } from "../fixtures/game-data.js";
+import { currentSave, createFakeStorage, createRecordingLogger, loadGameData, stepOf, withChanges } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 const FIXTURE_CP05 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp05.json", import.meta.url), "utf8");
 const FIXTURE_CP06 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp06.json", import.meta.url), "utf8");
 const FIXTURE_CP07 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp07.json", import.meta.url), "utf8");
-const CP06 = JSON.parse(FIXTURE_CP06).state;
-const CP07 = JSON.parse(FIXTURE_CP07).state;
+const CP06 = currentSave(FIXTURE_CP06).state;
+const CP07 = currentSave(FIXTURE_CP07).state;
 const A04 = data.areas["CH01-A04"];
 const A05 = data.areas["CH01-A05"];
 const SLUICE = A04.obstacles.find((o) => o.id === "CH01-A04-SLUICE");
@@ -87,7 +87,7 @@ function runToEnd(controller) {
 // --- A03 -> A04 ---
 
 test("the A03 exit still needs the encounter and the gate, and now moves the player into A04 in one step", () => {
-  const cp05 = JSON.parse(FIXTURE_CP05).state;
+  const cp05 = currentSave(FIXTURE_CP05).state;
   const opened = {
     progress: { quests: { "CH01-Q001": "completed", "CH01-Q002": "completed", "CH01-Q003": "completed" }, objectiveId: "CH01-OBJ-ENTER-RUINS" },
     flags: { ch01_forest_barrier_found: true, ch01_forest_gate_open: true },
@@ -109,7 +109,7 @@ test("the A03 exit still needs the encounter and the gate, and now moves the pla
   assert.equal(state.progress.enteredAreaId, "CH01-A04");
   assert.equal(state.progress.stage, "waterway_ruins");
   assert.equal(state.progress.objectiveId, "CH01-OBJ-SEARCH-RUINS");
-  assert.deepEqual(state.player, { x: 30, y: 270, facing: "east", moving: false });
+  assert.deepEqual(state.player, { ...state.player, x: 30, y: 270, facing: "east", moving: false });
   assert.equal(state.progress.quests["CH01-Q004"], undefined, "Q004 starts only on entering A05");
   assert.ok(events.some((e) => e.type === RULE_EVENT.AREA_ENTERED && e.context.areaId === "CH01-A04"));
   assert.equal(isResultStage(state, data), false);
@@ -272,7 +272,7 @@ test("CP06 and CP07 saves round-trip, and restoring them runs on to the A05 end"
   for (const [text, area] of [[FIXTURE_CP06, "CH01-A04"], [FIXTURE_CP07, "CH01-A05"]]) {
     const { controller } = newController();
     assert.deepEqual(controller.importSave(text), { ok: true, persisted: true });
-    assert.equal(controller.exportSave().text, JSON.stringify(JSON.parse(text), null, 2));
+    assert.equal(controller.exportSave().text, JSON.stringify(currentSave(text), null, 2));
     assert.equal(controller.getSnapshot().state.progress.areaId, area);
     runToEnd(controller);
     const { state } = controller.getSnapshot();
@@ -323,7 +323,7 @@ function assertRejected(save, code, what) {
 }
 
 test("save validation rejects A04/A05 contradictions", () => {
-  const cp07 = () => JSON.parse(FIXTURE_CP07);
+  const cp07 = () => currentSave(FIXTURE_CP07);
   validateSave(cp07(), data);
 
   const noDiversion = cp07();
@@ -342,11 +342,11 @@ test("save validation rejects A04/A05 contradictions", () => {
   questDoneAlone.state.progress.quests["CH01-Q004"] = "completed";
   assertRejected(questDoneAlone, SAVE_ERROR.STORY_INCONSISTENT, "quest_without_event");
 
-  const perceptionFlagOnly = JSON.parse(FIXTURE_CP06);
+  const perceptionFlagOnly = currentSave(FIXTURE_CP06);
   perceptionFlagOnly.state.flags.ch01_perception_tutorial_done = true;
   assertRejected(perceptionFlagOnly, SAVE_ERROR.STORY_INCONSISTENT, "flag_without_event");
 
-  const retiredStage = JSON.parse(FIXTURE_CP05);
+  const retiredStage = currentSave(FIXTURE_CP05);
   retiredStage.state.progress.stage = "forest_exit_reached";
   assertRejected(retiredStage, SAVE_ERROR.STORY_INVALID);
 });

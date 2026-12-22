@@ -6,7 +6,7 @@ import { loadGameData, withChanges } from "../fixtures/game-data.js";
 test("the real build data passes and leaves the game's numbers alone", () => {
   const data = loadGameData();
   assert.doesNotThrow(() => validateGameData(data));
-  assert.deepEqual(data.config.startBuild, { weaponId: "weapon.basic", equipment: {}, level: 1 });
+  assert.deepEqual(data.config.startBuild, { weaponId: "weapon.basic", equipment: {}, level: 1, exp: 0 });
   assert.deepEqual(data.levels[0].modifiers, {});
 });
 

@@ -13,16 +13,16 @@ import {
 import { SAVE_ERROR } from "../../game/save/save-errors.js";
 import { SAVE_SCHEMA_VERSION, migrateSave } from "../../game/save/save-migrations.js";
 import { validateSave } from "../../game/save/save-validation.js";
-import { loadGameData } from "../fixtures/game-data.js";
+import { currentSave, loadGameData } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 const FIXTURE_V1 = readFileSync(new URL("../fixtures/saves/v1-ch01-cp02.json", import.meta.url), "utf8");
 const FIXTURE_V2 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp02.json", import.meta.url), "utf8");
 const META = { createdAt: "2026-12-20T00:00:00.000Z", gameVersion: "test" };
 
-/** The current-version (schema 2) save at CH01-CP02. */
+/** The current-version save at CH01-CP02. */
 function fixtureSave() {
-  return JSON.parse(FIXTURE_V2);
+  return currentSave(FIXTURE_V2);
 }
 
 function assertRejected(fn, code) {
@@ -50,10 +50,10 @@ test("serialize keeps an independent copy of the state", () => {
   assert.notEqual(save.state.player.x, 999);
 });
 
-test("the version 2 fixture validates and restores (baseline for future migrations)", () => {
+test("the version 2 fixture migrates and restores", () => {
   const { save, state, migratedFrom } = readSaveText(FIXTURE_V2, data);
-  assert.equal(save.schemaVersion, 2);
-  assert.equal(migratedFrom, null);
+  assert.equal(save.schemaVersion, SAVE_SCHEMA_VERSION);
+  assert.equal(migratedFrom, 2);
   assert.equal(state.progress.checkpointId, "CH01-CP02");
   assert.equal(state.autopilot.waypointIndex, 1);
 });

@@ -23,6 +23,7 @@ export const SAVE_ERROR = Object.freeze({
   POSITION_BLOCKED: "save.position_blocked",
   ROUTE_INVALID: "save.route_invalid",
   AUTOPILOT_INVALID: "save.autopilot_invalid",
+  BUILD_INVALID: "save.build_invalid",
   RNG_INVALID: "save.rng_invalid",
   STORY_INVALID: "save.story_invalid",
   STORY_INCONSISTENT: "save.story_inconsistent",
