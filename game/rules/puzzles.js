@@ -3,20 +3,21 @@
  * Responsibility: the one set of rules all water puzzles share (0149, design puzzle-design section 4): operate a part,
  *   work out what follows, solve, start again. A puzzle itself is data.
  * Owns state: none (pure functions over state.puzzles, flags and events).
- * Public API: PUZZLE_REASON, withPuzzleFlags(flags, puzzles, data) -> flags, getPuzzlePlaces(puzzle, puzzles) -> { partId: position },
+ * Public API: PUZZLE_REASON, withPuzzleFlags(flags, puzzles, data, chapterId?) -> flags, getPuzzlePlaces(puzzle, puzzles) -> { partId: position },
  *   isPuzzleFlag(flagId, data), getNextPosition(position, part, cycle), findPuzzleTarget({ story, player }, data),
  *   operatePuzzle({ story, player, puzzles }, target, data) -> { story, puzzles, events }
  * Depends on: rules/constants, rules/movement, rules/story
  *
  * A puzzle of data.puzzles:
- *   { id, areaId, eventId, solvedWhen?, keepsMoving?, parts: { partId: { positions, start, fallsBack? } },
+ *   { id, chapterId?, areaId, eventId, solvedWhen?, keepsMoving?, parts: { partId: { positions, start, fallsBack? } },
  *     flags: [{ id, when: [condition, ...] }] }
  * Its flags are worked out from where the parts stand, in order, and are true when any one condition holds. They are
  * kept in state.flags like all others, so that water, gates and texts follow them without knowing of puzzles. A
  * condition holds when everything it names does:
  *   at: { partId: [positions] }; flags / flagsNot: [ids of flags worked out before];
  *   sum: { partId: factor }, plus?, min?, max?: the weighted sum of positions lies within min..max.
- * It is solved when its event is completed: by the flag solvedWhen, or without it by an ordinary interaction at the
+ * With a chapterId (0191) its flags are only there from that chapter on: a save of chapter 1 knows nothing of the water
+ * in chapter 2. It is solved when its event is completed: by the flag solvedWhen, or without it by an ordinary interaction at the
  * place to be reached. Solved parts no longer move, except where keepsMoving lets the player walk back.
  * A thing to operate is an interactable of kind "puzzle": { puzzleId, partId, cycle? } moves the part to the next
  * position, or the next of cycle; without partId it puts the whole puzzle back to its start.
@@ -27,9 +28,12 @@ import { completeEvent, explainInteraction, findNearestInteractable } from "./st
 
 export const PUZZLE_REASON = Object.freeze({ IN_THE_WAY: "in_the_way", FELL_BACK: "fell_back" });
 
-/** The flags with those of every puzzle as its parts stand now; the same object for a game without puzzles. */
-export function withPuzzleFlags(flags, puzzles, data) {
-  const all = Object.values(data.puzzles);
+/**
+ * The flags with those of every puzzle as its parts stand now; the same object for a game without puzzles.
+ * @param {string} [chapterId] The chapter the player is in; puzzles of later ones do not count yet. Without it all do.
+ */
+export function withPuzzleFlags(flags, puzzles, data, chapterId) {
+  const all = Object.values(data.puzzles).filter((puzzle) => !chapterId || !puzzle.chapterId || puzzle.chapterId <= chapterId);
   if (all.length === 0) return flags;
   const next = { ...flags };
   for (const puzzle of all) {
@@ -86,7 +90,7 @@ export function operatePuzzle({ story, player, puzzles }, target, data) {
   const before = getPuzzlePlaces(puzzle, puzzles);
   const places = partId ? { ...before, [partId]: getNextPosition(before[partId], puzzle.parts[partId], target.cycle) } : getStart(puzzle);
   const nextPuzzles = { ...puzzles, [puzzle.id]: places };
-  const flags = withPuzzleFlags(story.flags, nextPuzzles, data);
+  const flags = withPuzzleFlags(story.flags, nextPuzzles, data, story.progress.chapterId);
   if (isBodyBlocked(player.x, player.y, data.config.playerHalfSize, data.areas[areaId], flags)) return rejected(PUZZLE_REASON.IN_THE_WAY);
 
   const events = [report(partId ? RULE_EVENT.PUZZLE_MOVED : RULE_EVENT.PUZZLE_RESET, partId ? { from: before[partId], to: places[partId] } : {})];

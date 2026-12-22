@@ -26,4 +26,6 @@ export const REWARDS = [
   { id: "CH02-E021", exp: 10, items: { "item.coin": 5 } },
   { id: "CH02-E022", exp: 5 },
   { id: "CH02-E023", exp: 5, items: { "item.herb-pouch": 1 } },
+  // The hidden room of the keepers (0191).
+  { id: "CH02-E025", exp: 5, items: { "equipment.keeper-vest": 1 } },
 ];

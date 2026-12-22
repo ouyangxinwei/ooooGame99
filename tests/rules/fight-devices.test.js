@@ -200,9 +200,9 @@ test("both fights are won without any device", () => {
   assert.equal(types(events).includes("device.used"), false);
 });
 
-test("the check finds devices that could not work, and the chapter has none", () => {
+test("the check finds devices that could not work, and chapter 1 has none", () => {
   validateGameData(data);
-  assert.deepEqual(Object.values(loadGameData().encounters).filter(({ devices }) => devices), []);
+  assert.deepEqual(Object.values(loadGameData().encounters).filter(({ devices }) => devices).map(({ id }) => id), ["CH02-ENC-CORRIDOR"]);
   const check = (changes) => checkFightDevices({ ...ENCOUNTER, devices: [{ ...ENCOUNTER.devices[0], ...changes }] }, data).join();
   assert.equal(check({}), "");
   assert.match(check({ flow: "up" }), /unknown flow/);

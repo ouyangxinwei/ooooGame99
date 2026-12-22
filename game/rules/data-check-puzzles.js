@@ -7,7 +7,7 @@
  */
 import { getNextPosition, getPuzzlePlaces, withPuzzleFlags } from "./puzzles.js";
 
-const PUZZLE_KEYS = new Set(["id", "areaId", "eventId", "solvedWhen", "keepsMoving", "parts", "flags"]);
+const PUZZLE_KEYS = new Set(["id", "chapterId", "areaId", "eventId", "solvedWhen", "keepsMoving", "parts", "flags"]);
 const PART_KEYS = new Set(["positions", "start", "fallsBack"]);
 const CONDITION_KEYS = new Set(["at", "flags", "flagsNot", "sum", "plus", "min", "max"]);
 // More states than this and nobody can keep the puzzle in mind either.

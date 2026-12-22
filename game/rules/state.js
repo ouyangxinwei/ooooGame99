@@ -105,7 +105,7 @@ export function createInitialState({ data, checkpointId, seed }) {
       build: structuredClone(data.config.startBuild),
       items: { ...data.config.startItems },
     },
-    flags: withPuzzleFlags({}, {}, data),
+    flags: withPuzzleFlags({}, {}, data, checkpoint.chapterId),
     events: {},
     world: {},
     // Where the movable parts of each puzzle stand (0149): puzzle id -> { part id: position }.

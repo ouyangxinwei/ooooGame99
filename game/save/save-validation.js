@@ -121,10 +121,10 @@ export function validateSave(saveObject, data) {
     rejectSave(SAVE_ERROR.AREA_UNKNOWN, `Unknown area ${progress.areaId}`, { areaId: progress.areaId });
   }
   // With the save's own flags: an obstacle opened by a flag (0035) does not block a saved position.
-  if (isBodyBlocked(player.x, player.y, data.config.playerHalfSize, area, withPuzzleFlags(state.flags, state.puzzles, data))) {
+  if (isBodyBlocked(player.x, player.y, data.config.playerHalfSize, area, withPuzzleFlags(state.flags, state.puzzles, data, progress.chapterId))) {
     rejectSave(SAVE_ERROR.POSITION_BLOCKED, "Saved position is blocked", { areaId: area.id });
   }
-  validateStory({ ...state, flags: withPuzzleFlags(state.flags, state.puzzles, data) }, data, rejectSave);
+  validateStory({ ...state, flags: withPuzzleFlags(state.flags, state.puzzles, data, progress.chapterId) }, data, rejectSave);
   validateAutopilot(autopilot, data, area.id, checkpoint);
 }
 

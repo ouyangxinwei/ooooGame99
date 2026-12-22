@@ -89,7 +89,7 @@ function readSave(saveObject, data) {
   // Levels added to the game later (0152): what the player has gained already counts for them.
   const player = raiseLevel(migrated.state.player, data);
   // What the water does follows from the parts, never from what the save says about it (0149).
-  const save = { ...migrated, state: { ...migrated.state, player, flags: withPuzzleFlags(migrated.state.flags, migrated.state.puzzles, data) } };
+  const save = { ...migrated, state: { ...migrated.state, player, flags: withPuzzleFlags(migrated.state.flags, migrated.state.puzzles, data, migrated.state.progress.chapterId) } };
   return { save, state: structuredClone(save.state), migratedFrom };
 }
 

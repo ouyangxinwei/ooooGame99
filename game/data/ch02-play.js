@@ -33,11 +33,50 @@ export const CH02_PLAY = {
       enemies: [{ typeId: THROWER, x: 410, y: 270, facing: "west" }],
       startHint: "城门旁的旧装置抬起了石臂。别站在原地。",
     },
+    {
+      // Roots have grown down the old channel, and the raider with them. The first fight with water to let loose.
+      id: "CH02-ENC-CORRIDOR",
+      areaId: "CH02-A06",
+      eventId: "CH02-E012",
+      trigger: { x: 100, y: 130, w: 350, h: 350 },
+      enemies: [{ typeId: RAIDER, x: 380, y: 230, facing: "west" }, { typeId: THROWER, x: 420, y: 360, facing: "west" }],
+      devices: [{ id: "corridor", markerId: "CH02-A06-VALVE", channel: { x: 250, y: 130, w: 44, h: 300 }, basin: { x: 238, y: 72, w: 68, h: 58 }, flow: "south" }],
+      startHint: "旁边有条干水道。把它们引过去，再放水。",
+    },
   ],
   puzzles: [
     {
+      id: "puzzle.ch02-split",
+      chapterId: "CH02",
+      areaId: "CH02-A06",
+      eventId: "CH02-E013",
+      solvedWhen: "ch02_split_solved",
+      // Four shares of water: the gate gives the well 1, 2 or 3 and the rest to the depth; the side way takes one of those.
+      parts: { gate: { positions: 3, start: 0 }, side: { positions: 2, start: 0 } },
+      flags: [
+        ...[1, 2, 3].map((share) => ({ id: `ch02_split_well_${share}`, when: [{ at: { gate: [share - 1] } }] })),
+        ...[1, 2, 3].map((share) => ({ id: `ch02_split_deep_${share}`, when: [{ at: { gate: [3 - share] } }] })),
+        ...[1, 2, 3].map((share) => ({ id: `ch02_split_deep_net_${share}`, when: [{ sum: { gate: -1, side: 1 }, plus: 2, min: share, max: share }] })),
+        { id: "ch02_split_leaks", when: [{ at: { side: [0] } }] },
+        { id: "ch02_split_well_enough", when: [{ sum: { gate: 1 }, min: 1 }] },
+        { id: "ch02_split_deep_enough", when: [{ sum: { gate: -1, side: 1 }, plus: 2, min: 2 }] },
+        { id: "ch02_split_solved", when: [{ flags: ["ch02_split_well_enough", "ch02_split_deep_enough"] }] },
+      ],
+    },
+    {
+      id: "puzzle.ch02-level",
+      chapterId: "CH02",
+      areaId: "CH02-A07",
+      // Done by opening the way on from the far side; the wheels go on working, so that the player can walk back.
+      eventId: "CH02-E014",
+      keepsMoving: true,
+      parts: { level: { positions: 3, start: 1 } },
+      flags: ["low", "mid", "high"].map((level, index) => ({ id: `ch02_level_${level}`, when: [{ at: { level: [index] } }] })),
+    },
+    {
       // Which of the three old ways still carries water. A wrong gate falls shut again.
       id: "puzzle.ch02-pool",
+      chapterId: "CH02",
       areaId: "CH02-A03",
       eventId: "CH02-E020",
       solvedWhen: "ch02_pool_water",
@@ -46,6 +85,7 @@ export const CH02_PLAY = {
     },
     {
       id: "puzzle.ch02-canyon",
+      chapterId: "CH02",
       areaId: "CH02-A02",
       eventId: "CH02-E005",
       solvedWhen: "ch02_canyon_solved",
@@ -64,6 +104,21 @@ export const CH02_PLAY = {
     },
   ],
   puzzleHints: [
+    {
+      id: "hints.ch02-split",
+      areaId: "CH02-A06",
+      eventId: "CH02-E013",
+      afterFlag: "ch02_corridor_fight_done",
+      markerIds: ["CH02-A06-GATE", "CH02-A06-BOARD"],
+      lines: ["看看哪里的水没有流进两条槽。", "水只有这么多，漏掉的水哪边也到不了。", "先堵住旁路，再调分水闸。"],
+    },
+    {
+      id: "hints.ch02-level",
+      areaId: "CH02-A07",
+      eventId: "CH02-E014",
+      markerIds: ["CH02-A07-WHEEL-WEST", "CH02-A07-WHEEL-EAST"],
+      lines: ["看看墙上的水痕和浮板。", "水高时浮板能走，水低时露出下面的路。", "先降低水位，走到对岸的水轮。"],
+    },
     {
       id: "hints.ch02-pool",
       areaId: "CH02-A03",
@@ -85,5 +140,12 @@ export const CH02_PLAY = {
     ...STONES.map((name, index) => device("A02", `STONE-${name}`, "puzzle.ch02-canyon", `石槽${"一二三四"[index]}`, { partId: name.toLowerCase(), interactRadius: 54 })),
     ...GATES.map(([name, label]) => device("A03", `GATE-${name}`, "puzzle.ch02-pool", label, { partId: name.toLowerCase() })),
     device("A02", "RESET", "puzzle.ch02-canyon", "复位石盘"),
+    device("A06", "GATE", "puzzle.ch02-split", "分水闸", { partId: "gate" }),
+    device("A06", "BOARD", "puzzle.ch02-split", "旁路的挡板", { partId: "side" }),
+    device("A06", "RESET", "puzzle.ch02-split", "复位石盘"),
+    // The west wheel only lowers the water and lets it come back; the other one can also fill the pools.
+    device("A07", "WHEEL-WEST", "puzzle.ch02-level", "西岸水轮", { partId: "level", cycle: [1, 0] }),
+    device("A07", "WHEEL-EAST", "puzzle.ch02-level", "对岸水轮", { partId: "level", cycle: [0, 2, 1] }),
+    device("A07", "RESET", "puzzle.ch02-level", "复位石盘"),
   ],
 };

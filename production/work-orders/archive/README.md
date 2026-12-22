@@ -187,3 +187,4 @@
 | 0188 | [城市外围、生活区](0188-outskirts-and-quarter.md) | 完成，游戏版本 0.1.65 |
 | 0189 | [调节分站](0189-regulating-station.md) | 完成，游戏版本 0.1.66 |
 | 0190 | [委托和可选观察](0190-commission-and-finds.md) | 完成，游戏版本 0.1.67 |
+| 0191 | [输水廊道和蓄水室](0191-corridor-and-chamber.md) | 完成，游戏版本 0.1.68 |

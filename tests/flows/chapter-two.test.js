@@ -8,9 +8,10 @@ import { AUTOPILOT_PHASE, STEP_MS } from "../../game/rules/constants.js";
 import { validateGameData } from "../../game/rules/data-check.js";
 import { createAdvanceDialogueIntent, createAnswerIntent, createInteractIntent, createMoveIntent, createNextChapterIntent } from "../../game/rules/intents.js";
 import { withPuzzleFlags } from "../../game/rules/puzzles.js";
-import { getInteractionPrompt, getNextChapter, isDecorShown } from "../../game/rules/queries.js";
+import { getActiveDialogue, getInteractionPrompt, getNextChapter, isDecorShown } from "../../game/rules/queries.js";
 import { createInitialState } from "../../game/rules/state.js";
 import { stepGame } from "../../game/rules/step.js";
+import { getMapView } from "../../game/rules/world-map.js";
 import { createStoryOverlay } from "../../game/ui/story-overlay.js";
 import { createFakeDocument, findButton } from "../fixtures/fake-dom.js";
 import { createFakeStorage, createRecordingLogger, loadGameData, withChanges } from "../fixtures/game-data.js";
@@ -134,7 +135,7 @@ test("the demo goes through chapter 2 as far as it is made, and every save on it
     assert.deepEqual([other.progress, other.flags, other.events], [end.progress, end.flags, end.events], id);
   }
 });
-const LAST = { areaId: "CH02-A04", stage: "ch02_station", objectiveId: "CH02-OBJ-BELOW", checkpoints: ["CH02-CP01", "CH02-CP02", "CH02-CP03", "CH02-CP04", "CH02-CP05", "CH02-CP05", "CH02-CP06"] };
+const LAST = { areaId: "CH02-A07", stage: "ch02_chamber", objectiveId: "CH02-OBJ-CHAMBER", checkpoints: ["CH02-CP01", "CH02-CP02", "CH02-CP03", "CH02-CP04", "CH02-CP05", "CH02-CP05", "CH02-CP06", "CH02-CP07", "CH02-CP08"] };
 
 /** A player at the controls from the start of chapter 2. */
 function createPlayer(change = (state) => state) {
@@ -230,7 +231,7 @@ test("nobody walks out of a fight into another area", () => {
 });
 
 test("no way into the fight, or to the people, passes by the checkpoint", () => {
-  for (const [areaId, id] of [["CH02-A02", "CH02-CP02"], ["CH02-A03", "CH02-CP03"], ["CH02-A04", "CH02-CP04"]]) {
+  for (const [areaId, id] of [["CH02-A02", "CH02-CP02"], ["CH02-A03", "CH02-CP03"], ["CH02-A04", "CH02-CP04"], ["CH02-A06", "CH02-CP07"], ["CH02-A07", "CH02-CP08"]]) {
     const { trigger } = data.checkpoints[id];
     const area = data.areas[areaId];
     const [x, half] = [trigger.x + trigger.w / 2, data.config.playerHalfSize];
@@ -278,7 +279,7 @@ test("the full route also looks at what is optional, and ends the same way", () 
   controller.goToNextChapter();
   controller.advance(STEP_MS);
   const end = runToEnd(controller);
-  for (const id of ["CH02-E022", "CH02-E023", "CH02-E027"]) assert.equal(end.events[id]?.status, "completed", id);
+  for (const id of ["CH02-E022", "CH02-E023", "CH02-E027", "CH02-E024", "CH02-E025", "CH02-E026"]) assert.equal(end.events[id]?.status, "completed", id);
   assert.equal(end.progress.objectiveId, LAST.objectiveId);
 });
 
@@ -331,7 +332,136 @@ test("the saves of the first version that held all of this still load, and play 
       const controller = newController({ autopilotRoute });
       assert.deepEqual(controller.importSave(JSON.stringify(save)), { ok: true, persisted: true }, save.checkpointId);
       controller.resume();
-      assert.equal(runToEnd(controller).flags.ch02_gauge_seen, true, save.checkpointId);
+      const { objectiveId, stage } = runToEnd(controller).progress;
+      assert.deepEqual([objectiveId, stage], [LAST.objectiveId, LAST.stage], save.checkpointId);
     }
   }
+});
+
+test("a save of chapter 1 knows nothing of the water in chapter 2", () => {
+  const controller = newController();
+  controller.start();
+  const end = runToEnd(controller);
+  assert.deepEqual(Object.keys(end.flags).filter((id) => id.startsWith("ch02_")), []);
+  const { flags } = enterChapterTwo().getSnapshot().state;
+  assert.deepEqual([flags.ch02_level_mid, flags.ch02_split_leaks, flags.ch02_split_solved], [true, true, undefined]);
+});
+
+/** Everything done as far as the way down. */
+const below = (areaId, position, more = [], progress = {}) => (state) => {
+  const next = standIn(areaId, position, { stage: "ch02_corridor", objectiveId: "CH02-OBJ-CORRIDOR", ...progress })(state);
+  return { ...next, flags: { ...next.flags, ...Object.fromEntries(["ch02_well_talked", "ch02_station_running", "ch02_gauge_seen", "ch02_shaft_open", ...more].map((id) => [id, true])) } };
+};
+const FOUGHT = ["ch02_corridor_fight_done"];
+const CROSSED = [...FOUGHT, "ch02_corridor_open", "ch02_chamber_crossed"];
+const chamber = { stage: "ch02_chamber", objectiveId: "CH02-OBJ-CHAMBER" };
+
+test("the shaft opens after the columns were seen, leads down, and up again", () => {
+  const player = createPlayer((state) => { const next = below("CH02-A04", { x: 326, y: 496 }, [], { stage: "ch02_station", objectiveId: "CH02-OBJ-BELOW" })(state); delete next.flags.ch02_shaft_open; return next; });
+  player.walk([326, 446]);
+  assert.equal(player.state.progress.areaId, "CH02-A04", "the cover is on");
+  player.walk([326, 496]);
+  player.interact();
+  player.walk([326, 446]);
+  assert.deepEqual([player.state.progress.areaId, player.state.progress.objectiveId], ["CH02-A06", "CH02-OBJ-CORRIDOR"]);
+  player.walk([8, 280]);
+  assert.deepEqual([player.state.progress.areaId, player.state.progress.stage], ["CH02-A04", "ch02_corridor"]);
+});
+
+test("of all places of the gate and the board only one gives both troughs enough, and what leaks is seen", () => {
+  const solved = [];
+  for (let i = 0; i < 6; i += 1) {
+    const parts = { gate: i % 3, side: Math.floor(i / 3) };
+    const flags = withPuzzleFlags({}, { "puzzle.ch02-split": parts }, data);
+    if (flags.ch02_split_solved) solved.push(parts);
+    assert.equal(Boolean(flags.ch02_split_leaks), parts.side === 0);
+    // As much as comes from the north, less the leak.
+    const shares = (name) => [1, 2, 3].find((n) => flags[`ch02_split_${name}_${n}`]) ?? 0;
+    assert.equal(shares("well") + shares("deep"), 4);
+    assert.equal(shares("deep_net"), shares("deep") - (parts.side === 0 ? 1 : 0));
+  }
+  assert.deepEqual(solved, [{ gate: 1, side: 1 }]);
+});
+
+test("dividing the water opens the way on and gives the old well a second stream", () => {
+  const player = createPlayer(below("CH02-A06", { x: 702, y: 234 }, FOUGHT));
+  player.interact();
+  player.walk([700, 280], [946, 280]);
+  assert.equal(player.state.progress.areaId, "CH02-A06", "both are not enough yet");
+  player.walk([780, 280], [780, 244]);
+  player.interact();
+  assert.equal(player.state.events["CH02-E013"].status, "completed");
+  assert.deepEqual(player.state.puzzles["puzzle.ch02-split"], { gate: 1, side: 1 });
+  player.walk([780, 280], [946, 280]);
+  assert.deepEqual([player.state.progress.areaId, player.state.progress.objectiveId], ["CH02-A07", "CH02-OBJ-CHAMBER"]);
+  const streams = (flags) => data.areas["CH02-A04"].decor.filter((item) => item.kind === "water" && isDecorShown(item, flags)).length;
+  assert.equal(streams(player.state.flags), streams({ ch02_station_running: true }) + 1);
+});
+
+test("the keepers' room is shut until the dripping wall is looked at; the vest is given once", () => {
+  const player = createPlayer(below("CH02-A06", { x: 580, y: 344 }, FOUGHT));
+  player.walk([580, 430]);
+  assert.ok(player.state.player.y < 372);
+  player.walk([580, 344]);
+  player.interact();
+  assert.equal(player.state.flags.ch02_keepers_room_found, true);
+  player.walk([580, 400], [556, 432]);
+  assert.deepEqual(getMapView(player.state, data).places.find(({ id }) => id === "corridor").marks.map(({ label }) => label), ["维护者小室"]);
+  player.interact();
+  assert.equal(player.state.player.items["equipment.keeper-vest"], 1);
+  player.send(createInteractIntent());
+  assert.equal(getActiveDialogue(player.state, data).lineCount, 2, "the shelf is empty now");
+  for (let i = 0; i < 4; i += 1) player.send(createAdvanceDialogueIntent());
+  assert.equal(player.state.player.items["equipment.keeper-vest"], 1);
+  player.walk([580, 410], [580, 344]);
+  assert.ok(player.state.player.y < 372, "and out again");
+});
+
+test("the water chamber: low to cross the floor, high for the planks, and no water over the player's head", () => {
+  const player = createPlayer(below("CH02-A07", { x: 262, y: 332 }, [...FOUGHT, "ch02_corridor_open"], chamber));
+  player.walk([262, 320], [460, 320]);
+  assert.ok(player.state.player.x < 300, "in the middle the floor is under water");
+  player.walk([262, 332]);
+  player.interact();
+  assert.equal(player.state.flags.ch02_level_low, true);
+  // Half on the way through the pool the wheel is still in reach.
+  player.walk([296, 325]);
+  player.interact();
+  assert.equal(player.state.flags.ch02_level_low, true, "not while someone stands there");
+  player.walk([460, 320], [480, 334]);
+  player.interact();
+  assert.equal(player.state.flags.ch02_level_high, true);
+  player.walk([480, 320], [400, 320]);
+  assert.ok(player.state.player.x > 440, "the way back is under water now");
+  player.walk([560, 220], [780, 220], [860, 280], [900, 280]);
+  player.interact();
+  assert.match(player.said.at(-1), /绞盘就在旁边/);
+  player.walk([874, 236]);
+  player.interact();
+  assert.equal(player.state.events["CH02-E014"].status, "completed");
+  // The wheels still turn: all the way back.
+  player.walk([780, 220], [560, 220], [480, 334]);
+  player.interact();
+  player.interact();
+  assert.equal(player.state.flags.ch02_level_low, true);
+  player.walk([460, 320], [262, 320], [100, 280], [8, 280]);
+  assert.equal(player.state.progress.areaId, "CH02-A06");
+});
+
+test("the service door: opened from the far side, then a short way both down and up, whatever the water does", () => {
+  const outside = createPlayer(below("CH02-A04", { x: 908, y: 236 }, CROSSED, chamber));
+  outside.walk([908, 194]);
+  assert.equal(outside.state.progress.areaId, "CH02-A04", "barred");
+  const player = createPlayer(below("CH02-A07", { x: 830, y: 100 }, CROSSED, chamber));
+  player.interact();
+  assert.equal(player.state.flags.ch02_shortcut_open, true);
+  player.walk([864, 90], [864, 20]);
+  assert.equal(player.state.progress.areaId, "CH02-A04");
+  player.walk([908, 194]);
+  assert.equal(player.state.progress.areaId, "CH02-A07");
+  assert.equal(player.state.flags.ch02_level_mid, true, "the planks are down");
+  player.walk([700, 220]);
+  assert.ok(player.state.player.x > 740);
+  player.walk([864, 90], [864, 20]);
+  assert.equal(player.state.progress.areaId, "CH02-A04", "nobody is shut in");
 });

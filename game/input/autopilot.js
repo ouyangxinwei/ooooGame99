@@ -107,7 +107,7 @@ function followingStep(plan, fromIndex) {
  * - an enemy that guards its front (0183): round to its side while it cannot turn;
  * - otherwise: close in to config.autopilot.keepDistance and wait there.
  * With deviceStand (0182) it waits there, across a dry channel, lets the water go when an enemy will be in it, and
- * strikes once the water has run off.
+ * strikes once the water has run off; who only throws from afar never comes into the channel and is met as elsewhere.
  * stallSteps counts the steps spent on this step; past encounterStuckSteps the run is "stuck".
  */
 function combatStep(snapshot, autopilot, plan, step, data) {
@@ -127,7 +127,8 @@ function combatStep(snapshot, autopilot, plan, step, data) {
   if (danger) return { intents: [danger.telegraph.length ? stepAside(player, danger.telegraph) : moveAway(player, danger.telegraph, danger)], autopilot: next };
   const { devices } = data.encounters[running.id];
   const flooding = (running.devices ?? []).findIndex(({ phase }) => phase === DEVICE_PHASE.WARNING || phase === DEVICE_PHASE.FLOWING);
-  if (step.deviceStand && !enemies.some(({ phase }) => phase === ENEMY_PHASE.SWEPT || phase === ENEMY_PHASE.RECOVERY)) {
+  const comesClose = enemies.some((one) => !typeOf(one).aimsAtPlayer);
+  if (step.deviceStand && comesClose && !enemies.some(({ phase }) => phase === ENEMY_PHASE.SWEPT || phase === ENEMY_PHASE.RECOVERY)) {
     if (distance(player, step.deviceStand) > 2) return { intents: [moveTowards(player, step.deviceStand)], autopilot: next };
     const index = findDeviceInReach({ running, player }, data);
     if (index >= 0 && isDeviceReady(running.devices[index])) {

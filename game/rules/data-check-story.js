@@ -274,7 +274,8 @@ function checkStages(data) {
     const arrivesIn = exit.onReach.transition?.areaId ?? area.id;
     if (arrivesIn !== info.areaId) problems.push(`stage ${stageId}: exit ${exit.id} leads to ${arrivesIn}, not ${info.areaId}`);
     const previous = data.stageInfo?.[data.stages[index - 1]];
-    if (previous && previous.areaId !== area.id) problems.push(`stage ${stageId}: exit ${exit.id} is not in the previous stage's area`);
+    // The way on may start in an area walked back to (0191: down from the quarter, after the station north of it).
+    if (previous && previous.areaId !== area.id && !previous.alsoAreaIds?.includes(area.id)) problems.push(`stage ${stageId}: exit ${exit.id} is not in an area of the previous stage`);
   });
   return problems;
 }

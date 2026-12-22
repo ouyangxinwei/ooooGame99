@@ -14,4 +14,6 @@ export const EQUIPMENT_SLOTS = ["body", "charm"];
 export const EQUIPMENT = [
   // Provisional content (0133), awaiting the producer's review.
   { id: "equipment.tooth-charm", name: "兽牙挂坠", slot: "charm", modifiers: { maxHp: 1 } },
+  // Chapter 2 (0191): the first piece for the body.
+  { id: "equipment.keeper-vest", name: "旧维护背心", slot: "body", modifiers: { maxHp: 1 } },
 ];

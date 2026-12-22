@@ -27,6 +27,8 @@ export const CH02_WALKS = {
     checkpoint("05", "分站前", "CH02-A05", [620, 478], "north", "CH02-A05-PLAN", { trigger: { x: 584, y: 472, w: 72, h: 12 } }),
     // Beside the shaft, once there is a reason to go down.
     checkpoint("06", "检修井前", "CH02-A04", [326, 496], "north", "CH02-A04-BELOW-PLAN", { planStepIndex: 1, requiresFlags: ["ch02_gauge_seen"], trigger: { x: 262, y: 476, w: 128, h: 40 } }),
+    checkpoint("07", "输水廊道", "CH02-A06", [50, 280], "east", "CH02-A06-PLAN", { trigger: { x: 44, y: 0, w: 12, h: 540 } }),
+    checkpoint("08", "蓄水室", "CH02-A07", [50, 280], "east", "CH02-A07-PLAN", { trigger: { x: 44, y: 0, w: 12, h: 540 } }),
   ],
   routes: [
     route("CH02-A01-R01", "CH02-A01", "CH02-A01-EXIT-EAST", "驿站峡谷", [[60, 300], [316, 300], [316, 440], [508, 440], [508, 300], [630, 300]]),
@@ -54,6 +56,20 @@ export const CH02_WALKS = {
     route("CH02-A04-X01", "CH02-A04", "CH02-A04-LETTER", "伊芙的信", [[410, 500], [620, 400], [650, 316]]),
     route("CH02-A04-X02", "CH02-A04", "CH02-A04-SHAFT", "检修井", [[620, 400], [410, 500]]),
     route("CH02-A04-R05", "CH02-A04", "CH02-A04-SHAFT", "检修井", [[326, 496]]),
+    route("CH02-A04-R06", "CH02-A04", "CH02-A04-SHAFT", "检修井", [[326, 488], [326, 450]]),
+    route("CH02-A06-R01", "CH02-A06", "CH02-A06-GATE", "分水闸", [[34, 280], [130, 280]]),
+    route("CH02-A06-R02", "CH02-A06", "CH02-A06-BOARD", "旁路的挡板", [[400, 280], [740, 280], [780, 244]]),
+    route("CH02-A06-R03", "CH02-A06", "CH02-A06-GATE", "分水闸", [[702, 234]]),
+    route("CH02-A06-X01", "CH02-A06", "CH02-A06-DRIP", "滴水的墙脚", [[640, 290], [580, 344]]),
+    route("CH02-A06-X02", "CH02-A06", "CH02-A06-NOTES", "维护记录", [[580, 400], [556, 432]]),
+    route("CH02-A06-X03", "CH02-A06", "CH02-A06-EXIT-EAST", "蓄水室", [[580, 410], [580, 344], [640, 290]]),
+    route("CH02-A06-R04", "CH02-A06", "CH02-A06-EXIT-EAST", "蓄水室", [[720, 280], [946, 280]]),
+    route("CH02-A07-R01", "CH02-A07", "CH02-A07-WHEEL-WEST", "西岸水轮", [[30, 280], [200, 300], [262, 332]]),
+    route("CH02-A07-R02", "CH02-A07", "CH02-A07-WHEEL-EAST", "对岸水轮", [[270, 320], [460, 320], [480, 334]]),
+    route("CH02-A07-R03", "CH02-A07", "CH02-A07-CRANK", "大厅闸门的绞盘", [[560, 220], [780, 220], [874, 236]]),
+    route("CH02-A07-X01", "CH02-A07", "CH02-A07-LATCH", "检修门的门闩", [[830, 100]]),
+    route("CH02-A07-X02", "CH02-A07", "CH02-A07-HALL-WAY", "守卫大厅", [[860, 236]]),
+    route("CH02-A07-R04", "CH02-A07", "CH02-A07-HALL-WAY", "守卫大厅", [[860, 280], [894, 280]]),
   ],
   plans: [
     {
@@ -92,6 +108,29 @@ export const CH02_WALKS = {
     },
     // The second visit to the quarter: down the road and round to the shaft.
     // What is optional comes after the shaft: saves made there keep their place in the plan.
-    { id: "CH02-A04-BELOW-PLAN", areaId: "CH02-A04", startsWithFlags: ["ch02_gauge_seen"], steps: [walk("CH02-A04-R03"), walk("CH02-A04-R04"), ...detour("CH02-A04-X01", "CH02-A04-LETTER", "CH02-E027"), walk("CH02-A04-X02", { detour: true }), walk("CH02-A04-R05")] },
+    { id: "CH02-A04-BELOW-PLAN", areaId: "CH02-A04", next: "CH02-A06-PLAN", startsWithFlags: ["ch02_gauge_seen"], steps: [walk("CH02-A04-R03"), walk("CH02-A04-R04"), ...detour("CH02-A04-X01", "CH02-A04-LETTER", "CH02-E027"), walk("CH02-A04-X02", { detour: true }), walk("CH02-A04-R05"), act("CH02-A04-SHAFT", "CH02-E011"), walk("CH02-A04-R06", { untilExit: "CH02-A04-EXIT-DOWN" })] },
+    {
+      id: "CH02-A06-PLAN",
+      areaId: "CH02-A06",
+      next: "CH02-A07-PLAN",
+      steps: [
+        walk("CH02-A06-R01"), { kind: "combat", encounterId: "CH02-ENC-CORRIDOR", eventId: "CH02-E012", deviceStand: { x: 224, y: 264 } },
+        walk("CH02-A06-R02"), turn("CH02-A06-BOARD", 1),
+        walk("CH02-A06-R03"), turn("CH02-A06-GATE", 1),
+        ...detour("CH02-A06-X01", "CH02-A06-DRIP", "CH02-E024"), ...detour("CH02-A06-X02", "CH02-A06-NOTES", "CH02-E025"), walk("CH02-A06-X03", { detour: true }),
+        walk("CH02-A06-R04", { untilExit: "CH02-A06-EXIT-EAST" }),
+      ],
+    },
+    {
+      id: "CH02-A07-PLAN",
+      areaId: "CH02-A07",
+      steps: [
+        walk("CH02-A07-R01"), turn("CH02-A07-WHEEL-WEST", 0),
+        walk("CH02-A07-R02"), turn("CH02-A07-WHEEL-EAST", 2),
+        walk("CH02-A07-R03"), act("CH02-A07-CRANK", "CH02-E014"),
+        ...detour("CH02-A07-X01", "CH02-A07-LATCH", "CH02-E026"), walk("CH02-A07-X02", { detour: true }),
+        walk("CH02-A07-R04"),
+      ],
+    },
   ],
 };

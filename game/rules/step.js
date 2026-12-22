@@ -36,7 +36,7 @@ import { facingFor, moveBody } from "./movement.js";
 import { perceive, revealWaterways, updatePerception } from "./perception.js";
 import { equip } from "./player-build.js";
 import { getPlayerStats } from "./player-stats.js";
-import { findPuzzleTarget, operatePuzzle } from "./puzzles.js";
+import { findPuzzleTarget, operatePuzzle, withPuzzleFlags } from "./puzzles.js";
 import { grantRewards } from "./rewards.js";
 import { getShopInReach, trade } from "./shops.js";
 import { changeSkills, getFightSkills } from "./skill-tree.js";
@@ -198,7 +198,7 @@ export function stepGame(state, input, data) {
     ({ story } = collect(completeAreaEnterEvents(story, transition.areaId, data), events));
     if (transition.checkpointId) {
       const checkpoint = data.checkpoints[transition.checkpointId];
-      story = { ...story, progress: { ...story.progress, chapterId: checkpoint.chapterId, checkpointId: checkpoint.id } };
+      story = { ...story, progress: { ...story.progress, chapterId: checkpoint.chapterId, checkpointId: checkpoint.id }, flags: withPuzzleFlags(story.flags, puzzles, data, checkpoint.chapterId) };
       autopilot = { ...createCheckpointAutopilot(checkpoint, data), waypointIndex: 0 };
       events.push({ type: RULE_EVENT.CHECKPOINT_REACHED, level: "INFO", context: { checkpointId: checkpoint.id, areaId: checkpoint.areaId, saveable: checkpoint.saveable, checkpointSaveable: checkpoint.saveable } });
     }

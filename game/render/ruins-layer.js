@@ -59,6 +59,7 @@ export const LOOKS = Object.freeze({
   clue: drawPaper,
   lamp: (context, item) => drawLamp(context, item, false),
   lampLit: (context, item) => drawLamp(context, item, true),
+  keepersMark: drawKeepersMark,
   ...PUZZLE_LOOKS,
   ...LAND_LOOKS,
 });
@@ -99,6 +100,18 @@ function drawWholeGround(context, area) {
   context.fillStyle = COLORS.dirt;
   context.fillRect(0, 0, area.width, area.height);
   drawSlabs(context, { x: 0, y: 0, w: area.width, h: area.height }, COLORS.slab, 0.3);
+}
+
+/** The sign of those who keep the waterway: a ring with its channel, cut into the wall. */
+function drawKeepersMark(context, { x, y, w, h }) {
+  const [cx, cy, r] = [x + w / 2, y + h / 2, h / 2 - 1.5];
+  context.strokeStyle = COLORS.mechanism;
+  context.lineWidth = 1.5;
+  context.beginPath();
+  context.arc(cx, cy, r, 0, Math.PI * 2);
+  context.moveTo(x, cy);
+  context.lineTo(x + w, cy);
+  context.stroke();
 }
 
 /** Rows of flat stones; missing: the part of them that is gone. */
