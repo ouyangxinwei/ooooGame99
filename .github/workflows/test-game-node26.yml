@@ -1,6 +1,13 @@
 name: Game Tests - Node 26
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "game/**"
+      - "tests/**"
+      - "package.json"
+      - ".github/workflows/test-game-node26.yml"
   workflow_dispatch:
 
 permissions:
