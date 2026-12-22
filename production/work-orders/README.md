@@ -574,3 +574,10 @@ work-orders/
 - **交付：**[0120 工作单](0120-a01-background-coordinate-review-toolchain-v0.1.md)；[生成脚本](../../scripts/generate_a01_background_review.py)；[Actions 工作流](../../.github/workflows/0120-a01-background-review.yml)。
 - **自动生成目标：**原图审查 JPG、叠加逻辑网格/当前障碍/固定路线/伊芙/出口的 JPG、像素到逻辑坐标映射 JSON。
 - **边界：**审查叠加仅显示现有逻辑配置，不自动推断道路或碰撞边界，不修改正式游戏配置。需等 Actions 成功并人工确认图像地标映射后，才进入像素边界描绘。
+
+
+## 0121：A01 背景实体与现有逻辑几何视觉差异审查 V0.1
+
+- **状态：**已完成第一轮原图与逻辑叠加视觉审查；识别出 house-03、house-04、well、bridge、dry-canal-east、road-south-vertical 等错位候选。未修改正式碰撞或路线配置。
+- **交付：**[0121 工作单](0121-a01-visual-geometry-discrepancy-review-v0.1.md)；[对象级视觉差异 CSV](assets/0121-a01-visual-geometry-review-v0.1.csv)。
+- **核心结论：**0119 的路线静态无碰撞只说明它符合旧 obstacle 矩形；不能证明其与当前正式背景道路一致。下一步先做实体 footprint 与道路 corridor 描边，再决定碰撞/装饰/路线修改。
