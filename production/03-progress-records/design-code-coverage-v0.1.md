@@ -24,7 +24,7 @@
 | [00-overview/authoritative-design-document-index-v0.1.md](../../design/00-overview/authoritative-design-document-index-v0.1.md) | 索引 | 已补视觉规范 |
 | [00-overview/design-document-organization-history-and-plan.md](../../design/00-overview/design-document-organization-history-and-plan.md) | 不涉及游戏 |  |
 | [00-overview/design-document-overlap-review-v0.1.md](../../design/00-overview/design-document-overlap-review-v0.1.md) | 不涉及游戏 |  |
-| [00-overview/game-experience-targets-v0.1.md](../../design/00-overview/game-experience-targets-v0.1.md) | 已对齐 | 时长见 N01 |
+| [00-overview/game-experience-targets-v0.1.md](../../design/00-overview/game-experience-targets-v0.1.md) | 已对齐 |  |
 | [00-overview/gameplay-and-presentation-decisions-v0.2.md](../../design/00-overview/gameplay-and-presentation-decisions-v0.2.md) | 有缺口 | G04–G06、G11 |
 | [00-overview/independent-design-principles-v0.1.md](../../design/00-overview/independent-design-principles-v0.1.md) | 有缺口 | G13、G16 |
 | [00-overview/overall-production-direction-v0.1.md](../../design/00-overview/overall-production-direction-v0.1.md) | 已对齐 |  |
@@ -40,22 +40,22 @@
 | [03-level-design/chapter-01-level-design-v0.1.md](../../design/03-level-design/chapter-01-level-design-v0.1.md) | 不作依据 | 旧版，以第一章主设计为准 |
 | [03-level-design/chapter-01/README.md](../../design/03-level-design/chapter-01/README.md) | 索引 |  |
 | [03-level-design/chapter-01/areas/01-border-village.md](../../design/03-level-design/chapter-01/areas/01-border-village.md) | 有缺口 | M13 |
-| [03-level-design/chapter-01/areas/02-dry-creek-trail.md](../../design/03-level-design/chapter-01/areas/02-dry-creek-trail.md) | 有缺口 | M06、M07 |
-| [03-level-design/chapter-01/areas/03-dry-creek-forest.md](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md) | 有缺口 | G08、G14、G24、M22 |
+| [03-level-design/chapter-01/areas/02-dry-creek-trail.md](../../design/03-level-design/chapter-01/areas/02-dry-creek-trail.md) | 有缺口 | G21、M06、M07 |
+| [03-level-design/chapter-01/areas/03-dry-creek-forest.md](../../design/03-level-design/chapter-01/areas/03-dry-creek-forest.md) | 有缺口 | G08、G21、G24、M22 |
 | [03-level-design/chapter-01/areas/04-old-waterway-ruins.md](../../design/03-level-design/chapter-01/areas/04-old-waterway-ruins.md) | 有缺口 | G01、G03、G25、M05、M16–M18 |
 | [03-level-design/chapter-01/areas/05-sourceflow-node.md](../../design/03-level-design/chapter-01/areas/05-sourceflow-node.md) | 有缺口 | M05、M10 |
-| [03-level-design/chapter-01/areas/06-return-to-village.md](../../design/03-level-design/chapter-01/areas/06-return-to-village.md) | 有缺口 | G22、G26、M13、M21 |
+| [03-level-design/chapter-01/areas/06-return-to-village.md](../../design/03-level-design/chapter-01/areas/06-return-to-village.md) | 有缺口 | G22、G23、G26、M13、M21 |
 | [03-level-design/chapter-01/chapter-01-acceptance-checklist-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-acceptance-checklist-v1.0.md) | 有缺口 | 验收项随 G、M 完成 |
 | [03-level-design/chapter-01/chapter-01-area-map-and-connections-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-area-map-and-connections-v1.0.md) | 有缺口 | G22 |
-| [03-level-design/chapter-01/chapter-01-event-registry-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md) | 有缺口 | G16 |
-| [03-level-design/chapter-01/chapter-01-master-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-master-v1.0.md) | 有缺口 | G06；N01 |
-| [03-level-design/chapter-01/chapter-01-texts-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-texts-v1.0.md) | 有缺口 | G08 |
+| [03-level-design/chapter-01/chapter-01-event-registry-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-event-registry-v1.0.md) | 有缺口 | G01、G03、G16、G23、G24 |
+| [03-level-design/chapter-01/chapter-01-master-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-master-v1.0.md) | 有缺口 | G02、G06 |
+| [03-level-design/chapter-01/chapter-01-texts-v1.0.md](../../design/03-level-design/chapter-01/chapter-01-texts-v1.0.md) | 有缺口 | G01、G08、G13、G23、G25 |
 | [03-level-design/chapter-02-level-design-v0.1.md](../../design/03-level-design/chapter-02-level-design-v0.1.md) | 未做 | 第二章 |
 | [03-level-design/chapter-03-level-design-v0.1.md](../../design/03-level-design/chapter-03-level-design-v0.1.md) | 未做 | 第三章 |
 | [03-level-design/chapter-04-level-design-v0.1.md](../../design/03-level-design/chapter-04-level-design-v0.1.md) | 未做 | 第四章 |
 | [03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md](../../design/03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md) | 有缺口 | G02、G03、G13、G21 |
 | [03-level-design/first-playable-segment-outline-v0.1.md](../../design/03-level-design/first-playable-segment-outline-v0.1.md) | 已对齐 | 历史切片范围 |
-| [04-visual-art/chapter1-environment-art-and-asset-requirements-v0.1.md](../../design/04-visual-art/chapter1-environment-art-and-asset-requirements-v0.1.md) | 有缺口 | G22、M05、M07、M13、M16 |
+| [04-visual-art/chapter1-environment-art-and-asset-requirements-v0.1.md](../../design/04-visual-art/chapter1-environment-art-and-asset-requirements-v0.1.md) | 有缺口 | M05、M07、M13、M16 |
 | [04-visual-art/chapter1-environment-visual-design-progress-v0.1.md](../../design/04-visual-art/chapter1-environment-visual-design-progress-v0.1.md) | 已对齐 | 阶段记录 |
 | [04-visual-art/chapter1-graybox-visual-review-checklist-v0.1.md](../../design/04-visual-art/chapter1-graybox-visual-review-checklist-v0.1.md) | 不作依据 | 针对旧原型，已注明 |
 | [04-visual-art/chapter1-scene-and-map-overall-design-v0.1.md](../../design/04-visual-art/chapter1-scene-and-map-overall-design-v0.1.md) | 有缺口 | G22 |
@@ -64,7 +64,7 @@
 | [04-visual-art/character-enemy-boss-concept-brief-v0.1.md](../../design/04-visual-art/character-enemy-boss-concept-brief-v0.1.md) | 有缺口 | M14；第二至四章未做 |
 | [04-visual-art/character-lan-design-progress-v0.1.md](../../design/04-visual-art/character-lan-design-progress-v0.1.md) | 有缺口 | M01 |
 | [04-visual-art/four-protagonists-animation-requirements-matrix-v0.1.md](../../design/04-visual-art/four-protagonists-animation-requirements-matrix-v0.1.md) | 有缺口 | M02；第二至四章未做 |
-| [04-visual-art/game-visual-style-standard-v0.1.md](../../design/04-visual-art/game-visual-style-standard-v0.1.md) | 有缺口 | M02、M04、M20 |
+| [04-visual-art/game-visual-style-standard-v0.1.md](../../design/04-visual-art/game-visual-style-standard-v0.1.md) | 有缺口 | M02、M04、M20、M22 |
 | [04-visual-art/protagonist-animation-candidate-audit-v0.1.md](../../design/04-visual-art/protagonist-animation-candidate-audit-v0.1.md) | 不涉及游戏 | 候选研究 |
 | [04-visual-art/protagonist-animation-candidate-audit-v0.2.md](../../design/04-visual-art/protagonist-animation-candidate-audit-v0.2.md) | 不涉及游戏 | 候选研究 |
 | [04-visual-art/protagonist-animation-candidate-comparison-v0.1.md](../../design/04-visual-art/protagonist-animation-candidate-comparison-v0.1.md) | 不涉及游戏 | 候选研究 |

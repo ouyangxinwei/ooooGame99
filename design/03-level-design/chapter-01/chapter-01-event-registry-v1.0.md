@@ -29,8 +29,8 @@
 | CH01-E002 | 伊芙告知上游水量下降 | 与伊芙交互 | 建立调查目标 |
 | CH01-E003 | 接触源流核心与首次感知（A04） | 进入 A04 入口维护室，与仍有微弱反应的源流核心进行普通 `interact` | 规则层触发剧情化首次感知反馈，获得局部导流异常线索；设置 `ch01_perception_tutorial_done`。不新增 perception 意图，不替代后续独立感知动作 |
 | CH01-E004 | 森林基础遭遇（A03，0036） | 进入遭遇区 | 启动真实战斗；击倒敌人时完成，设置 `ch01_forest_encounter_done`；失败时回到最近存档重来 |
-| CH01-E005 | 道路机关开启 | `CH01-Q003` 进行中（先查看过道路障碍），操作装置 | 障碍改变、通路开放 |
-| CH01-E006 | 导流结构调整 | 操作对应设施；守护者实现后，还需要 `CH01-E018` 已完成 | 记录有效导流状态 |
+| CH01-E005 | 道路机关开启 | `CH01-Q003` 进行中（先查看过道路障碍），操作装置；还要先打倒敌人（`CH01-E004`，待做） | 障碍改变、通路开放 |
+| CH01-E006 | 导流结构调整 | 操作对应设施；守护者和导流谜题实现后，还需要 `CH01-E018`、`CH01-E020` 已完成 | 记录有效导流状态 |
 | CH01-E007 | 节点恢复 | `ch01_diversion_aligned` 为 true；节点可达且角色处于正常交互范围（操作条件，不是额外玩法门槛） | 节点局部稳定、环境状态更新 |
 | CH01-E008 | 返回村庄反馈 | 进入 A06，出口要求节点稳定 | 设置 ch01_returned_to_village |
 | CH01-E009 | 伊芙结尾对话 | Q005 进行中，与 A06 伊芙交互 | 对话读完设置 ch01_epilogue_talk_done |
@@ -41,9 +41,11 @@
 | CH01-E014 | 动物痕迹观察（A03，0069；已实现） | 在 A03 与 `CH01-OBS-ANIMAL-TRACKS` 交互；不绑定任务 | `dialogueId=CH01-CLUE-007`；不设旗标、任务或目标；非主线前置 |
 | CH01-E015 | A04 工具托盘取得限位销（0058；已实现 2026-12-21） | 与 `CH01-OBS-A04-TOOL-TRAY` 交互 | `dialogueId=CH01-CLUE-005`；设置 `ch01_a04_limit_pin_obtained`；非主线前置 |
 | CH01-E016 | A04 定位机构卡止（0059；已实现 2026-12-21） | `ch01_a04_limit_pin_obtained` 为 true，与 `CH01-MECH-A04-POSITIONING-LOCK` 交互 | 一次 `operate` 完成；设置 `ch01_a04_positioning_mechanism_locked`；非主线前置 |
-| CH01-E017 | A04 封存柜维护记录阅读（0060；已实现 2026-12-21） | `ch01_a04_positioning_mechanism_locked` 为 true，与 `CH01-OBS-A04-SEALED-CABINET` 交互 | `dialogueId=CH01-CLUE-006`；设置 `ch01_a04_maintenance_record_found`；一次性阅读；非主线前置 |
+| CH01-E017 | A04 封存柜维护记录阅读（0060；已实现 2026-12-21） | `ch01_a04_positioning_mechanism_locked` 为 true，与 `CH01-OBS-A04-SEALED-CABINET` 交互 | `dialogueId=CH01-CLUE-006`；设置 `ch01_a04_maintenance_record_found`；只完成一次；非主线前置 |
 | CH01-E018 | 旧水道守护者（A04，已批准，未实现） | 离开维护室、走进导流大厅 | 启动战斗；守护者停下时完成，设置 `ch01_a04_guardian_stopped`；失败时回到最近存档重来；主线必经 |
 | CH01-E019 | 查看停下的守护者（A04，已批准，未实现） | `CH01-E018` 已完成，与停下的守护者交互 | `dialogueId=CH01-CLUE-008`；不设旗标、任务或目标；非主线前置 |
+| CH01-E020 | 抬起支渠挡板（A04，已批准，未实现） | `CH01-E018` 已完成，操作 `CH01-MECH-A04-BRANCH-BOARD` | 一次完成；设置 `ch01_a04_branch_board_raised`；水流不变；主线必经 |
+| CH01-E021 | 观察水渠边的水痕（A06，已批准，未实现） | 进入 A06，与水痕交互 | `dialogueId=CH01-CLUE-009`；不设旗标、任务或目标；没有奖励；非主线前置 |
 
 ### 2.1 事件奖励（制作人 2026-12-22）
 
@@ -69,8 +71,9 @@
 | A04 已取得旧式维护限位销（0058，已实现） | ch01_a04_limit_pin_obtained | 是；仅由 E015 设置，旧存档缺失按 false 处理 |
 | A04 定位机构已卡止（0059，已实现） | ch01_a04_positioning_mechanism_locked | 是；仅由 E016 设置，旧存档缺失按 false 处理 |
 | A04 已阅读维护记录（0060，已实现） | ch01_a04_maintenance_record_found | 是；仅由 E017 设置，旧存档缺失按 false 处理 |
-| 森林遭遇完成/解除 | ch01_forest_encounter_done | 是（已在代码中使用，0036；只能来自已完成的 `CH01-E004`） |
-| A04 守护者已停下（未实现） | ch01_a04_guardian_stopped | 是；只能来自已完成的 `CH01-E018`，旧存档缺失按 false 处理 |
+| 森林遭遇完成 | ch01_forest_encounter_done | 是（已在代码中使用，0036；只能来自已完成的 `CH01-E004`） |
+| A04 守护者已停下（未实现） | ch01_a04_guardian_stopped | 是；只能来自已完成的 `CH01-E018`，旧存档缺失按 false 处理；已经导流的旧存档按 true 处理 |
+| A04 支渠挡板已抬起（未实现） | ch01_a04_branch_board_raised | 是；只能来自已完成的 `CH01-E020`，已经导流的旧存档按 true 处理 |
 | 已发现堵住的维护入口 | ch01_forest_barrier_found | 是（已在代码中使用，0035） |
 | 道路机关开启 | ch01_forest_gate_open | 是（已在代码中使用，0035；障碍是否挡路由此推导，不另存） |
 | 导流结构有效 | ch01_diversion_aligned | 是（已在代码中使用，0037；闸门是否挡路由此推导） |

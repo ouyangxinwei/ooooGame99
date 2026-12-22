@@ -154,3 +154,4 @@
 | 0162 | [第一章 Boss 设计](0162-chapter1-boss-design.md) | 完成。设计已批准并写入 `design/`；游戏未实现 |
 | 0163 | [美术对比和设计代码自动检查](0163-art-gaps-and-design-sync-check.md) | 完成。美术缺口列为 M01–M14；第一章比对进入自动测试 |
 | 0164 | [全库设计与代码核对](0164-full-design-code-audit.md) | 完成。全部设计和代码文件都有结论；新差异已列入清单，设计已补齐 |
+| 0165 | [第一章待补设计](0165-chapter1-missing-design.md) | 完成。P1–P10 已批准并写入 `design/`；游戏未实现 |

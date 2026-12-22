@@ -16,7 +16,7 @@
 |---|---|
 | [experience/](experience/) | [总体定位](experience/总体定位与设计优先级.md)、[核心循环](experience/玩家体验与核心循环设计.md)、[增量扩展](experience/现有演示基础与增量扩展策略.md)、[长期方向](experience/长期扩展方向.md)、[其他游戏类型](experience/游戏类型扩展.md) |
 | [systems/](systems/README.md) | 战斗、武器、技能、成长、敌人、谜题等系统的设计 |
-| [samples/](samples/README.md) | 章节与系统组合样例；[第一章 Boss 设计草案](samples/第一章Boss设计草案.md)（已采用）、[第一章待补设计草案](samples/第一章待补设计草案.md)（待批准） |
+| [samples/](samples/README.md) | 章节与系统组合样例；[第一章 Boss 设计草案](samples/第一章Boss设计草案.md)（已采用）、[第一章待补设计草案](samples/第一章待补设计草案.md)（已采用） |
 | [通用设计经验](general-design-lessons.md) | 从机制研究中提炼的通用检查点，不涉及具体作品 |
 
 工程方面的提案在[工程提案目录](../../production/06-engineering/foundation-proposals/README.md)。
@@ -33,6 +33,6 @@
 | 塔防等其他游戏类型 | 只做《沉寂之境》 | 未采用，超出范围 |
 | 少量武器、装备、等级、武器技能、道具、商店 | [已写入正式设计](../02-gameplay/character-build-items-and-trade-v0.1.md) | **已采用第一版**，只限该文件的内容 |
 | 第一章 Boss | [已写入战斗设计第 5.1 节](../02-gameplay/combat-enemy-and-boss-design-v0.1.md) | **已采用** |
-| 第一章导流谜题、感知操作、提示等 | 只有原则，细节见差异清单 G02、G03、G13、G14、G21–G25、M22 | [草案](samples/第一章待补设计草案.md)待批准 |
+| 第一章导流谜题、感知操作、提示等 | 已写入 Sourceflow 规则、A03、A04、A06、正式文本和界面设计 | **已采用**，[草案](samples/第一章待补设计草案.md)只作记录 |
 | 多个敌人、异常状态、韧性、第二至四章 Boss 阶段 | 没有完整规则；第二至四章 Boss 只有定位和统一规范 | 待评审 |
 | 可搜索物、谜题模块、能力影响环境 | 只有第一章机关和源流规则 | 待评审 |
