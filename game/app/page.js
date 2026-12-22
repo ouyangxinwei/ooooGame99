@@ -41,7 +41,7 @@ import { fitViewport } from "./viewport.js";
  *   handleEvents: (events: object[]) => void }} The commands of the pause and bag keys (false when there was
  *   nothing to do), and what the page does with rule events.
  */
-export function startPage(win, root, data, controller, { inputs: { keyboard, touch, menu, gamepad }, slots, settings }, log) {
+export function startPage(win, root, data, controller, { inputs: { keyboard, touch, menu, gamepad }, slots, settings, reload = () => win.location.reload() }, log) {
   const doc = win.document;
   const shell = createGameShell(root);
   const renderer = createCanvasRenderer(shell.canvas, data);
@@ -82,7 +82,7 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
     notices.dispose();
     saveNote.dispose();
     if (error) log.error("loop.render.failed", { stage }, error);
-    showErrorScreen(root, data.text, error ?? controller.getSnapshot().failure);
+    showErrorScreen(root, data.text, error ?? controller.getSnapshot().failure, reload);
   };
 
   const refreshControls = () => {
@@ -155,7 +155,8 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
       refreshControls();
     }),
     // The run stands still while the player decides, since only the last checkpoint survives a reload.
-    reload: guard("reload", () => { holdStill(); askFirst("reload", inRun(), () => win.location.reload()); }),
+    // Once decided the page stops: nothing played while the new files come would be kept.
+    reload: guard("reload", () => { holdStill(); askFirst("reload", inRun(), () => { stopped = true; sound.quiet(); versionNote.showWorking(); reload(); }); }),
     refresh: guard("refresh", () => refreshControls()),
     togglePanel: guard("panel", () => {
       panel.setVisible(!panel.isVisible());

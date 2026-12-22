@@ -3,7 +3,7 @@
  * Responsibility: tell the player over the view that the page is older than the game on the server (0169,
  *   UI design section 2.4). It stays until the page is loaded again or the player closes it.
  * Owns state: whether it was shown (interface state only).
- * Public API: createVersionNote(host, text, { onReload }) -> { show(versionStatus) }
+ * Public API: createVersionNote(host, text, { onReload }) -> { show(versionStatus), showWorking() }
  * Depends on: ui/panel-elements
  */
 import { createPanelElements } from "./panel-elements.js";
@@ -21,5 +21,11 @@ export function createVersionNote(host, text, { onReload }) {
     host.hidden = false;
   }
 
-  return Object.freeze({ show });
+  /** While the new files are fetched: nothing to press twice. */
+  function showWorking() {
+    replace([element("span", "", text.working)]);
+    host.hidden = false;
+  }
+
+  return Object.freeze({ show, showWorking });
 }

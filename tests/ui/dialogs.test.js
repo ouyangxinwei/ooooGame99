@@ -71,6 +71,12 @@ test("the note about an old page stays until it is closed, and only for a real d
   findButton(box, "刷新").click();
   assert.equal(reloads, 1);
   findButton(box, "关闭").click();
+  assert.equal(box.hidden, true);
+  note.showWorking();
+  assert.equal(box.hidden, false);
+  assert.match(box.textContent, /正在取得新文件/);
+  assert.equal(findButton(box, "刷新"), null);
+  box.hidden = true;
   note.show({ status: "mismatch" });
   assert.equal(box.hidden, true);
 });

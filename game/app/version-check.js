@@ -6,7 +6,7 @@
  *   checkServerVersion({ fetchFn, url, loadedVersion, logger }) -> Promise<{ status, serverVersion }>
  * Depends on: core/errors
  *
- * The only fetch allowed by the standard (14.4): read core/version.js from the server bypassing the
+ * Standard 14.4: read core/version.js from the server bypassing the
  * cache and compare it with the GAME_VERSION of the modules actually loaded.
  */
 import { RecoverableError } from "../core/errors.js";

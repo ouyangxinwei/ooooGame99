@@ -246,3 +246,34 @@ test("the map shows explored places, the next one as unknown, and never more", (
   assert.equal(node.places.filter((place) => place.player).length, 1);
   for (const { name, w, h, areaId } of node.places) assert.equal(w / h > 1.7 && w / h < 1.8, true, `${name} ${areaId}: the shape of its area`);
 });
+
+test("the note about an old page asks during a run, then stops the game and loads fresh files once", async () => {
+  const win = createFakeWindow();
+  let reloads = 0;
+  win.fetch = async () => ({ ok: true, text: async () => 'export const GAME_VERSION = "9.9.9";' });
+  bootstrap(win, { reload: () => { reloads += 1; } });
+  await new Promise((resolve) => { setImmediate(resolve); });
+  const byClass = (name) => allElements(win.root).find((element) => element.classList.contains(name));
+  findButton(byClass("menu"), "新游戏").click();
+  win.frame();
+  findButton(byClass("version-note"), "刷新").click();
+  assert.equal(reloads, 0, "asks first");
+  findButton(byClass("confirm"), "确定").click();
+  assert.equal(reloads, 1);
+  assert.match(byClass("version-note").textContent, /正在取得新文件/);
+  win.key("Escape");
+  win.frame(3);
+  assert.equal(byClass("menu").getAttribute("aria-label"), "已暂停", "the run stays paused");
+  assert.equal(byClass("menu").hidden, false);
+});
+
+test("an error while the game is put together offers the same reload", () => {
+  const win = createFakeWindow();
+  let reloads = 0;
+  win.ResizeObserver = class { constructor() { throw new Error("broken part"); } };
+  bootstrap(win, { reload: () => { reloads += 1; } });
+  const button = findButton(win.root, "重新加载");
+  button.click();
+  assert.equal(reloads, 1);
+  assert.equal(button.disabled, true);
+});

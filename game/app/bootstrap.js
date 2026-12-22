@@ -2,7 +2,7 @@
  * @module app/bootstrap
  * Responsibility: browser entry: configure logging, assemble data, inputs, saves and the controller, and start the page.
  * Owns state: none beyond the references of the assembled parts.
- * Public API: bootstrap(win)
+ * Public API: bootstrap(win, { reload })
  * Depends on: app/browser, app/game-data, app/page, app/save-slots, app/save-store, app/session,
  *   app/settings, core/control-mode, core/input-device, core/logger, core/run-status, core/version,
  *   data/ui-text, input/gamepad-device, input/keyboard, input/manual-input, input/menu-input,
@@ -33,8 +33,9 @@ import { createSettings } from "./settings.js";
 /**
  * Start the game in the given window. Never throws: failures are logged and shown on screen.
  * @param {Window} win
+ * @param {{ reload?: () => void }} [options] reload loads the page again with fresh files; main.js hands it in.
  */
-export function bootstrap(win) {
+export function bootstrap(win, { reload = () => win.location.reload() } = {}) {
   const doc = win.document;
   const params = new URLSearchParams(win.location.search);
   configureLogging({
@@ -91,11 +92,12 @@ export function bootstrap(win) {
       now: () => new Date().toISOString(),
     });
     if (!session.ok) {
-      showErrorScreen(root, UI_TEXT, session.error);
+      showErrorScreen(root, UI_TEXT, session.error, reload);
       return;
     }
     controller = session.controller;
     page = startPage(win, root, data, controller, {
+      reload,
       inputs: { keyboard, touch, menu, gamepad },
       slots: createSaveSlots({ storage, keyPrefix: saveKey, data, logger: createLogger("app/save-slots") }),
       settings: createSettings(storage),
@@ -106,6 +108,6 @@ export function bootstrap(win) {
     log.info("app.boot.completed", { version: GAME_VERSION });
   } catch (error) {
     log.error("app.boot.failed", { stage: "page" }, error);
-    showErrorScreen(root, UI_TEXT, error);
+    showErrorScreen(root, UI_TEXT, error, reload);
   }
 }

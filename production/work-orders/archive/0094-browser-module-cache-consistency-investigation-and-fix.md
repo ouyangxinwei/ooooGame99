@@ -3,7 +3,7 @@
 ## 0. 任务元数据
 
 - 任务编号：0094
-- 状态：等确认（原因已查清，修法已验证；修法要改工程规范第 14.4 节，见文末第 11 节）
+- 状态：已完成（制作人 2026-12-22 同意方案甲，结果见文末第 12 节）
 - 路线：A 线
 - 所属阶段/章节/功能：第一章 MPG；GitHub Pages 浏览器资源加载与版本一致性
 - 专业领域/部门：程序 / 工程 / QA
@@ -263,13 +263,13 @@
 
 | 检查点 | 仓库证据 | 结论 |
 |---|---|---|
-| HTML 入口 | [game/index.html](../../game/index.html) | 通过原生 module script 加载 `./main.js`。 |
-| JS 入口 | [game/main.js](../../game/main.js#L8-L10) | 静态导入 bootstrap，随后调用 `bootstrap(window)`。 |
-| 模块图与启动顺序 | [game/app/bootstrap.js](../../game/app/bootstrap.js#L10-L25) | bootstrap 自身静态导入规则、版本、UI、渲染和 app 模块；模块图必须先成功解析/链接。 |
-| 版本检查调用点 | [game/app/bootstrap.js](../../game/app/bootstrap.js#L149-L155) | 在页面初始化与初始布局之后调用，属于启动后的检查。 |
-| 版本比较实现 | [game/app/version-check.js](../../game/app/version-check.js#L40-L66) | 只 no-store 获取版本文件并比较单一版本字符串。 |
-| 调试面板状态 | [game/ui/debug-panel.js](../../game/ui/debug-panel.js#L102-L103) | 显示加载版本与检查状态；未展示服务器版本值。 |
-| 版本检查测试 | [tests/app/version-check.test.js](../../tests/app/version-check.test.js#L10-L33) | 覆盖解析、mismatch、请求失败；没有模块图预启动失败覆盖。 |
+| HTML 入口 | [game/index.html](../../../game/index.html) | 通过原生 module script 加载 `./main.js`。 |
+| JS 入口 | [game/main.js](../../../game/main.js#L8-L10) | 静态导入 bootstrap，随后调用 `bootstrap(window)`。 |
+| 模块图与启动顺序 | [game/app/bootstrap.js](../../../game/app/bootstrap.js#L10-L25) | bootstrap 自身静态导入规则、版本、UI、渲染和 app 模块；模块图必须先成功解析/链接。 |
+| 版本检查调用点 | [game/app/bootstrap.js](../../../game/app/bootstrap.js#L149-L155) | 在页面初始化与初始布局之后调用，属于启动后的检查。 |
+| 版本比较实现 | [game/app/version-check.js](../../../game/app/version-check.js#L40-L66) | 只 no-store 获取版本文件并比较单一版本字符串。 |
+| 调试面板状态 | [game/ui/debug-panel.js](../../../game/ui/debug-panel.js#L102-L103) | 显示加载版本与检查状态；未展示服务器版本值。 |
+| 版本检查测试 | [tests/app/version-check.test.js](../../../tests/app/version-check.test.js#L10-L33) | 覆盖解析、mismatch、请求失败；没有模块图预启动失败覆盖。 |
 | 0093 部署证据 | [Deploy Game Site #23](https://github.com/ouyangxinwei/ooooGame99/actions/runs/50770764005) | Run Tests、上传与部署步骤均成功；不等同于浏览器缓存一致性验收。 |
 
 **本阶段结论：**已完成静态实现核查；尚未完成线上浏览器复现。后续必须先取得 Network/Console 证据，再判断是 CDN/Pages 缓存、浏览器缓存、部署文件版本组合还是其他因素。未经制作人批准，不改变 D-013，不新增构建工具、Service Worker、版本化 URL 或 workflow 行为。
@@ -304,3 +304,20 @@
 1. 改工程规范第 14.4 节和 D-013 的说明。
 2. 文件清单用浏览器自己的加载记录（`performance.getEntriesByType("resource")`），不用手工维护。
 3. 补测试：某个文件取不到时仍会重新加载；自动重试只发生一次。
+
+## 12. 按方案甲完成（2026-12-22，0.1.44）
+
+- 制作人同意方案甲。做法在 `game/main.js` 的 `reloadFresh`；启动失败画面、运行出错画面和更新提示共用它。`main.js` 仍不静态导入任何文件，否则它自己也可能因新旧混用而打不开。
+- 取文件失败、服务器 10 秒没有回应，都会照样重新加载。
+- 规范：第 14 节第 4 条、D-014。界面文字：界面设计第 2.4 节。
+
+- 独立审核没有必须改的问题。已改：等待新文件时还能继续玩，会丢失进度；运行出错的画面没有按钮；新旧页面文件混用时“刷新”可能报错；补了从提示到重新加载全过程的测试。
+
+**验证：** 临时服务器使用线上同样的 10 分钟缓存规则，提供整个游戏的两个版本。
+
+| 情形 | 修好后 |
+|---|---|
+| 普通刷新后仍是旧版（0.1.44），出现更新提示 → 点“刷新” | 一次变成新版 |
+| 新旧混用，启动失败 → 点“重新加载” | 一次恢复正常 |
+
+**没有验证：** Safari、真手机、真实部署的瞬间。玩家缓存里还是 0.1.43 或更早的版本时，第一次更新仍用旧按钮；等 10 分钟再刷新即可。

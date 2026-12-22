@@ -81,5 +81,5 @@
 - 普通主线入口：<https://ouyangxinwei.github.io/ooooGame99/>
 - 全内容演示入口：<https://ouyangxinwei.github.io/ooooGame99/?route=full>
 - 目前可确认的范围：部署成功及服务器文件版本/路线数据由执行者报告；本任务记录尚无独立浏览器实际加载验证证据，也无制作人手机真机验收记录。
-- 缓存风险：部署后可能短时间加载新旧 ES 模块。请参照 [0094 浏览器模块资源缓存一致性调查与修复](../0094-browser-module-cache-consistency-investigation-and-fix.md) 调查；在部署约 10 分钟后强制刷新，调试面板版本正确且无资源未完全更新提示后，再记录线上加载一致性结果。
+- 缓存风险：部署后可能短时间加载新旧 ES 模块。请参照 [0094 浏览器模块资源缓存一致性调查与修复](0094-browser-module-cache-consistency-investigation-and-fix.md) 调查；在部署约 10 分钟后强制刷新，调试面板版本正确且无资源未完全更新提示后，再记录线上加载一致性结果。
 - 制作人验收：待验收。

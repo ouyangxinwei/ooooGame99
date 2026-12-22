@@ -2,12 +2,41 @@
  * @module main
  * Responsibility: page entry point; load the application only after this small entry module runs.
  * Owns state: none
- * Public API: startGame(win, loadBootstrap)
+ * Public API: startGame(win, loadBootstrap), reloadFresh(win)
  * Depends on: app/bootstrap (dynamic import only)
  *
  * Keeping bootstrap out of the static import graph lets this entry point report module
  * parse/link/fetch failures that would otherwise prevent the application from starting.
+ * For the same reason reloadFresh lives here and is handed to the application: this file must import nothing.
  */
+
+// A server that does not answer must not keep the player waiting for the reload.
+const REFRESH_LIMIT_MS = 10000;
+
+/**
+ * Load the page again with the files of the server (D-014). An ordinary reload keeps using cached modules for
+ * about ten minutes, so every program and style file this page loaded is fetched past the cache first, which
+ * also replaces its cached copy. Reloads in any case, also when files cannot be fetched.
+ * @returns {Promise<void>} Never rejects.
+ */
+export async function reloadFresh(win) {
+  try {
+    const files = new Set(win.performance.getEntriesByType("resource").map(({ name }) => name).filter((name) => isOwnFile(name, win.location.origin)));
+    const refresh = async (file) => (await win.fetch(file, { cache: "reload" })).arrayBuffer();
+    await Promise.race([
+      Promise.allSettled([...files].map(refresh)),
+      new Promise((resolve) => { win.setTimeout(resolve, REFRESH_LIMIT_MS); }),
+    ]);
+  } catch (error) {
+    win.console?.warn?.("[WARN] app/startup reload.refresh.failed", error);
+  }
+  win.location.reload();
+}
+
+function isOwnFile(name, origin) {
+  const url = new URL(name);
+  return url.origin === origin && /\.(js|css)$/.test(url.pathname);
+}
 
 export async function startGame(win, loadBootstrap = () => import("./app/bootstrap.js")) {
   try {
@@ -15,7 +44,7 @@ export async function startGame(win, loadBootstrap = () => import("./app/bootstr
     if (typeof app.bootstrap !== "function") {
       throw new TypeError("Application entry does not export bootstrap(win).");
     }
-    app.bootstrap(win);
+    app.bootstrap(win, { reload: () => reloadFresh(win) });
     return { status: "started" };
   } catch (error) {
     win.console?.error?.("[ERROR] app/startup module.load.failed", error);
@@ -42,7 +71,11 @@ function showStartupError(win, error) {
   const retry = doc.createElement("button");
   retry.type = "button";
   retry.textContent = "重新加载";
-  retry.addEventListener("click", () => win.location.reload());
+  retry.addEventListener("click", () => {
+    retry.disabled = true;
+    retry.textContent = "正在取得新文件……";
+    void reloadFresh(win);
+  });
 
   panel.append(title, message, detail, retry);
   root.replaceChildren(panel);
