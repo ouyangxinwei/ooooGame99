@@ -49,7 +49,7 @@
 | C1 | 四位主角美术制作任务书 | [四位主角美术制作任务书 V0.1](./four-protagonists-character-art-production-brief-v0.1.md) | 已完成；明确角色动作任务、复用边界、交付层级和验收要求 |
 | C2 | 第一章场景美术分解 | [第一章场景美术分解 V0.1](./chapter1-scene-art-breakdown-v0.1.md) | 已完成；拆分村庄、森林子区、遗迹空间和返回路线，建立资产组 ID、优先级、状态映射与验收清单 |
 | C3 | UI、特效与道具美术制作任务书 | [UI、特效与道具美术制作任务书 V0.1](./ui-vfx-props-art-production-brief-v0.1.md) | 已完成；将 A4 需求转化为 UI/VFX/道具制作任务、语义边界、依赖和验收要求 |
-| C4 | 项目原创视觉资产专项设计 | [项目原创视觉资产专项设计 V0.1](./original-visual-assets-special-design-v0.1.md) | 已完成；明确 Sourceflow 三能力、节点状态、旧水道设施和局部恢复反馈的原创视觉语义及验收边界 |
+| C4 | 项目原创视觉资产专项设计 | [特效设计](../../design/04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md)、[环境资源需求](../../design/04-visual-art/chapter1-environment-art-and-asset-requirements-v0.1.md) | 已完成；2026-12-22 并入设计，[原文归档](../90-archive/visual-design/README.md) |
 | C5 | 美术生产执行计划与验收标准 | [美术生产执行计划与验收标准 V0.1](./visual-asset-production-execution-and-acceptance-plan-v0.1.md) | 已完成；整合 C1–C4，建立生产顺序、批次依赖、交付物、验收门槛、许可/版本证据及任务状态管理 |
 
 阶段 C 仅形成需求、任务和验收文档；不替代阶段 B 实物验证，不代表正式资产已制作。C1–C5 全部完成后，阶段 C 文档化生产准备完成。

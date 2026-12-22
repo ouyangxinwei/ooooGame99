@@ -1,5 +1,7 @@
 # 《沉寂之境》四位主要角色美术制作任务书 V0.1
 
+> **本文只安排制作任务。** 设计要求以 `design/04-visual-art/` 和 `design/05-ui-audio/` 为准；不一致时按设计执行（2026-12-22）。
+
 - 建立日期：2026-12-20
 - 状态：前期制作任务书；需求基线，不是正式美术规格或已完成资产
 - 所属范围：B 线美术资产准备 / 阶段 C1
@@ -62,13 +64,7 @@
 
 ### 4.1 角色基线
 
-岚是来自边境村庄的年轻巡路者/探索者，务实、好奇、有责任感，熟悉道路、溪谷和森林。现有阶段性视觉基线包括自然短发、轻便绿色短外套、自然圆弧短肩披、小型旅行包和侧腰工具袋。该基线用于保持角色身份，不代表精确造型或服饰细节已经定稿。
-
-**禁止偏移：**
-- 不把岚改成厚重盔甲骑士、传统职业战士或天生救世主。
-- 不因动画候选资源现成而替换岚的角色外观。
-- 不重新启动已明确暂停的裤装、鞋靴、服饰局部和装备细节讨论。
-- 不新增神秘徽章、家族纹章、武器设定或特殊力量物件。
+见[角色概念方向](../../design/04-visual-art/character-enemy-boss-concept-brief-v0.1.md)和[角色美术需求](../../design/04-visual-art/character-art-and-animation-requirements-v0.1.md)。岚的外观另见[岚的阶段记录](../../design/04-visual-art/character-lan-design-progress-v0.1.md)。
 
 ### 4.2 首轮任务卡
 
@@ -101,7 +97,7 @@
 
 ### 5.1 角色基线
 
-伊芙是家乡水道维护者，细心、可靠、务实、有行动力。她的力量来自经验、组织、照料和持续维护；不拥有源流特殊能力，不承担战斗角色定位。
+见[角色概念方向](../../design/04-visual-art/character-enemy-boss-concept-brief-v0.1.md)和[角色美术需求](../../design/04-visual-art/character-art-and-animation-requirements-v0.1.md)。
 
 ### 5.2 首轮任务卡
 
@@ -129,7 +125,7 @@
 
 ### 6.1 角色基线
 
-维恩是古代文明调查者、记录者和调查伙伴。理性、好奇、重视证据，并愿意修正判断。他不是全知导师、自动解谜提示器或必须参与战斗的同伴。
+见[角色概念方向](../../design/04-visual-art/character-enemy-boss-concept-brief-v0.1.md)和[角色美术需求](../../design/04-visual-art/character-art-and-animation-requirements-v0.1.md)。
 
 ### 6.2 首轮任务卡
 
@@ -158,7 +154,7 @@
 
 ### 7.1 角色基线
 
-瑟恩是遗迹修复团体负责人，果断、务实、承受现实压力，推动快速救助方案。他的方案有真实短期收益，也会带来区域风险。他不是脸谱化恶人，不能预设为可击杀 Boss。
+见[角色概念方向](../../design/04-visual-art/character-enemy-boss-concept-brief-v0.1.md)和[角色美术需求](../../design/04-visual-art/character-art-and-animation-requirements-v0.1.md)。
 
 ### 7.2 首轮任务卡
 

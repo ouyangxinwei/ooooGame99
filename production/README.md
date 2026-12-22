@@ -23,11 +23,6 @@
 | [05-assets-and-tools/](05-assets-and-tools/) | 素材、工具与许可 | 资产登记、第三方隔离、工具链 |
 | [06-engineering/](06-engineering/) | 工程规范与实践 | 工程规范、决策记录与学习路线 |
 
-### 浏览器视觉目标与原型
-
-- [浏览器高品质视觉目标与单画面最小原型 V0.1](01-roadmap/browser-visual-quality-target-and-minimal-scene-prototype-v0.1.md)：记录本机浏览器高品质 2D/2.5D 表现方向、预渲染/轻量运行时组合，以及中央小画面战斗原型构想；当前仅为方案，未开始代码或正式美术制作。
-- [0096 单画面高品质网页视觉与基础战斗最小原型](work-orders/archive/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md)：已确认沿用精致高清像素风；实验已于 2026-12-22 关闭并归档。
-
 ### 工程与跨引擎研究
 
 - [解谜机制研究与多引擎技术积累规划 V0.1](06-engineering/puzzle-mechanics-cross-engine-study-plan-v0.1.md)：通用解谜机制研究、三引擎实现对照、分阶段交付和验证门槛；不代表已确定正式引擎或启动开发。
@@ -43,7 +38,6 @@
 - [四位主要角色美术制作任务书 V0.1](02-production-plans/four-protagonists-character-art-production-brief-v0.1.md)
 - [第一章场景美术分解 V0.1](02-production-plans/chapter1-scene-art-breakdown-v0.1.md)
 - [UI、特效与道具美术制作任务书 V0.1](02-production-plans/ui-vfx-props-art-production-brief-v0.1.md)
-- [项目原创视觉资产专项设计 V0.1](02-production-plans/original-visual-assets-special-design-v0.1.md)
 - [美术生产执行计划与验收标准 V0.1](02-production-plans/visual-asset-production-execution-and-acceptance-plan-v0.1.md)
 - [美术候选资产小批量验证方案 V0.1](02-production-plans/visual-asset-candidate-validation-protocol-v0.1.md)
 

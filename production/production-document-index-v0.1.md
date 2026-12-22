@@ -32,7 +32,6 @@
 | 开发方法与成熟度 | [开发推进方法与成熟度标准](01-roadmap/development-approach-and-maturity-standard-v0.1.md) | 说明阶段成熟度和垂直切片方法。 |
 | 历史设计—开发同步计划 | [设计与开发同步计划](01-roadmap/next-phase-design-and-development-sync-plan-v0.1.md) | 保留模块01–14设计推进与早期交接背景；当前阶段以总路线图为准。 |
 | 最小灰盒原型计划 | [最小灰盒原型计划](01-roadmap/minimum-greybox-prototype-plan-v0.1.md) | 原型范围和验证目标。 |
-| 浏览器高品质视觉目标与单画面最小原型 | [浏览器视觉目标 V0.1](01-roadmap/browser-visual-quality-target-and-minimal-scene-prototype-v0.1.md) | 记录本机浏览器的高品质 2D/2.5D 表现目标与单画面战斗原型构想；不改变当前美术基线或 MPG 顺序。 |
 
 ## 4. 专项制作准备
 
@@ -45,7 +44,6 @@
 | 四位主要角色美术制作任务 | [四位主角美术制作任务书](02-production-plans/four-protagonists-character-art-production-brief-v0.1.md) | 将已批准人物基线转化为角色动作任务、复用边界和验收要求；不替代角色叙事/概念权威文档。 |
 | 第一章场景美术分解 | [第一章场景美术分解](02-production-plans/chapter1-scene-art-breakdown-v0.1.md) | 将已批准地图与环境需求拆分为区域资产组、优先级、状态映射和场景验收要求；不锁定技术规格。 |
 | UI、特效与道具美术制作任务 | [UI、特效与道具美术制作任务书](02-production-plans/ui-vfx-props-art-production-brief-v0.1.md) | 将既有 UI、VFX、世界道具和物品图标需求转化为制作任务、语义边界、依赖和验收要求；不新增系统或锁定技术规格。 |
-| 项目原创视觉资产专项设计 | [项目原创视觉资产专项设计](02-production-plans/original-visual-assets-special-design-v0.1.md) | 明确 Sourceflow 三能力、节点主体/状态、旧水道设施与局部恢复反馈的项目专属视觉语义和验收边界；不新增玩法/剧情，不锁定技术规格。 |
 | 美术生产执行计划与验收标准 | [美术生产执行计划与验收标准](02-production-plans/visual-asset-production-execution-and-acceptance-plan-v0.1.md) | 汇总 C1–C4 的生产顺序、批次依赖、交付物、G1–G7 验收门槛、许可/版本证据和任务状态管理；不授权实际素材操作，不锁定技术规格。 |
 | 美术候选资产小批量验证方案 | [美术候选资产小批量验证方案](02-production-plans/visual-asset-candidate-validation-protocol-v0.1.md) | 制定阶段 B 的小批次候选顺序、来源与许可核验、结构/视觉检查清单和采用决策门槛；实际素材操作尚未启动，须在用户明确授权范围内执行。 |
 
@@ -88,6 +86,7 @@
 
 - [早期阶段优先级](90-archive/next-phase-priorities-v0.1.md)：当前执行顺序以 master 路线图和最新任务状态为准。
 - [原 newDesign 归档](90-archive/new-design/README.md)：旧说明、旧现状分析和待移出仓库的机制研究。
+- [旧视觉设计资料](90-archive/visual-design/README.md)：有效内容已并入 `design/04-visual-art/`。
 - [旧协作规则](90-archive/collaboration-rules/README.md)：已由协作总规范取代。
 - [早期制作路线图](90-archive/production-roadmap-v0.1.md)：历史路线构想，不覆盖当前总体路线。
 

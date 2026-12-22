@@ -149,3 +149,4 @@
 | 0155 | [任务卡与设计同步](0155-sync-work-orders-with-design.md) | 完成 |
 | 0158 | [落实六项制作人决定](0158-producer-decisions-2026-12-22.md) | 完成，游戏版本 0.1.33 |
 | 0159 | [启用协作总规范](0159-adopt-collaboration-standard.md) | 完成。归档 7 份旧规则，换用精简模板 |
+| 0160 | [美术设计并入 design/](0160-merge-art-design-into-design.md) | 完成。`design/` 以外不再维护美术设计 |

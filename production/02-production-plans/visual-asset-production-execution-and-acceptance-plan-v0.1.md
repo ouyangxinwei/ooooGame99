@@ -5,7 +5,7 @@
 - 所属范围：B 线美术资产准备 / 阶段 C5
 - 关联路线：[美术资产准备路线 V0.1](./visual-asset-preparation-roadmap-v0.1.md)
 - 关联总表：[美术资产总表与生产决策 V0.1](./visual-asset-master-register-and-production-decisions-v0.1.md)
-- 任务依据：[四位主角美术制作任务书](./four-protagonists-character-art-production-brief-v0.1.md)、[第一章场景美术分解](./chapter1-scene-art-breakdown-v0.1.md)、[UI、特效与道具美术制作任务书](./ui-vfx-props-art-production-brief-v0.1.md)、[项目原创视觉资产专项设计](./original-visual-assets-special-design-v0.1.md)
+- 任务依据：[四位主角美术制作任务书](./four-protagonists-character-art-production-brief-v0.1.md)、[第一章场景美术分解](./chapter1-scene-art-breakdown-v0.1.md)、[UI、特效与道具美术制作任务书](./ui-vfx-props-art-production-brief-v0.1.md)、[特效设计](../../design/04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md)
 - 本文边界：整合 C1–C4，建立未来生产的顺序、依赖、交付、验收和状态管理规则。本文件本身不授权下载、解压、检查素材附件、绘制正式资产、导入游戏、运行原型或进行画面实测。
 
 ## 1. 目标与执行原则

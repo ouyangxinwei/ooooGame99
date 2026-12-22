@@ -20,8 +20,8 @@
 | Production 文档职责和权威来源 | [Production 权威文档关系索引](production/production-document-index-v0.1.md) |
 | 任务队列、执行记录和验收状态 | [Work Orders 任务中心](production/work-orders/README.md) |
 | 当前可运行的灰盒原型 | [打开原型](prototype/index.html) · [原型运行与试玩说明](prototype/README.md) |
-| 浏览器视觉品质目标 | [高品质网页视觉目标与单画面最小原型](production/01-roadmap/browser-visual-quality-target-and-minimal-scene-prototype-v0.1.md) · [0096 原型工作单](production/work-orders/archive/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md) |
-| 美术资源与 AI 生图提示词 | [0096 美术资源与提示词基线](asset/README.md) |
+| 画面风格与视觉要求 | [统一视觉风格规范](design/04-visual-art/game-visual-style-standard-v0.1.md) |
+| 图片规格与 AI 生图提示词 | [图片素材目录](production/05-assets-and-tools/art-asset-catalog-v0.1.md) |
 | 研究与工具调查 | [PREP-04 工具链初步调查](research/prep-04-toolchain-initial-research-2026-12-19.md) |
 | 项目级 AI 开发边界 | [AGENTS.md](AGENTS.md) |
 | 共用系统复用与按需检索 | [共用系统复用登记册与影响范围分析规范](production/06-engineering/reusable-system-registry-and-impact-analysis-v0.1.md) |

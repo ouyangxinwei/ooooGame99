@@ -1,14 +1,16 @@
 # 《沉寂之境》项目原创视觉资产专项设计 V0.1
 
+> **已归档（2026-12-22），不再执行。** 有效内容已并入设计，说明见[归档索引](README.md)。
+
 - 建立日期：2026-12-20
 - 所属范围：B 线美术资产准备 / 阶段 C4
 - 状态：专项视觉需求与设计边界已文档化；未制作正式资产
-- 关联路线：[美术资产准备路线 V0.1](./visual-asset-preparation-roadmap-v0.1.md)
+- 关联路线：[美术资产准备路线 V0.1](../../02-production-plans/visual-asset-preparation-roadmap-v0.1.md)
 - 关联任务书：
-  - [统一视觉风格规范 V0.1](../../design/04-visual-art/game-visual-style-standard-v0.1.md)
-  - [第一章场景美术分解 V0.1](./chapter1-scene-art-breakdown-v0.1.md)
-  - [UI、特效与道具美术制作任务书 V0.1](./ui-vfx-props-art-production-brief-v0.1.md)
-  - [美术资产总表与生产决策 V0.1](./visual-asset-master-register-and-production-decisions-v0.1.md)
+  - [统一视觉风格规范 V0.1](../../../design/04-visual-art/game-visual-style-standard-v0.1.md)
+  - [第一章场景美术分解 V0.1](../../02-production-plans/chapter1-scene-art-breakdown-v0.1.md)
+  - [UI、特效与道具美术制作任务书 V0.1](../../02-production-plans/ui-vfx-props-art-production-brief-v0.1.md)
+  - [美术资产总表与生产决策 V0.1](../../02-production-plans/visual-asset-master-register-and-production-decisions-v0.1.md)
 
 ## 1. 文档目的与设计边界
 
