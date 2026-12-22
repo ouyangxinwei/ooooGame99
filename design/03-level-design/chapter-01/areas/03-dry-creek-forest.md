@@ -74,4 +74,5 @@
 
 ## 画面实现（0127）
 
+- “林间袭击者”的造型为树木怪物（`asset/forest_monster_cutout.png`），制作人 2026-12-22 确认；图片来源与许可仍待确认。
 - 背景、敌人和堵路使用图片，碰撞与画面一致；战斗动作只读取战斗状态，规则与数值不变。做法与样板步骤见 [0127](../../../../production/work-orders/0127-a03-sample-area-combat-and-mechanism-visuals.md)。
