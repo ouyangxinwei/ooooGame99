@@ -48,7 +48,18 @@ jobs:
             echo "Prepared sprite sheets are already up to date."
           else
             git commit -m "Update processed character sprite sheets"
-            git push
+            # The main branch may advance while image processing is running.
+            # Rebase onto the latest main and retry rather than losing concurrent commits.
+            for attempt in 1 2 3; do
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Push attempt $attempt was rejected; syncing with origin/main."
+              git fetch origin main
+              git rebase origin/main
+            done
+            echo "Unable to push prepared sprite sheets after 3 attempts."
+            exit 1
           fi
 
       - name: Upload prepared sprite sheets
