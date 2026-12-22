@@ -4,11 +4,12 @@ import { buildGameData } from "../../game/app/game-data.js";
 import { createCanvasRenderer } from "../../game/render/canvas-renderer.js";
 
 function createHarness({ imagesLoaded = true } = {}) {
-  const calls = { drawImage: [], fillRect: [], fillText: [] };
+  const calls = { drawImage: [], fillRect: [], fillText: [], ellipse: [] };
   const context = new Proxy({}, {
     get(target, key) {
       if (key === "drawImage") return (...args) => calls.drawImage.push(args);
       if (key === "fillText") return (...args) => calls.fillText.push(args);
+      if (key === "ellipse") return (...args) => calls.ellipse.push(args);
       if (key === "fillRect") return (...args) => calls.fillRect.push(args);
       if (!(key in target)) target[key] = () => {};
       return target[key];
@@ -31,10 +32,10 @@ function createHarness({ imagesLoaded = true } = {}) {
   return { renderer, calls, images };
 }
 
-function snapshot(areaId, facing = "south", moving = false) {
+function snapshot(areaId, facing = "south", moving = false, flags = {}) {
   return { state: {
     progress: { areaId },
-    flags: {},
+    flags,
     events: {},
     player: { x: 540, y: 270, facing, moving },
     autopilot: { planId: null, stepIndex: 0, waypointIndex: 0, phase: "completed" },
@@ -76,9 +77,47 @@ test("A01 falls back to greybox and player marker when images are not loaded", (
   assert.ok(calls.fillRect.length > 1);
 });
 
-test("A06 keeps its state-aware greybox rendering and does not use A01 sprites", () => {
-  const { renderer, calls } = createHarness();
+const shownTexts = (calls) => calls.fillText.map(([text]) => text);
+
+test("A06 draws the village background and sprites, with no greybox over them", () => {
+  const { renderer, calls, images } = createHarness();
   renderer.draw(snapshot("CH01-A06"));
+  assert.deepEqual(calls.drawImage.map(([image]) => image), [images[0], images[2], images[1]]);
+  assert.equal(calls.fillRect.length, 0);
+});
+
+test("on the A06 background, water, buckets and shoots follow the node flag", () => {
+  const draw = (flags) => {
+    const { renderer, calls } = createHarness();
+    renderer.draw(snapshot("CH01-A06", "south", false, flags));
+    return calls;
+  };
+  const before = draw({});
+  assert.equal(before.ellipse.length, 0);
+  assert.ok(!shownTexts(before).includes("农田暂时缓解"));
+  assert.ok(shownTexts(before).includes("上游水量仍不足"), "the open problem is always named");
+  const after = draw({ ch01_node_stabilized: true });
+  assert.ok(after.ellipse.length > 0);
+  for (const text of ["农田暂时缓解", "居民取水", "支渠有水，居民可以取水", "上游水量仍不足"]) assert.ok(shownTexts(after).includes(text), text);
+});
+
+test("A01 never shows the restored state, even with the flag set", () => {
+  const { renderer, calls } = createHarness();
+  renderer.draw(snapshot("CH01-A01", "south", false, { ch01_node_stabilized: true }));
+  assert.equal(calls.ellipse.length, 0);
+});
+
+test("A06 falls back to its state-aware greybox when images are not loaded", () => {
+  const { renderer, calls } = createHarness({ imagesLoaded: false });
+  renderer.draw(snapshot("CH01-A06", "south", false, { ch01_node_stabilized: true }));
+  assert.equal(calls.drawImage.length, 0);
+  assert.ok(calls.fillRect.length > 1);
+  assert.ok(shownTexts(calls).includes("农田暂时缓解"));
+});
+
+test("areas without a backdrop keep the greybox and the plain player marker", () => {
+  const { renderer, calls } = createHarness();
+  renderer.draw(snapshot("CH01-A02"));
   assert.equal(calls.drawImage.length, 0);
   assert.ok(calls.fillRect.length > 1);
 });

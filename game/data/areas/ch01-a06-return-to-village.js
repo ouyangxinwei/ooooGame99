@@ -14,18 +14,52 @@ export const AREA_CH01_A06 = {
   width: 960,
   height: 540,
   ground: "village",
+  backdrop: "village",
+  // Drawn over the village picture only (0124): what the restored water changed, traced from the
+  // picture. The greybox shows the same facts through decor. Purely visual.
+  backdropDecor: [
+    // Shallow water in the canal bed on both sides of the bridge; the bed still shows through.
+    {
+      kind: "shallowwater",
+      showWhenFlag: "ch01_node_stabilized",
+      points: [
+        [0, 403], [70, 406], [130, 410], [225, 412], [260, 415], [340, 417], [371, 418], [363, 432], [355, 434],
+        [355, 447], [330, 451], [290, 450], [262, 449], [200, 450], [150, 447], [100, 443], [46, 441], [42, 434], [24, 425], [15, 413], [0, 411],
+      ],
+    },
+    {
+      kind: "shallowwater",
+      showWhenFlag: "ch01_node_stabilized",
+      points: [[464, 420], [500, 422], [645, 422], [652, 426], [654, 455], [484, 456], [480, 451], [470, 449], [457, 451], [457, 437]],
+    },
+    {
+      kind: "fullbuckets",
+      showWhenFlag: "ch01_node_stabilized",
+      points: [[201, 204], [212, 211], [232, 221], [248, 226], [264, 230], [281, 234], [299, 237], [319, 240], [340, 238], [360, 237]],
+    },
+    // New shoots beside the withered crops: a relief, not a recovery.
+    {
+      kind: "sprouts",
+      showWhenFlag: "ch01_node_stabilized",
+      points: [
+        [744, 404], [768, 405], [796, 406], [827, 406], [856, 406], [884, 405], [772, 425], [896, 448], [912, 427],
+        [750, 470], [775, 471], [804, 471], [839, 471], [869, 471], [925, 470],
+      ],
+    },
+    { kind: "label", x: 812, y: 366, label: "农田暂时缓解", showWhenFlag: "ch01_node_stabilized" },
+  ],
   decor: [
     { kind: "water", x: 0, y: 418, w: 370, h: 16, label: "", showWhenFlag: "ch01_node_stabilized" },
     { kind: "water", x: 456, y: 426, w: 202, h: 16, label: "", showWhenFlag: "ch01_node_stabilized" },
     { kind: "label", x: 555, y: 362, w: 0, h: 0, label: "支渠有水，居民可以取水", showWhenFlag: "ch01_node_stabilized" },
     { kind: "label", x: 290, y: 256, w: 0, h: 0, label: "居民取水", showWhenFlag: "ch01_node_stabilized" },
-    { kind: "label", x: 745, y: 112, w: 0, h: 0, label: "上游水量仍不足" },
-    { kind: "label", x: 880, y: 106, w: 0, h: 0, label: "沿恢复的水道旁小路返回" },
+    { kind: "label", x: 735, y: 82, w: 0, h: 0, label: "上游水量仍不足" },
+    { kind: "label", x: 856, y: 134, w: 0, h: 0, label: "沿恢复的水道旁小路返回" },
   ],
   markers: [
-    { id: "CH01-A06-NPC-EVE", kind: "npc", x: 540, y: 338, label: "伊芙" },
+    { id: "CH01-A06-NPC-EVE", kind: "npc", sprite: "eve", x: 540, y: 338, label: "伊芙" },
     { id: "CH01-A06-DIRECTION", kind: "clue", x: 140, y: 350, label: "沿旧水路前往古代城市" },
-    { id: "CH01-A06-EXIT-UPSTREAM", kind: "exit", facing: "west", x: 34, y: 350, label: "前往上游" },
+    { id: "CH01-A06-EXIT-UPSTREAM", kind: "exit", facing: "west", labelBelow: true, x: 36, y: 350, label: "前往上游" },
   ],
   exits: [
     {

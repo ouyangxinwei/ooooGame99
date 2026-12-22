@@ -1,13 +1,14 @@
 /**
  * @module render/canvas-renderer
- * Responsibility: draw the greybox area, markers, autopilot target, player and (0036) the encounter on a
+ * Responsibility: draw the area (village picture or greybox), markers, autopilot target, player and (0036) the encounter on a
  *   Canvas 2D context.
  * Owns state: canvas size and scale (presentation only, never saved).
  * Public API: createCanvasRenderer(canvas, data) -> { resize(cssWidth, cssHeight, pixelRatio), draw(snapshot) }
- * Depends on: rules/queries, rules/movement, render/combat-layer
+ * Depends on: rules/queries, rules/movement, render/backdrop-layer, render/combat-layer
  */
 import { isObstacleOpen } from "../rules/movement.js";
 import { getArea, getCurrentTarget, getEncounterView, getObservedMarkerIds, getPlayer, isDecorShown } from "../rules/queries.js";
+import { drawBackdropDecor } from "./backdrop-layer.js";
 import { drawEncounterBodies, drawEncounterGround } from "./combat-layer.js";
 
 // Labels never render smaller than this many CSS pixels, so they stay readable on small phone views.
@@ -68,6 +69,7 @@ const COLORS = Object.freeze({
   target: "#e8e04a",
   label: "#1b1c17",
   labelLight: "#f4efe0",
+  labelOutline: "rgba(27, 28, 23, 0.8)",
 });
 
 /**
@@ -79,8 +81,10 @@ export function createCanvasRenderer(canvas, data) {
   const { logicalWidth, logicalHeight, playerHalfSize } = data.config;
   let scale = 1;
   let labelUnits = BASE_LABEL_UNITS;
-  // A01's approved village candidate is presentation-only. If it cannot load, the original
-  // greybox renderer remains the complete fallback; game data and collision never depend on it.
+  // True while the current frame has a picture behind it, where plain labels are hard to read.
+  let onBackdrop = false;
+  // The village picture (areas with backdrop "village": A01 and A06) is presentation-only. If it cannot
+  // load, the greybox stays the complete fallback; game data and collision never depend on it.
   let villageBackground = null;
   let playerSpriteSheet = null;
   let eveSpriteSheet = null;
@@ -123,15 +127,21 @@ export function createCanvasRenderer(canvas, data) {
     if (!area) return;
     context.setTransform(scale, 0, 0, scale, 0, 0);
 
-    // A01 uses the selected full-scene background only when it has loaded successfully.
-    // All other areas, and failed image loads, retain the original greybox rendering.
-    const useVillageBackground = area.id === "CH01-A01"
+    const useVillageBackground = area.backdrop === "village"
       && villageBackground?.complete === true
       && villageBackground.naturalWidth > 0;
+    onBackdrop = useVillageBackground;
     if (useVillageBackground) {
       context.drawImage(villageBackground, 0, 0, area.width, area.height);
+      // State changes on top of the picture follow the same flags as the greybox decor.
+      for (const item of area.backdropDecor ?? []) {
+        if (isDecorShown(item, state.flags)) drawBackdropDecor(context, item);
+      }
+      for (const item of [...area.decor, ...(area.backdropDecor ?? [])]) {
+        if (item.kind === "label" && isDecorShown(item, state.flags)) drawLabel(item.label, item.x, item.y + 14, COLORS.labelLight);
+      }
     } else {
-      // Each area gets its own ground tone; A06 intentionally keeps its state-aware greybox overlays.
+      // Each area gets its own ground tone.
       context.fillStyle = area.ground === "ruins" ? COLORS.ruinsGround : area.ground === "village" || area.id === "CH01-A01" ? COLORS.ground : COLORS.forestGround;
       context.fillRect(0, 0, area.width, area.height);
       // Decor with showWhenFlag/hideWhenFlag follows the real flags, through the same query as tests.
@@ -146,12 +156,12 @@ export function createCanvasRenderer(canvas, data) {
       }
     }
     const observed = getObservedMarkerIds(state, data);
-    for (const marker of area.markers) drawMarker(marker, observed.has(marker.id), area.id);
+    for (const marker of area.markers) drawMarker(marker, observed.has(marker.id));
     const encounter = getEncounterView(state, data);
     drawEncounterGround(context, encounter);
     drawTarget(getCurrentTarget(state, data));
     const player = getPlayer(state);
-    drawPlayer(player, area.id);
+    drawPlayer(player, area);
     drawEncounterBodies(context, encounter, player, { playerHalfSize, labelUnits, area, text: data.text.combat });
   }
 
@@ -228,7 +238,7 @@ export function createCanvasRenderer(canvas, data) {
     context.stroke();
   }
 
-  function drawMarker(marker, observed, areaId) {
+  function drawMarker(marker, observed) {
     if (marker.kind === "trace") {
       drawTrace(marker, observed);
       return;
@@ -241,7 +251,7 @@ export function createCanvasRenderer(canvas, data) {
       drawSourceMarker(marker, observed);
       return;
     }
-    if (areaId === "CH01-A01" && marker.id === "CH01-A01-NPC-EVE" && isImageReady(eveSpriteSheet)) {
+    if (marker.sprite === "eve" && isImageReady(eveSpriteSheet)) {
       // Sprite art is presentation-only; the marker remains the authoritative interaction point.
       drawSpriteCell(eveSpriteSheet, 0, 0, marker.x - 25, marker.y - 48, 50, 50);
       drawLabel(marker.label, marker.x, marker.y - 57, COLORS.labelLight);
@@ -260,7 +270,8 @@ export function createCanvasRenderer(canvas, data) {
       context.arc(marker.x, marker.y, marker.kind === "npc" ? 9 : 5, 0, Math.PI * 2);
     }
     context.fill();
-    drawLabel(marker.label, marker.x, marker.y - 14, COLORS.labelLight);
+    // labelBelow keeps two neighbouring labels apart on small screens, where text is relatively larger.
+    drawLabel(marker.label, marker.x, marker.labelBelow ? marker.y + 22 : marker.y - 14, COLORS.labelLight);
   }
 
   // The water trace: a faint mark before it is observed, a clear streak pointing upstream afterwards.
@@ -325,8 +336,8 @@ export function createCanvasRenderer(canvas, data) {
     context.stroke();
   }
 
-  function drawPlayer(player, areaId) {
-    if (areaId === "CH01-A01" && isImageReady(playerSpriteSheet)) {
+  function drawPlayer(player, area) {
+    if (area.backdrop === "village" && isImageReady(playerSpriteSheet)) {
       // 4x4 sheet: front, left-facing, right-facing, back. Keep the logical foot point
       // at the existing player position; collision remains the configured 8-unit half-size.
       const row = ({ south: 0, west: 1, east: 2, north: 3 })[player.facing] ?? 0;
@@ -363,6 +374,12 @@ export function createCanvasRenderer(canvas, data) {
     context.font = `${labelUnits}px system-ui, sans-serif`;
     context.textAlign = "center";
     context.textBaseline = "middle";
+    if (onBackdrop) {
+      context.strokeStyle = COLORS.labelOutline;
+      context.lineWidth = 3;
+      context.lineJoin = "round";
+      context.strokeText(text, x, y);
+    }
     context.fillStyle = color;
     context.fillText(text, x, y);
   }

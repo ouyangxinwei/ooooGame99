@@ -301,7 +301,7 @@ function checkConditionalObstacles(area, data) {
  */
 function checkConditionalDecor(area, data) {
   const problems = [];
-  (area.decor ?? []).forEach((item, index) => {
+  [...(area.decor ?? []), ...(area.backdropDecor ?? [])].forEach((item, index) => {
     if (item.showWhenFlag !== undefined && item.hideWhenFlag !== undefined) {
       problems.push(`decor ${area.id}#${index}: use showWhenFlag or hideWhenFlag, not both`);
     }
