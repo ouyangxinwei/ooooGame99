@@ -585,7 +585,8 @@ work-orders/
 
 ## 0122：A01 实体与地标局部放大审查图 V0.1
 
-- **状态：**已提交自动生成脚本扩展与工作流输出配置；等待 Actions 生成 8 个 obstacle 与 8 个背景地标的局部放大图及坐标索引。
+- **状态：**Actions 已成功生成并完成第一轮视觉检查。
 - **交付：**[0122 工作单](0122-a01-obstacle-and-landmark-detail-panels-v0.1.md)；[生成脚本](../../scripts/generate_a01_background_review.py)；[生成工作流](../../.github/workflows/0120-a01-background-review.yml)。
+- **证据：**[8 个 obstacle 局部放大图](assets/0122-a01-obstacle-detail-contact-sheet-v0.1.jpg)；[8 个背景地标局部放大图](assets/0122-a01-visual-landmark-contact-sheet-v0.1.jpg)；[局部裁剪双坐标索引](assets/0122-a01-detail-crop-coordinate-index-v0.1.csv)。
 - **目的：**在原生像素与逻辑坐标双标尺下，逐一确认旧碰撞矩形对应的实际视觉实体，再制作 footprint 与 walkable corridor 初稿。
 - **边界：**局部图红框仅表示旧 obstacle，不代表真实实体轮廓；本轮不改正式碰撞和 A06 共享关系。
