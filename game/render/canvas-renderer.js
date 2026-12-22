@@ -80,16 +80,22 @@ export function createCanvasRenderer(canvas, data) {
   // A01's approved village candidate is presentation-only. If it cannot load, the original
   // greybox renderer remains the complete fallback; game data and collision never depend on it.
   let villageBackground = null;
-  try {
-    const image = canvas.ownerDocument?.createElement?.("img");
-    if (image) {
+  let playerSpriteSheet = null;
+  let eveSpriteSheet = null;
+  const loadImage = (relativePath) => {
+    try {
+      const image = canvas.ownerDocument?.createElement?.("img");
+      if (!image) return null;
       image.decoding = "async";
-      image.src = new URL("./asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png", canvas.ownerDocument.baseURI).href;
-      villageBackground = image;
+      image.src = new URL(relativePath, canvas.ownerDocument.baseURI).href;
+      return image;
+    } catch {
+      return null;
     }
-  } catch {
-    villageBackground = null;
-  }
+  };
+  villageBackground = loadImage("./asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png");
+  playerSpriteSheet = loadImage("./asset/characters/player/player-sprite-sheet.png");
+  eveSpriteSheet = loadImage("./asset/characters/npc/eve-sprite-sheet.png");
 
   /**
    * @param {number} cssWidth Display width in CSS pixels (already 16:9).
@@ -233,6 +239,12 @@ export function createCanvasRenderer(canvas, data) {
       drawSourceMarker(marker, observed);
       return;
     }
+    if (marker.id === "CH01-A01-NPC-EVE" && isImageReady(eveSpriteSheet)) {
+      // Sprite art is presentation-only; the marker remains the authoritative interaction point.
+      drawSpriteCell(eveSpriteSheet, 0, 0, marker.x - 25, marker.y - 48, 50, 50);
+      drawLabel(marker.label, marker.x, marker.y - 57, COLORS.labelLight);
+      return;
+    }
     context.fillStyle = COLORS[marker.kind] ?? COLORS.clue;
     context.beginPath();
     if (marker.kind === "exit") {
@@ -310,6 +322,14 @@ export function createCanvasRenderer(canvas, data) {
   }
 
   function drawPlayer(player) {
+    if (isImageReady(playerSpriteSheet)) {
+      // 4x4 sheet: front, left-facing, right-facing, back. Keep the logical foot point
+      // at the existing player position; collision remains the configured 8-unit half-size.
+      const row = ({ south: 0, west: 1, east: 2, north: 3 })[player.facing] ?? 0;
+      const column = player.moving ? 1 : 0;
+      drawSpriteCell(playerSpriteSheet, column, row, player.x - 24, player.y - 48, 48, 48);
+      return;
+    }
     const size = playerHalfSize * 2;
     context.fillStyle = COLORS.player;
     context.strokeStyle = COLORS.playerEdge;
@@ -321,6 +341,15 @@ export function createCanvasRenderer(canvas, data) {
     context.moveTo(player.x, player.y);
     context.lineTo(player.x + fx * (playerHalfSize + 4), player.y + fy * (playerHalfSize + 4));
     context.stroke();
+  }
+
+  function isImageReady(image) {
+    return image?.complete === true && image.naturalWidth >= 1024 && image.naturalHeight >= 1024;
+  }
+
+  function drawSpriteCell(image, column, row, x, y, width, height) {
+    const cellSize = 256;
+    context.drawImage(image, column * cellSize, row * cellSize, cellSize, cellSize, x, y, width, height);
   }
 
   function drawLabel(text, x, y, color) {

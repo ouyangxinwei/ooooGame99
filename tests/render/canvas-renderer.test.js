@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { buildGameData } from "../../game/app/game-data.js";
 import { createCanvasRenderer } from "../../game/render/canvas-renderer.js";
 
-function createHarness({ imageLoaded = true } = {}) {
+function createHarness({ imagesLoaded = true } = {}) {
   const calls = { drawImage: [], fillRect: [] };
   const context = new Proxy({}, {
     get(target, key) {
@@ -14,45 +14,60 @@ function createHarness({ imageLoaded = true } = {}) {
     },
     set(target, key, value) { target[key] = value; return true; },
   });
-  const image = { complete: imageLoaded, naturalWidth: imageLoaded ? 1672 : 0, naturalHeight: imageLoaded ? 941 : 0 };
+  const images = [];
   const document = {
     baseURI: "https://example.test/game/index.html",
-    createElement(tag) { assert.equal(tag, "img"); return image; },
+    createElement(tag) {
+      assert.equal(tag, "img");
+      const image = { complete: imagesLoaded, naturalWidth: imagesLoaded ? 1024 : 0, naturalHeight: imagesLoaded ? 1024 : 0 };
+      images.push(image);
+      return image;
+    },
   };
   const canvas = { style: {}, ownerDocument: document, getContext: () => context, width: 960, height: 540 };
   const renderer = createCanvasRenderer(canvas, buildGameData());
   renderer.resize(960, 540, 1);
-  return { renderer, calls, image };
+  return { renderer, calls, images };
 }
 
-function snapshot(areaId) {
+function snapshot(areaId, facing = "south", moving = false) {
   return { state: {
     progress: { areaId },
     flags: {},
     events: {},
-    player: { x: 540, y: 270, facing: "south", moving: false },
+    player: { x: 540, y: 270, facing, moving },
     autopilot: { planId: null, stepIndex: 0, waypointIndex: 0, phase: "completed" },
     world: { encounter: null },
   } };
 }
 
-test("A01 draws the selected village background beneath runtime markers and player", () => {
-  const { renderer, calls, image } = createHarness();
+test("A01 draws the village background and both character sprite sheets", () => {
+  const { renderer, calls, images } = createHarness();
   renderer.draw(snapshot("CH01-A01"));
-  assert.equal(calls.drawImage.length, 1);
-  assert.equal(calls.drawImage[0][0], image);
+  assert.equal(calls.drawImage.length, 3, "background, Eve and player are drawn");
+  assert.equal(calls.drawImage[0][0], images[0]);
   assert.deepEqual(calls.drawImage[0].slice(1), [0, 0, 960, 540]);
-  assert.ok(calls.fillRect.length > 0, "runtime player remains drawn above the background");
+  assert.equal(calls.drawImage[1][0], images[2], "Eve uses the NPC sheet");
+  assert.deepEqual(calls.drawImage[1].slice(1, 5), [0, 0, 256, 256]);
+  assert.deepEqual(calls.drawImage[2].slice(1, 5), [0, 0, 256, 256]);
+  assert.ok(calls.fillRect.length > 0, "runtime labels and overlays remain");
 });
 
-test("A01 falls back to the original greybox when the image is not loaded", () => {
-  const { renderer, calls } = createHarness({ imageLoaded: false });
+test("player facing selects the matching sprite row and moving selects the next frame", () => {
+  const { renderer, calls } = createHarness();
+  renderer.draw(snapshot("CH01-A01", "east", true));
+  const playerDraw = calls.drawImage.at(-1);
+  assert.deepEqual(playerDraw.slice(1, 5), [256, 512, 256, 256]);
+});
+
+test("A01 falls back to greybox and player marker when images are not loaded", () => {
+  const { renderer, calls } = createHarness({ imagesLoaded: false });
   renderer.draw(snapshot("CH01-A01"));
   assert.equal(calls.drawImage.length, 0);
-  assert.ok(calls.fillRect.length > 1, "ground, decor and runtime entities use the greybox path");
+  assert.ok(calls.fillRect.length > 1);
 });
 
-test("A06 keeps its state-aware greybox rendering and does not use the A01 background", () => {
+test("A06 keeps its state-aware greybox rendering and does not use A01 sprites", () => {
   const { renderer, calls } = createHarness();
   renderer.draw(snapshot("CH01-A06"));
   assert.equal(calls.drawImage.length, 0);
