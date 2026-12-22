@@ -1,0 +1,8 @@
+segment,from,to,distance_logic_units,player_half_size,obstacle_clearance_result,closest_obstacle,min_clearance_units,verification_type
+CP01_to_R01_1,"30,315","200,315",170,8,CLEAR,house-03,57,static_centerline_sampling_0.25
+R01_1_to_R01_2,"200,315","440,315",240,8,CLEAR,ancient-tree,24.04,static_centerline_sampling_0.25
+R01_2_to_R01_3,"440,315","530,315",90,8,CLEAR,ancient-tree,17,static_centerline_sampling_0.25
+R01_3_to_R01_4,"530,315","530,280",35,8,CLEAR,ancient-tree,7,static_centerline_sampling_0.25
+R01_4_to_R02_1,"530,280","592,280",62,8,CLEAR,ancient-tree,7,static_centerline_sampling_0.25
+R02_1_to_R02_2,"592,280","592,122",158,8,CLEAR,ancient-tree,69,static_centerline_sampling_0.25
+R02_2_to_R02_3,"592,122","912,122",320,8,CLEAR,ancient-tree,129.85,static_centerline_sampling_0.25
