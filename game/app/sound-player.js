@@ -1,7 +1,7 @@
 /**
  * @module app/sound-player
  * Responsibility: play the sounds of data/sounds for the events of a step (0142) and keep the sound of near
- *   water at its level (0173).
+ *   water, the wind and the insects at their level (0173, 0179).
  * Owns state: the audio context, decoded files, running loops, volumes and whether sound is off (never GameState).
  * Public API: findSounds(events, cues) -> string[], createSoundPlayer({ data, createContext, loadFile, logger, muted?, volumes? }) ->
  *   { unlock(), handleEvents(events), setLevels(levels), setMuted(muted), isMuted(), setVolumes(volumes) }
@@ -171,13 +171,44 @@ export function createSoundPlayer({ data, createContext, loadFile, logger, muted
         source.connect(gain);
         source.start();
       }).catch(giveUp);
+    } else if (sound.chirps) {
+      for (const chirp of sound.chirps) startChirps(chirp, gain);
     } else {
       const { source, frequency, output } = createNoise();
       frequency.value = sound.pitch;
-      output.connect(gain);
+      output.connect(sound.swell ? createSwell(sound.swell, gain) : gain);
       source.start();
     }
     return loop;
+  }
+
+  /** @returns {GainNode} What goes through it rises and falls on its way to the output. */
+  function createSwell({ seconds, depth }, output) {
+    const swell = audio.createGain();
+    const amount = audio.createGain();
+    const wave = audio.createOscillator();
+    wave.frequency.value = 1 / seconds;
+    amount.gain.value = depth;
+    wave.connect(amount).connect(swell.gain);
+    wave.start();
+    swell.connect(output);
+    return swell;
+  }
+
+  /** One insect: a few short notes, then nothing until it starts again. */
+  function startChirps({ pitch, rate, count, every }, output) {
+    const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * every), audio.sampleRate);
+    const values = buffer.getChannelData(0);
+    const sounding = Math.min(values.length, Math.floor((audio.sampleRate * count) / rate));
+    for (let i = 0; i < sounding; i += 1) {
+      const time = i / audio.sampleRate;
+      values[i] = Math.sin(2 * Math.PI * pitch * time) * Math.sin(Math.PI * rate * time) ** 2;
+    }
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(output);
+    source.start();
   }
 
   /** Loaded at its first use, so the first time may be silent for a moment. */

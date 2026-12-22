@@ -54,6 +54,19 @@ test("steps are as many on a fast screen, where some frames have no logic step",
   assert.equal(count(3), count(1));
 });
 
+test("wind and insects belong to their areas and stop with every pause and window", () => {
+  const levels = (areaId, options, depth = 0) => createSoundWatcher(data).observe(at(areaId, 100, 270, options), depth).levels;
+  const heard = (areaId) => ["sound.wind", "sound.insects"].filter((id) => levels(areaId)[id] > 0);
+  assert.deepEqual(Object.keys(data.areas).map(heard), [["sound.wind"], ["sound.wind", "sound.insects"], ["sound.wind", "sound.insects"], ["sound.wind"], [], ["sound.wind"]]);
+  for (const quiet of [levels("CH01-A03", { runStatus: "paused" }), levels("CH01-A03", { runStatus: "not_started" }), levels("CH01-A03", {}, 1)]) {
+    assert.deepEqual([quiet["sound.wind"], quiet["sound.insects"]], [0, 0]);
+  }
+  const { "sound.wind": wind, "sound.insects": insects, "sound.water-near": water } = data.soundLoops;
+  assert.ok(wind.volume < water.volume);
+  // A pure tone sounds much louder than wind at the same number.
+  assert.ok(insects.volume * 5 < wind.volume);
+});
+
 test("water is silent behind the bag and the shop, which do not pause the game", () => {
   assert.equal(createSoundWatcher(data).observe(at("CH01-A04", 632, 100), 1).levels["sound.water-near"], 0);
 });

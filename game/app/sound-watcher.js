@@ -1,7 +1,8 @@
 /**
  * @module app/sound-watcher
  * Responsibility: what the player hears without a rule event (0173), found by watching the snapshots: steps
- *   while walking, windows opening and closing, and how near the closest running water is.
+ *   while walking, windows opening and closing, how near the closest running water is
+ *   and what is always heard in an area (0179).
  * Owns state: the last position and window seen (never GameState).
  * Public API: createSoundWatcher(data) -> { observe(snapshot, windowDepth) -> { events, levels } },
  *   getWaterDistance(state, data)
@@ -46,9 +47,12 @@ export function createSoundWatcher(data) {
     }
     still = moved === 0 ? still + 1 : 0;
     if (still >= STILL_FRAMES) walked = STRIDE / 2;
-    const distance = running && windowDepth === 0 ? getWaterDistance(state, data) : Infinity;
+    const playing = running && windowDepth === 0;
+    const distance = playing ? getWaterDistance(state, data) : Infinity;
     const levels = {};
-    for (const loop of Object.values(data.soundLoops)) levels[loop.id] = Math.max(0, 1 - distance / loop.range) ** 2;
+    for (const loop of Object.values(data.soundLoops)) {
+      levels[loop.id] = loop.areas ? (playing && loop.areas[area?.id]) || 0 : Math.max(0, 1 - distance / loop.range) ** 2;
+    }
     return { events, levels };
   }
 

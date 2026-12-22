@@ -11,11 +11,11 @@ const hit = (target) => ({ type: "combat.hit", context: { target } });
 function fakeContext() {
   const param = () => ({ value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime(value) { this.value = value; } });
   const node = (extra) => ({ connect: (next) => next, disconnect() { this.cut = true; }, ...extra });
-  const audio = { currentTime: 0, sampleRate: 100, state: "running", destination: node(), tones: 0, files: [], gains: [], starts: [],
+  const audio = { currentTime: 0, sampleRate: 100, state: "running", destination: node(), tones: 0, files: [], gains: [], waves: [], starts: [],
     createGain: () => { const gain = node({ gain: param() }); audio.gains.push(gain); return gain; },
     createBuffer: (_channels, length) => ({ getChannelData: () => new Array(length).fill(0) }),
     createBiquadFilter: () => node({ frequency: param(), Q: param() }),
-    createOscillator: () => node({ frequency: param(), start: (at) => { audio.tones += 1; audio.starts.push(at); }, stop() {} }),
+    createOscillator: () => { const wave = node({ frequency: param(), start: (at) => { audio.tones += 1; audio.starts.push(at); }, stop() {} }); audio.waves.push(wave); return wave; },
     createBufferSource: () => node({ start() { audio.files.push(this.buffer); }, stop() {} }),
     decodeAudioData: async (bytes) => `decoded ${bytes}`,
   };
@@ -69,6 +69,14 @@ test("wrong sound data is reported at startup", () => {
     [(c) => { c.soundCues.push({ event: "none", sound: "sound.gain" }); }, "unknown event"],
     [(c) => { c.soundCues.push({ event: "combat.hit", sound: "none" }); }, "sound none is missing"],
     [(c) => { c.soundLoops["sound.water-near"].range = 0; }, "sound loop sound.water-near"],
+    [(c) => { c.soundLoops["sound.wind"].range = 5; }, "sound.wind: needs a range or areas"],
+    [(c) => { c.soundLoops["sound.wind"].areas["CH09-A01"] = 1; }, "area CH09-A01 is unknown"],
+    [(c) => { c.soundLoops["sound.wind"].swell.depth = 1; }, "a depth below 1"],
+    [(c) => { c.soundLoops["sound.insects"].chirps[0].every = 0.1; }, "end before they start again"],
+    [(c) => { c.soundLoops["sound.insects"].chirps[0].count = 2.5; }, "end before they start again"],
+    [(c) => { c.soundLoops["sound.insects"].chirps[0].pitch = 30000; }, "end before they start again"],
+    [(c) => { c.soundLoops["sound.wind"].chirps = []; }, "sound.wind: needs a file, a pitch or chirps"],
+    [(c) => { c.soundLoops["sound.wind"].areas = {}; }, "is heard in no area"],
     [(c) => { c.sounds["sound.gain"].tones[0].wave = "none"; }, "a known wave"],
   ]) assert.throws(() => validateGameData(withChanges(change)), (e) => e.context.problems.some((p) => p.includes(message)), message);
 });
@@ -93,6 +101,37 @@ test("each volume works on its own part, and near water follows its level", () =
   assert.equal(loop.value, 0);
   player.setVolumes({ master: 1, effects: 1, ambience: 0 });
   assert.equal(ambience.value, 0);
+});
+
+test("the wind swells and each insect sings at its own pace, started once", () => {
+  const { audio, player } = make();
+  audio.sampleRate = 44100;
+  const lengths = [];
+  const drawn = [];
+  audio.createBuffer = (_channels, length) => {
+    const values = new Float32Array(length);
+    lengths.push(length);
+    drawn.push(values);
+    return { getChannelData: () => values };
+  };
+  player.unlock();
+  player.setLevels({ "sound.insects": 1 });
+  player.setLevels({ "sound.insects": 0 });
+  player.setLevels({ "sound.insects": 0.7 });
+  const { chirps, volume } = data.soundLoops["sound.insects"];
+  assert.deepEqual(lengths, chirps.map(({ every }) => Math.ceil(every * 44100)));
+  assert.equal(audio.files.length, chirps.length);
+  assert.equal(audio.gains.at(-1).gain.value, volume * 0.7);
+  for (const [i, { count, rate }] of chirps.entries()) {
+    const end = Math.floor((count / rate) * 44100);
+    assert.ok(Math.max(...drawn[i].subarray(0, end)) > 0.9);
+    assert.ok(drawn[i].subarray(end).every((value) => value === 0), "a rest until the next song");
+  }
+  player.setLevels({ "sound.wind": 1 });
+  assert.equal(audio.tones, 1, "one slow wave moves the wind");
+  const { seconds, depth } = data.soundLoops["sound.wind"].swell;
+  assert.equal(audio.gains.at(-1).gain.value, depth);
+  assert.equal(audio.waves[0].frequency.value, 1 / seconds);
 });
 
 test("a tone with a time of its own starts then, and noise needs no file", () => {

@@ -10,8 +10,12 @@
  * air or water around that pitch; at: when it starts, instead of after the one before. They stand in until there
  * are recordings; to replace one, give the entry a file (path from game/) instead of tones and list its
  * source and licence in production/05-assets-and-tools. Nothing else changes.
- * SOUND_LOOPS: { id, pitch, volume, range } or { id, file, volume, range }: heard as long as the player is within
- * range of running water, louder closer by. They belong to the ambience, everything else to the effects.
+ * SOUND_LOOPS: { id, volume } with where it is heard and what it is made of. They belong to the ambience,
+ * everything else to the effects.
+ *   where: range (within that distance of running water, louder closer by) or areas (area id -> 0 to 1).
+ *   made of: file, or pitch (a rush of air or water around it), or chirps (insects): { pitch, rate, count, every },
+ *   count short notes, rate of them a second, again after every seconds.
+ *   swell: { seconds, depth } lets it rise and fall by itself, by depth (below 1) of its volume.
  * SOUND_CUES: { event, when?, sound }: event is a rule event of rules/constants or one of core/sound-event, when its context values that
  * must match. The first matching cue is used, so special cases come before general ones.
  */
@@ -56,7 +60,19 @@ export const SOUNDS = [
   },
 ];
 
-export const SOUND_LOOPS = [{ id: "sound.water-near", pitch: 620, volume: 0.09, range: 230 }];
+export const SOUND_LOOPS = [
+  { id: "sound.water-near", pitch: 620, volume: 0.09, range: 230 },
+  // 0179. Quieter than water and every effect. None at the node: its stillness ends with the water.
+  { id: "sound.wind", pitch: 420, volume: 0.05, swell: { seconds: 11, depth: 0.6 }, areas: { "CH01-A01": 0.6, "CH01-A02": 0.8, "CH01-A03": 1, "CH01-A04": 0.4, "CH01-A06": 0.6 } },
+  // Two of them, never quite together.
+  {
+    id: "sound.insects",
+    // A pure tone: at the same number much louder than the wind.
+    volume: 0.005,
+    chirps: [{ pitch: 4300, rate: 24, count: 5, every: 1.9 }, { pitch: 3800, rate: 30, count: 9, every: 3.1 }],
+    areas: { "CH01-A02": 1, "CH01-A03": 0.7 },
+  },
+];
 
 export const SOUND_CUES = [
   { event: "combat.hit", when: { target: "player" }, sound: "sound.hit-player" },

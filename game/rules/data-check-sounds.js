@@ -8,6 +8,8 @@
 import { SOUND_EVENT } from "../core/sound-event.js";
 import { RULE_EVENT } from "./constants.js";
 
+// Above it an insect would be out of tune on a sound card of 44100 Hz, and few people hear it.
+const HIGHEST_PITCH = 16000;
 const WAVES = new Set(["sine", "square", "sawtooth", "triangle", "noise"]);
 const EVENTS = new Set([...Object.values(RULE_EVENT), ...Object.values(SOUND_EVENT)]);
 
@@ -25,8 +27,16 @@ export function checkSoundData(data) {
     if (!ok) problems.push(`${where}: needs a file, or tones with positive numbers and a known wave`);
   }
   for (const loop of Object.values(data.soundLoops ?? {})) {
-    const source = typeof loop.file === "string" || loop.pitch > 0;
-    if (!source || !(loop.volume > 0 && loop.volume <= 1) || !(loop.range > 0)) problems.push(`sound loop ${loop.id}: needs a file or a pitch, a volume up to 1 and a range`);
+    const where = `sound loop ${loop.id}`;
+    const chirps = Array.isArray(loop.chirps) && loop.chirps.length > 0 && loop.chirps.every((c) => c.pitch > 0 && c.pitch <= HIGHEST_PITCH && Number.isInteger(c.count) && c.rate > 0 && c.count > 0 && c.every > c.count / c.rate);
+    const sources = ["file", "pitch", "chirps"].filter((key) => loop[key] !== undefined).length;
+    if (sources !== 1 || !(typeof loop.file === "string" || loop.pitch > 0 || chirps) || !(loop.volume > 0 && loop.volume <= 1)) problems.push(`${where}: needs a file, a pitch or chirps that end before they start again, and a volume up to 1`);
+    if (loop.areas && Object.keys(loop.areas).length === 0) problems.push(`${where}: is heard in no area`);
+    if ((loop.areas === undefined) === (loop.range === undefined) || (loop.range !== undefined && !(loop.range > 0))) problems.push(`${where}: needs a range or areas`);
+    for (const [areaId, level] of Object.entries(loop.areas ?? {})) {
+      if (!Object.hasOwn(data.areas ?? {}, areaId) || !(level > 0 && level <= 1)) problems.push(`${where}: area ${areaId} is unknown or its level is not above 0 and up to 1`);
+    }
+    if (loop.swell !== undefined && !(loop.pitch > 0 && loop.swell.seconds > 0 && loop.swell.depth > 0 && loop.swell.depth < 1)) problems.push(`${where}: a swell needs a pitch, seconds and a depth below 1`);
   }
   for (const cue of data.soundCues ?? []) {
     if (!EVENTS.has(cue.event)) problems.push(`sound cue ${cue.event}: unknown event`);
