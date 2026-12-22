@@ -59,12 +59,26 @@ test("the swing shows only after the hit was judged", () => {
   const player = { x: 0, y: 0, facing: "east" };
   const fills = (fighter) => {
     const { context, calls } = makeContext();
-    drawSwing(context, fighter, player);
+    drawSwing(context, { attackRect: { x: 0, y: -12, w: 28, h: 24 }, ...fighter }, player);
     return calls.fill;
   };
   assert.equal(fills({ attackPhase: "windup", attackProgress: 0.9 }), 0);
   assert.equal(fills({ attackPhase: "recovery", attackProgress: 0.1 }), 1);
   assert.equal(fills({ attackPhase: "recovery", attackProgress: 0.9 }), 0);
+});
+
+test("the blow is drawn as far and as wide as it reaches", () => {
+  const extent = (attackRect) => {
+    const points = [];
+    const context = new Proxy({}, { get: (target, key) => (key === "lineTo" || key === "moveTo" ? (x, y) => points.push([x, y]) : key === "arc" ? (x, y, r) => points.push([x + r, y]) : (target[key] ?? (() => {}))), set: (target, key, value) => { target[key] = value; return true; } });
+    drawSwing(context, { attackPhase: "recovery", attackProgress: 0.4, attackRect }, { x: 0, y: 0, facing: "east" });
+    return { reach: Math.max(...points.map(([x]) => x)), thrust: points.length > 3 };
+  };
+  const basic = extent({ x: 0, y: -12, w: 28, h: 24 });
+  const pole = extent({ x: 0, y: -10, w: 40, h: 20 });
+  const shove = extent({ x: 0, y: -24, w: 44, h: 48 });
+  assert.deepEqual([basic.reach, pole.reach, shove.reach].map(Math.round), [28, 40, 44]);
+  assert.deepEqual([basic.thrust, pole.thrust, shove.thrust], [false, true, false]);
 });
 
 test("the enemy falls only when its defeat was seen, and the fall ends", () => {

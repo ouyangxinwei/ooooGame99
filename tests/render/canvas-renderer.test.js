@@ -43,7 +43,7 @@ function createHarness({ imagesLoaded = true, data = buildGameData() } = {}) {
 
 function snapshot(areaId, facing = "south", moving = false, flags = {}) {
   return { state: {
-    progress: { areaId },
+    progress: { areaId, quests: {} },
     flags,
     events: {},
     player: { x: 540, y: 370, facing, moving },
@@ -92,7 +92,7 @@ test("A06 draws the village background and sprites, with no greybox over them", 
   const { renderer, calls, images } = createHarness();
   renderer.draw(snapshot("CH01-A06"));
   assert.deepEqual(calls.drawImage.map(([image]) => image), [images.village, images.eve, images.player]);
-  assert.equal(calls.fillRect.length, 0);
+  assert.ok(calls.fillRect.every(([, , w]) => w <= 4), "nothing but the post of the signpost");
 });
 
 test("on the A06 background, water, buckets and shoots follow the node flag", () => {
@@ -130,12 +130,59 @@ test("A02 draws its own picture, the player sprite and its labels, with no greyb
   assert.deepEqual(calls.drawImage.map(([image]) => image), [images.creek, images.player]);
   assert.deepEqual(calls.drawImage[0].slice(1), [0, 0, 960, 540]);
   assert.equal(calls.fillRect.length, 0);
-  assert.ok(shownTexts(calls).includes("异常水痕"));
+});
+
+test("on a picture a thing is named only near it, with a ring under the one in reach; the debug panel shows all", () => {
+  const draw = (areaId, place, extra = {}) => {
+    const { renderer, calls } = createHarness();
+    const view = snapshot(areaId);
+    Object.assign(view.state.player, place);
+    view.state.progress.quests = { "CH01-Q002": "active" };
+    renderer.draw({ ...view, ...extra });
+    return { texts: shownTexts(calls), rings: calls.ellipse.length };
+  };
+  const far = draw("CH01-A02", { x: 540, y: 370 });
+  assert.ok(!far.texts.includes("异常水痕") && !far.texts.includes("通往森林深处"));
+  assert.equal(far.rings, 0);
+  const near = draw("CH01-A02", { x: 305, y: 240 });
+  assert.ok(near.texts.includes("异常水痕"));
+  assert.equal(near.rings, 1);
+  assert.ok(draw("CH01-A02", { x: 850, y: 130 }).texts.includes("通往森林深处"));
+  const all = draw("CH01-A02", { x: 540, y: 370 }, { showSymbols: true });
+  for (const name of ["异常水痕", "旧设施观察点", "通往森林深处"]) assert.ok(all.texts.includes(name), name);
+  assert.ok(draw("CH01-A04", { x: 60, y: 270 }).texts.includes("导流阀"), "the greybox keeps its names");
+});
+
+test("a paused game holds its pictures still", (t) => {
+  let now = 1000;
+  t.mock.method(Date, "now", () => now);
+  const { renderer, calls, images } = createHarness();
+  const cell = (runStatus) => {
+    calls.drawImage.length = 0;
+    renderer.draw({ ...snapshot("CH01-A02", "south", true), runStatus });
+    return calls.drawImage.find(([image]) => image === images.player).slice(1, 3).join();
+  };
+  const walking = new Set();
+  for (let i = 0; i < 12; i += 1) { now += 90; walking.add(cell("running")); }
+  assert.ok(walking.size > 1);
+  const held = new Set();
+  cell("paused");
+  for (let i = 0; i < 12; i += 1) { now += 90; held.add(cell("paused")); }
+  assert.equal(held.size, 1);
+});
+
+test("in the ruins the walls and the walkway cover the water, and the cable lies on the wall", () => {
+  const { renderer, calls } = createHarness();
+  renderer.draw(snapshot("CH01-A04", "south", false, { ch01_diversion_aligned: true }));
+  const at = (x, y, w) => calls.fillRect.findLastIndex((rect) => rect[0] === x && rect[1] === y && rect[2] === w);
+  assert.ok(at(636, 196, 324) >= 0 && at(636, 196, 324) < at(740, 0, 60), "water under the north wall");
+  assert.ok(at(620, 212, 24) < at(0, 258, 960), "channel under the walkway");
+  assert.ok(at(769, 286, 3) > at(740, 286, 60), "cable over the south wall");
 });
 
 test("the label of an exit at the map edge stays on the picture", () => {
   const { renderer, calls } = createHarness();
-  renderer.draw(snapshot("CH01-A02"));
+  renderer.draw({ ...snapshot("CH01-A02"), showSymbols: true });
   const [text, x] = calls.fillText.find(([label]) => label === "通往森林深处");
   assert.ok(x + (text.length * 13) / 2 <= 960, String(x));
 });
@@ -184,7 +231,7 @@ function drawnNames(calls, images) {
 
 test("A03 draws its picture, the closed barrier, the enemy and the player", () => {
   const { renderer, calls, images } = createHarness();
-  const view = snapshot("CH01-A03");
+  const view = { ...snapshot("CH01-A03"), showSymbols: true };
   renderer.draw(view);
   assert.deepEqual(drawnNames(calls, images), ["forest", "barrier", "enemy", "player"], "the player stands south of the enemy");
   assert.equal(calls.drawImage[1][1], 0, "the closed cell");

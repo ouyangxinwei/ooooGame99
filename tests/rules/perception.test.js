@@ -109,24 +109,32 @@ test("F and the touch button ask for it; the hint comes once, only to a player w
   touch.press(TOUCH_ACTION.PERCEIVE);
   assert.deepEqual(touch.takeIntents(), [createPerceiveIntent()]);
 
-  const run = (controlMode) => {
+  const CP07_TEXT = readFileSync(new URL("../fixtures/saves/v2-ch01-cp07.json", import.meta.url), "utf8");
+  const run = (controlMode, twice = false) => {
     const controller = createController({
       data, checkpointId: "CH01-CP01", seed: 1, logger: createRecordingLogger(), now: () => "t", controlMode,
-      manualInput: { takeIntents: () => [createMoveIntent(1, 0)], clear() {} },
-      planInput: (s) => ({ intents: [createMoveIntent(1, 0)], autopilot: s.autopilot }),
+      manualInput: { takeIntents: () => [], clear() {} },
+      planInput: (s) => ({ intents: [], autopilot: s.autopilot }),
     });
     controller.start();
-    assert.ok(controller.importSave(readFileSync(new URL("../fixtures/saves/v2-ch01-cp07.json", import.meta.url), "utf8")).ok);
     const kinds = [];
-    for (let i = 0; i < 60; i += 1) {
+    for (let round = 0; round < (twice ? 2 : 1); round += 1) {
+    if (round > 0) controller.restart();
+    assert.ok(controller.importSave(CP07_TEXT).ok);
+    if (round > 0) kinds.push("restart");
+    for (let i = 0; i < 60 * 7; i += 1) {
       controller.advance(STEP_MS);
+      if (i === 60 * 4 && round === 0) assert.equal(kinds.length, 1, "the notice of the import is not cut off");
       const { notice } = controller.getSnapshot();
       if (kinds.at(-1) !== notice?.kind) kinds.push(notice?.kind);
+    }
     }
     return kinds;
   };
   assert.equal(CP07.flags.ch01_perception_tutorial_done, true);
   assert.ok(run(CONTROL_MODE.MANUAL).includes(NOTICE.PERCEIVE_HINT));
+  // Restarting begins a new run, which may tell it again.
+  assert.equal(run(CONTROL_MODE.MANUAL, true).filter((kind) => kind === NOTICE.PERCEIVE_HINT).length, 2);
   assert.ok(!run(CONTROL_MODE.AUTOPILOT).includes(NOTICE.PERCEIVE_HINT));
 });
 

@@ -1,14 +1,14 @@
 /**
  * @module render/combat-layer
  * Responsibility: draw the forest encounter (0036): the enemy, its telegraphed attack area, the player's
- *   attack area, hit flashes, health bars and the failure text. Greybox shapes; on an area with a picture
+ *   attack area, hit flashes and health bars. Greybox shapes; on an area with a picture
  *   (0127) the bodies and the swing come from render/combat-sprites and only the rest is drawn here.
  * Owns state: none (draws the view rules/queries.getEncounterView gives for one snapshot).
  * Public API: drawEncounterGround(context, view), drawTelegraphOver(context, view), drawEncounterBodies(context, view, player, options)
  * Depends on: none
  *
  * Everything drawn here comes from the encounter view, which comes from the state: the picture never
- * decides a hit. Ground marks (telegraph, attack area) are drawn under the bodies; bodies, bars and text
+ * decides a hit. Ground marks (telegraph, attack area) are drawn under the bodies; bodies and bars
  * over the player.
  */
 
@@ -21,8 +21,6 @@ const COLORS = Object.freeze({
   hpBack: "#1b1c17",
   hpPlayer: "#7fc97a",
   hpEnemy: "#d9534f",
-  failedBack: "rgba(20, 10, 10, 0.55)",
-  failedText: "#f4efe0",
 });
 
 const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });
@@ -73,13 +71,11 @@ export function drawTelegraphOver(context, view) {
 }
 
 /**
- * The enemy (until it is defeated), the player's hit flash, both health bars while the encounter runs,
- * and the failure text.
+ * The enemy (until it is defeated), the player's hit flash, and both health bars while the encounter runs.
  * @param {CanvasRenderingContext2D} context
  * @param {object|null} view getEncounterView result.
  * @param {{ x: number, y: number }} player Player position.
- * @param {{ playerHalfSize: number, labelUnits: number, area: { width: number, height: number },
- *   text: { failed: string, failedHint: string }, spriteHeight?: number }} options spriteHeight: set when
+ * @param {{ playerHalfSize: number, spriteHeight?: number }} options spriteHeight: set when
  *   sprites show the bodies; the bars then go above them, the enemy's higher so that both can be read.
  *   figureHeight: set when the enemy alone is drawn by a figure of its own.
  */
@@ -99,7 +95,6 @@ export function drawEncounterBodies(context, view, player, options) {
     }
     drawBar(context, player.x, player.y - (spriteHeight ?? half + 8), view.player.hp, view.player.maxHp, COLORS.hpPlayer);
   }
-  if (view.status === "failed") drawFailed(context, options);
 }
 
 function drawEnemy(context, enemy) {
@@ -129,16 +124,4 @@ function drawBar(context, x, y, hp, maxHp, color) {
   context.fillRect(x - width / 2 - 1, y - 3, width + 2, 6);
   context.fillStyle = color;
   context.fillRect(x - width / 2, y - 2, (width * Math.max(0, hp)) / maxHp, 4);
-}
-
-function drawFailed(context, { area, labelUnits, text }) {
-  context.fillStyle = COLORS.failedBack;
-  context.fillRect(0, 0, area.width, area.height);
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  context.fillStyle = COLORS.failedText;
-  context.font = `bold ${labelUnits * 2.4}px system-ui, sans-serif`;
-  context.fillText(text.failed, area.width / 2, area.height / 2 - labelUnits);
-  context.font = `${labelUnits * 1.2}px system-ui, sans-serif`;
-  context.fillText(text.failedHint, area.width / 2, area.height / 2 + labelUnits * 1.6);
 }

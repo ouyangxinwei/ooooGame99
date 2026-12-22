@@ -18,6 +18,8 @@ import { drawFrame, pickClip, pickFrame } from "./asset-store.js";
 const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });
 const FACING_ANGLE = Object.freeze({ east: 0, south: Math.PI / 2, west: Math.PI, north: -Math.PI / 2 });
 const FALL_MS = 650;
+// From this length to width on, a blow is a thrust.
+const THRUST_RATIO = 1.5;
 const COLORS = Object.freeze({
   shadow: "rgba(18, 24, 12, 0.38)",
   swing: "255, 246, 214",
@@ -110,20 +112,46 @@ export function getPlayerActions(player, fighter) {
   return actions;
 }
 
-/** The player's swing: a crescent over the attack area on the steps after the hit is judged. */
+/**
+ * The player's blow on the steps after the hit is judged, as large as the attack area: a narrow area is a
+ * thrust, a wide one a crescent.
+ */
 export function drawSwing(context, fighter, player) {
   if (fighter?.attackPhase !== "recovery" || fighter.attackProgress > 0.75) return;
   const p = fighter.attackProgress / 0.75;
   const middle = FACING_ANGLE[player.facing] ?? 0;
-  const from = middle - 1.05;
-  const to = from + 2.1 * Math.min(1, 0.45 + p * 1.4);
-  const [x, y] = [player.x, player.y - 8];
+  const { w, h } = fighter.attackRect;
+  const [reach, width] = player.facing === "north" || player.facing === "south" ? [h, w] : [w, h];
+  const { x, y } = player;
+  if (reach > width * THRUST_RATIO) {
+    drawThrust(context, { x, y, middle, reach: reach * Math.min(1, 0.6 + p), half: width / 2 }, p);
+    return;
+  }
+  const spread = Math.atan2(width / 2, reach * 0.55);
+  const from = middle - spread;
+  const to = from + 2 * spread * Math.min(1, 0.45 + p * 1.4);
   context.fillStyle = `rgba(${COLORS.swing}, ${0.9 * (1 - p)})`;
   context.beginPath();
-  context.arc(x, y, 32, from, to);
-  context.arc(x + Math.cos(middle) * 5, y + Math.sin(middle) * 5, 20, to, from, true);
+  context.arc(x, y, reach, from, to);
+  context.arc(x + Math.cos(middle) * reach * 0.16, y + Math.sin(middle) * reach * 0.16, reach * 0.62, to, from, true);
   context.closePath();
   context.fill();
+}
+
+function drawThrust(context, { x, y, middle, reach, half }, p) {
+  context.save();
+  context.translate(x, y);
+  context.rotate(middle);
+  context.fillStyle = `rgba(${COLORS.swing}, ${0.9 * (1 - p)})`;
+  context.beginPath();
+  context.moveTo(8, -half * 0.35);
+  context.lineTo(reach * 0.7, -half);
+  context.lineTo(reach, 0);
+  context.lineTo(reach * 0.7, half);
+  context.lineTo(8, half * 0.35);
+  context.closePath();
+  context.fill();
+  context.restore();
 }
 
 export function createEnemySprite() {

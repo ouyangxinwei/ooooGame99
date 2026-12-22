@@ -4,7 +4,8 @@ import { createFlowEffects } from "../../game/render/flow-effects.js";
 import { loadGameData } from "../fixtures/game-data.js";
 
 const A04 = loadGameData().areas["CH01-A04"];
-const branch = A04.decor.find((item) => item.appearMs);
+const branch = A04.decor.find((item) => item.kind === "water" && item.appearMs);
+const waste = A04.decor.find((item) => item.leaveMs);
 const [flow] = A04.refusalFlows;
 
 test("water let in by an event fills its channel from its end; loaded from a save it is simply there", () => {
@@ -13,10 +14,25 @@ test("water let in by an event fills its channel from its end; loaded from a sav
   assert.equal(effects.getAppearing(branch, now), branch);
   effects.handleEvents([{ type: "flag.set", context: { flagId: branch.showWhenFlag } }]);
   assert.equal(effects.getAppearing(branch, now).w, 0);
+  now += branch.appearDelayMs;
+  assert.equal(effects.getAppearing(branch, now).w, 0, "the parts move first");
   now += branch.appearMs / 2;
   const half = effects.getAppearing(branch, now);
   assert.deepEqual([half.x, half.w], [branch.x, branch.w / 2]);
   assert.equal(effects.getAppearing(branch, now + branch.appearMs).w, branch.w);
+  assert.equal(effects.getAppearing({ showWhenFlag: branch.showWhenFlag, appearMs: 1000 }, 1500).alpha, 0.5, "without a side it fades in");
+});
+
+test("the water of the old way runs out downstream once, and is just gone after a load", () => {
+  let now = 0;
+  const effects = createFlowEffects(() => now);
+  assert.equal(effects.getLeaving(waste, now), null);
+  assert.equal(effects.getSince(waste.hideWhenFlag, now), Infinity);
+  effects.handleEvents([{ type: "flag.set", context: { flagId: waste.hideWhenFlag } }]);
+  now += waste.leaveMs / 2;
+  const rest = effects.getLeaving(waste, now);
+  assert.deepEqual([rest.y + rest.h, rest.h], [waste.y + waste.h, waste.h / 2], "its lower end stays longest");
+  assert.equal(effects.getLeaving(waste, waste.leaveMs), null);
 });
 
 test("a refused operation sends water as far as the board and back, and moves its device meanwhile", () => {

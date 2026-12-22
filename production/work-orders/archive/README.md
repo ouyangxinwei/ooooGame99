@@ -158,3 +158,4 @@
 | 0166 | [第一轮优先修](0166-round-1-priority-fixes.md) | 完成，游戏版本 0.1.34 |
 | 0167 | [守护者和导流谜题](0167-guardian-and-diversion-puzzle.md) | 完成，游戏版本 0.1.35 |
 | 0168 | [感知操作、再看一次、返回村庄的水痕](0168-perceive-review-and-return.md) | 完成，游戏版本 0.1.36 |
+| 0169 | [第一轮小修](0169-round-1-small-fixes.md) | 完成，游戏版本 0.1.37 |

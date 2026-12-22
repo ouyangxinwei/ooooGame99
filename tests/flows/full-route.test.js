@@ -74,6 +74,7 @@ test("the full route runs a new game to the end of chapter 1 with every optional
   // The mechanism was tried before the pin and the valve before the board: each hint once, with its own text.
   const hints = notices.filter((n) => n.kind === NOTICE.INTERACTION_HINT);
   assert.deepEqual(hints.map((n) => [n.code, n.message]), [
+    ["CH01-E004", data.encounters["CH01-ENC-FOREST"].startHint],
     ["CH01-E016", data.events["CH01-E016"].refusalHints[0].text],
     ["CH01-E018", data.encounters["CH01-ENC-GUARDIAN"].startHint],
     ["CH01-E006", data.events["CH01-E006"].refusalHints[0].text],
@@ -83,7 +84,7 @@ test("the full route runs a new game to the end of chapter 1 with every optional
   assert.deepEqual(checkpoints, ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP10", "CH01-CP07", "CH01-CP08", "CH01-CP09", "CH01-CP09", "CH01-CP11"]);
 });
 
-test("the main route (the default) still skips every detour and shows no hint but the start of the guardian fight", () => {
+test("the main route (the default) still skips every detour and shows no hint but the start of the two fights", () => {
   const controller = newController();
   assert.equal(controller.getSnapshot().autopilotRoute, AUTOPILOT_ROUTE.MAIN);
   controller.start();
@@ -91,7 +92,7 @@ test("the main route (the default) still skips every detour and shows no hint bu
   assert.equal(state.flags.ch01_completed, true);
   for (const id of OPTIONAL_EVENTS) assert.equal(state.events[id], undefined, id);
   for (const id of OPTIONAL_FLAGS) assert.equal(state.flags[id], undefined, id);
-  assert.deepEqual(notices.filter((n) => n.kind === NOTICE.INTERACTION_HINT).map((n) => n.code), ["CH01-E018"]);
+  assert.deepEqual(notices.filter((n) => n.kind === NOTICE.INTERACTION_HINT).map((n) => n.code), ["CH01-E004", "CH01-E018"]);
 });
 
 test("a save taken on the full route finishes on the main route, and the other way round", () => {

@@ -87,6 +87,7 @@ export const ENCOUNTERS = [
     trigger: { x: 280, y: 220, w: 200, h: 160 },
     // Standing in the open clearing, in sight from the forest entrance.
     enemy: { typeId: "CH01-ENEMY-MELEE", x: 440, y: 300, facing: "west" },
+    startHint: "前方的林间出现了一个敌对身影。它察觉到你的靠近，开始向你逼近。",
   },
   {
     id: "CH01-ENC-GUARDIAN",

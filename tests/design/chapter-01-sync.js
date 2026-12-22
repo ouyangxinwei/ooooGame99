@@ -79,6 +79,7 @@ export function checkSceneTexts({ texts }, data) {
   for (const thing of Object.values(data.interactables)) shown.add(thing.name);
   const refusing = [...Object.values(data.events), ...Object.values(data.areas).flatMap((area) => area.exits)];
   for (const { refusalHints = [] } of refusing) for (const hint of refusalHints) shown.add(hint.text);
+  for (const { startHint, doneHint } of Object.values(data.encounters)) for (const hint of [startHint, doneHint]) if (hint) shown.add(hint);
   return [...shown].filter((text) => !texts.includes(text)).map((text) => `画面文字“${text}”: 游戏有，设计没有`);
 }
 

@@ -4,7 +4,7 @@
  *   canal, filled buckets and new shoots, which the caller chooses from the real flags; and draw the
  *   picture's tall things again over a character standing behind them (0040).
  * Owns state: none.
- * Public API: drawBackdropDecor(context, item), drawOccluders(context, options),
+ * Public API: drawBackdropDecor(context, item, now), drawOccluders(context, options),
  *   drawBarrier(context, picture, gate, opening, now)
  * Depends on: render/asset-store
  */
@@ -30,9 +30,10 @@ const RIPPLE_UNITS_PER_MS = 0.012;
 /**
  * @param {CanvasRenderingContext2D} context Already scaled to logical units.
  * @param {{ kind: string, points?: [number, number][] }} item
+ * @param {number} now Milliseconds.
  */
-export function drawBackdropDecor(context, item) {
-  if (item.kind === "shallowwater") drawShallowWater(context, item.points);
+export function drawBackdropDecor(context, item, now) {
+  if (item.kind === "shallowwater") drawShallowWater(context, item.points, now);
   if (item.kind === "fullbuckets") drawFullBuckets(context, item.points);
   if (item.kind === "sprouts") drawSprouts(context, item.points);
 }
@@ -118,7 +119,7 @@ function tracePolygon(context, points) {
   context.closePath();
 }
 
-function drawShallowWater(context, points) {
+function drawShallowWater(context, points, now) {
   context.save();
   tracePolygon(context, points);
   context.fillStyle = COLORS.water;
@@ -132,7 +133,7 @@ function drawShallowWater(context, points) {
   const ys = points.map(([, y]) => y);
   const [left, right] = [Math.min(...xs), Math.max(...xs)];
   const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
-  const drift = (Date.now() * RIPPLE_UNITS_PER_MS) % RIPPLE_SPACING;
+  const drift = (now * RIPPLE_UNITS_PER_MS) % RIPPLE_SPACING;
   context.strokeStyle = COLORS.ripple;
   context.lineWidth = 1;
   context.beginPath();

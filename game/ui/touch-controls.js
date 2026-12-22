@@ -124,7 +124,7 @@ export function createTouchControls(host, storyHost, touch, data) {
     actionButton.classList.toggle("touch-ready", talking || prompt !== null);
     attackButton.classList.toggle("touch-ready", getEncounterView(state, data)?.status === "active");
     const fight = getFightActions(state, data);
-    show(skillButton, fight?.skill, text.skillButton, fight?.skill?.ready);
+    show(skillButton, fight?.skill, fight?.skill?.ready ? text.skillButton : text.skillCooling, fight?.skill?.ready);
     show(perceiveButton, canPerceive({ story: state, world: state.world, player: state.player }, data), text.perceiveButton, true);
     show(itemButton, fight?.item, `${text.itemButton} ${fight?.item?.count}`, true);
   }

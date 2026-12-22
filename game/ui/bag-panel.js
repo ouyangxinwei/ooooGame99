@@ -43,11 +43,12 @@ export function createBagPanel(host, data, { onChoose, onClose }) {
     const next = view.nextLevelExp === null ? text.maxLevel : `${text.exp} ${view.exp} / ${view.nextLevelExp}`;
     const nodes = [header(text.title, text.close, onClose), element("div", "", `${text.level} ${view.level}　${next}`)];
     nodes.push(element("div", "bag-dim", Object.entries(view.stats).map(([key, value]) => `${text.stats[key]} ${value}`).join("　")));
+    if (!canChange) nodes.push(element("div", "bag-dim", text.locked));
     for (const { slot, options } of view.slots) {
       const row = element("div", "bag-row");
       row.append(element("span", "bag-slot", text.slots[slot] ?? slot));
       for (const { itemId, name, worn, changes } of options) {
-        const choice = button(`${name ?? text.nothing}${describe(changes)}`, () => onChoose(slot, itemId));
+        const choice = button(`${worn ? `${text.worn} ` : ""}${name ?? text.nothing}${describe(changes)}`, () => onChoose(slot, itemId));
         choice.disabled = !canChange;
         choice.setAttribute("aria-pressed", String(worn));
         row.append(choice);

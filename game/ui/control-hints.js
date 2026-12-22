@@ -10,6 +10,7 @@
  */
 import { CONTROL_MODE } from "../core/control-mode.js";
 import { RUN_STATUS } from "../core/run-status.js";
+import { AUTOPILOT_ROUTE } from "../rules/constants.js";
 import { canPerceive } from "../rules/perception.js";
 import { getActiveDialogue, getEncounterView, getFightActions, getInteractionPrompt, getObjective, isResultStage } from "../rules/queries.js";
 
@@ -33,10 +34,10 @@ export function createControlHints(host, data) {
     host.hidden = line === "";
   }
 
-  function describe({ state, runStatus, controlMode }, touch) {
+  function describe({ state, runStatus, controlMode, autopilotRoute }, touch) {
     const keys = touch ? text.touchKeys : text.keys;
     const manual = controlMode === CONTROL_MODE.MANUAL;
-    if (runStatus === RUN_STATUS.NOT_STARTED) return manual ? keys : text.autopilot;
+    if (runStatus === RUN_STATUS.NOT_STARTED) return manual ? keys : autopilotRoute === AUTOPILOT_ROUTE.FULL ? text.autopilotFull : text.autopilot;
     if (!manual || getActiveDialogue(state, data) || isResultStage(state, data)) return "";
     if (runStatus === RUN_STATUS.PAUSED) return touch ? text.touchPaused : text.paused;
     if (getEncounterView(state, data)?.status === "active") return `${touch ? text.touchCombat : text.combat}${touch ? "" : describeActions(getFightActions(state, data))}`;

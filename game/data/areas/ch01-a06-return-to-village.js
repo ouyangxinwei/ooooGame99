@@ -58,8 +58,8 @@ export const AREA_CH01_A06 = {
   markers: [
     { id: "CH01-A06-NPC-EVE", kind: "npc", sprite: "npc.eve", x: 540, y: 338, label: "伊芙" },
     // On the canal's edge, beside the way to Eve: how much higher the water once stood.
-    { id: "CH01-A06-WATERLINE", kind: "clue", labelBelow: true, x: 620, y: 380, label: "水渠边的水痕" },
-    { id: "CH01-A06-DIRECTION", kind: "clue", x: 846, y: 124, label: "沿旧水路前往古代城市" },
+    { id: "CH01-A06-WATERLINE", kind: "clue", trace: "waterline", labelBelow: true, x: 620, y: 380, label: "水渠边的水痕" },
+    { id: "CH01-A06-DIRECTION", kind: "clue", trace: "sign", x: 846, y: 124, label: "沿旧水路前往古代城市" },
     { id: "CH01-A06-EXIT-UPSTREAM", kind: "exit", facing: "north", labelBelow: true, x: 822, y: 24, label: "前往上游" },
   ],
   exits: [

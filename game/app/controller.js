@@ -108,10 +108,13 @@ export function createController({
   let currentSave = null;
   let notice = null;
   let noticeId = 0;
+  let noticeAtStep = 0;
   let stepCount = 0;
   let hintShownAtStep = -Infinity;
   let perceiveHintShown = false;
   let restartedAtStep = -Infinity;
+  // Checkpoint saves that reached local storage, so that the page can tell the player of each.
+  let autoSaveCount = 0;
   let restartPending = false;
   let controlMode = initialControlMode;
   loadLocalSave();
@@ -162,6 +165,7 @@ export function createController({
     if (runStatus !== RUN_STATUS.RUNNING && runStatus !== RUN_STATUS.PAUSED) return false;
     state = openingState();
     restartPending = false;
+    perceiveHintShown = false;
     scheduler.reset();
     manualInput?.clear();
     runStatus = RUN_STATUS.RUNNING;
@@ -208,6 +212,7 @@ export function createController({
 
   function setNotice(kind, code = null, message = null) {
     noticeId += 1;
+    noticeAtStep = stepCount;
     notice = Object.freeze(message === null ? { id: noticeId, kind, code } : { id: noticeId, kind, code, message });
   }
 
@@ -289,7 +294,8 @@ export function createController({
     logger.info("save.created", summarizeSave(save));
     const persisted = persist(save);
     currentSave = { save, persisted };
-    if (!persisted) setNotice(NOTICE.WRITE_FAILED);
+    if (persisted) autoSaveCount += 1;
+    else setNotice(NOTICE.WRITE_FAILED);
   }
 
   function replaceRunningState(nextState) {
@@ -403,14 +409,16 @@ export function createController({
         const readingRestart = event.type === RULE_EVENT.ENCOUNTER_STARTED && stepCount - restartedAtStep < HINT_REPEAT_STEPS;
         if (event.context.hint && !readingRestart) showInteractionHint(event.context);
       }
-      if (!perceiveHintShown && controlMode === CONTROL_MODE.MANUAL && canPerceive({ story: state, world: state.world, player: state.player }, data)) {
-        perceiveHintShown = true;
-        setNotice(NOTICE.PERCEIVE_HINT);
-      }
       const gained = describeRewards(result.events, data);
       // The line of a won encounter comes with its reward: a second notice would replace the first.
       const won = result.events.find((event) => event.type === RULE_EVENT.ENCOUNTER_COMPLETED)?.context.hint;
       if (gained) setNotice(NOTICE.REWARD, null, won ? `${won} ${gained}` : gained);
+      // Last and patient: it never cuts off another notice, and none of the same step can replace it.
+      const free = notice === null || stepCount - noticeAtStep >= HINT_REPEAT_STEPS;
+      if (!perceiveHintShown && free && controlMode === CONTROL_MODE.MANUAL && canPerceive({ story: state, world: state.world, player: state.player }, data)) {
+        perceiveHintShown = true;
+        setNotice(NOTICE.PERCEIVE_HINT);
+      }
       // Save the state of exactly this step, before the next step of the same frame runs.
       if (saveDue) saveAtCheckpoint();
       if (result.events.length > 0) onEvents(result.events);
@@ -434,14 +442,14 @@ export function createController({
    * @returns {{ state: object, runStatus: string, versionStatus: object, failure: object|null,
    *   save: { checkpointId: string, createdAt: string, schemaVersion: number, persisted: boolean }|null,
    *   notice: { id: number, kind: string, code: string|null, message?: string }|null, restartPending: boolean,
-   *   autopilotRoute: "main"|"full", controlMode: "manual"|"autopilot" }}
+   *   autopilotRoute: "main"|"full", controlMode: "manual"|"autopilot", autoSaveCount: number }}
    *   Frozen; state is the deep-frozen current GameState.
    */
   function getSnapshot() {
     const save = currentSave
       ? Object.freeze({ ...summarizeSave(currentSave.save), persisted: currentSave.persisted })
       : null;
-    return Object.freeze({ state, runStatus, versionStatus, failure, save, notice, restartPending, autopilotRoute, controlMode });
+    return Object.freeze({ state, runStatus, versionStatus, failure, save, notice, restartPending, autopilotRoute, controlMode, autoSaveCount });
   }
 
   /** @param {{ status: "ok"|"mismatch"|"unknown", serverVersion: string|null }} result */

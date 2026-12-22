@@ -31,15 +31,18 @@ export const AREA_CH01_A05 = {
     { kind: "channel", x: 0, y: 188, w: 462, h: 24, label: "" },
     { kind: "water", x: 0, y: 196, w: 462, h: 8, label: "", showWhenFlag: "ch01_diversion_aligned" },
     { kind: "channel", x: 498, y: 188, w: 462, h: 24, label: "" },
-    { kind: "water", x: 498, y: 196, w: 462, h: 8, label: "", showWhenFlag: "ch01_node_stabilized" },
+    { kind: "water", x: 498, y: 196, w: 462, h: 8, label: "", showWhenFlag: "ch01_node_stabilized", appearFrom: "west", appearMs: 1800, appearDelayMs: 700 },
     { kind: "label", x: 780, y: 160, w: 0, h: 0, label: "局部水流恢复", showWhenFlag: "ch01_node_stabilized" },
+    // Last, beside the water: damp ground and the first green.
+    { kind: "damp", x: 520, y: 212, w: 400, h: 8, label: "", showWhenFlag: "ch01_node_stabilized", appearMs: 1200, appearDelayMs: 2500 },
+    { kind: "sprouts", x: 552, y: 212, w: 364, h: 14, points: [[566, 222], [690, 224], [724, 221], [838, 223], [902, 221]], showWhenFlag: "ch01_node_stabilized", appearMs: 1500, appearDelayMs: 3300 },
     { kind: "label", x: 780, y: 160, w: 0, h: 0, label: "出水渠干涸", hideWhenFlag: "ch01_node_stabilized" },
     { kind: "ruin", x: 0, y: 260, w: 960, h: 24, label: "" },
     // Facility lamps around the node: dark until the node is stabilized.
     { kind: "ruin", x: 380, y: 320, w: 12, h: 12, label: "", hideWhenFlag: "ch01_node_stabilized" },
     { kind: "ruin", x: 568, y: 320, w: 12, h: 12, label: "", hideWhenFlag: "ch01_node_stabilized" },
-    { kind: "nodeglow", x: 380, y: 320, w: 12, h: 12, label: "", showWhenFlag: "ch01_node_stabilized" },
-    { kind: "nodeglow", x: 568, y: 320, w: 12, h: 12, label: "", showWhenFlag: "ch01_node_stabilized" },
+    { kind: "nodeglow", x: 380, y: 320, w: 12, h: 12, label: "", showWhenFlag: "ch01_node_stabilized", appearMs: 500 },
+    { kind: "nodeglow", x: 568, y: 320, w: 12, h: 12, label: "", showWhenFlag: "ch01_node_stabilized", appearMs: 500 },
   ],
   // What the perceive action shows (rules/perception). The upstream channel hardly answers, before and after.
   waterways: {

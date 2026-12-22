@@ -3,7 +3,7 @@
  * Responsibility: draw the markers whose shape follows their event's real state: water trace, lever,
  *   source core and node (split from render/canvas-renderer to keep files small).
  * Owns state: none.
- * Public API: drawTrace, drawLever, drawSourceMarker (context, marker, done, drawLabel)
+ * Public API: drawTrace, drawLever, drawSocket, drawSourceMarker (context, marker, done, drawLabel)
  * Depends on: none
  */
 const COLORS = Object.freeze({
@@ -38,6 +38,20 @@ export function drawTrace(context, marker, observed, drawLabel) {
 }
 
 // The lever: upright before it is operated, thrown to the side afterwards.
+// A device that is not a lever: a notch that is empty before it is operated and holds its pin afterwards.
+export function drawSocket(context, marker, operated, drawLabel) {
+  context.strokeStyle = COLORS.lever;
+  context.fillStyle = COLORS.lever;
+  context.lineWidth = 2;
+  context.setLineDash(operated ? [] : [3, 3]);
+  context.beginPath();
+  context.arc(marker.x, marker.y, 6, 0, Math.PI * 2);
+  context.stroke();
+  context.setLineDash([]);
+  if (operated) context.fillRect(marker.x - 2, marker.y - 5, 4, 10);
+  drawLabel(operated ? `${marker.label}（已操作）` : marker.label, marker.x, marker.y - 16, COLORS.labelLight);
+}
+
 export function drawLever(context, marker, operated, drawLabel) {
   context.fillStyle = COLORS.gate;
   context.fillRect(marker.x - 7, marker.y + 2, 14, 6);

@@ -262,6 +262,51 @@ body {
   margin: 6px 0;
 }
 
+.bag button:disabled {
+  opacity: 0.55;
+  border-style: dashed;
+}
+
+.bag button[aria-pressed="true"]:disabled {
+  opacity: 0.85;
+}
+
+.confirm {
+  width: min(100% - 16px, 420px);
+  text-align: center;
+  z-index: 2;
+}
+
+.confirm .bag-row {
+  justify-content: center;
+  gap: 16px;
+}
+
+.save-note {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(20, 24, 20, 0.75);
+  color: #bfe3a5;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.save-note[hidden] {
+  display: none;
+}
+
+.version-note {
+  z-index: 2;
+}
+
+.version-note button {
+  margin-left: 8px;
+  font: inherit;
+}
+
 .bag-slot {
   min-width: 3em;
   color: #f0d78a;

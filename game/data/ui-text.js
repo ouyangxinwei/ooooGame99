@@ -33,6 +33,7 @@ export const UI_TEXT = {
     interactButton: "交互",
     attackButton: "攻击",
     skillButton: "技能",
+    skillCooling: "技能 冷却中",
     perceiveButton: "感知",
     perceive: "F 感知",
     itemButton: "道具",
@@ -40,6 +41,7 @@ export const UI_TEXT = {
     advanceButton: "继续",
     keys: "WASD 移动 · E 交互 · 空格 继续对话 · J 攻击 · B 背包 · Esc 暂停",
     autopilot: "自动演示：程序会按主线路线自己走完",
+    autopilotFull: "自动演示：程序会走完主线和全部可选内容",
     paused: "已暂停 · Esc 继续",
     combat: "J 攻击 · WASD 移动，躲开红圈",
     interactKey: "E",
@@ -74,10 +76,8 @@ export const UI_TEXT = {
     enemy: "敌人",
     playerHp: "主角生命",
   },
-  // 0036 combat: canvas text and panel names.
+  // 0036 combat: panel names.
   combat: {
-    failed: "战斗失败",
-    failedHint: "即将回到最近的存档点重来",
     encounterStatus: { idle: "未开始（敌人待机）", active: "进行中", failed: "已失败", completed: "已完成" },
     enemyPhase: { idle: "待机", approach: "接近", windup: "攻击预警", strike: "出招", recovery: "收招" },
     attackPhase: { none: "", windup: "攻击起手", recovery: "攻击收招" },
@@ -92,6 +92,8 @@ export const UI_TEXT = {
     items: "物品",
     empty: "还没有物品",
     nothing: "不佩戴",
+    worn: "✓ 使用中",
+    locked: "自动演示时不能更换装备",
     slots: { weapon: "武器", body: "身体", charm: "饰品" },
     stats: { maxHp: "生命", attackDamage: "攻击力", attackReach: "攻击距离", attackWidth: "攻击宽度", attackWindupSteps: "起手时间", attackRecoverySteps: "收招时间" },
   },
@@ -105,7 +107,21 @@ export const UI_TEXT = {
     reasons: { too_expensive: "钱不够", in_use: "正在使用" },
   },
   rewards: { gained: "获得", exp: "经验", levelUp: "升到等级" },
+  // 0169: asked before progress or a save is lost (ui/confirm-dialog).
+  confirm: {
+    yes: "确定",
+    no: "取消",
+    questions: {
+      start: "开始新游戏？走到古树广场后，新的自动存档会盖掉现在的存档。",
+      restart: "从头重新开始？没有存档的进度会丢失。走到古树广场后，新的自动存档会盖掉现在的存档。",
+      restore: "回到最近的存档点？那之后的进度会丢失。",
+      returnToStart: "返回开始画面？最近的存档点之后的进度会丢失。",
+      import: "导入这个存档？它会盖掉现在的存档，没有存档的进度也会丢失。",
+    },
+  },
+  versionNote: { message: "游戏已更新，当前页面是旧的。请刷新页面。", reload: "刷新", close: "关闭" },
   notices: {
+    auto_saved: "已自动存档",
     local_invalid: "本地存档无法使用，下次经过检查点时会被覆盖。",
     local_read_failed: "无法读取本地存档，本次只能使用新的存档。",
     write_failed: "已存档，但未能保存到本地：仅本次会话有效，刷新后会丢失。",

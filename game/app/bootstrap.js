@@ -26,10 +26,11 @@ import { showErrorScreen } from "../ui/error-screen.js";
 import { createGameShell } from "../ui/game-shell.js";
 import { createNoticeBanner } from "../ui/notice-banner.js";
 import { createStoryOverlay } from "../ui/story-overlay.js";
+import { createVersionNote } from "../ui/version-note.js";
 import { createTouchControls } from "../ui/touch-controls.js";
 import { buildGameData } from "./game-data.js";
 import { createPageMenus } from "./page-menus.js";
-import { createSaveStore } from "./save-store.js";
+import { TRIAL_STORAGE_KEY, createSaveStore } from "./save-store.js";
 import { createGameSession } from "./session.js";
 import { createSoundPlayer } from "./sound-player.js";
 import { checkServerVersion } from "./version-check.js";
@@ -77,7 +78,7 @@ export function bootstrap(win) {
       onEvents: (events) => page?.handleEvents(events),
       data,
       logger: createLogger("app/controller"),
-      saveStore: createSaveStore(localStorageOrNull(win, log)),
+      saveStore: createSaveStore(localStorageOrNull(win, log), params.has("trial") ? TRIAL_STORAGE_KEY : undefined),
       now: () => new Date().toISOString(),
     });
     if (!session.ok) {
@@ -112,10 +113,12 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
   let panel = null;
   let controls = null;
   const notices = createNoticeBanner(shell.noticeHost, data.text);
+  const saveNote = createNoticeBanner(shell.saveNoteHost, data.text, { durationMs: 2500 });
+  const versionNote = createVersionNote(shell.versionHost, data.text.versionNote, { onReload: () => win.location.reload() });
   const story = createStoryOverlay(shell.storyHost, data);
   const hints = createControlHints(shell.hintHost, data);
   const touchControls = createTouchControls(shell.touchHost, shell.storyHost, touch, data);
-  const menus = createPageMenus({ shell, data, controller, menu, releaseInputs: () => { keyboard.clear(); touch.clear(); } });
+  const menus = createPageMenus({ shell, data, controller, menu, releaseInputs: () => { keyboard.clear(); touch.clear(); }, onAnswered: () => refreshControls() });
   const sound = createSoundPlayer({
     data,
     createContext: () => new (win.AudioContext ?? win.webkitAudioContext)(),
@@ -142,6 +145,7 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
     stopped = true;
     panel?.dispose();
     notices.dispose();
+    saveNote.dispose();
     if (error) log.error("loop.render.failed", { stage }, error);
     showErrorScreen(root, data.text, error ?? controller.getSnapshot().failure);
   };
@@ -156,29 +160,39 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
   const guard = (stage, fn) => (...args) => {
     if (stopped) return;
     try {
+      // Any other command takes an open question away.
+      menus.dialog.dismiss();
       fn(...args);
     } catch (error) {
       fail(stage, error);
     }
   };
+  const hasSave = () => controller.getSnapshot().save !== null;
+  const inRun = () => controller.getSnapshot().runStatus !== RUN_STATUS.NOT_STARTED;
+  /** Run now, or after a yes when something would be lost. */
+  const askFirst = (kind, needed, run) => {
+    const done = guard(kind, () => { run(); refreshControls(); });
+    if (needed) menus.confirm(kind, done);
+    else done();
+  };
   const commands = {
-    start: guard("start", () => { controller.start(); refreshControls(); }),
+    start: guard("start", () => askFirst("start", hasSave(), () => controller.start())),
     pause: guard("pause", () => { controller.pause(); refreshControls(); }),
     resume: guard("resume", () => { controller.resume(); refreshControls(); }),
-    restart: guard("restart", () => { controller.restart(); refreshControls(); }),
-    returnToStart: guard("return", () => { controller.returnToStart(); refreshControls(); }),
+    restart: guard("restart", () => askFirst("restart", true, () => controller.restart())),
+    returnToStart: guard("return", () => askFirst("returnToStart", true, () => controller.returnToStart())),
     toggleControlMode: guard("mode", () => {
       const manual = controller.getSnapshot().controlMode === CONTROL_MODE.MANUAL;
       controller.setControlMode(manual ? CONTROL_MODE.AUTOPILOT : CONTROL_MODE.MANUAL);
       refreshControls();
     }),
-    restoreSave: guard("restore", () => { controller.restoreFromSave(); refreshControls(); }),
+    restoreSave: guard("restore", () => askFirst("restore", inRun(), () => controller.restoreFromSave())),
     exportSave: guard("export", () => {
       const exported = controller.exportSave();
       if (exported) downloadText(win, exported.fileName, exported.text);
       refreshControls();
     }),
-    importSaveText: guard("import", (content) => { controller.importSave(content); refreshControls(); }),
+    importSaveText: guard("import", (content) => askFirst("import", inRun() || hasSave(), () => controller.importSave(content))),
     importReadFailed: guard("import", () => {
       controller.importSave(null);
       refreshControls();
@@ -210,7 +224,7 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
       const { logicalWidth, logicalHeight } = data.config;
       const size = fitViewport(shell.stage.clientWidth, shell.stage.clientHeight, logicalWidth, logicalHeight);
       renderer.resize(size.width, size.height, win.devicePixelRatio || 1);
-      renderer.draw(controller.getSnapshot());
+      renderer.draw({ ...controller.getSnapshot(), showSymbols: panel.isVisible() });
     } catch (error) {
       fail("layout", error);
     }
@@ -223,7 +237,10 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
     url: "./core/version.js",
     loadedVersion: GAME_VERSION,
     logger: log,
-  }).then((result) => controller.setVersionStatus(result));
+  }).then((result) => {
+    controller.setVersionStatus(result);
+    versionNote.show(result);
+  });
 
   let lastTime = null;
   let lastNotice = controller.getSnapshot().notice;
@@ -241,11 +258,12 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
         fail("step", null);
         return;
       }
-      renderer.draw(snapshot);
+      renderer.draw({ ...snapshot, showSymbols: panel.isVisible() });
       story.update(snapshot, usesTouch);
       hints.update(snapshot, usesTouch);
       touchControls.update(snapshot, usesTouch);
       menus.update(snapshot);
+      saveNote.show(snapshot.autoSaveCount > 0 ? { id: snapshot.autoSaveCount, kind: "auto_saved", code: null } : null);
       if (snapshot.notice !== lastNotice || (snapshot.save !== null) !== hadSave) {
         // A checkpoint save happened during this frame: refresh buttons and show its notice.
         lastNotice = snapshot.notice;
@@ -262,6 +280,10 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
 
   const togglePause = () => {
     if (stopped) return false;
+    if (menus.dialog.isOpen()) {
+      menus.dialog.cancel();
+      return true;
+    }
     if (menus.isOpen()) {
       menus.close();
       return true;

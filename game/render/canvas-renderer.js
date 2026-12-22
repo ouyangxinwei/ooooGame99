@@ -5,21 +5,23 @@
  * Owns state: canvas size and scale, and when a barrier was seen opening (presentation only, never saved).
  * Public API: createCanvasRenderer(canvas, data) -> { resize(cssWidth, cssHeight, pixelRatio), draw(snapshot),
  *   handleEvents(events) }
- * Depends on: core/control-mode, rules/queries, rules/movement, render/asset-store, render/backdrop-layer,
+ * Depends on: core/control-mode, core/run-status, rules/queries, rules/movement, render/asset-store, render/backdrop-layer,
  *   render/combat-layer, render/combat-sprites, render/flow-effects, render/guardian-figure, render/marker-layer,
- *   render/perception-layer, rules/perception
+ *   render/perception-layer, render/scene-marks, rules/perception
  */
 import { isObstacleOpen } from "../rules/movement.js";
 import { getPerceivedPaths } from "../rules/perception.js";
-import { getArea, getCurrentTarget, getEncounterView, getObservedMarkerIds, getPlayer, isDecorShown } from "../rules/queries.js";
+import { getArea, getCurrentTarget, getEncounterView, getInteractionPrompt, getObservedMarkerIds, getPlayer, isDecorShown } from "../rules/queries.js";
 import { CONTROL_MODE } from "../core/control-mode.js";
+import { RUN_STATUS } from "../core/run-status.js";
 import { createAssetStore, drawFrame, pickClip, pickFrame } from "./asset-store.js";
 import { drawBackdropDecor, drawBarrier, drawOccluders } from "./backdrop-layer.js";
 import { drawEncounterBodies, drawEncounterGround, drawTelegraphOver } from "./combat-layer.js";
 import { createFlowEffects } from "./flow-effects.js";
 import { GUARDIAN_HEIGHT, createGuardianFigure } from "./guardian-figure.js";
 import { drawPerception } from "./perception-layer.js";
-import { drawLever, drawSourceMarker, drawTrace } from "./marker-layer.js";
+import { drawLever, drawSocket, drawSourceMarker, drawTrace } from "./marker-layer.js";
+import { drawExitHint, drawFlowingWater, drawReachRing, drawTraceMark } from "./scene-marks.js";
 import { createEnemySprite, drawSwing, getPlayerActions, getPlayerPose } from "./combat-sprites.js";
 
 // Labels never render smaller than this many CSS pixels, so they stay readable on small phone views.
@@ -28,6 +30,10 @@ const BASE_LABEL_UNITS = 13;
 // Health bars and names stand clear of the pictures.
 const BAR_ABOVE_PICTURE = 2;
 const LABEL_ABOVE_PICTURE = 9;
+// On a picture, names show only this close to their thing (the way out from further away).
+const NAME_DISTANCE = 48;
+const EXIT_NAME_DISTANCE = 110;
+const GATE_SLIDE_MS = 500;
 
 const COLORS = Object.freeze({
   ground: "#6f7d55",
@@ -71,7 +77,7 @@ const COLORS = Object.freeze({
   channel: "#6e6150",
   // Decor and obstacles look their colour up by kind.
   nodeglow: "#9fe3f5",
-  water: "#4f9fc4",
+  damp: "#4a4438",
   player: "#f2efe6",
   playerEdge: "#1d1f1a",
   target: "#e8e04a",
@@ -91,15 +97,28 @@ export function createCanvasRenderer(canvas, data) {
   let labelUnits = BASE_LABEL_UNITS;
   // True while the current frame has a picture behind it, where plain labels are hard to read.
   let onBackdrop = false;
+  // The dark ground of the ruins needs light, outlined names.
+  let inRuins = false;
   // Pictures are presentation-only (data/assets). If one cannot load, the greybox stays the complete
   // fallback; game rules and collision never depend on it.
   const pictures = createAssetStore(canvas, data.assets);
   const enemySprite = createEnemySprite();
   const guardian = createGuardianFigure();
-  const flows = createFlowEffects(() => Date.now());
+  const flows = createFlowEffects(() => readClock());
+  // The clock of every picture movement stands still while the game is paused.
+  let clock = Date.now();
+  let clockRead = clock;
+  let paused = false;
   const eventOfMarker = new Map(Object.values(data.interactables).map((target) => [target.markerId, target.eventId]));
   // Gates seen closed on this page, and when each was seen to open.
   const gatesSeen = new Map();
+
+  function readClock() {
+    const real = Date.now();
+    if (!paused) clock += real - clockRead;
+    clockRead = real;
+    return clock;
+  }
 
   /**
    * @param {number} cssWidth Display width in CSS pixels (already 16:9).
@@ -116,7 +135,10 @@ export function createCanvasRenderer(canvas, data) {
     labelUnits = cssScale > 0 ? Math.max(BASE_LABEL_UNITS, MIN_LABEL_CSS_PX / cssScale) : BASE_LABEL_UNITS;
   }
 
-  /** @param {{ state: object, controlMode?: string }} snapshot */
+  /**
+   * @param {{ state: object, controlMode?: string, runStatus?: string, showSymbols?: boolean }} snapshot
+   *   showSymbols: draw the working symbols and all names also over a picture (debug panel open).
+   */
   function draw(snapshot) {
     const state = snapshot.state;
     const area = getArea(state, data);
@@ -125,14 +147,17 @@ export function createCanvasRenderer(canvas, data) {
     if (!area) return;
     context.setTransform(scale, 0, 0, scale, 0, 0);
 
-    const now = Date.now();
+    readClock();
+    paused = snapshot.runStatus === RUN_STATUS.PAUSED;
+    const now = clock;
     const background = pictures.get(area.backdrop);
+    inRuins = area.ground === "ruins";
     onBackdrop = background !== null;
     if (onBackdrop) {
       context.drawImage(background.image, 0, 0, area.width, area.height);
       // State changes on top of the picture follow the same flags as the greybox decor.
       for (const item of area.backdropDecor ?? []) {
-        if (isDecorShown(item, state.flags)) drawBackdropDecor(context, item);
+        if (isDecorShown(item, state.flags)) drawBackdropDecor(context, item, now);
       }
       for (const item of [...area.decor, ...(area.backdropDecor ?? [])]) {
         if (item.kind === "label" && isDecorShown(item, state.flags)) drawLabel(item.label, item.x, item.y + 14, COLORS.labelLight);
@@ -147,19 +172,26 @@ export function createCanvasRenderer(canvas, data) {
       // Each area gets its own ground tone.
       context.fillStyle = area.ground === "ruins" ? COLORS.ruinsGround : area.ground === "village" || area.id === "CH01-A01" ? COLORS.ground : COLORS.forestGround;
       context.fillRect(0, 0, area.width, area.height);
+      // Water lies in the order of the decor, so that bridges cover it, and under the walls; only a canal that
+      // is itself solid carries it on top. Cables lie on the walls they run along.
+      const solidCanal = area.obstacles.some((obstacle) => obstacle.kind === "canal");
+      const drawnLate = (item) => item.kind === "cable" || (item.kind === "water" && solidCanal);
       // Decor with showWhenFlag/hideWhenFlag follows the real flags, through the same query as tests.
       for (const item of area.decor) {
-        if (item.kind !== "water" && isDecorShown(item, state.flags)) drawDecor(item);
+        if (isDecorShown(item, state.flags) && !drawnLate(item)) drawDecor(flows.getAppearing(item, now), now);
+        else if (item.leaveMs) {
+          const rest = flows.getLeaving(item, now);
+          if (rest) drawDecor(rest, now);
+        }
       }
       // Whether a gate blocks comes from the same rule the movement uses, never from the picture.
-      for (const obstacle of area.obstacles) drawObstacle(obstacle, isObstacleOpen(obstacle, state.flags));
-      // Water overlays the canal surface after solid geometry is drawn.
+      for (const obstacle of area.obstacles) drawObstacle(obstacle, isObstacleOpen(obstacle, state.flags), flows.getSince(obstacle.openWhenFlag, now) / GATE_SLIDE_MS);
       for (const item of area.decor) {
-        if (item.kind === "water" && isDecorShown(item, state.flags)) drawDecor(flows.getAppearing(item, now));
+        if (drawnLate(item) && isDecorShown(item, state.flags)) drawDecor(item, now);
       }
       for (const flow of area.refusalFlows ?? []) {
         const water = flows.getRefused(flow, now);
-        if (water) drawDecor(water);
+        if (water) drawDecor(water, now);
       }
     }
     drawPerception(context, getPerceivedPaths(state, data));
@@ -173,7 +205,14 @@ export function createCanvasRenderer(canvas, data) {
     // A device whose operation was just refused is seen moving there and back.
     const isMoved = (marker) => observed.has(marker.id) || flows.isRefusing(eventOfMarker.get(marker.id), area.refusalFlows, now);
     const stopped = area.markers.find((marker) => marker.kind === "guardian" && !hidden(marker));
-    for (const marker of area.markers) if (!inFront(marker) && !hidden(marker)) drawMarker(marker, isMoved(marker));
+    const quiet = onBackdrop && snapshot.showSymbols !== true;
+    const isNear = (marker) => !quiet || Math.hypot(marker.x - player.x, marker.y - player.y) <= (marker.kind === "exit" ? EXIT_NAME_DISTANCE : NAME_DISTANCE);
+    const inReach = quiet ? data.interactables[getInteractionPrompt(state, data)?.targetId]?.markerId : null;
+    const showMarker = (marker, done) => {
+      if (marker.id === inReach) drawReachRing(context, marker, now);
+      drawMarker(marker, done, { quiet, now, drawName: isNear(marker) ? drawLabel : () => {} });
+    };
+    for (const marker of area.markers) if (!inFront(marker) && !hidden(marker)) showMarker(marker, isMoved(marker));
     const encounter = getEncounterView(state, data);
     const hero = area.backdrop === undefined ? null : pictures.get(data.config.playerSprite);
     const enemyType = encounter && data.enemyTypes[data.encounters[encounter.id].enemy.typeId];
@@ -198,8 +237,8 @@ export function createCanvasRenderer(canvas, data) {
     if (onBackdrop) {
       drawOccluders(context, { image: background.image, area, player, sprite: data.assets[data.config.playerSprite].draw });
     }
-    for (const marker of area.markers) if (inFront(marker)) drawMarker(marker, observed.has(marker.id));
-    drawEncounterBodies(context, encounter, player, { playerHalfSize, labelUnits, area, text: data.text.combat, spriteHeight: sprites ? Math.max(hero.asset.draw.height, enemy.asset.draw.height) + BAR_ABOVE_PICTURE : undefined, figureHeight: figure ? GUARDIAN_HEIGHT : undefined });
+    for (const marker of area.markers) if (inFront(marker)) showMarker(marker, observed.has(marker.id));
+    drawEncounterBodies(context, encounter, player, { playerHalfSize, spriteHeight: sprites ? Math.max(hero.asset.draw.height, enemy.asset.draw.height) + BAR_ABOVE_PICTURE : undefined, figureHeight: figure ? GUARDIAN_HEIGHT : undefined });
   }
 
   /** 0 closed, 1 open; between them for a moment after the gate was seen to open on this page. */
@@ -213,18 +252,24 @@ export function createCanvasRenderer(canvas, data) {
     return Math.min(1, (now - gatesSeen.get(gate.id)) / openingMs);
   }
 
-  function drawDecor(item) {
-    context.fillStyle = COLORS[item.kind] ?? COLORS.yard;
-    context.fillRect(item.x, item.y, item.w, item.h);
+  function drawDecor(item, now) {
+    context.globalAlpha = item.alpha ?? 1;
+    if (item.kind === "water") drawFlowingWater(context, item, now);
+    else if (item.kind === "sprouts") drawBackdropDecor(context, item, now);
+    else {
+      context.fillStyle = COLORS[item.kind] ?? COLORS.yard;
+      context.fillRect(item.x, item.y, item.w, item.h);
+    }
+    context.globalAlpha = 1;
     if (item.kind === "creek") drawCreekDetail(item);
     if (item.label) {
-      drawLabel(item.label, item.x + item.w / 2, item.y + 14, COLORS.label);
+      drawLabel(item.label, item.x + item.w / 2, item.y + 14, inRuins ? COLORS.labelLight : COLORS.label);
     }
   }
 
-  function drawObstacle(obstacle, open) {
+  function drawObstacle(obstacle, open, opening = 1) {
     if (obstacle.kind === "gate") {
-      drawGate(obstacle, open);
+      drawGate(obstacle, open, opening);
       return;
     }
     if (obstacle.kind === "tree") {
@@ -245,7 +290,12 @@ export function createCanvasRenderer(canvas, data) {
 
   // Closed: a solid block of fallen timber and stone with mechanism-coloured bands. Open: the way is
   // clear; only debris pushed to both sides and the mechanism-coloured frame remain.
-  function drawGate(gate, open) {
+  function drawGate(gate, open, opening) {
+    // Just opened: the closed leaf is still sliding up into the wall.
+    if (open && opening < 1) {
+      drawGate({ ...gate, h: gate.h * (1 - opening) }, false);
+      return;
+    }
     if (!open) {
       context.fillStyle = COLORS.gate;
       context.fillRect(gate.x, gate.y, gate.w, gate.h);
@@ -286,7 +336,7 @@ export function createCanvasRenderer(canvas, data) {
     context.stroke();
   }
 
-  function drawMarker(marker, observed) {
+  function drawMarker(marker, observed, { quiet, now, drawName: drawLabel }) {
     if (marker.kind === "trace") {
       drawTrace(context, marker, observed, drawLabel);
       return;
@@ -299,6 +349,10 @@ export function createCanvasRenderer(canvas, data) {
       drawLever(context, marker, observed, drawLabel);
       return;
     }
+    if (marker.kind === "socket") {
+      drawSocket(context, marker, observed, drawLabel);
+      return;
+    }
     if (marker.kind === "core" || marker.kind === "node") {
       drawSourceMarker(context, marker, observed, drawLabel);
       return;
@@ -308,8 +362,14 @@ export function createCanvasRenderer(canvas, data) {
       // The picture is presentation-only; the marker remains the authoritative interaction point.
       const { width, height, feetBelow } = picture.asset.draw;
       const top = marker.y + feetBelow - height;
-      drawFrame(context, picture, pickFrame(pickClip(picture.asset, ["idle"], marker.facing), Date.now()), marker.x - width / 2, top);
+      drawFrame(context, picture, pickFrame(pickClip(picture.asset, ["idle"], marker.facing), now), marker.x - width / 2, top);
       drawLabel(marker.label, marker.x, top - LABEL_ABOVE_PICTURE, COLORS.labelLight);
+      return;
+    }
+    drawTraceMark(context, marker);
+    if (quiet || marker.trace) {
+      if (marker.kind === "exit") drawExitHint(context, marker);
+      drawLabel(marker.label, marker.x, marker.labelBelow ? marker.y + 26 : marker.y - (marker.trace === "sign" ? 36 : 16), COLORS.labelLight);
       return;
     }
     context.fillStyle = COLORS[marker.kind] ?? COLORS.clue;
@@ -372,7 +432,7 @@ export function createCanvasRenderer(canvas, data) {
     const x = Math.max(half, Math.min(logicalWidth - half, wantedX));
     context.textAlign = "center";
     context.textBaseline = "middle";
-    if (onBackdrop) {
+    if (onBackdrop || inRuins) {
       context.strokeStyle = COLORS.labelOutline;
       context.lineWidth = 3;
       context.lineJoin = "round";

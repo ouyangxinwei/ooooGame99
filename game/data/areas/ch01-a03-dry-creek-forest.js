@@ -80,7 +80,7 @@ export const AREA_CH01_A03 = {
   markers: [
     { id: "CH01-A03-BARRIER", kind: "barrier", x: 756, y: 140, label: "堵住的维护入口" },
     { id: "CH01-A03-GATE-LEVER", kind: "lever", x: 640, y: 228, label: "操作装置" },
-    { id: "CH01-A03-TRACKS", kind: "clue", x: 380, y: 420, label: "动物痕迹" },
+    { id: "CH01-A03-TRACKS", kind: "clue", trace: "prints", x: 380, y: 420, label: "动物痕迹" },
     { id: "CH01-A03-EXIT-RUINS", kind: "exit", x: 944, y: 140, label: "通往旧水道" },
   ],
   // Space kept free for the forest encounter (0035 decision 3, used by 0036): nothing solid, no

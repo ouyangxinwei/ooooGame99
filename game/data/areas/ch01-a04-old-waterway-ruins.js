@@ -37,14 +37,14 @@ export const AREA_CH01_A04 = {
     { kind: "water", x: 628, y: 0, w: 8, h: 204, label: "" },
     // Waste branch to the south: carries the flow until the diversion is aligned.
     { kind: "channel", x: 620, y: 212, w: 24, h: 328, label: "" },
-    { kind: "water", x: 628, y: 204, w: 8, h: 336, label: "", hideWhenFlag: "ch01_diversion_aligned" },
+    { kind: "water", x: 628, y: 204, w: 8, h: 336, label: "", hideWhenFlag: "ch01_diversion_aligned", leaveTo: "south", leaveMs: 1500 },
     // Branch to the node (east): dry until the diversion is aligned.
     { kind: "channel", x: 644, y: 188, w: 316, h: 24, label: "" },
-    { kind: "water", x: 636, y: 196, w: 324, h: 8, label: "", showWhenFlag: "ch01_diversion_aligned", appearFrom: "west", appearMs: 1600 },
+    { kind: "water", x: 636, y: 196, w: 324, h: 8, label: "", showWhenFlag: "ch01_diversion_aligned", appearFrom: "west", appearMs: 1600, appearDelayMs: 500 },
     // The branch board (E020): blocks the branch short of the sluice gate until it is raised.
     { kind: "gate", x: 686, y: 182, w: 8, h: 36, label: "", hideWhenFlag: "ch01_a04_branch_board_raised" },
-    { kind: "gate", x: 686, y: 158, w: 8, h: 26, label: "", showWhenFlag: "ch01_a04_branch_board_raised" },
-    { kind: "label", x: 700, y: 460, w: 0, h: 0, label: "水流流入废弃支渠", hideWhenFlag: "ch01_diversion_aligned" },
+    { kind: "gate", x: 686, y: 158, w: 8, h: 26, label: "", showWhenFlag: "ch01_a04_branch_board_raised", appearFrom: "south", appearMs: 400 },
+    { kind: "label", x: 686, y: 460, w: 0, h: 0, label: "水流流入废弃支渠", hideWhenFlag: "ch01_diversion_aligned" },
     { kind: "label", x: 870, y: 160, w: 0, h: 0, label: "水流导向节点", showWhenFlag: "ch01_diversion_aligned" },
     // The walkway, drawn over the channel where it crosses it (a small bridge).
     { kind: "ruin", x: 0, y: 258, w: 960, h: 24, label: "" },
@@ -107,7 +107,7 @@ export const AREA_CH01_A04 = {
     { id: "CH01-A04-GUARDIAN", kind: "guardian", x: 480, y: 440, label: "停下的守护者", showWhenFlag: "ch01_a04_guardian_stopped" },
     // 0058-0060 side room markers: 34 from the walkway centre (y 270) for the tray and the mechanism.
     { id: "CH01-A04-TOOL-TRAY", kind: "clue", x: 108, y: 236, label: "工具托盘" },
-    { id: "CH01-A04-POSITIONING-LOCK", kind: "lever", x: 336, y: 236, label: "定位机构" },
+    { id: "CH01-A04-POSITIONING-LOCK", kind: "socket", x: 336, y: 236, label: "定位机构" },
     { id: "CH01-A04-SEALED-CABINET", kind: "clue", x: 108, y: 372, label: "封存柜" },
     { id: "CH01-A04-EXIT-NODE", kind: "exit", x: 944, y: 270, label: "通往源流节点" },
   ],

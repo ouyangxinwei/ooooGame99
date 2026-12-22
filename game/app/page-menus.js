@@ -16,15 +16,28 @@ import { createEquipIntent, createTradeIntent } from "../rules/intents.js";
 import { getActiveDialogue, getEncounterView } from "../rules/queries.js";
 import { getShopInReach } from "../rules/shops.js";
 import { createBagPanel } from "../ui/bag-panel.js";
+import { createConfirmDialog } from "../ui/confirm-dialog.js";
 import { createShopPanel } from "../ui/shop-panel.js";
 
 /**
  * @param {{ shell: object, data: object, controller: object, menu: object, releaseInputs: () => void }} options
  *   menu is input/menu-input; releaseInputs lets go of keys and fingers, so the player does not keep walking.
  */
-export function createPageMenus({ shell, data, controller, menu, releaseInputs }) {
+export function createPageMenus({ shell, data, controller, menu, releaseInputs, onAnswered }) {
   const bag = createBagPanel(shell.bagHost, data, { onChoose: (slot, itemId) => menu.request(createEquipIntent(slot, itemId)), onClose: close });
   const shop = createShopPanel(shell.shopHost, data, { onTrade: (side, shopId, itemId) => menu.request(createTradeIntent(side, shopId, itemId)), onClose: close });
+  const dialog = createConfirmDialog(shell.confirmHost, data.text.confirm);
+
+  /**
+   * Ask first, with the game standing still; "no" goes on exactly where it was.
+   * @param {string} kind A question of data.text.confirm. @param {() => void} run
+   */
+  function confirm(kind, run) {
+    const paused = controller.pause();
+    dialog.ask(kind, { onYes: run, onNo: () => { if (paused) controller.resume(); releaseInputs(); onAnswered(); } });
+    onAnswered();
+  }
+
   const isOpen = () => bag.isOpen() || shop.isOpen();
 
   /** Not while a dialogue or a fight needs the player's answer. */
@@ -61,5 +74,5 @@ export function createPageMenus({ shell, data, controller, menu, releaseInputs }
     shop.update(snapshot);
   }
 
-  return Object.freeze({ isOpen, toggleBag, openShop, close, update });
+  return Object.freeze({ confirm, dialog, isOpen, toggleBag, openShop, close, update });
 }
