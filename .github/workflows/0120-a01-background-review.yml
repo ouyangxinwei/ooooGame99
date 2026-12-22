@@ -46,6 +46,9 @@ jobs:
           git add production/work-orders/assets/0120-a01-source-review-v0.1.jpg
           git add production/work-orders/assets/0120-a01-logic-overlay-review-v0.1.jpg
           git add production/work-orders/assets/0120-a01-image-mapping-metrics-v0.1.json
+          git add production/work-orders/assets/0122-a01-obstacle-detail-contact-sheet-v0.1.jpg
+          git add production/work-orders/assets/0122-a01-visual-landmark-contact-sheet-v0.1.jpg
+          git add production/work-orders/assets/0122-a01-detail-crop-coordinate-index-v0.1.csv
           if git diff --cached --quiet; then
             echo "Generated review evidence is unchanged."
             exit 0
