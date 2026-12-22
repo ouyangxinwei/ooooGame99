@@ -40,7 +40,7 @@ function attackOnce(data, build) {
 
 test("without a build the player has the starting weapon's numbers of 0036", () => {
   const data = loadGameData();
-  assert.deepEqual(getPlayerStats({}, data), { maxHp: 3, attackDamage: 1, attackReach: 28, attackWidth: 24, attackWindupSteps: 6, attackRecoverySteps: 14 });
+  assert.deepEqual(getPlayerStats({}, data), { maxHp: 3, attackDamage: 1, attackReach: 28, attackWidth: 24, attackWindupSteps: 6, attackRecoverySteps: 14, fightSpeedBonus: 0, staminaRegenBonus: 0, healBonus: 0 });
 });
 
 test("a new weapon is only data: its damage, speed and reach decide the fight", () => {
@@ -65,7 +65,7 @@ test("level and equipment add to the weapon's numbers, in any order, down to the
     c.equipment["equipment.charm"] = { id: "equipment.charm", name: "测试护符", slot: "charm", modifiers: { attackWindupSteps: -99, attackReach: 5 } };
   });
   const build = { weaponId: "weapon.basic", level: 2, equipment: { body: "equipment.coat", charm: "equipment.charm" } };
-  const expected = { maxHp: 6, attackDamage: 2, attackReach: 33, attackWidth: 24, attackWindupSteps: 1, attackRecoverySteps: 17 };
+  const expected = { maxHp: 6, attackDamage: 2, attackReach: 33, attackWidth: 24, attackWindupSteps: 1, attackRecoverySteps: 17, fightSpeedBonus: 0, staminaRegenBonus: 0, healBonus: 0 };
   assert.deepEqual(getPlayerStats({ build }, data), expected);
   assert.deepEqual(getPlayerStats({ build: { ...build, equipment: { charm: "equipment.charm", body: "equipment.coat" } } }, data), expected);
   assert.deepEqual(attackOnce(data, build), { hp: 1, step: 1 }, "the fight uses them");

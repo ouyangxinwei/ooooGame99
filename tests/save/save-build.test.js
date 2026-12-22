@@ -66,6 +66,10 @@ const REJECTED = [
   ["a level of an unknown weapon", (p) => (p.build.weaponLevels = JSON.parse('{"__proto__": 1}'))],
   ["a level of a weapon the player does not own", (p) => (p.build.weaponLevels = { "weapon.other": 1 })],
   ["skills nobody can have learned", (p) => (p.build.learnedSkills = ["skill.pole-shove"])],
+  ["more learned than there are points", (p) => (p.build.learnedSkills = ["talent.quick-recovery", "talent.light-step"])],
+  ["learned out of order", (p) => (p.build.learnedSkills = ["skill.dash"])],
+  ["learned twice", (p) => Object.assign(p.build, { level: 3, learnedSkills: ["talent.light-step", "talent.light-step"] })],
+  ["a talent taken into fights", (p) => Object.assign(p.build, { learnedSkills: ["talent.light-step"], carriedSkillId: "talent.light-step" })],
   ["a carried skill that was not learned", (p) => (p.build.carriedSkillId = "skill.pole-shove")],
 ];
 for (const [name, change] of REJECTED) {
@@ -96,12 +100,20 @@ test("the version 3 save of a full run gets the fields of version 4 and keeps ev
 
 test("a save whose experience is enough for a level added later gets that level; a level is never taken away", () => {
   const more = structuredClone(data);
-  more.levels.push({ level: 3, exp: 12, modifiers: { maxHp: 1 } });
+  more.levels[2].exp = 12;
   assert.equal(readSaveText(richSave(), more).state.player.build.level, 3);
   assert.equal(readSaveText(richSave(), more).save.state.player.build.level, 3, "also in the save that is kept");
   const dearer = structuredClone(data);
   dearer.levels[1].exp = 500;
   assert.equal(readSaveText(richSave(), dearer).state.player.build.level, 2);
+});
+
+test("learned skills and the one taken along survive saving and loading", () => {
+  const save = JSON.parse(richSave());
+  const learned = { level: 3, exp: 30, learnedSkills: ["talent.light-step", "skill.dash"], carriedSkillId: "skill.dash" };
+  Object.assign(save.state.player.build, learned);
+  const { build } = readSaveText(JSON.stringify(save), data).state.player;
+  for (const [key, value] of Object.entries(learned)) assert.deepEqual(build[key], value, key);
 });
 
 test("a puzzle state must name a known puzzle, all of its parts and places they can stand in", () => {

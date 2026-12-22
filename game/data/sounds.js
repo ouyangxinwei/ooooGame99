@@ -88,6 +88,8 @@ export const SOUND_CUES = [
   { event: "perception.used", sound: "sound.perceive" },
   { event: "equipment.changed", sound: "sound.equip" },
   { event: "weapon.upgraded", sound: "sound.equip" },
+  { event: "skill.learned", sound: "sound.equip" },
+  { event: "skill.rejected", sound: "sound.refused" },
   { event: "attack.started", sound: "sound.swing" },
   { event: "combat.enemy.phase.changed", when: { to: "windup" }, sound: "sound.warning" },
   { event: "player.step", when: { ground: "stone" }, sound: "sound.step-stone" },

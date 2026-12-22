@@ -30,9 +30,10 @@ npm test
 | 装备 | `data/equipment.js` | 部位在同一文件的 `EQUIPMENT_SLOTS` |
 | 物品、道具 | `data/items.js` | 能使用的写 `use` |
 | 新的道具效果 | `rules/item-effects.js` 加一个函数 | 再由物品的 `use.effect` 指定 |
-| 等级 | `data/growth.js` | 数值是“比 1 级多多少”，不是比上一级 |
-| 技能 | `data/skills.js` | 技能来自手中的武器 |
-| 新的技能效果 | `rules/skill-effects.js` 加一个函数 | 再由技能的 `effect.kind` 指定 |
+| 等级 | `data/growth.js` | 数值是“比 1 级多多少”，不是比上一级；每级自动多 1 个技能点 |
+| 技能 | `data/skills.js` | 由武器的 `skillId` 带来，或写进 `data/skill-tree.js` 让玩家学；`action` 选择做什么，`staminaCost` 是气力 |
+| 可以学的东西 | `data/skill-tree.js` | 一直有效的写 `modifiers` 或 `skillChanges`；已发布的 ID 和顺序不能改，存档里会写到 |
+| 新的技能效果 | `rules/skill-effects.js` 加一个函数 | 再由技能的 `effect.kind` 指定；新的动作加在 `SKILL_ACTIONS` |
 | 让事件或敌人给东西 | `data/rewards.js` | `id` 写事件或敌人的 ID；旧存档里已完成的事件不会补发 |
 | 商店 | `data/shops.js` | 人物的 `shopId` 决定谁是商人；第一章暂不放商人 |
 | 敌人 | `data/ch01-encounters.js` 的 `ENEMY_TYPES` | 数值即可；`behaviour` 选择行为 |
@@ -81,8 +82,7 @@ npm test
 
 ## 6. 现在还做不到的
 
-- Boss 形态、技能树、气力（设计已批准，未实现）。
-- 从技能树学习和选择技能（现在由武器决定）。
+- Boss 形态（设计已批准，未实现）。
 - 捡起的物品从地图上消失（设计已批准，未实现）。
 - 选择用哪种道具（现在用最先得到的）。
 - 音乐。

@@ -1,7 +1,7 @@
 /**
  * @module rules/data-check-build
  * Responsibility: consistency checks for what the player can hold, wear and become (0129, 0130, 0133): the
- *   starting build, equipment, levels, items, rewards
+ *   starting build, equipment, levels, the skill tree, items, rewards
  *   and shops. Weapon numbers are checked with the enemies in data-check-combat.
  * Owns state: none.
  * Public API: checkBuildData(data) -> string[] problems
@@ -46,6 +46,19 @@ export function checkBuildData(data) {
     });
   }
 
+  const entries = (data.skillTree ?? []).flatMap((path) => path.entries);
+  if (new Set(entries.map(({ id }) => id)).size !== entries.length) problems.push("skill tree: an id appears twice");
+  for (const entry of entries) {
+    const where = `skill tree ${entry.id}`;
+    if (!entry.description || !(entry.name ?? data.skills?.[entry.id]?.name)) problems.push(`${where}: name or description is missing`);
+    if (has(data.skills, entry.id)) continue;
+    if (!entry.modifiers && !entry.skillChanges) problems.push(`${where}: it does nothing`);
+    problems.push(...checkModifiers(where, entry.modifiers ?? {}));
+    for (const [skillId, change] of Object.entries(entry.skillChanges ?? {})) {
+      if (!has(data.skills, skillId) || !Object.values(change).every(Number.isInteger)) problems.push(`${where}: skill ${skillId} is missing or its change is not a whole number`);
+    }
+  }
+
   const levels = data.levels ?? [];
   if (levels.length === 0) problems.push("levels must not be empty");
   levels.forEach((entry, index) => {
@@ -88,7 +101,7 @@ export function checkBuildData(data) {
   const start = data.config?.startBuild ?? {};
   if (!has(data.weapons, start.weaponId)) problems.push(`config.startBuild: weapon ${start.weaponId} is missing`);
   if (!levels.some((entry) => entry.level === start.level)) problems.push(`config.startBuild: level ${start.level} is missing`);
-  if (start.exp !== 0) problems.push("config.startBuild: exp must be 0");
+  if (start.exp !== levels.find((entry) => entry.level === start.level)?.exp) problems.push("config.startBuild: exp must be that of its level");
   if (!start.equipment) problems.push("config.startBuild: equipment is missing");
   for (const [slot, id] of Object.entries(start.equipment ?? {})) {
     if (!has(data.equipment, id) || data.equipment[id].slot !== slot) problems.push(`config.startBuild: equipment ${id} does not fit slot ${slot}`);

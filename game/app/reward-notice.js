@@ -26,6 +26,6 @@ export function describeRewards(events, data) {
   }
   const parts = [...items].map(([id, count]) => `${getItemInfo(id, data).entry.name}${count > 1 ? ` ×${count}` : ""}`);
   if (exp > 0) parts.push(`${text.exp} +${exp}`);
-  if (level !== null) parts.push(`${text.levelUp} ${level}`);
+  if (level !== null) parts.push(`${text.levelUp} ${level}${text.skillPoint}`);
   return parts.length > 0 ? `${text.gained}：${parts.join("、")}` : null;
 }

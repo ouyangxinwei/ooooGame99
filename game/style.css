@@ -192,6 +192,15 @@ body {
   height: 58px;
 }
 
+/* The learned skill, further left, over the line of hints (0152). */
+.touch-carried {
+  right: 168px;
+  bottom: 84px;
+  width: 58px;
+  height: 58px;
+  font-size: 13px;
+}
+
 .touch-item {
   right: 98px;
   bottom: 14px;
@@ -224,6 +233,12 @@ body {
 
   .stage-touch .story {
     width: 92%;
+  }
+
+  /* No room beside the stick: above the other skill. */
+  .touch-carried {
+    right: 100px;
+    bottom: 150px;
   }
 }
 

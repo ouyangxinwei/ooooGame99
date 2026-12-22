@@ -3,12 +3,12 @@
  * Responsibility: turn a gamepad with the standard layout into the same intents as the keyboard, and into
  *   commands for the windows (0170, UI design section 10).
  * Owns state: which buttons were down at the last poll, the stick's direction, waiting presses.
- * Public API: createGamepadInput({ getPads, isActive, isTalking, commands, onUsed }) -> { poll(), takeIntents(), clear() }
+ * Public API: createGamepadInput({ getPads, isActive, isTalking, isFighting, commands, onUsed }) -> { poll(), takeIntents(), clear() }
  * Depends on: rules/intents
  *
  * The browser gives gamepads only when asked: app/ calls poll() once a frame. A press counts once.
  */
-import { createAdvanceDialogueIntent, createAttackIntent, createInteractIntent, createMoveIntent, createPerceiveIntent, createSkillIntent, createUseItemIntent } from "../rules/intents.js";
+import { createAdvanceDialogueIntent, createAttackIntent, createCarriedSkillIntent, createInteractIntent, createMoveIntent, createPerceiveIntent, createSkillIntent, createUseItemIntent } from "../rules/intents.js";
 
 const BUTTON = Object.freeze({ A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, VIEW: 8, MENU: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 });
 const DEAD_ZONE = 0.3;
@@ -17,16 +17,15 @@ const FOCUS_ZONE = 0.6;
 const ACTIONS = Object.freeze({
   [BUTTON.X]: createAttackIntent,
   [BUTTON.Y]: createSkillIntent,
-  [BUTTON.B]: createPerceiveIntent,
   [BUTTON.LB]: () => createUseItemIntent(),
 });
 
 /**
- * @param {{ getPads: () => (object|null)[], isActive: () => boolean, isTalking: () => boolean,
+ * @param {{ getPads: () => (object|null)[], isActive: () => boolean, isTalking: () => boolean, isFighting: () => boolean,
  *   commands: { isWindowOpen(): boolean, focus(step: number): void, press(): void, back(): void,
  *     togglePause(): void, toggleBag(): void, toggleMap(): void }, onUsed: () => void }} options
  */
-export function createGamepadInput({ getPads, isActive, isTalking, commands, onUsed }) {
+export function createGamepadInput({ getPads, isActive, isTalking, isFighting, commands, onUsed }) {
   let down = new Set();
   let direction = null;
   let focusStep = 0;
@@ -67,6 +66,8 @@ export function createGamepadInput({ getPads, isActive, isTalking, commands, onU
     if (index === BUTTON.RB) return commands.toggleBag();
     if (!isActive()) return undefined;
     if (index === BUTTON.A) actions.push(isTalking() ? createAdvanceDialogueIntent : createInteractIntent);
+    // Perceiving is not possible in a fight, so the button is free there (0152).
+    else if (index === BUTTON.B) actions.push(isFighting() ? createCarriedSkillIntent : createPerceiveIntent);
     else if (ACTIONS[index]) actions.push(ACTIONS[index]);
     return undefined;
   }

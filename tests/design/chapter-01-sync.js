@@ -128,10 +128,14 @@ const byName = (table, value) => new Map(Object.values(table).map((entry) => [en
 
 /** Weapons with their skill, equipment, levels and the shop: names, effects and prices. */
 export function checkBuild({ build }, data) {
-  const STEPS_PER_SECOND = 60;
   const weapons = new Map(tableRows(build, "2. 武器").map(([name, trait]) => [name, trait.match(/带“(.+?)”/)?.[1] ?? "无技能"]));
-  const cooldowns = new Map(Object.values(data.skills).map((skill) => [skill.name, `${skill.cooldownSteps / STEPS_PER_SECOND} 秒`]));
-  const written = new Map([...build.matchAll(/^- (.+?)：.*冷却 (\d+) 秒/gm)].map(([, name, seconds]) => [name, `${seconds} 秒`]));
+  const costs = byName(data.skills, (skill) => `${skill.staminaCost} 点`);
+  const tree = tableRows(build, "12.3 小型技能树");
+  // The weapon's skill is described in its own section, the learned ones in the table.
+  const written = new Map([...[...build.matchAll(/^- (.+?)：.*消耗 (\d+) 点气力/gm)].map(([, name, cost]) => [name, cost]), ...tree.filter(([, , kind]) => kind === "主动").map(([, name, , , cost]) => [name, cost])].map(([name, cost]) => [name, `${cost} 点`]));
+  const paths = new Map(tree.map(([path, name], index) => [name, `${path} ${index}`]));
+  const learnable = new Map(data.skillTree.flatMap((path) => path.entries.map((entry) => [data.skills[entry.id]?.name ?? entry.name, path.name])).map(([name, path], index) => [name, `${path} ${index}`]));
+  const levels = new Map(tableRows(build, "12.2 等级和技能点").map(([level, exp, hp, points]) => [level, `${exp} ${hp} ${points}`]));
   const slots = { body: "身体", charm: "饰品" };
   const goods = (id) => (data.items[id] ?? data.weapons[id] ?? data.equipment[id]).name;
   const prices = (list) => new Map(Object.entries(list).map(([id, price]) => [goods(id), String(price)]));
@@ -140,7 +144,9 @@ export function checkBuild({ build }, data) {
   const [shop] = Object.values(data.shops);
   return [
     ...compare("武器", weapons, byName(data.weapons, (weapon) => data.skills[weapon.skillId]?.name ?? "无技能")),
-    ...compare("技能冷却", written, cooldowns),
+    ...compare("技能气力", written, costs),
+    ...compare("技能树", paths, learnable),
+    ...compare("等级和技能点", levels, new Map(data.levels.map((l) => [String(l.level), `${l.exp} ${l.modifiers.maxHp ? `+${l.modifiers.maxHp}` : "—"} ${l.level - 1}`]))),
     ...compare("装备", new Map(tableRows(build, "3. 装备").map(([name, slot, effect]) => [name, `${slot} ${effect}`])), byName(data.equipment, (e) => `${slots[e.slot]} ${describeModifiers(e.modifiers)}`)),
     ...compare("等级", new Map(tableRows(build, "4. 经验与等级").map(([level, exp, bonus]) => [level, `${exp} ${bonus}`])), new Map(Object.values(data.levels).map((l) => [String(l.level), `${l.exp} ${describeModifiers(l.modifiers)}`]))),
     ...compare("出售", column(0), prices(shop.stock)),

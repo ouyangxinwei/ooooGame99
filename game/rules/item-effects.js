@@ -15,7 +15,7 @@ import { changeItemCount } from "./player-items.js";
 import { getPlayerStats } from "./player-stats.js";
 
 export const ITEM_EFFECTS = Object.freeze({
-  heal: (fighter, { amount }, { maxHp }) => (fighter.hp >= maxHp ? null : { ...fighter, hp: Math.min(maxHp, fighter.hp + amount) }),
+  heal: (fighter, { amount }, { maxHp, healBonus }) => (fighter.hp >= maxHp ? null : { ...fighter, hp: Math.min(maxHp, fighter.hp + amount + healBonus) }),
 });
 
 /**

@@ -5,11 +5,12 @@
  * Owns state: none (pure function).
  * Public API: stepGame(state, { intents, autopilot }, data) -> { state, events }
  * Depends on: core/errors, rules/checkpoints, rules/combat, rules/constants, rules/intents, rules/movement,
- *   rules/item-effects, rules/perception, rules/player-build, rules/rewards, rules/shops, rules/story, rules/weapon-upgrades
+ *   rules/item-effects, rules/perception, rules/player-build, rules/player-stats, rules/rewards, rules/shops,
+ *   rules/skill-tree, rules/story, rules/weapon-upgrades
  *
  * Fixed order inside one logic step (0031 section 4.3, 0036 section 4 item 1):
- *   1. intents in production order (move, interact, advance_dialogue, attack, skill, equip, upgrade, use_item, trade, perceive); a move is ignored while a
- *      dialogue is read, while the player's attack runs, or after an encounter has failed;
+ *   1. intents in production order (move, interact, advance_dialogue, attack, skills, choices in windows, use_item, perceive); a move is ignored while a
+ *      dialogue is read, while the player's attack or dash runs, or after an encounter has failed;
  *   2. events, dialogue, quests and flags (area-enter events);
  *   3. the running encounter (rules/combat): player attack -> enemy behaviour -> hits -> result; a win
  *      completes the encounter's event, sets its flags and clears world here, before checkpoints;
@@ -32,8 +33,10 @@ import { useItem } from "./item-effects.js";
 import { facingFor, moveBody } from "./movement.js";
 import { perceive, revealWaterways, updatePerception } from "./perception.js";
 import { equip } from "./player-build.js";
+import { getPlayerStats } from "./player-stats.js";
 import { grantRewards } from "./rewards.js";
 import { getShopInReach, trade } from "./shops.js";
+import { changeSkills, getFightSkills } from "./skill-tree.js";
 import { advanceDialogue, checkExit, completeAreaEnterEvents, hasDialogueInProgress, hasEventInProgress, startInteraction } from "./story.js";
 import { upgradeWeapon } from "./weapon-upgrades.js";
 
@@ -78,16 +81,22 @@ export function stepGame(state, input, data) {
   let player = { ...state.player, moving: false };
   let world = updatePerception(state.world);
   let action = null;
+  let direction = null;
   for (const intent of intents) {
     if (intent.type === INTENT_TYPE.MOVE) {
+      // Also of a step in which the player cannot walk: a dash goes where they are pushing.
+      direction = intent;
       // The player stands still while a dialogue is read, during an attack, and after a failed encounter.
       if (hasDialogueInProgress(story.events) || isMovementLocked(world)) continue;
-      player = applyMove(player, intent, area, story.flags, data);
+      player = applyMove(player, intent, area, story.flags, getWalkSpeed(player, world, data), data);
     } else if (intent.type === INTENT_TYPE.ATTACK) {
       // Resolved in the encounter update below, after every move of this step.
       action ??= "attack";
     } else if (intent.type === INTENT_TYPE.SKILL) {
-      action = "skill";
+      // Without such a skill the key does nothing, also not to an attack asked for in the same step.
+      if (getFightSkills(player, data).weapon) action = "skill";
+    } else if (intent.type === INTENT_TYPE.CARRIED_SKILL) {
+      if (getFightSkills(player, data).carried) action = "carried_skill";
     } else if (intent.type === INTENT_TYPE.USE_ITEM) {
       ({ player, world } = collect(useItem({ player, world }, intent.itemId, data), events));
     } else if (intent.type === INTENT_TYPE.TRADE) {
@@ -96,6 +105,8 @@ export function stepGame(state, input, data) {
       ({ player } = collect(equip(player, intent, { fighting: getActiveEncounter(world) !== null }, data), events));
     } else if (intent.type === INTENT_TYPE.UPGRADE) {
       ({ player } = collect(upgradeWeapon(player, intent.weaponId, { fighting: getActiveEncounter(world) !== null }, data), events));
+    } else if (intent.type === INTENT_TYPE.SKILL_TREE) {
+      ({ player } = collect(changeSkills(player, intent, { fighting: getActiveEncounter(world) !== null }, data), events));
     } else if (intent.type === INTENT_TYPE.INTERACT) {
       const shop = getShopInReach({ story, world, player }, data);
       if (shop) events.push({ type: RULE_EVENT.SHOP_OPENED, level: "INFO", context: { areaId, shopId: shop.id } });
@@ -120,7 +131,7 @@ export function stepGame(state, input, data) {
   if (newlyEntered) ({ story } = collect(completeAreaEnterEvents(story, newlyEntered, data), events));
 
   // 3. The running encounter; 4. an encounter starting at the player's position.
-  ({ story, world } = collect(updateEncounter({ story, world, player }, action, data), events));
+  ({ story, world, player } = collect(updateEncounter({ story, world, player, direction }, action, data), events));
   ({ story, world } = collect(startEncounterIfEntered({ story, world, player }, data), events));
 
   // 5. Checkpoints, on the position at the end of this step. A checkpoint whose requiresFlags are not set
@@ -191,9 +202,14 @@ function collect(result, events) {
   return result;
 }
 
-function applyMove(player, intent, area, flags, data) {
+function getWalkSpeed(player, world, data) {
+  const bonus = getActiveEncounter(world) ? getPlayerStats(player, data).fightSpeedBonus : 0;
+  return (data.config.playerSpeed * (100 + bonus)) / 100;
+}
+
+function applyMove(player, intent, area, flags, speed, data) {
   const moved = moveBody(player, intent, {
-    speed: data.config.playerSpeed,
+    speed,
     stepSeconds: STEP_SECONDS,
     halfSize: data.config.playerHalfSize,
     area,

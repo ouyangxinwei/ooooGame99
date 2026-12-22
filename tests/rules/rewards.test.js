@@ -35,7 +35,7 @@ test("a defeated enemy can raise several levels at once, which count in the stat
   assert.deepEqual([after.build.level, after.build.exp], [3, 40]);
   assert.deepEqual(events.at(-1).context, { from: 1, to: 3 });
   assert.equal(getPlayerStats(after, data).maxHp, getPlayerStats(player, data).maxHp + 2);
-  assert.match(describeRewards(events, data), /升到等级 3$/);
+  assert.match(describeRewards(events, data), /升到等级 3，得到技能点/);
 });
 
 test("a step that gives nothing leaves the player and the notice alone", () => {

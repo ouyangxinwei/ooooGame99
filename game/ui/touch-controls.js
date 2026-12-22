@@ -39,8 +39,9 @@ export function createTouchControls(host, storyHost, touch, data) {
   };
   const attackButton = makeButton("touch-attack");
   attackButton.textContent = text.attackButton;
-  // Shown only in a fight, when the player has a skill or a usable item (0137, 0141).
+  // Shown only in a fight, when the player has a skill, a learned one or a usable item (0137, 0141, 0152).
   const skillButton = makeButton("touch-skill");
+  const carriedButton = makeButton("touch-carried");
   const itemButton = makeButton("touch-item");
   // In the place of the skill button: this one never appears in a fight (0168).
   const perceiveButton = makeButton("touch-skill");
@@ -97,6 +98,7 @@ export function createTouchControls(host, storyHost, touch, data) {
     });
   onPress(attackButton, () => touch.press(TOUCH_ACTION.ATTACK));
   onPress(skillButton, () => touch.press(TOUCH_ACTION.SKILL));
+  onPress(carriedButton, () => touch.press(TOUCH_ACTION.CARRIED_SKILL));
   onPress(itemButton, () => touch.press(TOUCH_ACTION.USE_ITEM));
   onPress(perceiveButton, () => touch.press(TOUCH_ACTION.PERCEIVE));
   onPress(actionButton, () => touch.press(action));
@@ -124,7 +126,9 @@ export function createTouchControls(host, storyHost, touch, data) {
     actionButton.classList.toggle("touch-ready", talking || prompt !== null);
     attackButton.classList.toggle("touch-ready", getEncounterView(state, data)?.status === "active");
     const fight = getFightActions(state, data);
-    show(skillButton, fight?.skill, fight?.skill?.ready ? text.skillButton : text.skillCooling, fight?.skill?.ready);
+    for (const [button, skill, label] of [[skillButton, fight?.skill, text.skillButton], [carriedButton, fight?.carried, fight?.carried?.name]]) {
+      show(button, skill, skill?.problem ? `${label} ${text.skillProblem[skill.problem]}` : label, !skill?.problem);
+    }
     show(perceiveButton, canPerceive({ story: state, world: state.world, player: state.player }, data), text.perceiveButton, true);
     show(itemButton, fight?.item, `${text.itemButton} ${fight?.item?.count}`, true);
   }

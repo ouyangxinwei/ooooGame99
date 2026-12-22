@@ -1,14 +1,25 @@
 /**
  * @module rules/skill-effects
- * Responsibility: which skill the player has, its numbers, and what a skill's hit does besides damage (0140).
+ * Responsibility: what starting a skill does (0152), its attack numbers, and what a skill's hit does besides
+ *   damage (0140).
  * Owns state: none (pure functions).
- * Public API: SKILL_EFFECTS, getPlayerSkill(player, data) -> skill|null, getSkillStats(stats, skill) -> stats
+ * Public API: SKILL_ACTIONS, SKILL_EFFECTS, getSkillStats(stats, skill) -> stats
  * Depends on: rules/movement
  *
+ * A new action is a new function: (skill, direction) -> what it writes into the fighter of rules/combat.
  * A new effect is a new function: (enemy, effect, { type, player, area, flags }) -> new enemy. It runs only
  * on an enemy that is still standing.
  */
 import { moveBody } from "./movement.js";
+
+export const SKILL_ACTIONS = Object.freeze({
+  attack: ({ id }) => ({ attackPhase: "windup", attackSteps: 0, skillId: id }),
+  dash: ({ distance, steps }, { dx, dy }) => {
+    const length = Math.hypot(dx, dy);
+    return { dash: { dx: dx / length, dy: dy / length, speed: distance / steps, left: steps } };
+  },
+  brace: ({ steps }) => ({ braceSteps: steps }),
+});
 
 export const SKILL_EFFECTS = Object.freeze({ push });
 
@@ -24,12 +35,7 @@ function push(enemy, { distance }, { type, player, area, flags }) {
   return { ...enemy, x: place.x, y: place.y };
 }
 
-/** The skill of the weapon in hand, or null. */
-export function getPlayerSkill(player, data) {
-  return data.skills[data.weapons[player.build?.weaponId]?.skillId] ?? null;
-}
-
-/** The attack numbers while using the skill, from the player's own. */
-export function getSkillStats(stats, { attackReach, attackWidth, attackWindupSteps, attackRecoverySteps, damageBonus }) {
+/** The attack numbers while using the skill: its own, and the player's where it has none. */
+export function getSkillStats(stats, { attackReach = stats.attackReach, attackWidth = stats.attackWidth, attackWindupSteps, attackRecoverySteps, damageBonus }) {
   return { ...stats, attackReach, attackWidth, attackWindupSteps, attackRecoverySteps, attackDamage: stats.attackDamage + damageBonus };
 }

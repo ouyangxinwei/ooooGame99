@@ -6,7 +6,7 @@
  *   getObjective, getActiveDialogue, getStage, isResultStage, getObservedMarkerIds, getEncounterView,
  *   isDecorShown, getInteractionPrompt, getFightActions
  * Depends on: rules/combat, rules/constants, rules/enemy-behaviours, rules/item-effects, rules/player-stats, rules/shops,
- *   rules/skill-effects, rules/story
+ *   rules/skill-tree, rules/stamina, rules/story
  */
 import { ENEMY_PHASE, PLAYER_ATTACK_PHASE, getActionStats, playerAttackRect } from "./combat.js";
 import { getPhaseSteps, isExposed } from "./enemy-behaviours.js";
@@ -14,7 +14,8 @@ import { isStanding } from "./enemy-turns.js";
 import { AUTOPILOT_PHASE, EVENT_STATUS } from "./constants.js";
 import { findUsableItem } from "./item-effects.js";
 import { getShopInReach } from "./shops.js";
-import { getPlayerSkill } from "./skill-effects.js";
+import { getFightSkills } from "./skill-tree.js";
+import { getStamina } from "./stamina.js";
 import { canReview, explainInteraction, findNearestInteractable, getDialogueInProgress, getRefusalHint } from "./story.js";
 
 /** @returns {object|null} Static data of the current area. */
@@ -124,16 +125,23 @@ export function getInteractionPrompt(state, data) {
 }
 
 /**
- * The skill and item the player could use in the running encounter (0137, 0140); null outside one.
- * @returns {null | { skill: { name: string, ready: boolean }|null, item: { name: string, count: number }|null }}
+ * The skills and item the player could use in the running encounter (0137, 0140, 0152); null outside one. problem is
+ * why a skill cannot be used now: "too_soon", "no_stamina" or null.
+ * @returns {null | { skill: { name: string, problem: string|null }|null, carried: { name: string, problem: string|null }|null,
+ *   item: { name: string, count: number }|null }}
  */
 export function getFightActions(state, data) {
   const encounter = state.world.encounter;
   if (encounter?.status !== "active") return null;
-  const skill = getPlayerSkill(state.player, data);
+  const { weapon, carried } = getFightSkills(state.player, data);
+  const describe = (skill) => skill && {
+    name: skill.name,
+    problem: getStamina(encounter.player, data) < skill.staminaCost ? "no_stamina" : encounter.player.skillCooldown > 0 ? "too_soon" : null,
+  };
   const itemId = findUsableItem(state.player, data, encounter.player);
   return {
-    skill: skill ? { name: skill.name, ready: !(encounter.player.skillCooldown > 0) } : null,
+    skill: describe(weapon),
+    carried: describe(carried),
     item: itemId ? { name: data.items[itemId].name, count: state.player.items[itemId] } : null,
   };
 }
@@ -214,6 +222,11 @@ export function getEncounterView(state, data) {
       attackRect: fighter.attackPhase === PLAYER_ATTACK_PHASE.NONE ? null : playerAttackRect(state.player, stats),
       striking: fighter.attackPhase === PLAYER_ATTACK_PHASE.RECOVERY && fighter.attackSteps < combat.hitFlashSteps,
       flashing: fighter.flashSteps > 0,
+      // Only for a player with a skill that uses it (0152).
+      stamina: Object.values(getFightSkills(state.player, data)).some(Boolean) ? { value: getStamina(fighter, data), max: combat.staminaMax } : null,
+      // 1 when just braced, falling to 0; and whether damage was stopped just now.
+      braced: fighter.braceSteps > 0 ? fighter.braceSteps / data.skills["skill.brace"].steps : 0,
+      blocking: fighter.blockSteps > 0,
     },
   };
 }

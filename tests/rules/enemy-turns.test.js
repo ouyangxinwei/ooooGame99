@@ -128,7 +128,8 @@ test("one blow hits all enemies in its area; the fight ends with the last, and e
   const second = blow();
   assert.ok(second.some((e) => e.type === "encounter.completed"));
   const { exp } = data.rewards[TYPE.id];
-  assert.equal(state.player.build.exp, 2 * exp);
+  const before = data.config.startBuild.exp;
+  assert.equal(state.player.build.exp - before, 2 * exp);
 });
 
 test("after the attacker is defeated the last one still waits for the pause, then attacks freely", () => {

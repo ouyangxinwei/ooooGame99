@@ -32,7 +32,7 @@ test("a change on one side only is reported", () => {
     copy.flags.ch01_new = { id: "ch01_new", label: "" };
     copy.rewards["CH01-E011"].items["item.herb-pouch"] = 2;
     copy.checkpoints["CH01-CP02"].name = "改过";
-    copy.skills["skill.pole-shove"].cooldownSteps = 240;
+    copy.skills["skill.pole-shove"].staminaCost = 9;
     copy.equipment["equipment.tooth-charm"].modifiers.maxHp = 2;
     copy.shops["shop.village"].stock["item.herb-pouch"] = 9;
   });

@@ -82,6 +82,54 @@ test("the bag offers an upgrade with its effect and price, says what is missing,
   assert.ok(!findButton(box, "升级"));
 });
 
+test("the skill page shows points and paths, and reports learning, choosing and giving back", () => {
+  const box = host();
+  const asked = [];
+  const bag = createBagPanel(box, data, { onChoose() {}, onUpgrade() {}, onSkills: (...change) => asked.push(change), onClose() {} });
+  const { state } = newController().getSnapshot();
+  const show = (build, controlMode = "manual") => bag.update({ state: { ...state, player: { ...state.player, build: { ...state.player.build, ...build } } }, controlMode });
+  bag.setOpen(true);
+  show({});
+  findButton(box, "技能").click();
+  show({});
+  assert.ok(box.textContent.includes("技能点 0　再得 10 经验升到等级 2，多 1 点"), box.textContent);
+  assert.equal(findButton(box, "学会 轻步").disabled, true);
+  show({ level: 4, exp: 60, learnedSkills: ["talent.light-step", "skill.dash"], carriedSkillId: null });
+  assert.ok(box.textContent.includes("✓ 已学会 轻步"));
+  findButton(box, "学会 远疾步").click();
+  findButton(box, "带进战斗 疾步（气力 3）").click();
+  findButton(box, "全部重新分配").click();
+  assert.deepEqual(asked, [["learn", "talent.long-dash"], ["carry", "skill.dash"], ["reset", null]]);
+  show({ level: 4, learnedSkills: ["talent.light-step"] }, "autopilot");
+  bag.setOpen(true);
+  show({ level: 4, learnedSkills: ["talent.light-step"] }, "autopilot");
+  assert.equal(findButton(box, "全部重新分配").disabled, true);
+});
+
+test("on the skill page the focus stays with its button and never moves on to one that spends a point", () => {
+  const box = host();
+  const bag = createBagPanel(box, data, { onChoose() {}, onUpgrade() {}, onSkills() {}, onClose() {} });
+  const { state } = newController().getSnapshot();
+  const show = (build) => bag.update({ state: { ...state, player: { ...state.player, build: { ...state.player.build, ...build } } }, controlMode: "manual" });
+  const focused = () => box.ownerDocument.activeElement?.textContent;
+  bag.setOpen(true);
+  show({ level: 4 });
+  findButton(box, "技能").click();
+  show({ level: 4 });
+  findButton(box, "学会 轻步").focus();
+  show({ level: 4, learnedSkills: ["talent.light-step"] });
+  assert.equal(focused(), "技能", "learned for good: nothing left to press there");
+  findButton(box, "学会 疾步").focus();
+  const learned = ["talent.light-step", "skill.dash"];
+  show({ level: 4, learnedSkills: learned, carriedSkillId: "skill.brace" });
+  assert.match(focused(), /^带进战斗 疾步/);
+  show({ level: 4, learnedSkills: learned, carriedSkillId: "skill.dash" });
+  assert.match(focused(), /^✓ 已带上 疾步/);
+  findButton(box, "全部重新分配").focus();
+  show({ level: 4 });
+  assert.equal(focused(), "技能");
+});
+
 test("the note about an old page stays until it is closed, and only for a real difference", () => {
   const box = host();
   let reloads = 0;
@@ -113,6 +161,6 @@ test("the bag says in words what is in use and why nothing can be changed", () =
   assert.ok(!box.textContent.includes("不能更换"));
   bag.setOpen(true);
   bag.update({ state, controlMode: "autopilot" });
-  assert.ok(box.textContent.includes("自动演示时不能更换和升级"));
+  assert.ok(box.textContent.includes("自动演示时不能更换、升级和学习"));
   assert.equal(findButton(box, "✓ 使用中").disabled, true);
 });

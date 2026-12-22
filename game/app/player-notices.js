@@ -20,6 +20,7 @@ export const NOTICE = Object.freeze({
   SLOT_LOADED: "slot_loaded",
   IMPORT_OK_SESSION_ONLY: "import_ok_session_only",
   IMPORT_REJECTED: "import_rejected",
+  NO_STAMINA: "no_stamina",
   // 0036: shown after the automatic restart that follows a failed encounter.
   ENCOUNTER_RESTARTED: "encounter_restarted",
   // Why an interaction or exit was refused; code is the event or exit id, message the finished text.
@@ -68,6 +69,10 @@ export function createPlayerNotices(data) {
       const readingRestart = event.type === RULE_EVENT.ENCOUNTER_STARTED && stepCount - restartedAtStep < HINT_REPEAT_STEPS;
       if (event.context.hint && !readingRestart) showInteractionHint(event.context);
     }
+    // Pressed again and again, it stays one notice; and what was said a moment ago can still be read (the line of
+    // hints says it as well).
+    const tired = events.some((event) => event.type === RULE_EVENT.SKILL_REJECTED);
+    if (tired && (notice === null || stepCount - noticeAtStep >= HINT_REPEAT_STEPS)) set(NOTICE.NO_STAMINA);
     const gained = describeRewards(events, data);
     // The line of a won encounter comes with its reward: a second notice would replace the first.
     const won = events.find((event) => event.type === RULE_EVENT.ENCOUNTER_COMPLETED)?.context.hint;

@@ -43,25 +43,25 @@ export const UI_TEXT = {
     large: "大",
     keysTitle: "操作说明",
     keyLists: [
-      "键盘：WASD 移动 · E 交互 · 空格 继续对话 · J 攻击 · K 技能 · Q 道具 · F 感知 · B 背包 · M 地图 · Esc 暂停或返回",
+      "键盘：WASD 移动 · E 交互 · 空格 继续对话 · J 攻击 · K 武器技能 · L 学会的技能 · Q 道具 · F 感知 · B 背包 · M 地图 · Esc 暂停或返回",
       "触屏：左侧拖动移动，右侧按钮交互、攻击、技能、道具和感知",
-      "手柄：左摇杆移动 · A 交互、继续对话 · X 攻击 · Y 技能 · LB 道具 · B 感知或返回 · RB 背包 · 视图键 地图 · 菜单键 暂停",
+      "手柄：左摇杆移动 · A 交互、继续对话 · X 攻击 · Y 武器技能 · LB 道具 · B 感知、学会的技能或返回 · RB 背包 · 视图键 地图 · 菜单键 暂停",
     ],
   },
   controlMode: { manual: "手动操作", autopilot: "自动演示" },
   // 0040, 0125: the line over the bottom of the view (ui/control-hints) and the touch buttons.
   hints: {
     // By the device used last; an empty name means its button on the screen tells it.
-    keyboard: { keys: "WASD 移动 · E 交互 · J 攻击 · B 背包 · M 地图 · Esc 菜单", combat: "J 攻击 · WASD 移动，躲开红圈", advance: "空格 继续", interact: "E", perceive: "F", skill: "K", item: "Q" },
-    touch: { keys: "左侧拖动移动 · 右侧按钮交互和攻击", combat: "点攻击出手 · 拖动躲开红圈", advance: "点一下继续", interact: "", perceive: "", skill: "", item: "" },
-    gamepad: { keys: "左摇杆 移动 · A 交互 · X 攻击 · RB 背包 · 视图键 地图 · 菜单键 菜单", combat: "X 攻击 · 左摇杆 移动，躲开红圈", advance: "A 继续", interact: "A", perceive: "B", skill: "Y", item: "LB" },
+    keyboard: { keys: "WASD 移动 · E 交互 · J 攻击 · B 背包 · M 地图 · Esc 菜单", combat: "J 攻击 · WASD 移动，躲开红圈", advance: "空格 继续", interact: "E", perceive: "F", skill: "K", carried: "L", item: "Q" },
+    touch: { keys: "左侧拖动移动 · 右侧按钮交互和攻击", combat: "点攻击出手 · 拖动躲开红圈", advance: "点一下继续", interact: "", perceive: "", skill: "", carried: "", item: "" },
+    gamepad: { keys: "左摇杆 移动 · A 交互 · X 攻击 · RB 背包 · 视图键 地图 · 菜单键 菜单", combat: "X 攻击 · 左摇杆 移动，躲开红圈", advance: "A 继续", interact: "A", perceive: "B", skill: "Y", carried: "B", item: "LB" },
     interactButton: "交互",
     attackButton: "攻击",
     skillButton: "技能",
-    skillCooling: "技能 冷却中",
+    // Why a skill cannot be used now (rules/queries getFightActions).
+    skillProblem: { too_soon: "稍等", no_stamina: "气力不足" },
     perceiveButton: "感知",
     itemButton: "道具",
-    coolingDown: "（冷却中）",
     advanceButton: "继续",
     autopilot: "自动演示：程序会按主线路线自己走完",
     autopilotFull: "自动演示：程序会走完主线和全部可选内容",
@@ -112,10 +112,24 @@ export const UI_TEXT = {
     empty: "还没有物品",
     nothing: "不佩戴",
     worn: "✓ 使用中",
-    locked: "自动演示时不能更换和升级",
+    locked: "自动演示时不能更换、升级和学习",
+    pages: { things: "装备和物品", skills: "技能" },
+    skills: {
+      points: "技能点",
+      next: "再得 {exp} 经验升到等级 {level}，多 1 点",
+      stamina: "气力",
+      learn: "学会",
+      learned: "✓ 已学会",
+      carry: "带进战斗",
+      carried: "✓ 已带上",
+      order: "要先学会上一个。",
+      reset: "全部重新分配",
+      hint: "免费，战斗外随时可以。学会的技能一次只能带一个进战斗。",
+    },
     upgrades: { title: "武器升级", level: "已升级", highest: "已到最高", button: "升级", needs: "需要", missing: "还差" },
     slots: { weapon: "武器", body: "身体", charm: "饰品" },
-    stats: { maxHp: "生命", attackDamage: "攻击力", attackReach: "攻击距离", attackWidth: "攻击宽度", attackWindupSteps: "起手时间", attackRecoverySteps: "收招时间" },
+    stats: { maxHp: "生命", attackDamage: "攻击力", attackReach: "攻击距离", attackWidth: "攻击宽度", attackWindupSteps: "起手时间", attackRecoverySteps: "收招时间", fightSpeedBonus: "战斗中走路加快", staminaRegenBonus: "气力恢复加快", healBonus: "草药多恢复" },
+    units: { fightSpeedBonus: "%", staminaRegenBonus: "%" },
   },
   // 0139: the shop window (ui/shop-panel). reasons are the refusal codes of rules/shops.
   shop: {
@@ -126,7 +140,7 @@ export const UI_TEXT = {
     nothingToSell: "没有可以卖的东西",
     reasons: { too_expensive: "钱不够", in_use: "正在使用", upgraded: "已升级，不能卖" },
   },
-  rewards: { gained: "获得", exp: "经验", levelUp: "升到等级" },
+  rewards: { gained: "获得", exp: "经验", levelUp: "升到等级", skillPoint: "，得到技能点（在背包里学）" },
   // 0169: asked before progress or a save is lost (ui/confirm-dialog).
   confirm: {
     yes: "确定",
@@ -158,6 +172,7 @@ export const UI_TEXT = {
     import_rejected: "无法导入这个存档：",
     // The first time the player is near water they can perceive; the touch text while the touch controls are used.
     perceive_hint: { keyboard: "按 F 感知附近的水流。", touch: "点“感知”，感知附近的水流。", gamepad: "按 B 感知附近的水流。" },
+    no_stamina: "气力不足",
     encounter_restarted: "战斗失败，已回到最近的存档点重来。",
   },
   // Player-readable reasons for rejected imports, by save error code.

@@ -12,7 +12,7 @@
  */
 import { CONTROL_MODE } from "../core/control-mode.js";
 import { RUN_STATUS } from "../core/run-status.js";
-import { createEquipIntent, createTradeIntent, createUpgradeIntent } from "../rules/intents.js";
+import { createEquipIntent, createSkillTreeIntent, createTradeIntent, createUpgradeIntent } from "../rules/intents.js";
 import { getActiveDialogue, getEncounterView } from "../rules/queries.js";
 import { getShopInReach } from "../rules/shops.js";
 import { createBagPanel } from "../ui/bag-panel.js";
@@ -24,7 +24,7 @@ import { createShopPanel } from "../ui/shop-panel.js";
  *   menu is input/menu-input; releaseInputs lets go of keys and fingers, so the player does not keep walking.
  */
 export function createPageMenus({ shell, data, controller, menu, releaseInputs }) {
-  const bag = createBagPanel(shell.bagHost, data, { onChoose: (slot, itemId) => menu.request(createEquipIntent(slot, itemId)), onUpgrade: askToUpgrade, onClose: close });
+  const bag = createBagPanel(shell.bagHost, data, { onChoose: (slot, itemId) => menu.request(createEquipIntent(slot, itemId)), onUpgrade: askToUpgrade, onSkills: (action, id) => menu.request(createSkillTreeIntent(action, id)), onClose: close });
   const shop = createShopPanel(shell.shopHost, data, { onTrade: (side, shopId, itemId) => menu.request(createTradeIntent(side, shopId, itemId)), onClose: close });
   const dialog = createConfirmDialog(shell.confirmHost, data.text.confirm);
   let askedByBag = false;

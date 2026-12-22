@@ -44,11 +44,12 @@ export function findUnused(data) {
     data.config.startBuild.weaponId,
     ...Object.values(data.config.startBuild.equipment ?? {}),
   ]);
+  const entries = data.skillTree.flatMap((path) => path.entries);
   note("商店没有商人", data.shops, shops);
   note("武器得不到", data.weapons, owned);
   note("装备得不到", data.equipment, owned);
   note("物品得不到", data.items, owned);
-  note("技能用不到", data.skills, new Set(Object.values(data.weapons).filter(({ id }) => owned.has(id)).map(({ skillId }) => skillId)));
+  note("技能用不到", data.skills, new Set([...Object.values(data.weapons).filter(({ id }) => owned.has(id)).map(({ skillId }) => skillId), ...entries.map(({ id }) => id)]));
   note("敌人没有出场", data.enemyTypes, present);
   note("声音没有触发条件", data.sounds, new Set(data.soundCues.map(({ sound }) => sound)));
   // The first cue that fits is played, so one behind a more general cue of the same event never is.
@@ -79,13 +80,15 @@ export function createNumberTable(data) {
     ...table(["移动速度", "生命", "受伤后无敌", "开始时的武器", "开始时的物品"], [[config.playerSpeed, config.combat.playerHp, seconds(config.combat.playerInvulnSteps), nameOf(config.startBuild.weaponId), goods(config.startItems)]]),
     "## 等级",
     "",
-    ...table(["等级", "需要的总经验", "比 1 级多"], data.levels.map(({ level, exp, modifiers: m }) => [level, exp, modifiers(m)])),
+    ...table(["等级", "需要的总经验", "比 1 级多", "技能点共"], data.levels.map(({ level, exp, modifiers: m }) => [level, exp, modifiers(m), level - 1])),
     "## 武器和技能",
     "",
-    ...table(["名称", "伤害", "距离", "宽度", "出手", "收招", "冷却", "技能或效果"], [
-      ...Object.values(data.weapons).map((w) => [w.name, w.attackDamage, w.attackReach, w.attackWidth, seconds(w.attackWindupSteps), seconds(w.attackRecoverySteps), "—", data.skills[w.skillId]?.name ?? "—"]),
-      ...Object.values(data.skills).map((s) => [s.name, `武器 ${s.damageBonus >= 0 ? "+" : ""}${s.damageBonus}`, s.attackReach, s.attackWidth, seconds(s.attackWindupSteps), seconds(s.attackRecoverySteps), seconds(s.cooldownSteps), effect(s.effect)]),
+    ...table(["名称", "伤害", "距离", "宽度", "出手", "收招", "技能"], [
+      ...Object.values(data.weapons).map((w) => [w.name, w.attackDamage, w.attackReach, w.attackWidth, seconds(w.attackWindupSteps), seconds(w.attackRecoverySteps), data.skills[w.skillId]?.name ?? "—"]),
     ]),
+    ...table(["技能", "气力", "伤害", "距离", "宽度", "出手", "收招", "效果"], Object.values(data.skills).map((s) => [s.name, s.staminaCost, ...(s.action === "attack" ? [`武器 ${s.damageBonus >= 0 ? "+" : ""}${s.damageBonus}`, s.attackReach ?? "同武器", s.attackWidth ?? "同武器", seconds(s.attackWindupSteps), seconds(s.attackRecoverySteps), effect(s.effect)] : ["—", "—", "—", "—", "—", effect(s)])])),
+    ...table(["气力上限", "恢复 1 点", "两次技能至少隔"], [[config.combat.staminaMax, seconds(config.combat.staminaRegenSteps), seconds(config.combat.skillGapSteps)]]),
+    ...table(["方向", "学会", "效果"], data.skillTree.flatMap((path) => path.entries.map((e) => [path.name, data.skills[e.id]?.name ?? e.name, data.skills[e.id] ? "技能" : [e.modifiers && modifiers(e.modifiers), ...Object.entries(e.skillChanges ?? {}).map(([id, change]) => `${data.skills[id].name} ${modifiers(change)}`)].filter(Boolean).join("；")]))),
     ...table(["武器升级", "第几级", "材料", "效果"], Object.values(data.weapons).flatMap((w) => (w.upgrades ?? []).map(({ cost, modifiers: m }, index) => [w.name, index + 1, goods(cost), modifiers(m)]))),
     "## 装备和物品",
     "",
@@ -109,15 +112,15 @@ export function createNumberTable(data) {
   ].join("\n").trimEnd()}\n`;
 }
 
-const STAT_NAMES = { maxHp: "生命", attackDamage: "伤害", attackReach: "距离", attackWidth: "宽度", attackWindupSteps: "出手步数", attackRecoverySteps: "收招步数" };
+const STAT_NAMES = { maxHp: "生命", attackDamage: "伤害", attackReach: "距离", attackWidth: "宽度", attackWindupSteps: "出手步数", attackRecoverySteps: "收招步数", fightSpeedBonus: "战斗中走路 %", staminaRegenBonus: "气力恢复 %", healBonus: "草药恢复", staminaOnHit: "打中后气力", distance: "距离" };
 const ATTACK_NAMES = { slam: "砸地", chainSlam: "连续砸地的第一下", quake: "震地" };
 
-const EFFECTS = { heal: ({ amount }) => `恢复 ${amount} 点生命`, push: ({ distance }) => `推开 ${distance}` };
+const EFFECTS = { heal: ({ amount }) => `恢复 ${amount} 点生命`, push: ({ distance }) => `推开 ${distance}`, dash: ({ distance, steps }) => `${seconds(steps)} 秒内前进 ${distance}`, brace: ({ steps }) => `${seconds(steps)} 秒内挡一次伤害` };
 
 /** What an item or a skill does, from its numbers and not from its description. */
 function effect(use) {
   if (!use) return "—";
-  const { effect: name = use.kind, kind, ...numbers } = use;
+  const { effect: name = use.kind ?? use.action, kind, ...numbers } = use;
   return EFFECTS[name]?.(use) ?? `${name} ${Object.values(numbers).join(" ")}`;
 }
 

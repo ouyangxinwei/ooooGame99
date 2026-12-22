@@ -45,6 +45,32 @@ test("the touch button for perceiving exists only while it can be used", () => {
   assert.equal(button().hidden, true);
 });
 
+test("in a fight the skills show with their keys or buttons, and why one cannot be used now", () => {
+  const encounter = { id: "CH01-ENC-FOREST", status: "active", player: { hp: 3, attackPhase: "none", attackSteps: 0, invulnSteps: 0, flashSteps: 0 }, enemies: [], turn: null };
+  const fighting = (fighter = {}, build = { learnedSkills: ["talent.light-step", "skill.dash"], carriedSkillId: "skill.dash", weaponId: "weapon.gauging-pole", level: 3 }) => {
+    const { state, ...rest } = snapshot({ build: { ...CP06.player.build, ...build } }, { world: { encounter: { ...encounter, player: { ...encounter.player, ...fighter } } } });
+    return { ...rest, state };
+  };
+  const line = host();
+  const hints = createControlHints(line, data);
+  hints.update(fighting(), "keyboard");
+  assert.match(line.textContent, / · K 横杆推击 · L 疾步$/);
+  hints.update(fighting({ stamina: 3.5 * 6000, skillCooldown: 5 }), "gamepad");
+  assert.match(line.textContent, / · Y 横杆推击（气力不足） · B 疾步（稍等）$/);
+  hints.update(fighting({}, {}), "keyboard");
+  assert.ok(!line.textContent.includes("K ") && !line.textContent.includes("L "));
+  const layer = host();
+  const pressed = [];
+  const controls = createTouchControls(layer, host(), { press: (action) => pressed.push(action), startStick() {}, endStick() {}, moveStick() {} }, data);
+  controls.update(fighting(), true);
+  findButton(layer, "疾步").dispatch("pointerdown");
+  assert.deepEqual(pressed, [TOUCH_ACTION.CARRIED_SKILL]);
+  controls.update(fighting({ stamina: 0 }), true);
+  assert.ok(findButton(layer, "疾步 气力不足"));
+  controls.update(snapshot({ x: 660, y: 340 }), true);
+  assert.equal(findButton(layer, "疾步 气力不足").hidden, true);
+});
+
 test("the notice about perceiving names the controls in use", (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const box = host();

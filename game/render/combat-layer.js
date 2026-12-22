@@ -21,6 +21,7 @@ const COLORS = Object.freeze({
   hpBack: "#1b1c17",
   hpPlayer: "#7fc97a",
   hpEnemy: "#d9534f",
+  stamina: "#e3a23c",
 });
 
 const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });
@@ -96,6 +97,8 @@ export function drawEncounterBodies(context, view, player, options) {
       context.strokeRect(player.x - half - 3, player.y - half - 3, half * 2 + 6, half * 2 + 6);
     }
     drawBar(context, player.x, player.y - (playerHeight ?? half + 8), view.player.hp, view.player.maxHp, COLORS.hpPlayer);
+    if (view.player.stamina) drawStamina(context, player.x, player.y - (playerHeight ?? half + 8) + 4, view.player.stamina);
+    if (view.player.braced > 0 || view.player.blocking) drawBrace(context, player, view.player);
   }
 }
 
@@ -117,6 +120,33 @@ function drawEnemy(context, enemy) {
   context.beginPath();
   context.moveTo(enemy.x, enemy.y);
   context.lineTo(enemy.x + fx * (half + 6), enemy.y + fy * (half + 6));
+  context.stroke();
+}
+
+/** Under the health bar: thinner and in five pieces, so it is not told apart by its colour alone. */
+function drawStamina(context, x, y, { value, max }) {
+  const [pieces, width] = [5, 24];
+  const each = width / pieces;
+  context.fillStyle = COLORS.hpBack;
+  context.fillRect(x - width / 2 - 1, y - 1, width + 2, 4);
+  context.fillStyle = COLORS.stamina;
+  for (let i = 0; i < pieces; i += 1) {
+    const share = Math.min(1, Math.max(0, (value / max) * pieces - i));
+    if (share > 0) context.fillRect(x - width / 2 + i * each, y, (each - 1) * share, 2);
+  }
+}
+
+/** Four corners around the body, thinner towards the end; white when they stopped damage. */
+function drawBrace(context, { x, y }, { braced, blocking }) {
+  const [half, arm] = [15, 6];
+  context.strokeStyle = blocking ? COLORS.flash : COLORS.stamina;
+  context.lineWidth = blocking ? 3 : 1 + 1.5 * braced;
+  context.beginPath();
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    context.moveTo(x + sx * (half - arm), y - 8 + sy * half);
+    context.lineTo(x + sx * half, y - 8 + sy * half);
+    context.lineTo(x + sx * half, y - 8 + sy * (half - arm));
+  }
   context.stroke();
 }
 

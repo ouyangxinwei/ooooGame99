@@ -74,7 +74,7 @@ test("an item is offered only while it would do something", () => {
   assert.deepEqual(getFightActions(fight({ items, hp: 2 }), real).item, { name: real.items[HERB].name, count: 2 });
 });
 
-test("the pole's skill hits a wider area once, pushes the enemy away and then cools down (0140)", () => {
+test("the pole's skill hits a wider area once, pushes the enemy away, and the next one waits (0140, 0152)", () => {
   const start = fight({ weaponId: POLE });
   const { state, events } = run(start, SKILL.attackWindupSteps + 1, [createSkillIntent()]);
   const hits = of(events, RULE_EVENT.COMBAT_HIT);
@@ -82,16 +82,19 @@ test("the pole's skill hits a wider area once, pushes the enemy away and then co
   assert.equal(hits[0].context.skillId, SKILL.id);
   assert.equal(state.world.encounter.enemies[0].hp, 2);
   assert.equal(state.world.encounter.enemies[0].x, 410 + SKILL.effect.distance);
-  assert.equal(getFightActions(state, real).skill.ready, false);
-  // Asked for again and again: only once per cooldown.
+  assert.equal(getFightActions(state, real).skill.problem, "too_soon");
+  // Asked for again and again: a second apart, and only while there is stamina: 10 points, 4 each.
   let again = state;
-  let started = 0;
-  for (let i = 0; i < SKILL.cooldownSteps + 2; i += 1) {
+  const started = [];
+  let refused = 0;
+  for (let i = 0; i < 360; i += 1) {
     const result = step(again, [createSkillIntent()]);
-    started += of(result.events, RULE_EVENT.SKILL_STARTED).length;
+    if (of(result.events, RULE_EVENT.SKILL_STARTED).length > 0) started.push(i + SKILL.attackWindupSteps + 1);
+    refused += of(result.events, RULE_EVENT.SKILL_REJECTED).length;
     again = result.state;
   }
-  assert.equal(started, 1);
+  assert.deepEqual(started, [real.config.combat.skillGapSteps, 120, 360]);
+  assert.ok(refused > 0);
 });
 
 test("while a skill runs a normal attack cannot start, and the picture shows the skill's area", () => {
@@ -107,7 +110,7 @@ test("without a skill the key does nothing, and nothing new appears in the state
   const { state, events } = step(fight(), [createSkillIntent()]);
   assert.deepEqual(state.world.encounter.player, { hp: 3, attackPhase: "none", attackSteps: 0, invulnSteps: 0, flashSteps: 0 });
   assert.equal(of(events, RULE_EVENT.SKILL_STARTED).length, 0);
-  assert.deepEqual(getFightActions(state, real), { skill: null, item: null });
+  assert.deepEqual(getFightActions(state, real), { skill: null, carried: null, item: null });
 });
 
 test("a push stops at a wall", () => {
@@ -116,10 +119,10 @@ test("a push stops at a wall", () => {
   assert.ok(state.world.encounter.enemies[0].x + real.enemyTypes["CH01-ENEMY-MELEE"].halfSize <= 432, String(state.world.encounter.enemies[0].x));
 });
 
-test("K and Q give the skill and item intents", () => {
+test("K, L and Q give the skill and item intents", () => {
   const keyboard = createKeyboardInput({ isActive: () => true, onPauseToggle: () => false });
-  for (const code of ["KeyK", "KeyQ"]) keyboard.handleKeyDown({ code, repeat: false, target: { tagName: "BODY" }, preventDefault() {} });
-  assert.deepEqual(keyboard.takeIntents(), [{ type: "skill" }, { type: "use_item", itemId: null }]);
+  for (const code of ["KeyK", "KeyL", "KeyQ"]) keyboard.handleKeyDown({ code, repeat: false, target: { tagName: "BODY" }, preventDefault() {} });
+  assert.deepEqual(keyboard.takeIntents(), [{ type: "skill" }, { type: "carried_skill" }, { type: "use_item", itemId: null }]);
 });
 
 test("wrong skill and item effect data is reported at startup", () => {
@@ -127,7 +130,13 @@ test("wrong skill and item effect data is reported at startup", () => {
     [(c) => { c.items[HERB].use.effect = "none"; }, "unknown effect none"],
     [(c) => { c.items[HERB].use.amount = 0; }, "amount must be"],
     [(c) => { c.skills[SKILL.id].effect.kind = "none"; }, "unknown effect none"],
-    [(c) => { c.skills[SKILL.id].cooldownSteps = 0; }, "cooldownSteps must be"],
+    [(c) => { c.skills[SKILL.id].staminaCost = 11; }, "staminaCost must be"],
+    [(c) => { c.skills[SKILL.id].action = "none"; }, "unknown action none"],
+    [(c) => { c.skills["skill.dash"].distance = 0; }, "distance must be"],
+    [(c) => { c.skillTree[0].entries[0].modifiers = { luck: 1 }; }, "modifier luck"],
+    [(c) => { c.skillTree[0].entries[2].skillChanges = { none: { distance: 1 } }; }, "skill none is missing"],
+    [(c) => { c.skillTree[0].entries.push(c.skillTree[1].entries[0]); }, "an id appears twice"],
+    [(c) => { c.config.combat.staminaRegenSteps = 0; }, "staminaRegenSteps"],
     [(c) => { c.weapons[POLE].skillId = "none"; }, "skill none is missing"],
   ]) assert.throws(() => validateGameData(withChanges(change)), (e) => e.context.problems.some((p) => p.includes(message)), message);
 });

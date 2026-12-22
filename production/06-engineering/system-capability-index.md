@@ -226,8 +226,8 @@
 
 - **成熟度：** 已实现（部分验证）：自动化测试与本地浏览器通过；真机与声音效果待验收。
 - **职责、接口、规则与替换方法：** 见 [模块规格](module-specs/规格-道具技能商店与声音.md)。
-- **代码入口：** `game/rules/item-effects.js`、`game/rules/skill-effects.js`、`game/rules/shops.js`、`game/app/page-menus.js`、`game/app/page-sound.js`、`game/app/sound-player.js`、`game/app/sound-watcher.js`、`game/ui/shop-panel.js`；数据在 `game/data/` 的 items、skills、shops、sounds、trial。
-- **测试入口：** `tests/rules/fight-actions.test.js`、`tests/rules/shops.test.js`、`tests/app/sound-player.test.js`、`tests/app/sound-watcher.test.js`。
+- **代码入口：** `game/rules/item-effects.js`、`game/rules/skill-effects.js`、`game/rules/skill-tree.js`、`game/rules/stamina.js`、`game/rules/shops.js`、`game/app/page-menus.js`、`game/app/page-sound.js`、`game/app/sound-player.js`、`game/app/sound-watcher.js`、`game/ui/shop-panel.js`；数据在 `game/data/` 的 items、skills、skill-tree、shops、sounds、trial。
+- **测试入口：** `tests/rules/fight-actions.test.js`、`tests/rules/skill-tree.test.js`、`tests/rules/shops.test.js`、`tests/app/sound-player.test.js`、`tests/app/sound-watcher.test.js`。
 
 ### SYS-DEBUG-LOG｜调试面板与日志
 

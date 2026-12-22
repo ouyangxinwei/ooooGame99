@@ -265,6 +265,33 @@ test("a gamepad starts, walks, pauses and moves through the menus", () => {
   assert.equal(title(), null);
 });
 
+test("on a gamepad B is the learned skill in a fight; without enough stamina the page says so once", () => {
+  const save = JSON.parse(fixture("v4-ch01-cp06-upgraded"));
+  const { state } = save;
+  Object.assign(state.player.build, { level: 3, exp: 30, learnedSkills: ["talent.steady-breath", "skill.brace"], carriedSkillId: "skill.brace" });
+  const { win, press } = openPage({ storage: createFakeStorage({ [KEY]: JSON.stringify(save) }) });
+  const byClass = (name) => allElements(win.root).find((element) => element.classList.contains(name));
+  const { pad, tap } = createPad();
+  win.pads = [pad];
+  press("继续游戏");
+  // East, to the guardian.
+  pad.axes = [1, 0];
+  for (let i = 0; i < 900 && !byClass("hints").textContent.includes("B 稳住"); i += 1) win.frame();
+  pad.axes = [0, 0];
+  win.frame();
+  assert.match(byClass("hints").textContent, /B 稳住$/);
+  tap(win, 1);
+  win.frame(70);
+  assert.match(byClass("hints").textContent, /B 稳住（气力不足）/);
+  tap(win, 1);
+  assert.match(byClass("notice").textContent, /等它砸空/, "what the fight began with can still be read");
+  win.frame(330);
+  tap(win, 1);
+  win.frame(70);
+  tap(win, 1);
+  assert.equal(byClass("notice").textContent, "气力不足");
+});
+
 test("the map shows explored places, the next one as unknown, and never more", () => {
   const view = (name) => getMapView(currentSave(fixture(name)).state, data);
   const names = ({ places }) => places.map((place) => place.name);

@@ -10,10 +10,10 @@ import { isInsideRect } from "./checkpoints.js";
 import { STEP_SECONDS } from "./constants.js";
 import { ENEMY_BEHAVIOURS } from "./enemy-behaviours.js";
 import { isBodyBlocked } from "./movement.js";
-import { SKILL_EFFECTS } from "./skill-effects.js";
+import { SKILL_ACTIONS, SKILL_EFFECTS } from "./skill-effects.js";
 
-const PLAYER_NUMBERS = ["playerHp", "waitDistance"];
-const PLAYER_STEPS = ["playerInvulnSteps", "hitFlashSteps", "turnGapSteps", "turnTimeoutSteps"];
+const PLAYER_NUMBERS = ["playerHp", "waitDistance", "staminaMax"];
+const PLAYER_STEPS = ["playerInvulnSteps", "hitFlashSteps", "turnGapSteps", "turnTimeoutSteps", "staminaRegenSteps", "skillGapSteps"];
 const WEAPON_NUMBERS = ["attackReach", "attackWidth", "attackDamage"];
 const WEAPON_STEPS = ["attackWindupSteps", "attackRecoverySteps"];
 const ENEMY_NUMBERS = ["hp", "speed", "halfSize", "damage"];
@@ -106,17 +106,21 @@ export function checkCombatData(data) {
   return problems;
 }
 
+const SKILL_NUMBERS = { attack: WEAPON_STEPS, dash: ["distance", "steps"], brace: ["steps"] };
+
 function checkSkills(data) {
   const problems = [];
+  const isPositive = (value) => Number.isInteger(value) && value > 0;
+  const most = data.config?.combat?.staminaMax;
   for (const skill of Object.values(data.skills ?? {})) {
     const where = `skill ${skill.id}`;
     if (!skill.name) problems.push(`${where}: name is missing`);
-    if (!(Number.isInteger(skill.damageBonus) && skill.damageBonus >= 0)) problems.push(`${where}: damageBonus must be a whole number, 0 or more`);
-    for (const key of ["attackReach", "attackWidth"]) {
-      if (!(skill[key] > 0)) problems.push(`${where}: ${key} must be positive`);
-    }
-    for (const key of [...WEAPON_STEPS, "cooldownSteps"]) {
-      if (!(Number.isInteger(skill[key]) && skill[key] > 0)) problems.push(`${where}: ${key} must be a positive integer`);
+    if (!Object.hasOwn(SKILL_ACTIONS, skill.action)) problems.push(`${where}: unknown action ${skill.action}`);
+    if (!isPositive(skill.staminaCost) || skill.staminaCost > most) problems.push(`${where}: staminaCost must be a whole number between 1 and staminaMax`);
+    for (const key of SKILL_NUMBERS[skill.action] ?? []) if (!isPositive(skill[key])) problems.push(`${where}: ${key} must be a positive integer`);
+    if (skill.action === "attack") {
+      if (!(Number.isInteger(skill.damageBonus) && skill.damageBonus >= 0)) problems.push(`${where}: damageBonus must be a whole number, 0 or more`);
+      for (const key of ["attackReach", "attackWidth"]) if (skill[key] !== undefined && !(skill[key] > 0)) problems.push(`${where}: ${key} must be positive`);
     }
     if (skill.effect && !Object.hasOwn(SKILL_EFFECTS, skill.effect.kind)) problems.push(`${where}: unknown effect ${skill.effect.kind}`);
     if (skill.effect?.kind === "push" && !(skill.effect.distance > 0)) problems.push(`${where}: push distance must be positive`);

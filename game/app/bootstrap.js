@@ -20,7 +20,7 @@ import { combineInputs } from "../input/manual-input.js";
 import { createMenuInput } from "../input/menu-input.js";
 import { createTouchInput } from "../input/touch.js";
 import { AUTOPILOT_ROUTE } from "../rules/constants.js";
-import { getActiveDialogue } from "../rules/queries.js";
+import { getActiveDialogue, getEncounterView } from "../rules/queries.js";
 import { showErrorScreen } from "../ui/error-screen.js";
 import { consoleSink, localStorageOrNull, readGamepads } from "./browser.js";
 import { buildGameData } from "./game-data.js";
@@ -67,6 +67,7 @@ export function bootstrap(win, { reload = () => win.location.reload() } = {}) {
       getPads: () => readGamepads(win),
       isActive,
       isTalking: () => getActiveDialogue(controller.getSnapshot().state, data) !== null,
+      isFighting: () => getEncounterView(controller.getSnapshot().state, data)?.status === "active",
       commands: {
         isWindowOpen: () => page.isWindowOpen(),
         focus: (step) => page.moveFocus(step),

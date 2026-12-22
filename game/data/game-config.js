@@ -58,6 +58,11 @@ export const GAME_CONFIG = {
     waitDistance: 70,
     turnGapSteps: 30,
     turnTimeoutSteps: 180,
+    // Stamina (0152): full at the start of a fight, one point more every staminaRegenSteps; and the least time from
+    // the start of one skill to the next.
+    staminaMax: 10,
+    staminaRegenSteps: 60,
+    skillGapSteps: 60,
     // Steps a body is drawn flashing after being hit (presentation, but kept in state with the hit).
     hitFlashSteps: 8,
   },

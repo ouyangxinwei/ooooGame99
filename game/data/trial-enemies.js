@@ -1,6 +1,6 @@
 /**
  * @module data/trial-enemies
- * Responsibility: the place where fights with two and three enemies are tried (0143): ?trial=enemies.
+ * Responsibility: the place where fights with two and three enemies are tried (0143), and the skills (0152): ?trial=enemies.
  * Owns state: none (static content).
  * Public API: TRIAL_ENEMIES
  * Depends on: none
@@ -11,7 +11,13 @@
 const AREA_ID = "TRIAL-ENEMIES";
 
 export const TRIAL_ENEMIES = {
-  config: { startCheckpointId: "TRIAL-ENEMIES-CP01", startObjectiveId: "TRIAL-ENEMIES-OBJ-FIGHT" },
+  config: {
+    startCheckpointId: "TRIAL-ENEMIES-CP01",
+    startObjectiveId: "TRIAL-ENEMIES-OBJ-FIGHT",
+    // Enough to try every skill and upgrade (0152).
+    startBuild: { weaponId: "weapon.basic", equipment: {}, level: 7, exp: 155, weaponLevels: {}, learnedSkills: [], carriedSkillId: null },
+  },
+  startItems: { "weapon.gauging-pole": 1, "item.herb-pouch": 3, "item.coin": 50, "item.raider-bark": 6 },
   areas: [
     {
       id: AREA_ID,

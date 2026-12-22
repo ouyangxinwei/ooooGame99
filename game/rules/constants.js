@@ -102,6 +102,12 @@ export const RULE_EVENT = Object.freeze({
   TRADE_DONE: "trade.done",
   TRADE_REJECTED: "trade.rejected",
   SKILL_STARTED: "skill.started",
+  // 0152 (rules/combat, rules/skill-tree): a skill without enough stamina; learning and choosing.
+  SKILL_REJECTED: "skill.rejected",
+  SKILL_LEARNED: "skill.learned",
+  SKILL_CARRIED: "skill.carried",
+  SKILLS_RESET: "skill.reset",
+  SKILL_TREE_REJECTED: "skill.tree.rejected",
   // 0173: a plain attack begins (DEBUG).
   ATTACK_STARTED: "attack.started",
   ENEMY_PHASE_CHANGED: "combat.enemy.phase.changed",

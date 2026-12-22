@@ -26,6 +26,7 @@ import { LEVELS } from "../data/growth.js";
 import { ITEMS } from "../data/items.js";
 import { REWARDS } from "../data/rewards.js";
 import { SHOPS } from "../data/shops.js";
+import { SKILL_TREE } from "../data/skill-tree.js";
 import { SKILLS } from "../data/skills.js";
 import { SOUNDS, SOUND_CUES, SOUND_LOOPS } from "../data/sounds.js";
 import { TRIALS } from "../data/trial.js";
@@ -43,7 +44,7 @@ export const TRIAL_NAMES = Object.freeze([...Object.keys(TRIALS), ...Object.keys
  * @param {{ trial?: string|null }} [options] A name of TRIAL_NAMES; an unknown one changes nothing.
  * @returns {{ areas, checkpoints, autopilotRoutes, autopilotPlans, interactables, flags, quests, objectives,
  *   events, dialogues, encounters, enemyTypes: object, stages: string[], stageInfo: object, weapons: object, equipment: object,
- *   equipmentSlots: string[], levels: object[], items: object, rewards: object, skills: object, shops: object, sounds: object, soundCues: object[], soundLoops: object, assets: object, config: object, text: object }}
+ *   equipmentSlots: string[], levels: object[], items: object, rewards: object, skills: object, skillTree: object[], shops: object, sounds: object, soundCues: object[], soundLoops: object, assets: object, config: object, text: object }}
  *   Deep-frozen; every collection except stages (stage ids in run order) is keyed by id. Object key order is data order, which
  *   rules rely on for "definition order" (standard 5.5.4).
  * @throws {FatalError} On a duplicate id.
@@ -72,6 +73,7 @@ export function buildGameData({ trial = null } = {}) {
     levels: LEVELS,
     rewards: indexById(REWARDS),
     skills: indexById(SKILLS),
+    skillTree: SKILL_TREE,
     shops: indexById(SHOPS),
     sounds: indexById(SOUNDS),
     soundCues: SOUND_CUES,

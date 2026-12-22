@@ -27,6 +27,9 @@ export const INTENT_TYPE = Object.freeze({
   USE_ITEM: "use_item",
   // 0140: like attack, with the skill of the held weapon.
   SKILL: "skill",
+  // 0152: the learned skill taken into the fight; and learning, choosing and giving back (rules/skill-tree).
+  CARRIED_SKILL: "carried_skill",
+  SKILL_TREE: "skill_tree",
   // 0138: buy or sell one piece at the merchant in reach.
   TRADE: "trade",
   // 0168: make the water nearby visible for a moment, once this has been learned.
@@ -45,6 +48,16 @@ export function createEquipIntent(slot, itemId) {
 /** @returns {{ type: "upgrade", weaponId: string }} */
 export function createUpgradeIntent(weaponId) {
   return { type: INTENT_TYPE.UPGRADE, weaponId };
+}
+
+/** @returns {{ type: "carried_skill" }} */
+export function createCarriedSkillIntent() {
+  return { type: INTENT_TYPE.CARRIED_SKILL };
+}
+
+/** @returns {{ type: "skill_tree", action: string, id: string|null }} */
+export function createSkillTreeIntent(action, id = null) {
+  return { type: INTENT_TYPE.SKILL_TREE, action, id };
 }
 
 /** @returns {{ type: "skill" }} */
