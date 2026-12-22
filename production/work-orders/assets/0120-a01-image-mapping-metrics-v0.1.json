@@ -1,0 +1,22 @@
+{
+  "source": "game/asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png",
+  "source_dimensions_px": {
+    "width": 1672,
+    "height": 941
+  },
+  "logical_dimensions": {
+    "width": 960,
+    "height": 540
+  },
+  "mapping": {
+    "method": "independent_axis_scale",
+    "logical_x_per_source_pixel": 0.5741626794258373,
+    "logical_y_per_source_pixel": 0.5738575982996812,
+    "source_pixels_per_logical_x": 1.7416666666666667,
+    "source_pixels_per_logical_y": 1.7425925925925927,
+    "source_aspect_ratio": 1.7768331562167907,
+    "logical_aspect_ratio": 1.7777777777777777,
+    "relative_aspect_error": 0.0005313496280551222
+  },
+  "interpretation": "Image panels are coordinate-review aids only. Similar aspect ratios do not prove that the source art was authored with this exact crop or mapping. Confirm landmarks before tracing visual boundaries. No walkable area or collision geometry is inferred."
+}
