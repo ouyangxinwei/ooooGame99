@@ -53,7 +53,10 @@ export const AREA_CH02_A04 = {
     { id: "shaft", kind: "block", x: 300, y: 432, w: 52, h: 40 },
   ],
   markers: [
-    { id: "CH02-A04-KEEPER", kind: "npc", x: 430, y: 316, label: "看井的人", clothes: "keeper" },
+    { id: "CH02-A04-KEEPER", kind: "npc", x: 430, y: 316, label: "看井的人", clothes: "keeper", hideWhenFlag: "ch02_well_talked" },
+    // The same person on the same spot: after the first talk with something to ask, then with thanks.
+    { id: "CH02-A04-KEEPER-ASKS", kind: "npc", x: 430, y: 316, label: "看井的人", clothes: "keeper", showWhenFlag: "ch02_well_talked", hideWhenFlag: "ch02_pool_open" },
+    { id: "CH02-A04-KEEPER-THANKS", kind: "npc", x: 430, y: 316, label: "看井的人", clothes: "keeper", showWhenFlag: "ch02_pool_open" },
     { id: "CH02-A04-MERCHANT", kind: "npc", x: 728, y: 292, label: "换货的人", clothes: "trader" },
     { id: "CH02-A04-RESIDENT", kind: "npc", x: 790, y: 358, label: "居民", clothes: "plain" },
     { id: "CH02-A04-VAYNE", kind: "npc", x: 600, y: 356, label: "维恩", clothes: "scholar" },

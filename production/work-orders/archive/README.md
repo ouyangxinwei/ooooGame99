@@ -186,3 +186,4 @@
 | 0187 | [旧商路、驿站峡谷](0187-trade-road-and-canyon.md) | 完成，游戏版本 0.1.64 |
 | 0188 | [城市外围、生活区](0188-outskirts-and-quarter.md) | 完成，游戏版本 0.1.65 |
 | 0189 | [调节分站](0189-regulating-station.md) | 完成，游戏版本 0.1.66 |
+| 0190 | [委托和可选观察](0190-commission-and-finds.md) | 完成，游戏版本 0.1.67 |

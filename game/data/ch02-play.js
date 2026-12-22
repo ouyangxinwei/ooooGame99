@@ -11,6 +11,7 @@
 const device = (area, name, puzzleId, label, more = {}) => ({ id: `CH02-${area}-${name}`, kind: "puzzle", name: label, areaId: `CH02-${area}`, markerId: `CH02-${area}-${name}`, interactRadius: 42, puzzleId, ...more });
 const RAIDER = "CH01-ENEMY-MELEE";
 const THROWER = "ENEMY-STONE-THROWER";
+const GATES = [["WEST", "西边的闸门"], ["MIDDLE", "中间的闸门"], ["EAST", "东边的闸门"]];
 const STONES = ["A", "B", "C", "D"];
 
 export const CH02_PLAY = {
@@ -35,6 +36,15 @@ export const CH02_PLAY = {
   ],
   puzzles: [
     {
+      // Which of the three old ways still carries water. A wrong gate falls shut again.
+      id: "puzzle.ch02-pool",
+      areaId: "CH02-A03",
+      eventId: "CH02-E020",
+      solvedWhen: "ch02_pool_water",
+      parts: { west: { positions: 2, start: 0 }, middle: { positions: 2, start: 0, fallsBack: true }, east: { positions: 2, start: 0, fallsBack: true } },
+      flags: [{ id: "ch02_pool_water", when: [{ at: { west: [1] } }] }],
+    },
+    {
       id: "puzzle.ch02-canyon",
       areaId: "CH02-A02",
       eventId: "CH02-E005",
@@ -55,6 +65,14 @@ export const CH02_PLAY = {
   ],
   puzzleHints: [
     {
+      id: "hints.ch02-pool",
+      areaId: "CH02-A03",
+      eventId: "CH02-E020",
+      afterFlag: "ch02_inlet_seen",
+      markerIds: GATES.map(([name]) => `CH02-A03-GATE-${name}`),
+      lines: ["比一比三条水路旁边的地面。", "还通着的水路，旁边会留下潮湿的痕迹。", "找到又湿又有绿芽的那一边。"],
+    },
+    {
       id: "hints.ch02-canyon",
       areaId: "CH02-A02",
       eventId: "CH02-E005",
@@ -65,6 +83,7 @@ export const CH02_PLAY = {
   ],
   interactables: [
     ...STONES.map((name, index) => device("A02", `STONE-${name}`, "puzzle.ch02-canyon", `石槽${"一二三四"[index]}`, { partId: name.toLowerCase(), interactRadius: 54 })),
+    ...GATES.map(([name, label]) => device("A03", `GATE-${name}`, "puzzle.ch02-pool", label, { partId: name.toLowerCase() })),
     device("A02", "RESET", "puzzle.ch02-canyon", "复位石盘"),
   ],
 };

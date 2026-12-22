@@ -1,0 +1,1057 @@
+[
+ {
+  "schemaVersion": 4,
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "gameVersion": "0.1.66",
+  "checkpointId": "CH02-CP01",
+  "state": {
+   "puzzles": {},
+   "progress": {
+    "chapterId": "CH02",
+    "areaId": "CH02-A01",
+    "enteredAreaId": "CH02-A01",
+    "checkpointId": "CH02-CP01",
+    "quests": {
+     "CH01-Q001": "completed",
+     "CH01-Q002": "completed",
+     "CH01-Q003": "completed",
+     "CH01-Q004": "completed",
+     "CH01-Q005": "completed",
+     "CH02-Q001": "active"
+    },
+    "objectiveId": "CH02-OBJ-ROAD",
+    "stage": "ch02_road"
+   },
+   "player": {
+    "x": 60,
+    "y": 300,
+    "facing": "east",
+    "moving": false,
+    "build": {
+     "weaponLevels": {},
+     "learnedSkills": [],
+     "carriedSkillId": null,
+     "weaponId": "weapon.basic",
+     "equipment": {},
+     "level": 3,
+     "exp": 25
+    },
+    "items": {
+     "item.herb-pouch": 1,
+     "weapon.gauging-pole": 1,
+     "item.raider-bark": 1,
+     "item.coin": 5,
+     "equipment.tooth-charm": 1
+    }
+   },
+   "flags": {
+    "ch01_intro_talk_done": true,
+    "ch01_investigation_started": true,
+    "ch01_creek_trace_observed": true,
+    "ch01_old_facility_observed": true,
+    "ch01_forest_encounter_done": true,
+    "ch01_forest_barrier_found": true,
+    "ch01_forest_gate_open": true,
+    "ch01_perception_tutorial_done": true,
+    "ch01_a04_limit_pin_obtained": true,
+    "ch01_a04_positioning_mechanism_locked": true,
+    "ch01_a04_maintenance_record_found": true,
+    "ch01_diversion_aligned": true,
+    "ch01_node_stabilized": true,
+    "ch01_returned_to_village": true,
+    "ch01_epilogue_talk_done": true,
+    "ch01_completed": true,
+    "ch01_a04_guardian_stopped": true,
+    "ch01_a04_branch_board_raised": true
+   },
+   "events": {
+    "CH01-E001": {
+     "status": "completed"
+    },
+    "CH01-E002": {
+     "status": "completed"
+    },
+    "CH01-E011": {
+     "status": "completed"
+    },
+    "CH01-E013": {
+     "status": "completed"
+    },
+    "CH01-E004": {
+     "status": "completed"
+    },
+    "CH01-E012": {
+     "status": "completed"
+    },
+    "CH01-E005": {
+     "status": "completed"
+    },
+    "CH01-E014": {
+     "status": "completed"
+    },
+    "CH01-E003": {
+     "status": "completed"
+    },
+    "CH01-E015": {
+     "status": "completed"
+    },
+    "CH01-E016": {
+     "status": "completed"
+    },
+    "CH01-E017": {
+     "status": "completed"
+    },
+    "CH01-E006": {
+     "status": "completed"
+    },
+    "CH01-E007": {
+     "status": "completed"
+    },
+    "CH01-E008": {
+     "status": "completed"
+    },
+    "CH01-E009": {
+     "status": "completed"
+    },
+    "CH01-E010": {
+     "status": "completed"
+    },
+    "CH01-E018": {
+     "status": "completed"
+    },
+    "CH01-E020": {
+     "status": "completed"
+    },
+    "CH02-E001": {
+     "status": "completed"
+    }
+   },
+   "world": {},
+   "autopilot": {
+    "planId": "CH02-A01-PLAN",
+    "stepIndex": 0,
+    "phase": "idle",
+    "routeId": "CH02-A01-R01",
+    "waypointIndex": 0,
+    "bestDistance": null,
+    "stallSteps": 0,
+    "stuckReason": null,
+    "actionSent": false,
+    "waitSteps": 0,
+    "seenLineIndex": null
+   },
+   "rng": {
+    "seed": 20261220,
+    "state": 20261220
+   }
+  }
+ },
+ {
+  "schemaVersion": 4,
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "gameVersion": "0.1.66",
+  "checkpointId": "CH02-CP02",
+  "state": {
+   "puzzles": {},
+   "progress": {
+    "chapterId": "CH02",
+    "areaId": "CH02-A02",
+    "enteredAreaId": "CH02-A02",
+    "checkpointId": "CH02-CP02",
+    "quests": {
+     "CH01-Q001": "completed",
+     "CH01-Q002": "completed",
+     "CH01-Q003": "completed",
+     "CH01-Q004": "completed",
+     "CH01-Q005": "completed",
+     "CH02-Q001": "active"
+    },
+    "objectiveId": "CH02-OBJ-ROAD",
+    "stage": "ch02_canyon"
+   },
+   "player": {
+    "x": 45,
+    "y": 402,
+    "facing": "east",
+    "moving": true,
+    "build": {
+     "weaponLevels": {},
+     "learnedSkills": [],
+     "carriedSkillId": null,
+     "weaponId": "weapon.basic",
+     "equipment": {},
+     "level": 3,
+     "exp": 45
+    },
+    "items": {
+     "item.herb-pouch": 1,
+     "weapon.gauging-pole": 1,
+     "item.raider-bark": 3,
+     "item.coin": 15,
+     "equipment.tooth-charm": 1
+    }
+   },
+   "flags": {
+    "ch01_intro_talk_done": true,
+    "ch01_investigation_started": true,
+    "ch01_creek_trace_observed": true,
+    "ch01_old_facility_observed": true,
+    "ch01_forest_encounter_done": true,
+    "ch01_forest_barrier_found": true,
+    "ch01_forest_gate_open": true,
+    "ch01_perception_tutorial_done": true,
+    "ch01_a04_limit_pin_obtained": true,
+    "ch01_a04_positioning_mechanism_locked": true,
+    "ch01_a04_maintenance_record_found": true,
+    "ch01_diversion_aligned": true,
+    "ch01_node_stabilized": true,
+    "ch01_returned_to_village": true,
+    "ch01_epilogue_talk_done": true,
+    "ch01_completed": true,
+    "ch01_a04_guardian_stopped": true,
+    "ch01_a04_branch_board_raised": true,
+    "ch02_road_fight_done": true
+   },
+   "events": {
+    "CH01-E001": {
+     "status": "completed"
+    },
+    "CH01-E002": {
+     "status": "completed"
+    },
+    "CH01-E011": {
+     "status": "completed"
+    },
+    "CH01-E013": {
+     "status": "completed"
+    },
+    "CH01-E004": {
+     "status": "completed"
+    },
+    "CH01-E012": {
+     "status": "completed"
+    },
+    "CH01-E005": {
+     "status": "completed"
+    },
+    "CH01-E014": {
+     "status": "completed"
+    },
+    "CH01-E003": {
+     "status": "completed"
+    },
+    "CH01-E015": {
+     "status": "completed"
+    },
+    "CH01-E016": {
+     "status": "completed"
+    },
+    "CH01-E017": {
+     "status": "completed"
+    },
+    "CH01-E006": {
+     "status": "completed"
+    },
+    "CH01-E007": {
+     "status": "completed"
+    },
+    "CH01-E008": {
+     "status": "completed"
+    },
+    "CH01-E009": {
+     "status": "completed"
+    },
+    "CH01-E010": {
+     "status": "completed"
+    },
+    "CH01-E018": {
+     "status": "completed"
+    },
+    "CH01-E020": {
+     "status": "completed"
+    },
+    "CH02-E001": {
+     "status": "completed"
+    },
+    "CH02-E002": {
+     "status": "completed"
+    }
+   },
+   "world": {},
+   "autopilot": {
+    "planId": "CH02-A02-PLAN",
+    "stepIndex": 0,
+    "phase": "running",
+    "routeId": "CH02-A02-R01",
+    "waypointIndex": 0,
+    "bestDistance": 6.5,
+    "stallSteps": 0,
+    "stuckReason": null,
+    "actionSent": false,
+    "waitSteps": 0,
+    "seenLineIndex": null
+   },
+   "rng": {
+    "seed": 20261220,
+    "state": 20261220
+   }
+  }
+ },
+ {
+  "schemaVersion": 4,
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "gameVersion": "0.1.66",
+  "checkpointId": "CH02-CP03",
+  "state": {
+   "puzzles": {
+    "puzzle.ch02-canyon": {
+     "a": 2,
+     "b": 1,
+     "c": 0,
+     "d": 1
+    }
+   },
+   "progress": {
+    "chapterId": "CH02",
+    "areaId": "CH02-A03",
+    "enteredAreaId": "CH02-A03",
+    "checkpointId": "CH02-CP03",
+    "quests": {
+     "CH01-Q001": "completed",
+     "CH01-Q002": "completed",
+     "CH01-Q003": "completed",
+     "CH01-Q004": "completed",
+     "CH01-Q005": "completed",
+     "CH02-Q001": "active"
+    },
+    "objectiveId": "CH02-OBJ-CITY",
+    "stage": "ch02_outskirts"
+   },
+   "player": {
+    "x": 45,
+    "y": 402,
+    "facing": "east",
+    "moving": true,
+    "build": {
+     "weaponLevels": {},
+     "learnedSkills": [],
+     "carriedSkillId": null,
+     "weaponId": "weapon.basic",
+     "equipment": {},
+     "level": 3,
+     "exp": 45
+    },
+    "items": {
+     "item.herb-pouch": 1,
+     "weapon.gauging-pole": 1,
+     "item.raider-bark": 3,
+     "item.coin": 15,
+     "equipment.tooth-charm": 1
+    }
+   },
+   "flags": {
+    "ch01_intro_talk_done": true,
+    "ch01_investigation_started": true,
+    "ch01_creek_trace_observed": true,
+    "ch01_old_facility_observed": true,
+    "ch01_forest_encounter_done": true,
+    "ch01_forest_barrier_found": true,
+    "ch01_forest_gate_open": true,
+    "ch01_perception_tutorial_done": true,
+    "ch01_a04_limit_pin_obtained": true,
+    "ch01_a04_positioning_mechanism_locked": true,
+    "ch01_a04_maintenance_record_found": true,
+    "ch01_diversion_aligned": true,
+    "ch01_node_stabilized": true,
+    "ch01_returned_to_village": true,
+    "ch01_epilogue_talk_done": true,
+    "ch01_completed": true,
+    "ch01_a04_guardian_stopped": true,
+    "ch01_a04_branch_board_raised": true,
+    "ch02_road_fight_done": true,
+    "ch02_met_vayne": true,
+    "ch02_core_touched": true,
+    "ch02_canyon_a_wet": true,
+    "ch02_canyon_a_down": true,
+    "ch02_canyon_c_wet": true,
+    "ch02_canyon_c_on": true,
+    "ch02_canyon_solved": true,
+    "ch02_facility_open": true,
+    "ch02_vayne_joined": true
+   },
+   "events": {
+    "CH01-E001": {
+     "status": "completed"
+    },
+    "CH01-E002": {
+     "status": "completed"
+    },
+    "CH01-E011": {
+     "status": "completed"
+    },
+    "CH01-E013": {
+     "status": "completed"
+    },
+    "CH01-E004": {
+     "status": "completed"
+    },
+    "CH01-E012": {
+     "status": "completed"
+    },
+    "CH01-E005": {
+     "status": "completed"
+    },
+    "CH01-E014": {
+     "status": "completed"
+    },
+    "CH01-E003": {
+     "status": "completed"
+    },
+    "CH01-E015": {
+     "status": "completed"
+    },
+    "CH01-E016": {
+     "status": "completed"
+    },
+    "CH01-E017": {
+     "status": "completed"
+    },
+    "CH01-E006": {
+     "status": "completed"
+    },
+    "CH01-E007": {
+     "status": "completed"
+    },
+    "CH01-E008": {
+     "status": "completed"
+    },
+    "CH01-E009": {
+     "status": "completed"
+    },
+    "CH01-E010": {
+     "status": "completed"
+    },
+    "CH01-E018": {
+     "status": "completed"
+    },
+    "CH01-E020": {
+     "status": "completed"
+    },
+    "CH02-E001": {
+     "status": "completed"
+    },
+    "CH02-E002": {
+     "status": "completed"
+    },
+    "CH02-E003": {
+     "status": "completed"
+    },
+    "CH02-E004": {
+     "status": "completed"
+    },
+    "CH02-E005": {
+     "status": "completed"
+    },
+    "CH02-E006": {
+     "status": "completed"
+    }
+   },
+   "world": {},
+   "autopilot": {
+    "planId": "CH02-A03-PLAN",
+    "stepIndex": 0,
+    "phase": "running",
+    "routeId": "CH02-A03-R01",
+    "waypointIndex": 0,
+    "bestDistance": 6.5,
+    "stallSteps": 0,
+    "stuckReason": null,
+    "actionSent": false,
+    "waitSteps": 0,
+    "seenLineIndex": null
+   },
+   "rng": {
+    "seed": 20261220,
+    "state": 20261220
+   }
+  }
+ },
+ {
+  "schemaVersion": 4,
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "gameVersion": "0.1.66",
+  "checkpointId": "CH02-CP04",
+  "state": {
+   "puzzles": {
+    "puzzle.ch02-canyon": {
+     "a": 2,
+     "b": 1,
+     "c": 0,
+     "d": 1
+    }
+   },
+   "progress": {
+    "chapterId": "CH02",
+    "areaId": "CH02-A04",
+    "enteredAreaId": "CH02-A04",
+    "checkpointId": "CH02-CP04",
+    "quests": {
+     "CH01-Q001": "completed",
+     "CH01-Q002": "completed",
+     "CH01-Q003": "completed",
+     "CH01-Q004": "completed",
+     "CH01-Q005": "completed",
+     "CH02-Q001": "completed",
+     "CH02-Q002": "active"
+    },
+    "objectiveId": "CH02-OBJ-WELL",
+    "stage": "ch02_quarter"
+   },
+   "player": {
+    "x": 40.5,
+    "y": 300,
+    "facing": "east",
+    "moving": true,
+    "build": {
+     "weaponLevels": {},
+     "learnedSkills": [],
+     "carriedSkillId": null,
+     "weaponId": "weapon.basic",
+     "equipment": {},
+     "level": 4,
+     "exp": 50
+    },
+    "items": {
+     "item.herb-pouch": 1,
+     "weapon.gauging-pole": 1,
+     "item.raider-bark": 3,
+     "item.coin": 20,
+     "equipment.tooth-charm": 1
+    }
+   },
+   "flags": {
+    "ch01_intro_talk_done": true,
+    "ch01_investigation_started": true,
+    "ch01_creek_trace_observed": true,
+    "ch01_old_facility_observed": true,
+    "ch01_forest_encounter_done": true,
+    "ch01_forest_barrier_found": true,
+    "ch01_forest_gate_open": true,
+    "ch01_perception_tutorial_done": true,
+    "ch01_a04_limit_pin_obtained": true,
+    "ch01_a04_positioning_mechanism_locked": true,
+    "ch01_a04_maintenance_record_found": true,
+    "ch01_diversion_aligned": true,
+    "ch01_node_stabilized": true,
+    "ch01_returned_to_village": true,
+    "ch01_epilogue_talk_done": true,
+    "ch01_completed": true,
+    "ch01_a04_guardian_stopped": true,
+    "ch01_a04_branch_board_raised": true,
+    "ch02_road_fight_done": true,
+    "ch02_met_vayne": true,
+    "ch02_core_touched": true,
+    "ch02_canyon_a_wet": true,
+    "ch02_canyon_a_down": true,
+    "ch02_canyon_c_wet": true,
+    "ch02_canyon_c_on": true,
+    "ch02_canyon_solved": true,
+    "ch02_facility_open": true,
+    "ch02_vayne_joined": true,
+    "ch02_city_gate_open": true
+   },
+   "events": {
+    "CH01-E001": {
+     "status": "completed"
+    },
+    "CH01-E002": {
+     "status": "completed"
+    },
+    "CH01-E011": {
+     "status": "completed"
+    },
+    "CH01-E013": {
+     "status": "completed"
+    },
+    "CH01-E004": {
+     "status": "completed"
+    },
+    "CH01-E012": {
+     "status": "completed"
+    },
+    "CH01-E005": {
+     "status": "completed"
+    },
+    "CH01-E014": {
+     "status": "completed"
+    },
+    "CH01-E003": {
+     "status": "completed"
+    },
+    "CH01-E015": {
+     "status": "completed"
+    },
+    "CH01-E016": {
+     "status": "completed"
+    },
+    "CH01-E017": {
+     "status": "completed"
+    },
+    "CH01-E006": {
+     "status": "completed"
+    },
+    "CH01-E007": {
+     "status": "completed"
+    },
+    "CH01-E008": {
+     "status": "completed"
+    },
+    "CH01-E009": {
+     "status": "completed"
+    },
+    "CH01-E010": {
+     "status": "completed"
+    },
+    "CH01-E018": {
+     "status": "completed"
+    },
+    "CH01-E020": {
+     "status": "completed"
+    },
+    "CH02-E001": {
+     "status": "completed"
+    },
+    "CH02-E002": {
+     "status": "completed"
+    },
+    "CH02-E003": {
+     "status": "completed"
+    },
+    "CH02-E004": {
+     "status": "completed"
+    },
+    "CH02-E005": {
+     "status": "completed"
+    },
+    "CH02-E006": {
+     "status": "completed"
+    },
+    "CH02-E007": {
+     "status": "completed"
+    }
+   },
+   "world": {},
+   "autopilot": {
+    "planId": "CH02-A04-PLAN",
+    "stepIndex": 0,
+    "phase": "running",
+    "routeId": "CH02-A04-R01",
+    "waypointIndex": 0,
+    "bestDistance": 7,
+    "stallSteps": 0,
+    "stuckReason": null,
+    "actionSent": false,
+    "waitSteps": 0,
+    "seenLineIndex": null
+   },
+   "rng": {
+    "seed": 20261220,
+    "state": 20261220
+   }
+  }
+ },
+ {
+  "schemaVersion": 4,
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "gameVersion": "0.1.66",
+  "checkpointId": "CH02-CP05",
+  "state": {
+   "puzzles": {
+    "puzzle.ch02-canyon": {
+     "a": 2,
+     "b": 1,
+     "c": 0,
+     "d": 1
+    }
+   },
+   "progress": {
+    "chapterId": "CH02",
+    "areaId": "CH02-A05",
+    "enteredAreaId": "CH02-A05",
+    "checkpointId": "CH02-CP05",
+    "quests": {
+     "CH01-Q001": "completed",
+     "CH01-Q002": "completed",
+     "CH01-Q003": "completed",
+     "CH01-Q004": "completed",
+     "CH01-Q005": "completed",
+     "CH02-Q001": "completed",
+     "CH02-Q002": "completed",
+     "CH02-Q003": "active"
+    },
+    "objectiveId": "CH02-OBJ-BELOW",
+    "stage": "ch02_station"
+   },
+   "player": {
+    "x": 620.7415445677053,
+    "y": 472.58646871892904,
+    "facing": "south",
+    "moving": true,
+    "build": {
+     "weaponLevels": {},
+     "learnedSkills": [],
+     "carriedSkillId": null,
+     "weaponId": "weapon.basic",
+     "equipment": {},
+     "level": 4,
+     "exp": 50
+    },
+    "items": {
+     "item.herb-pouch": 1,
+     "weapon.gauging-pole": 1,
+     "item.raider-bark": 3,
+     "item.coin": 20,
+     "equipment.tooth-charm": 1
+    }
+   },
+   "flags": {
+    "ch01_intro_talk_done": true,
+    "ch01_investigation_started": true,
+    "ch01_creek_trace_observed": true,
+    "ch01_old_facility_observed": true,
+    "ch01_forest_encounter_done": true,
+    "ch01_forest_barrier_found": true,
+    "ch01_forest_gate_open": true,
+    "ch01_perception_tutorial_done": true,
+    "ch01_a04_limit_pin_obtained": true,
+    "ch01_a04_positioning_mechanism_locked": true,
+    "ch01_a04_maintenance_record_found": true,
+    "ch01_diversion_aligned": true,
+    "ch01_node_stabilized": true,
+    "ch01_returned_to_village": true,
+    "ch01_epilogue_talk_done": true,
+    "ch01_completed": true,
+    "ch01_a04_guardian_stopped": true,
+    "ch01_a04_branch_board_raised": true,
+    "ch02_road_fight_done": true,
+    "ch02_met_vayne": true,
+    "ch02_core_touched": true,
+    "ch02_canyon_a_wet": true,
+    "ch02_canyon_a_down": true,
+    "ch02_canyon_c_wet": true,
+    "ch02_canyon_c_on": true,
+    "ch02_canyon_solved": true,
+    "ch02_facility_open": true,
+    "ch02_vayne_joined": true,
+    "ch02_city_gate_open": true,
+    "ch02_well_talked": true,
+    "ch02_station_running": true,
+    "ch02_gauge_seen": true
+   },
+   "events": {
+    "CH01-E001": {
+     "status": "completed"
+    },
+    "CH01-E002": {
+     "status": "completed"
+    },
+    "CH01-E011": {
+     "status": "completed"
+    },
+    "CH01-E013": {
+     "status": "completed"
+    },
+    "CH01-E004": {
+     "status": "completed"
+    },
+    "CH01-E012": {
+     "status": "completed"
+    },
+    "CH01-E005": {
+     "status": "completed"
+    },
+    "CH01-E014": {
+     "status": "completed"
+    },
+    "CH01-E003": {
+     "status": "completed"
+    },
+    "CH01-E015": {
+     "status": "completed"
+    },
+    "CH01-E016": {
+     "status": "completed"
+    },
+    "CH01-E017": {
+     "status": "completed"
+    },
+    "CH01-E006": {
+     "status": "completed"
+    },
+    "CH01-E007": {
+     "status": "completed"
+    },
+    "CH01-E008": {
+     "status": "completed"
+    },
+    "CH01-E009": {
+     "status": "completed"
+    },
+    "CH01-E010": {
+     "status": "completed"
+    },
+    "CH01-E018": {
+     "status": "completed"
+    },
+    "CH01-E020": {
+     "status": "completed"
+    },
+    "CH02-E001": {
+     "status": "completed"
+    },
+    "CH02-E002": {
+     "status": "completed"
+    },
+    "CH02-E003": {
+     "status": "completed"
+    },
+    "CH02-E004": {
+     "status": "completed"
+    },
+    "CH02-E005": {
+     "status": "completed"
+    },
+    "CH02-E006": {
+     "status": "completed"
+    },
+    "CH02-E007": {
+     "status": "completed"
+    },
+    "CH02-E008": {
+     "status": "completed"
+    },
+    "CH02-E009": {
+     "status": "completed"
+    },
+    "CH02-E010": {
+     "status": "completed"
+    }
+   },
+   "world": {},
+   "autopilot": {
+    "planId": "CH02-A05-PLAN",
+    "stepIndex": 0,
+    "phase": "idle",
+    "routeId": "CH02-A05-R01",
+    "waypointIndex": 1,
+    "bestDistance": null,
+    "stallSteps": 0,
+    "stuckReason": null,
+    "actionSent": false,
+    "waitSteps": 0,
+    "seenLineIndex": null
+   },
+   "rng": {
+    "seed": 20261220,
+    "state": 20261220
+   }
+  }
+ },
+ {
+  "schemaVersion": 4,
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "gameVersion": "0.1.66",
+  "checkpointId": "CH02-CP06",
+  "state": {
+   "puzzles": {
+    "puzzle.ch02-canyon": {
+     "a": 2,
+     "b": 1,
+     "c": 0,
+     "d": 1
+    }
+   },
+   "progress": {
+    "chapterId": "CH02",
+    "areaId": "CH02-A04",
+    "enteredAreaId": "CH02-A04",
+    "checkpointId": "CH02-CP06",
+    "quests": {
+     "CH01-Q001": "completed",
+     "CH01-Q002": "completed",
+     "CH01-Q003": "completed",
+     "CH01-Q004": "completed",
+     "CH01-Q005": "completed",
+     "CH02-Q001": "completed",
+     "CH02-Q002": "completed",
+     "CH02-Q003": "active"
+    },
+    "objectiveId": "CH02-OBJ-BELOW",
+    "stage": "ch02_station"
+   },
+   "player": {
+    "x": 389.3626375859017,
+    "y": 496.9993302353477,
+    "facing": "west",
+    "moving": true,
+    "build": {
+     "weaponLevels": {},
+     "learnedSkills": [],
+     "carriedSkillId": null,
+     "weaponId": "weapon.basic",
+     "equipment": {},
+     "level": 4,
+     "exp": 50
+    },
+    "items": {
+     "item.herb-pouch": 1,
+     "weapon.gauging-pole": 1,
+     "item.raider-bark": 3,
+     "item.coin": 20,
+     "equipment.tooth-charm": 1
+    }
+   },
+   "flags": {
+    "ch01_intro_talk_done": true,
+    "ch01_investigation_started": true,
+    "ch01_creek_trace_observed": true,
+    "ch01_old_facility_observed": true,
+    "ch01_forest_encounter_done": true,
+    "ch01_forest_barrier_found": true,
+    "ch01_forest_gate_open": true,
+    "ch01_perception_tutorial_done": true,
+    "ch01_a04_limit_pin_obtained": true,
+    "ch01_a04_positioning_mechanism_locked": true,
+    "ch01_a04_maintenance_record_found": true,
+    "ch01_diversion_aligned": true,
+    "ch01_node_stabilized": true,
+    "ch01_returned_to_village": true,
+    "ch01_epilogue_talk_done": true,
+    "ch01_completed": true,
+    "ch01_a04_guardian_stopped": true,
+    "ch01_a04_branch_board_raised": true,
+    "ch02_road_fight_done": true,
+    "ch02_met_vayne": true,
+    "ch02_core_touched": true,
+    "ch02_canyon_a_wet": true,
+    "ch02_canyon_a_down": true,
+    "ch02_canyon_c_wet": true,
+    "ch02_canyon_c_on": true,
+    "ch02_canyon_solved": true,
+    "ch02_facility_open": true,
+    "ch02_vayne_joined": true,
+    "ch02_city_gate_open": true,
+    "ch02_well_talked": true,
+    "ch02_station_running": true,
+    "ch02_gauge_seen": true
+   },
+   "events": {
+    "CH01-E001": {
+     "status": "completed"
+    },
+    "CH01-E002": {
+     "status": "completed"
+    },
+    "CH01-E011": {
+     "status": "completed"
+    },
+    "CH01-E013": {
+     "status": "completed"
+    },
+    "CH01-E004": {
+     "status": "completed"
+    },
+    "CH01-E012": {
+     "status": "completed"
+    },
+    "CH01-E005": {
+     "status": "completed"
+    },
+    "CH01-E014": {
+     "status": "completed"
+    },
+    "CH01-E003": {
+     "status": "completed"
+    },
+    "CH01-E015": {
+     "status": "completed"
+    },
+    "CH01-E016": {
+     "status": "completed"
+    },
+    "CH01-E017": {
+     "status": "completed"
+    },
+    "CH01-E006": {
+     "status": "completed"
+    },
+    "CH01-E007": {
+     "status": "completed"
+    },
+    "CH01-E008": {
+     "status": "completed"
+    },
+    "CH01-E009": {
+     "status": "completed"
+    },
+    "CH01-E010": {
+     "status": "completed"
+    },
+    "CH01-E018": {
+     "status": "completed"
+    },
+    "CH01-E020": {
+     "status": "completed"
+    },
+    "CH02-E001": {
+     "status": "completed"
+    },
+    "CH02-E002": {
+     "status": "completed"
+    },
+    "CH02-E003": {
+     "status": "completed"
+    },
+    "CH02-E004": {
+     "status": "completed"
+    },
+    "CH02-E005": {
+     "status": "completed"
+    },
+    "CH02-E006": {
+     "status": "completed"
+    },
+    "CH02-E007": {
+     "status": "completed"
+    },
+    "CH02-E008": {
+     "status": "completed"
+    },
+    "CH02-E009": {
+     "status": "completed"
+    },
+    "CH02-E010": {
+     "status": "completed"
+    }
+   },
+   "world": {},
+   "autopilot": {
+    "planId": "CH02-A04-BELOW-PLAN",
+    "stepIndex": 1,
+    "phase": "running",
+    "routeId": "CH02-A04-R04",
+    "waypointIndex": 1,
+    "bestDistance": 64.87051761475213,
+    "stallSteps": 0,
+    "stuckReason": null,
+    "actionSent": false,
+    "waitSteps": 0,
+    "seenLineIndex": null
+   },
+   "rng": {
+    "seed": 20261220,
+    "state": 20261220
+   }
+  }
+ }
+]

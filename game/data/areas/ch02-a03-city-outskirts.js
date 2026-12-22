@@ -13,6 +13,8 @@
 const look = (name, x, y, w, h, more = {}) => ({ kind: name, x, y, w, h, label: "", ...more });
 const name = (label, x, y) => ({ kind: "label", look: "none", x, y, w: 0, h: 0, label });
 const GATE = "ch02_city_gate_open";
+const POOL = "ch02_pool_open";
+const flowing = (x, y, w, h, more) => look("water", x, y, w, h, { showWhenFlag: POOL, ...more });
 
 export const AREA_CH02_A03 = {
   id: "CH02-A03",
@@ -34,6 +36,8 @@ export const AREA_CH02_A03 = {
     ...[600, 720, 840].map((x) => look("cover", x - 16, 0, 32, 100)),
     // The west way: damp stones, a drop now and then, green at the edge.
     look("damp", 580, 146, 40, 42),
+    look("water", 598, 128, 3, 18, { hideWhenFlag: POOL }),
+    look("puddle", 588, 150, 24, 10, { hideWhenFlag: POOL }),
     look("sprouts", 574, 146, 52, 40, { points: [[578, 154], [580, 176], [622, 160], [620, 182]] }),
     // The middle one: an old stain, nothing grows and nothing drips. The east one: fallen in, dry dust below.
     look("oldwater", 704, 146, 32, 42),
@@ -41,9 +45,23 @@ export const AREA_CH02_A03 = {
     look("rock", 828, 148, 24, 26),
     look("dust", 822, 150, 36, 38),
     look("basin", 680, 214, 80, 56),
-    name("干水池", 720, 292),
+    flowing(596, 104, 8, 94, { appearFrom: "north", appearMs: 500 }),
+    flowing(596, 198, 128, 8, { appearFrom: "west", appearMs: 500, appearDelayMs: 500 }),
+    flowing(716, 206, 8, 10, { appearFrom: "north", appearMs: 100, appearDelayMs: 1000 }),
+    look("basinWater", 680, 214, 80, 56, { depth: 3, showWhenFlag: POOL, appearMs: 700, appearDelayMs: 1100 }),
+    { ...name("干水池", 720, 292), hideWhenFlag: POOL },
+    { ...name("水池", 720, 292), showWhenFlag: POOL },
     name("古代城市的城门", 400, 350),
   ],
+  waterways: {
+    near: { x: 560, y: 60, w: 320, h: 230 },
+    paths: [
+      { points: [[600, 4], [600, 160]], end: "flows", hideWhenFlag: POOL },
+      { points: [[600, 4], [600, 202], [720, 202], [720, 240]], end: "flows", showWhenFlag: POOL },
+      { points: [[720, 4], [720, 90]], end: "broken" },
+      { points: [[840, 4], [840, 60]], end: "broken" },
+    ],
+  },
   obstacles: [
     { id: "city-wall-north", kind: "ruin", x: 470, y: 0, w: 24, h: 380 },
     { id: "city-wall-south", kind: "ruin", x: 470, y: 424, w: 24, h: 116 },
@@ -57,6 +75,14 @@ export const AREA_CH02_A03 = {
   reservedSpaces: [{ id: "CH02-A03-ENCOUNTER-SPACE", x: 130, y: 80, w: 340, h: 450 }],
   markers: [
     { id: "CH02-A03-VAYNE", kind: "npc", x: 560, y: 440, label: "维恩", clothes: "scholar" },
+    { id: "CH02-A03-GATE-WEST", kind: "puzzle", look: "sluice", x: 600, y: 112, label: "西边的闸门" },
+    { id: "CH02-A03-GATE-MIDDLE", kind: "puzzle", look: "sluice", x: 720, y: 112, label: "中间的闸门" },
+    { id: "CH02-A03-GATE-EAST", kind: "puzzle", look: "sluice", x: 840, y: 112, label: "东边的闸门" },
+    { id: "CH02-A03-INLET", kind: "clue", x: 720, y: 204, label: "进水口" },
+    { id: "CH02-A03-OUTLET", kind: "clue", x: 884, y: 376, label: "住宅的出水口", labelX: 830, labelBelow: true },
+    // Once there is water, people come with their buckets.
+    { id: "CH02-A03-FETCHER-A", kind: "npc", x: 656, y: 262, label: "取水的居民", clothes: "plain", showWhenFlag: POOL },
+    { id: "CH02-A03-FETCHER-B", kind: "npc", x: 784, y: 262, label: "", clothes: "trader", showWhenFlag: POOL },
     { id: "CH02-A03-EXIT-WEST", kind: "exit", x: 16, y: 402, label: "驿站峡谷" },
     { id: "CH02-A03-EXIT-EAST", kind: "exit", x: 944, y: 402, label: "生活区" },
   ],

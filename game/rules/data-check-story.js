@@ -427,7 +427,7 @@ function checkConditionalObstacles(area, data) {
 
 /**
  * decor showWhenFlag / hideWhenFlag (0037 item 4) name a flag that some event sets; otherwise the item
- * could never change. At most one of the two per item. The renderer only reads them: they change nothing
+ * could never change. With both, the item is there from the one until the other (0190). The renderer only reads them: they change nothing
  * about movement or rules.
  */
 function checkConditionalDecor(area, data) {
@@ -443,8 +443,8 @@ function checkConditionalDecor(area, data) {
     }
   }
   [...(area.decor ?? []), ...(area.backdropDecor ?? []), ...area.markers].forEach((item, index) => {
-    if (item.showWhenFlag !== undefined && item.hideWhenFlag !== undefined) {
-      problems.push(`decor ${area.id}#${index}: use showWhenFlag or hideWhenFlag, not both`);
+    if (item.showWhenFlag !== undefined && item.showWhenFlag === item.hideWhenFlag) {
+      problems.push(`decor ${area.id}#${index}: showWhenFlag and hideWhenFlag are the same, so it is never shown`);
     }
     for (const field of ["showWhenFlag", "hideWhenFlag"]) {
       if (item[field] === undefined) continue;

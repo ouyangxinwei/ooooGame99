@@ -46,7 +46,7 @@ export const WORLD_MAPS = [
     nodes: [
       { id: "road", name: "旧商路", areaIds: ["CH02-A01"], x: 16, y: 150, w: 128, h: 72 },
       { id: "canyon", name: "驿站峡谷", areaIds: ["CH02-A02"], x: 176, y: 150, w: 128, h: 72 },
-      { id: "outskirts", name: "城市外围", areaIds: ["CH02-A03"], x: 336, y: 150, w: 128, h: 72 },
+      { id: "outskirts", name: "城市外围", areaIds: ["CH02-A03"], x: 336, y: 150, w: 128, h: 72, marks: [{ x: 720, y: 240, flag: "ch02_pool_open", before: "干水池", after: "水池有水" }] },
       { id: "quarter", name: "生活区", areaIds: ["CH02-A04"], x: 496, y: 150, w: 128, h: 72 },
       { id: "station", name: "调节分站", areaIds: ["CH02-A05"], x: 496, y: 28, w: 128, h: 72, marks: [{ x: 480, y: 270, flag: "ch02_station_running", before: "停着", after: "运转" }] },
     ],

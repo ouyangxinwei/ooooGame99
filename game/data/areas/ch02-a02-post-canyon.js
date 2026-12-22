@@ -86,6 +86,7 @@ export const AREA_CH02_A02 = {
     { id: "CH02-A02-RESET", kind: "puzzle", look: "reset", x: 600, y: 226, label: "复位石盘" },
     { id: "CH02-A02-VAYNE", kind: "npc", x: 700, y: 362, label: "维恩", clothes: "scholar", hideWhenFlag: OPEN },
     { id: "CH02-A02-VAYNE-INSIDE", kind: "npc", x: 780, y: 160, label: "维恩", clothes: "scholar", showWhenFlag: OPEN },
+    { id: "CH02-A02-RECORD", kind: "clue", x: 130, y: 188, label: "商旅旧记录", labelBelow: true },
     { id: "CH02-A02-EXIT-WEST", kind: "exit", x: 16, y: 402, label: "旧商路" },
     { id: "CH02-A02-EXIT-EAST", kind: "exit", x: 944, y: 402, label: "古代城市" },
   ],

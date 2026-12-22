@@ -12,6 +12,8 @@
 const route = (id, areaId, targetMarkerId, targetLabel, points) => ({ id, areaId, targetMarkerId, targetLabel, waypoints: points.map(([x, y]) => ({ x, y, tolerance: 4 })) });
 const walk = (routeId, more = {}) => ({ kind: "walk", routeId, ...more });
 const act = (targetId, eventId) => ({ kind: "interact", targetId, eventId });
+/** Only on the full route: a walk to something optional, and looking at it. */
+const detour = (routeId, targetId, eventId) => [walk(routeId, { detour: true }), { ...act(targetId, eventId), detour: true }];
 const turn = (targetId, to) => ({ kind: "operate", targetId, to });
 const checkpoint = (number, name, areaId, [x, y], facing, planId, more = {}) => ({ id: `CH02-CP${number}`, name, chapterId: "CH02", areaId, position: { x, y }, facing, planId, planStepIndex: 0, ...more, saveable: true });
 
@@ -31,13 +33,17 @@ export const CH02_WALKS = {
     route("CH02-A01-R02", "CH02-A01", "CH02-A01-EXIT-EAST", "驿站峡谷", [[880, 300], [936, 300]]),
     route("CH02-A02-R01", "CH02-A02", "CH02-A02-VAYNE", "维恩", [[50, 402], [690, 402], [698, 392]]),
     route("CH02-A02-R02", "CH02-A02", "CH02-A02-CORE", "源流核心", [[690, 402], [300, 402], [284, 226]]),
+    route("CH02-A02-X01", "CH02-A02", "CH02-A02-RECORD", "商旅旧记录", [[284, 250], [130, 250], [130, 204]]),
+    route("CH02-A02-X02", "CH02-A02", "CH02-A02-STONE-A", "石槽一", [[130, 250], [284, 250]]),
     route("CH02-A02-R03", "CH02-A02", "CH02-A02-STONE-A", "石槽一", [[300, 226], [354, 194]]),
     route("CH02-A02-R04", "CH02-A02", "CH02-A02-STONE-C", "石槽三", [[354, 300]]),
     route("CH02-A02-R05", "CH02-A02", "CH02-A02-STONE-D", "石槽四", [[354, 350], [520, 346]]),
     route("CH02-A02-R06", "CH02-A02", "CH02-A02-VAYNE-INSIDE", "维恩", [[560, 380], [762, 380], [762, 230], [780, 192]]),
     route("CH02-A02-R07", "CH02-A02", "CH02-A02-EXIT-EAST", "古代城市", [[762, 230], [762, 402], [936, 402]]),
     route("CH02-A03-R01", "CH02-A03", "CH02-A03-EXIT-EAST", "城门", [[50, 402], [150, 402]]),
-    route("CH02-A03-R02", "CH02-A03", "CH02-A03-EXIT-EAST", "生活区", [[440, 402], [936, 402]]),
+    route("CH02-A03-R02", "CH02-A03", "CH02-A03-EXIT-EAST", "生活区", [[440, 402], [884, 402]]),
+    route("CH02-A03-X01", "CH02-A03", "CH02-A03-OUTLET", "住宅的出水口", [[884, 388]]),
+    route("CH02-A03-R03", "CH02-A03", "CH02-A03-EXIT-EAST", "生活区", [[884, 402], [936, 402]]),
     route("CH02-A04-R01", "CH02-A04", "CH02-A04-KEEPER", "看井的人", [[46, 300], [340, 300], [408, 330]]),
     route("CH02-A04-R02", "CH02-A04", "CH02-A04-EXIT-NORTH", "调节分站", [[430, 344], [620, 344], [620, 8]]),
     route("CH02-A05-R01", "CH02-A05", "CH02-A05-THERON", "瑟恩", [[620, 500], [620, 400], [462, 368]]),
@@ -45,6 +51,9 @@ export const CH02_WALKS = {
     route("CH02-A05-R03", "CH02-A05", "CH02-A05-EXIT-SOUTH", "生活区", [[640, 384], [620, 440], [620, 532]]),
     route("CH02-A04-R03", "CH02-A04", "CH02-A04-SHAFT", "检修井", [[620, 60], [620, 360], [420, 400]]),
     route("CH02-A04-R04", "CH02-A04", "CH02-A04-SHAFT", "检修井", [[410, 500], [326, 496]]),
+    route("CH02-A04-X01", "CH02-A04", "CH02-A04-LETTER", "伊芙的信", [[410, 500], [620, 400], [650, 316]]),
+    route("CH02-A04-X02", "CH02-A04", "CH02-A04-SHAFT", "检修井", [[620, 400], [410, 500]]),
+    route("CH02-A04-R05", "CH02-A04", "CH02-A04-SHAFT", "检修井", [[326, 496]]),
   ],
   plans: [
     {
@@ -60,6 +69,7 @@ export const CH02_WALKS = {
       steps: [
         walk("CH02-A02-R01"), act("CH02-A02-VAYNE", "CH02-E003"),
         walk("CH02-A02-R02"), act("CH02-A02-CORE", "CH02-E004"),
+        ...detour("CH02-A02-X01", "CH02-A02-RECORD", "CH02-E022"), walk("CH02-A02-X02", { detour: true }),
         walk("CH02-A02-R03"), turn("CH02-A02-STONE-A", 2),
         walk("CH02-A02-R04"), turn("CH02-A02-STONE-C", 0),
         walk("CH02-A02-R05"), turn("CH02-A02-STONE-D", 1),
@@ -71,7 +81,7 @@ export const CH02_WALKS = {
       id: "CH02-A03-PLAN",
       areaId: "CH02-A03",
       next: "CH02-A04-PLAN",
-      steps: [walk("CH02-A03-R01"), { kind: "combat", encounterId: "CH02-ENC-GATE", eventId: "CH02-E007" }, walk("CH02-A03-R02", { untilExit: "CH02-A03-EXIT-EAST" })],
+      steps: [walk("CH02-A03-R01"), { kind: "combat", encounterId: "CH02-ENC-GATE", eventId: "CH02-E007" }, walk("CH02-A03-R02"), ...detour("CH02-A03-X01", "CH02-A03-OUTLET", "CH02-E023"), walk("CH02-A03-R03", { untilExit: "CH02-A03-EXIT-EAST" })],
     },
     { id: "CH02-A04-PLAN", areaId: "CH02-A04", next: "CH02-A05-PLAN", steps: [walk("CH02-A04-R01"), act("CH02-A04-KEEPER", "CH02-E008"), walk("CH02-A04-R02", { untilExit: "CH02-A04-EXIT-NORTH" })] },
     {
@@ -81,6 +91,7 @@ export const CH02_WALKS = {
       steps: [walk("CH02-A05-R01"), act("CH02-A05-THERON", "CH02-E009"), walk("CH02-A05-R02"), act("CH02-A05-GAUGE", "CH02-E010"), walk("CH02-A05-R03", { untilExit: "CH02-A05-EXIT-SOUTH" })],
     },
     // The second visit to the quarter: down the road and round to the shaft.
-    { id: "CH02-A04-BELOW-PLAN", areaId: "CH02-A04", startsWithFlags: ["ch02_gauge_seen"], steps: [walk("CH02-A04-R03"), walk("CH02-A04-R04")] },
+    // What is optional comes after the shaft: saves made there keep their place in the plan.
+    { id: "CH02-A04-BELOW-PLAN", areaId: "CH02-A04", startsWithFlags: ["ch02_gauge_seen"], steps: [walk("CH02-A04-R03"), walk("CH02-A04-R04"), ...detour("CH02-A04-X01", "CH02-A04-LETTER", "CH02-E027"), walk("CH02-A04-X02", { detour: true }), walk("CH02-A04-R05")] },
   ],
 };

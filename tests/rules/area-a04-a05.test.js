@@ -359,7 +359,7 @@ test("save validation rejects A04/A05 contradictions", () => {
 
 // --- Data checks for the decor extension and the A04/A05 data ---
 
-test("data checks reject decor flags that are missing, never set by an event, or both fields at once", () => {
+test("data checks reject decor flags that are missing, never set by an event, or the same in both fields", () => {
   const problemsOf = (mutate) => {
     try {
       validateGameData(withChanges(mutate));
@@ -373,7 +373,7 @@ test("data checks reject decor flags that are missing, never set by an event, or
     [(c) => { c.areas["CH01-A04"].decor[0].showWhenFlag = "nope"; }, "showWhenFlag flag nope is missing"],
     [(c) => { c.areas["CH01-A05"].decor[0].hideWhenFlag = "nope"; }, "hideWhenFlag flag nope is missing"],
     [(c) => { c.flags.ch01_unused = { id: "ch01_unused", label: "x" }; c.areas["CH01-A04"].decor[0].showWhenFlag = "ch01_unused"; }, "no event sets showWhenFlag flag ch01_unused"],
-    [(c) => { Object.assign(c.areas["CH01-A04"].decor[0], { showWhenFlag: "ch01_diversion_aligned", hideWhenFlag: "ch01_diversion_aligned" }); }, "not both"],
+    [(c) => { Object.assign(c.areas["CH01-A04"].decor[0], { showWhenFlag: "ch01_diversion_aligned", hideWhenFlag: "ch01_diversion_aligned" }); }, "are the same"],
     [(c) => { const steps = c.autopilotPlans["CH01-A04-PLAN"].steps; steps.splice(steps.findIndex((s) => s.kind === "interact" && s.eventId === "CH01-E006"), 1); }, "route CH01-A04-R03 crosses CH01-A04-SLUICE before ch01_diversion_aligned is set"],
     [(c) => { c.areas["CH01-A04"].exits[0].onReach.startQuests = []; c.events["CH01-E006"].onComplete.startQuests = ["CH01-Q004"]; c.events["CH01-E003"].onComplete.startQuests = ["CH01-Q004"]; }, "quest CH01-Q004: started by more than one source"],
   ];

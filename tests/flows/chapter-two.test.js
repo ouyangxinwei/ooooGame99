@@ -6,7 +6,7 @@ import { createController } from "../../game/app/controller.js";
 import { createSaveStore } from "../../game/app/save-store.js";
 import { AUTOPILOT_PHASE, STEP_MS } from "../../game/rules/constants.js";
 import { validateGameData } from "../../game/rules/data-check.js";
-import { createAdvanceDialogueIntent, createInteractIntent, createMoveIntent, createNextChapterIntent } from "../../game/rules/intents.js";
+import { createAdvanceDialogueIntent, createAnswerIntent, createInteractIntent, createMoveIntent, createNextChapterIntent } from "../../game/rules/intents.js";
 import { withPuzzleFlags } from "../../game/rules/puzzles.js";
 import { getInteractionPrompt, getNextChapter, isDecorShown } from "../../game/rules/queries.js";
 import { createInitialState } from "../../game/rules/state.js";
@@ -18,8 +18,8 @@ import { createFakeStorage, createRecordingLogger, loadGameData, withChanges } f
 const data = loadGameData();
 const OLD_END = readFileSync(new URL("../fixtures/saves/v3-ch01-cp11-before-0167.json", import.meta.url), "utf8");
 
-function newController() {
-  return createController({ data, checkpointId: "CH01-CP01", seed: 1, logger: createRecordingLogger(), saveStore: createSaveStore(createFakeStorage()), now: () => "2026-12-23T00:00:00.000Z" });
+function newController(more = {}) {
+  return createController({ data, checkpointId: "CH01-CP01", seed: 1, logger: createRecordingLogger(), saveStore: createSaveStore(createFakeStorage()), now: () => "2026-12-23T00:00:00.000Z", ...more });
 }
 
 function runToEnd(controller, watch = () => {}) {
@@ -156,9 +156,10 @@ function createPlayer(change = (state) => state) {
       }
     }
   };
-  const interact = () => {
+  // answer: what is said when someone asks for something.
+  const interact = (answer = true) => {
     send(createInteractIntent());
-    for (let i = 0; i < 12 && Object.values(state.events).some(({ status }) => status === "in_progress"); i += 1) send(createAdvanceDialogueIntent());
+    for (let i = 0; i < 12 && Object.values(state.events).some(({ status }) => status === "in_progress"); i += 1) send(createAdvanceDialogueIntent(), createAnswerIntent(answer));
   };
   return { send, walk, interact, said, get state() { return state; } };
 }
@@ -268,4 +269,69 @@ test("the quarter shows that the water is back only after the station was starte
   const [before, after] = [shown({}), shown({ ch02_station_running: true })];
   assert.deepEqual(["water", "wellRingFull", "farmlandGreen"].map((kind) => [before.includes(kind), after.includes(kind)]), [[false, true], [false, true], [false, true]]);
   assert.deepEqual(["wellRing", "farmland"].map((kind) => [before.includes(kind), after.includes(kind)]), [[true, false], [true, false]]);
+});
+
+test("the full route also looks at what is optional, and ends the same way", () => {
+  const controller = newController({ autopilotRoute: "full" });
+  controller.importSave(OLD_END);
+  controller.resume();
+  controller.goToNextChapter();
+  controller.advance(STEP_MS);
+  const end = runToEnd(controller);
+  for (const id of ["CH02-E022", "CH02-E023", "CH02-E027"]) assert.equal(end.events[id]?.status, "completed", id);
+  assert.equal(end.progress.objectiveId, LAST.objectiveId);
+});
+
+test("the commission: asked at the well, one of three ways still carries water, thanks and reward, once", () => {
+  const known = (state) => ({ ...state, flags: { ...state.flags, ch02_well_talked: true, ch02_city_gate_open: true, ch02_facility_open: true, ch02_vayne_joined: true } });
+  const player = createPlayer((state) => known(standIn("CH02-A03", { x: 720, y: 204 }, { stage: "ch02_quarter", objectiveId: "CH02-OBJ-STATION" })(state)));
+  const quest = () => player.state.progress.quests["CH02-Q004"];
+  // Not asked yet: nothing is touched.
+  player.interact();
+  assert.match(player.said.at(-1), /池底积着土/);
+  player.walk([600, 140]);
+  player.interact();
+  assert.match(player.said.at(-1), /先别动/);
+  const toWell = [[600, 160], [660, 240], [660, 402], [936, 402], [300, 300], [408, 330]];
+  const toPool = [[300, 300], [8, 300], [660, 402], [660, 290], [660, 240], [720, 204]];
+  player.walk(...toWell);
+  assert.equal(player.state.progress.areaId, "CH02-A04");
+  player.interact(false);
+  assert.notEqual(quest(), "active");
+  player.interact();
+  assert.equal(quest(), "active");
+  player.walk(...toPool);
+  assert.equal(player.state.progress.areaId, "CH02-A03");
+  player.walk([600, 140]);
+  player.interact();
+  assert.match(player.said.at(-1), /进水口/);
+  player.walk([720, 204]);
+  player.interact();
+  player.walk([840, 160], [840, 140]);
+  player.interact();
+  assert.equal(player.state.flags.ch02_pool_open, undefined, "the fallen in way gives nothing");
+  player.walk([600, 160], [600, 140]);
+  player.interact();
+  assert.equal(player.state.flags.ch02_pool_open, true);
+  player.walk(...toWell);
+  const { build: { exp }, items } = player.state.player;
+  player.interact();
+  assert.equal(quest(), "completed");
+  assert.deepEqual([player.state.player.build.exp - exp, player.state.player.items["item.coin"] - (items["item.coin"] ?? 0)], [10, 5]);
+  const after = player.state.player;
+  player.interact();
+  assert.deepEqual([player.state.player.build, player.state.player.items], [after.build, after.items]);
+});
+
+test("the saves of the first version that held all of this still load, and play on to the end on either route", () => {
+  const saves = JSON.parse(readFileSync(new URL("../fixtures/saves/v4-ch02-0.1.66.json", import.meta.url), "utf8"));
+  assert.equal(saves.length, 6);
+  for (const save of saves) {
+    for (const autopilotRoute of ["main", "full"]) {
+      const controller = newController({ autopilotRoute });
+      assert.deepEqual(controller.importSave(JSON.stringify(save)), { ok: true, persisted: true }, save.checkpointId);
+      controller.resume();
+      assert.equal(runToEnd(controller).flags.ch02_gauge_seen, true, save.checkpointId);
+    }
+  }
 });
