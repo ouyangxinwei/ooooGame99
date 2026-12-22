@@ -29,6 +29,7 @@ export const CH02_WALKS = {
     checkpoint("06", "检修井前", "CH02-A04", [326, 496], "north", "CH02-A04-BELOW-PLAN", { planStepIndex: 1, requiresFlags: ["ch02_gauge_seen"], trigger: { x: 262, y: 476, w: 128, h: 40 } }),
     checkpoint("07", "输水廊道", "CH02-A06", [50, 280], "east", "CH02-A06-PLAN", { trigger: { x: 44, y: 0, w: 12, h: 540 } }),
     checkpoint("08", "蓄水室", "CH02-A07", [50, 280], "east", "CH02-A07-PLAN", { trigger: { x: 44, y: 0, w: 12, h: 540 } }),
+    checkpoint("09", "守卫前", "CH02-A08", [50, 280], "east", "CH02-A08-PLAN", { trigger: { x: 44, y: 0, w: 12, h: 540 } }),
   ],
   routes: [
     route("CH02-A01-R01", "CH02-A01", "CH02-A01-EXIT-EAST", "驿站峡谷", [[60, 300], [316, 300], [316, 440], [508, 440], [508, 300], [630, 300]]),
@@ -68,8 +69,10 @@ export const CH02_WALKS = {
     route("CH02-A07-R02", "CH02-A07", "CH02-A07-WHEEL-EAST", "对岸水轮", [[270, 320], [460, 320], [480, 334]]),
     route("CH02-A07-R03", "CH02-A07", "CH02-A07-CRANK", "大厅闸门的绞盘", [[560, 220], [780, 220], [874, 236]]),
     route("CH02-A07-X01", "CH02-A07", "CH02-A07-LATCH", "检修门的门闩", [[830, 100]]),
-    route("CH02-A07-X02", "CH02-A07", "CH02-A07-HALL-WAY", "守卫大厅", [[860, 236]]),
-    route("CH02-A07-R04", "CH02-A07", "CH02-A07-HALL-WAY", "守卫大厅", [[860, 280], [894, 280]]),
+    route("CH02-A07-X02", "CH02-A07", "CH02-A07-EXIT-EAST", "守卫大厅", [[860, 236]]),
+    route("CH02-A07-R04", "CH02-A07", "CH02-A07-EXIT-EAST", "守卫大厅", [[860, 280], [946, 280]]),
+    route("CH02-A08-R01", "CH02-A08", "CH02-A08-DEEP-WAY", "闸口守卫", [[30, 280], [220, 280]]),
+    route("CH02-A08-R02", "CH02-A08", "CH02-A08-DEEP-WAY", "深层入口", [[800, 280], [866, 280]]),
   ],
   plans: [
     {
@@ -124,13 +127,19 @@ export const CH02_WALKS = {
     {
       id: "CH02-A07-PLAN",
       areaId: "CH02-A07",
+      next: "CH02-A08-PLAN",
       steps: [
         walk("CH02-A07-R01"), turn("CH02-A07-WHEEL-WEST", 0),
         walk("CH02-A07-R02"), turn("CH02-A07-WHEEL-EAST", 2),
         walk("CH02-A07-R03"), act("CH02-A07-CRANK", "CH02-E014"),
         ...detour("CH02-A07-X01", "CH02-A07-LATCH", "CH02-E026"), walk("CH02-A07-X02", { detour: true }),
-        walk("CH02-A07-R04"),
+        walk("CH02-A07-R04", { untilExit: "CH02-A07-EXIT-EAST" }),
       ],
+    },
+    {
+      id: "CH02-A08-PLAN",
+      areaId: "CH02-A08",
+      steps: [walk("CH02-A08-R01"), { kind: "combat", encounterId: "CH02-ENC-GATEKEEPER", eventId: "CH02-E015", deviceStand: { x: 398, y: 264 } }, walk("CH02-A08-R02")],
     },
   ],
 };

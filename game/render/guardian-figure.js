@@ -1,10 +1,11 @@
 /**
  * @module render/guardian-figure
  * Responsibility: draw the old waterway guardian by the program (0167), until there is a picture: a stone
- *   body wrapped in roots around a core, its poses in the fight, and where it stands after it has stopped.
+ *   body wrapped in roots around a core, its poses in the fight, and where it stands after it has stopped. A boss with
+ *   another body (render/gatekeeper-figure) gives its own style: { getPose, stopped, drawBody }.
  * Owns state: the guardian last seen and when it stopped or changed, for its walk aside and the falling
  *   stones (presentation only, never saved).
- * Public API: GUARDIAN_HEIGHT, createGuardianFigure() -> { handleEvents(events), draw(context, enemy, status, now), drawStopped(context, place, now) }
+ * Public API: GUARDIAN_HEIGHT, createGuardianFigure(style?) -> { handleEvents(events), draw(context, enemy, status, now), drawStopped(context, place, now) }
  * Depends on: rules/constants
  *
  * Everything shown follows the encounter view; it never decides a hit.
@@ -35,11 +36,13 @@ const STEP_ASIDE_MS = 1600;
 const STONES_MS = 900;
 const FEET_BELOW = 14;
 
-export function createGuardianFigure() {
+export function createGuardianFigure(style = GUARDIAN) {
   let last = null;
   let stoppedAt = null;
   let lateAt = null;
   let won = false;
+  // Where its last attack down a strip went, and how far: it outlasts the marked strip while the arms come back.
+  let lane = null;
 
   /** Only a fight won on this page is followed by the walk aside; after loading a save it just stands. */
   function handleEvents(events) {
@@ -51,13 +54,14 @@ export function createGuardianFigure() {
     if (status === "active") {
       if (enemy.late && last && !last.late) lateAt = now;
       last = enemy;
+      if (enemy.telegraph?.length) lane = enemy.telegraph;
     } else {
       last = null;
       lateAt = null;
     }
     stoppedAt = null;
     won = false;
-    drawBody(context, enemy.x, enemy.y, getGuardianPose(enemy, now));
+    style.drawBody(context, enemy.x, enemy.y, style.getPose(enemy, now, lane?.front), lane?.length);
     if (lateAt !== null && now - lateAt < STONES_MS) drawStones(context, enemy, (now - lateAt) / STONES_MS);
   }
 
@@ -71,7 +75,7 @@ export function createGuardianFigure() {
     const x = from.x + (place.x - from.x) * p;
     const y = from.y + (place.y - from.y) * p;
     if (p === 1) stoppedAt = null;
-    drawBody(context, x, y, { ...REST, sink: 0.18, open: 1, glow: 0.35 * (1 - p), tilt: 0.05, armLeft: 0.9, armRight: 0.9 });
+    style.drawBody(context, x, y, { ...style.stopped, glow: 0.35 * (1 - p) });
   }
 
   return Object.freeze({ handleEvents, draw, drawStopped });
@@ -79,6 +83,8 @@ export function createGuardianFigure() {
 
 // arm: 0 hangs, -1 raised over the head, 1 rammed into the ground. open: how far the roots have let go.
 const REST = Object.freeze({ dx: 0, side: 1, sink: 0, tilt: 0, armLeft: 0, armRight: 0, open: 0, glow: 0, tight: 0, flash: false, guarding: false, form: 0 });
+
+const GUARDIAN = Object.freeze({ getPose: getGuardianPose, stopped: { ...REST, sink: 0.18, open: 1, tilt: 0.05, armLeft: 0.9, armRight: 0.9 }, drawBody });
 
 /** The pose for one moment of the fight. */
 export function getGuardianPose(enemy, now) {

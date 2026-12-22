@@ -98,7 +98,7 @@ export function createNumberTable(data) {
     ]),
     "## 敌人",
     "",
-    ...table(["名称", "生命", "伤害", "速度", "收招后至少再等", "打中主角后的硬直", "生命剩多少时换招式", "用基础攻击要打中几次"], Object.values(data.enemyTypes).map((e) => [e.name, e.hp, e.damage, e.speed, seconds(e.cooldownSteps), e.hitRecoverySteps === undefined ? "—" : seconds(e.hitRecoverySteps), e.lateHp ?? "—", Math.ceil(e.hp / data.weapons[config.startBuild.weaponId].attackDamage)])),
+    ...table(["名称", "生命", "伤害", "速度", "收招后至少再等", "打中主角后的硬直", "生命剩多少时换招式", "用基础攻击要打中几次"], Object.values(data.enemyTypes).map((e) => [e.name, e.forms ? e.forms.map(({ hp }) => hp).join("+") : e.hp, e.damage, e.speed, seconds(e.cooldownSteps), e.hitRecoverySteps === undefined ? "—" : seconds(e.hitRecoverySteps), e.lateHp ?? "—", Math.ceil((e.forms ?? [e]).reduce((sum, { hp }) => sum + hp, 0) / data.weapons[config.startBuild.weaponId].attackDamage)])),
     ...table(["敌人", "招式", "多近时出招", "预警", "挥击", "判定半径", "硬直"], Object.values(data.enemyTypes).flatMap((e) => Object.entries(e.attacks ?? { "普通攻击": e }).map(([name, a]) => [e.name, ATTACK_NAMES[name] ?? name, a.attackStartDistance, seconds(a.windupSteps), seconds(a.strikeSteps), a.laneLength ? `长 ${a.laneLength}、宽 ${a.laneWidth}` : a.telegraphRadius, a.chained ? "—" : seconds(a.recoverySteps)]))),
     "## 奖励",
     "",
@@ -113,7 +113,7 @@ export function createNumberTable(data) {
 }
 
 const STAT_NAMES = { maxHp: "生命", attackDamage: "伤害", attackReach: "距离", attackWidth: "宽度", attackWindupSteps: "出手步数", attackRecoverySteps: "收招步数", fightSpeedBonus: "战斗中走路 %", staminaRegenBonus: "气力恢复 %", healBonus: "草药恢复", staminaOnHit: "打中后气力", distance: "距离" };
-const ATTACK_NAMES = { slam: "砸地", chainSlam: "连续砸地的第一下", quake: "震地", sweep: "横扫" };
+const ATTACK_NAMES = { slam: "砸地", chainSlam: "连续砸地的第一下", quake: "震地", sweep: "横扫", push: "直推" };
 
 const EFFECTS = { heal: ({ amount }) => `恢复 ${amount} 点生命`, push: ({ distance }) => `推开 ${distance}`, dash: ({ distance, steps }) => `${seconds(steps)} 秒内前进 ${distance}`, brace: ({ steps }) => `${seconds(steps)} 秒内挡一次伤害` };
 

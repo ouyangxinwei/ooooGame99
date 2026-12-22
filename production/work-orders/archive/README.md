@@ -188,3 +188,4 @@
 | 0189 | [调节分站](0189-regulating-station.md) | 完成，游戏版本 0.1.66 |
 | 0190 | [委托和可选观察](0190-commission-and-finds.md) | 完成，游戏版本 0.1.67 |
 | 0191 | [输水廊道和蓄水室](0191-corridor-and-chamber.md) | 完成，游戏版本 0.1.68 |
+| 0192 | [Boss“闸口守卫”](0192-gatekeeper.md) | 完成，游戏版本 0.1.69 |

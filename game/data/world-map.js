@@ -51,6 +51,7 @@ export const WORLD_MAPS = [
       { id: "station", name: "调节分站", areaIds: ["CH02-A05"], x: 396, y: 24, w: 112, h: 63, marks: [{ x: 480, y: 270, flag: "ch02_station_running", before: "停着", after: "运转" }] },
       { id: "corridor", name: "输水廊道", areaIds: ["CH02-A06"], x: 268, y: 232, w: 112, h: 63, marks: [{ x: 562, y: 250, flag: "ch02_keepers_room_found", after: "维护者小室" }] },
       { id: "chamber", name: "蓄水室", areaIds: ["CH02-A07"], x: 396, y: 232, w: 112, h: 63, marks: [{ x: 850, y: 206, flag: "ch02_shortcut_open", after: "捷径" }] },
+      { id: "hall", name: "守卫大厅", areaIds: ["CH02-A08"], x: 524, y: 232, w: 112, h: 63 },
     ],
     ways: [
       { from: "road", to: "canyon" },
@@ -59,6 +60,7 @@ export const WORLD_MAPS = [
       { from: "quarter", to: "station" },
       { from: "quarter", to: "corridor" },
       { from: "corridor", to: "chamber" },
+      { from: "chamber", to: "hall" },
     ],
   },
 ];

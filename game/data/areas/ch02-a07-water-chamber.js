@@ -79,10 +79,17 @@ export const AREA_CH02_A07 = {
     { id: "CH02-A07-LATCH", kind: "lever", x: 820, y: 76, label: "检修门的门闩", labelBelow: true },
     { id: "CH02-A07-EXIT-WEST", kind: "exit", facing: "west", x: 16, y: 280, label: "输水廊道" },
     { id: "CH02-A07-EXIT-NORTH", kind: "exit", facing: "north", x: 864, y: 16, label: "生活区", labelBelow: true, showWhenFlag: SHORTCUT },
-    { id: "CH02-A07-HALL-WAY", kind: "clue", x: 926, y: 280, label: "守卫大厅" },
+    { id: "CH02-A07-EXIT-EAST", kind: "exit", x: 944, y: 280, label: "守卫大厅" },
   ],
   exits: [
     { id: "CH02-A07-EXIT-WEST", markerId: "CH02-A07-EXIT-WEST", trigger: { x: 0, y: 60, w: 16, h: 420 }, onReach: { transition: { areaId: "CH02-A06", position: { x: 934, y: 280 }, facing: "west" } } },
     { id: "CH02-A07-EXIT-NORTH", markerId: "CH02-A07-EXIT-NORTH", trigger: { x: 836, y: 0, w: 56, h: 24 }, requiresFlags: [SHORTCUT], onReach: { transition: { areaId: "CH02-A04", position: { x: 908, y: 244 }, facing: "south" } } },
+    {
+      id: "CH02-A07-EXIT-EAST",
+      markerId: "CH02-A07-EXIT-EAST",
+      trigger: { x: 936, y: 240, w: 24, h: 80 },
+      requiresFlags: [CROSSED],
+      onReach: { stage: "ch02_hall", objectiveId: "CH02-OBJ-HALL", transition: { areaId: "CH02-A08", position: { x: 30, y: 280 }, facing: "east" } },
+    },
   ],
 };

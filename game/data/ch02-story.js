@@ -24,6 +24,7 @@ export const CH02_STORY = {
     { id: "ch02_station", areaId: "CH02-A05", alsoAreaIds: ["CH02-A01", "CH02-A02", "CH02-A03", "CH02-A04"] },
     { id: "ch02_corridor", areaId: "CH02-A06", alsoAreaIds: ["CH02-A01", "CH02-A02", "CH02-A03", "CH02-A04", "CH02-A05"] },
     { id: "ch02_chamber", areaId: "CH02-A07", alsoAreaIds: ["CH02-A01", "CH02-A02", "CH02-A03", "CH02-A04", "CH02-A05", "CH02-A06"] },
+    { id: "ch02_hall", areaId: "CH02-A08", alsoAreaIds: ["CH02-A01", "CH02-A02", "CH02-A03", "CH02-A04", "CH02-A05", "CH02-A06", "CH02-A07"] },
   ],
   flags: [
     // Set by nothing: what asks for it says that the story goes on in a later version.
@@ -56,6 +57,7 @@ export const CH02_STORY = {
     flag("ch02_notes_read", "看过小室里的记录"),
     flag("ch02_chamber_crossed", "通往大厅的闸门打开"),
     flag("ch02_shortcut_open", "检修门打开"),
+    flag("ch02_guard_stopped", "闸口守卫停下"),
     ...[1, 2, 3].map((share) => flag(`ch02_split_well_${share}`, `分水：往旧井的水 ${share} 份`)),
     ...[1, 2, 3].map((share) => flag(`ch02_split_deep_${share}`, `分水：往深处的水 ${share} 份`)),
     ...[1, 2, 3].map((share) => flag(`ch02_split_deep_net_${share}`, `分水：到达深处的水 ${share} 份`)),
@@ -94,6 +96,8 @@ export const CH02_STORY = {
     { id: "CH02-OBJ-BELOW", label: "回生活区，找到下层入口" },
     { id: "CH02-OBJ-CORRIDOR", label: "让两条水槽都有水" },
     { id: "CH02-OBJ-CHAMBER", label: "到达蓄水室对岸" },
+    { id: "CH02-OBJ-HALL", label: "通过守卫大厅" },
+    { id: "CH02-OBJ-GATE", label: "查看记录，打开深层入口" },
   ],
   interactables: [
     thing("A02", "VAYNE", "npc", "维恩", "E003", { repeats: true }),
@@ -120,7 +124,7 @@ export const CH02_STORY = {
     thing("A06", "NOTES", "observable", "维护记录", "E025"),
     thing("A07", "CRANK", "mechanism", "大厅闸门的绞盘", "E014"),
     thing("A07", "LATCH", "mechanism", "检修门的门闩", "E026"),
-    thing("A07", "HALL-WAY", "mechanism", "守卫大厅", "E-NEXT"),
+    thing("A08", "DEEP-WAY", "mechanism", "深层入口", "E-NEXT"),
   ],
   events: [
     { id: "CH02-E001", name: "进入第二章", kind: "area_enter", areaId: "CH02-A01" },
@@ -264,6 +268,7 @@ export const CH02_STORY = {
       onComplete: { setFlags: ["ch02_corridor_open"] },
     },
     { id: "CH02-E014", name: "到达蓄水室对岸", kind: "operate", targetId: "CH02-A07-CRANK", onComplete: { setFlags: ["ch02_chamber_crossed"] } },
+    { id: "CH02-E015", name: "闸口守卫", kind: "encounter", areaId: "CH02-A08", encounterId: "CH02-ENC-GATEKEEPER", onComplete: { setFlags: ["ch02_guard_stopped"], objectiveId: "CH02-OBJ-GATE" } },
     {
       id: "CH02-E024",
       name: "发现维护者小室",
@@ -280,10 +285,9 @@ export const CH02_STORY = {
       id: "CH02-E-NEXT",
       name: "后面的内容还没有做好",
       kind: "operate",
-      targetId: "CH02-A07-HALL-WAY",
-      requires: { flags: ["ch02_chamber_crossed", "ch02_next_part"] },
+      targetId: "CH02-A08-DEEP-WAY",
+      requires: { flags: ["ch02_next_part"] },
       refusalHints: [
-        { flag: "ch02_chamber_crossed", text: "闸门关着。绞盘就在旁边。" },
         { flag: "ch02_next_part", text: "第二章做到这里。前面的路会在以后的版本里打开。" },
       ],
     },

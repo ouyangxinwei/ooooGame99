@@ -6,7 +6,7 @@
  * Public API: createCanvasRenderer(canvas, data) -> { resize(cssWidth, cssHeight, pixelRatio), draw(snapshot),
  *   handleEvents(events) }
  * Depends on: core/control-mode, core/run-status, rules/queries, rules/movement, render/asset-store, render/backdrop-layer,
- *   render/combat-layer, render/combat-sprites, render/flow-effects, render/foe-figures, render/greybox-layer, render/guardian-figure, render/marker-layer,
+ *   render/combat-layer, render/combat-sprites, render/flow-effects, render/foe-figures, render/gatekeeper-figure, render/greybox-layer, render/guardian-figure, render/marker-layer,
  *   render/land-looks, render/npc-facing, render/perception-layer, render/pickup-marks, render/puzzle-layer, render/ruins-layer, render/scene-marks, rules/perception
  */
 import { isObstacleOpen } from "../rules/movement.js";
@@ -19,6 +19,7 @@ import { drawBackdropDecor, drawBarrier, drawOccluders } from "./backdrop-layer.
 import { drawEncounterBodies, drawEncounterGround, drawFightDevices, drawForms, drawTelegraphOver } from "./combat-layer.js";
 import { createFlowEffects } from "./flow-effects.js";
 import { FOE_HEIGHT, drawFoe, drawFoeFall, isFoeFigure } from "./foe-figures.js";
+import { GATEKEEPER } from "./gatekeeper-figure.js";
 import { GUARDIAN_HEIGHT, createGuardianFigure } from "./guardian-figure.js";
 import { drawCreekDetail, drawDecorBlock, drawGroundBlock, drawObstacleBlock } from "./greybox-layer.js";
 import { drawPerception } from "./perception-layer.js";
@@ -75,7 +76,7 @@ export function createCanvasRenderer(canvas, data) {
   const pictures = createAssetStore(canvas, data.assets);
   const enemySprite = createEnemySprite();
   const npcFacing = createNpcFacing();
-  const guardian = createGuardianFigure();
+  const bosses = { guardian: createGuardianFigure(), gatekeeper: createGuardianFigure(GATEKEEPER) };
   const pickups = createPickupMarks();
   const ruins = createRuinsLayer(canvas);
   const flows = createFlowEffects(() => readClock());
@@ -201,7 +202,7 @@ export function createCanvasRenderer(canvas, data) {
     const hero = pictures.get(data.config.playerSprite);
     const enemies = encounter?.enemies ?? [];
     const spriteOf = (enemy) => (hero && enemy.sprite ? pictures.get(enemy.sprite) : null);
-    const hasFigure = (enemy) => enemy.figure === "guardian" || isFoeFigure(enemy.figure);
+    const hasFigure = (enemy) => Object.hasOwn(bosses, String(enemy.figure)) || isFoeFigure(enemy.figure);
     // An enemy without a picture keeps the simple shapes of both, unless it has a figure of its own.
     const heroShown = Boolean(hero) && enemies.every((enemy) => spriteOf(enemy) || hasFigure(enemy));
     drawEncounterGround(context, encounter, heroShown);
@@ -209,7 +210,7 @@ export function createCanvasRenderer(canvas, data) {
     if (snapshot.controlMode !== CONTROL_MODE.MANUAL) drawTarget(getCurrentTarget(state, data));
     const drawEnemy = (enemy) => {
       if (isFoeFigure(enemy.figure)) drawFoe(context, enemy, now);
-      else if (hasFigure(enemy)) guardian.draw(context, enemy, encounter.status, now);
+      else if (hasFigure(enemy)) bosses[enemy.figure].draw(context, enemy, encounter.status, now);
       else if (spriteOf(enemy)) enemySprite.draw(context, spriteOf(enemy), enemy, now);
     };
     enemySprite.update(encounter, now);
@@ -217,11 +218,12 @@ export function createCanvasRenderer(canvas, data) {
     // Whoever stands further south is drawn over the others.
     const fromNorth = [...enemies].sort((a, b) => a.y - b.y);
     for (const enemy of fromNorth) if (enemy.y <= player.y) drawEnemy(enemy);
-    if (stopped && stopped.y <= player.y) guardian.drawStopped(context, stopped, now);
+    const drawStopped = () => bosses[stopped.figure ?? "guardian"].drawStopped(context, stopped, now);
+    if (stopped && stopped.y <= player.y) drawStopped();
     drawPlayer(player, heroShown ? hero : null, encounter?.player, now);
     if (heroShown) drawSwing(context, encounter?.player, player);
     for (const enemy of fromNorth) if (enemy.y > player.y) drawEnemy(enemy);
-    if (stopped && stopped.y > player.y) guardian.drawStopped(context, stopped, now);
+    if (stopped && stopped.y > player.y) drawStopped();
     if (heroShown || enemies.some(hasFigure)) drawTelegraphOver(context, encounter);
     if (onBackdrop) {
       drawOccluders(context, { image: background.image, area, player, sprite: data.assets[data.config.playerSprite].draw });
@@ -415,7 +417,7 @@ export function createCanvasRenderer(canvas, data) {
   function handleEvents(events) {
     flows.handleEvents(events);
     puzzles.handleEvents(events);
-    guardian.handleEvents(events);
+    for (const boss of Object.values(bosses)) boss.handleEvents(events);
     enemySprite.handleEvents(events);
     pickups.handleEvents(events, data, readClock());
   }

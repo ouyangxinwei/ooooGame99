@@ -132,6 +132,7 @@ export function keepInBounds(enemy, bounds) {
  * The basic enemy: approach, windup, strike, recovery. Its type makes other enemies of it (0183):
  * - aimsAtPlayer: the area lies where the player stood, not in front of the enemy (a throw);
  * - laneLength, laneWidth: it charges down a lane, which ends at a wall, and comes to a stop at its end;
+ * - staysPut, with a lane: it only reaches down it, and does not run itself (the push of chapter 2's boss, 0192);
  * - keepAway: closer than this it backs off while it cannot attack yet, and for backOffSteps longer; against a wall it
  *   attacks from where it stands;
  * - waitsFar: while others attack it waits at its own attack distance and still backs off (rules/enemy-turns).
@@ -152,7 +153,7 @@ function melee(previous, type, { player, playerHalfSize, area, flags, bounds, ho
       if (enemy.phaseSteps >= type.windupSteps) return { enemy: { ...enemy, phase: ENEMY_PHASE.STRIKE, phaseSteps: 0 }, strikes: true };
       return { enemy, strikes: false };
     case ENEMY_PHASE.STRIKE:
-      if (previous.telegraph?.length) Object.assign(enemy, charge(enemy, type, { area, flags, bounds }));
+      if (previous.telegraph?.length && !type.staysPut) Object.assign(enemy, charge(enemy, type, { area, flags, bounds }));
       if (enemy.phaseSteps >= type.strikeSteps) return { enemy: { ...enemy, phase: ENEMY_PHASE.RECOVERY, phaseSteps: 0, telegraph: null }, strikes: false };
       return { enemy, strikes: false };
     case ENEMY_PHASE.RECOVERY:

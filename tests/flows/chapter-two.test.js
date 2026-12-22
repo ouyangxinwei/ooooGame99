@@ -135,7 +135,7 @@ test("the demo goes through chapter 2 as far as it is made, and every save on it
     assert.deepEqual([other.progress, other.flags, other.events], [end.progress, end.flags, end.events], id);
   }
 });
-const LAST = { areaId: "CH02-A07", stage: "ch02_chamber", objectiveId: "CH02-OBJ-CHAMBER", checkpoints: ["CH02-CP01", "CH02-CP02", "CH02-CP03", "CH02-CP04", "CH02-CP05", "CH02-CP05", "CH02-CP06", "CH02-CP07", "CH02-CP08"] };
+const LAST = { areaId: "CH02-A08", stage: "ch02_hall", objectiveId: "CH02-OBJ-GATE", checkpoints: ["CH02-CP01", "CH02-CP02", "CH02-CP03", "CH02-CP04", "CH02-CP05", "CH02-CP05", "CH02-CP06", "CH02-CP07", "CH02-CP08", "CH02-CP09"] };
 
 /** A player at the controls from the start of chapter 2. */
 function createPlayer(change = (state) => state) {
@@ -231,7 +231,7 @@ test("nobody walks out of a fight into another area", () => {
 });
 
 test("no way into the fight, or to the people, passes by the checkpoint", () => {
-  for (const [areaId, id] of [["CH02-A02", "CH02-CP02"], ["CH02-A03", "CH02-CP03"], ["CH02-A04", "CH02-CP04"], ["CH02-A06", "CH02-CP07"], ["CH02-A07", "CH02-CP08"]]) {
+  for (const [areaId, id] of [["CH02-A02", "CH02-CP02"], ["CH02-A03", "CH02-CP03"], ["CH02-A04", "CH02-CP04"], ["CH02-A06", "CH02-CP07"], ["CH02-A07", "CH02-CP08"], ["CH02-A08", "CH02-CP09"]]) {
     const { trigger } = data.checkpoints[id];
     const area = data.areas[areaId];
     const [x, half] = [trigger.x + trigger.w / 2, data.config.playerHalfSize];
@@ -433,9 +433,8 @@ test("the water chamber: low to cross the floor, high for the planks, and no wat
   assert.equal(player.state.flags.ch02_level_high, true);
   player.walk([480, 320], [400, 320]);
   assert.ok(player.state.player.x > 440, "the way back is under water now");
-  player.walk([560, 220], [780, 220], [860, 280], [900, 280]);
-  player.interact();
-  assert.match(player.said.at(-1), /绞盘就在旁边/);
+  player.walk([560, 220], [780, 220], [860, 280], [946, 280]);
+  assert.equal(player.state.progress.areaId, "CH02-A07", "the gate to the hall is shut");
   player.walk([874, 236]);
   player.interact();
   assert.equal(player.state.events["CH02-E014"].status, "completed");

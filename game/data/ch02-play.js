@@ -1,6 +1,6 @@
 /**
  * @module data/ch02-play
- * Responsibility: chapter 2's encounters, and its puzzles with their moving parts and hints (forms: data/ch01-encounters,
+ * Responsibility: chapter 2's encounters and boss, and its puzzles with their moving parts and hints (forms: data/ch01-encounters,
  *   rules/puzzles, data/puzzle-hints).
  * Owns state: none (static content).
  * Public API: CH02_PLAY
@@ -42,6 +42,45 @@ export const CH02_PLAY = {
       enemies: [{ typeId: RAIDER, x: 380, y: 230, facing: "west" }, { typeId: THROWER, x: 420, y: 360, facing: "west" }],
       devices: [{ id: "corridor", markerId: "CH02-A06-VALVE", channel: { x: 250, y: 130, w: 44, h: 300 }, basin: { x: 238, y: 72, w: 68, h: 58 }, flow: "south" }],
       startHint: "旁边有条干水道。把它们引过去，再放水。",
+    },
+    {
+      id: "CH02-ENC-GATEKEEPER",
+      areaId: "CH02-A08",
+      eventId: "CH02-E015",
+      trigger: { x: 190, y: 130, w: 580, h: 350 },
+      enemies: [{ typeId: "CH02-BOSS-GATEKEEPER", x: 620, y: 280, facing: "west" }],
+      bounds: { x: 20, y: 80, w: 850, h: 384 },
+      devices: [{ id: "hall", markerId: "CH02-A08-VALVE", channel: { x: 424, y: 130, w: 44, h: 310 }, basin: { x: 412, y: 66, w: 68, h: 64 }, flow: "south" }],
+      startHint: "闸口的守卫动了。等它收招，再动手。",
+      doneHint: "转轮停了下来。它不再守着门。",
+    },
+  ],
+  enemyTypes: [
+    {
+      // Combat design section 5.3: metal and stone, two gate plates for arms. It only knows that nobody may pass.
+      id: "CH02-BOSS-GATEKEEPER",
+      name: "闸口守卫",
+      figure: "gatekeeper",
+      behaviour: "guardian",
+      speed: 45,
+      halfSize: 16,
+      cooldownSteps: 30,
+      damage: 1,
+      invulnSteps: 10,
+      hurtPhases: ["recovery"],
+      hitRecoverySteps: 16,
+      changeSteps: 60,
+      forms: [
+        { hp: 8, pattern: ["slam", "slam", "sweep"] },
+        // It opens with what is new.
+        { hp: 8, pattern: ["push", "slam", "sweep"], hint: "它并拢了闸板。小心正前方。" },
+      ],
+      attacks: {
+        slam: { attackStartDistance: 44, telegraphOffset: 26, telegraphRadius: 26, windupSteps: 50, strikeSteps: 8, recoverySteps: 35 },
+        sweep: { attackStartDistance: 44, telegraphOffset: 0, telegraphRadius: 72, telegraphHalf: true, windupSteps: 60, strikeSteps: 8, recoverySteps: 55 },
+        // The plates go out along the strip, the machine itself stays where it is.
+        push: { attackStartDistance: 120, laneLength: 150, laneWidth: 36, staysPut: true, windupSteps: 60, strikeSteps: 8, recoverySteps: 60 },
+      },
     },
   ],
   puzzles: [

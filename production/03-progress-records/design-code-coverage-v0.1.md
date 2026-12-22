@@ -120,6 +120,7 @@
 | [data/areas/ch02-a05-regulating-station.js](../../game/data/areas/ch02-a05-regulating-station.js) | 有缺口 | 画面 M23 |
 | [data/areas/ch02-a06-water-corridor.js](../../game/data/areas/ch02-a06-water-corridor.js) | 有缺口 | 画面 M23 |
 | [data/areas/ch02-a07-water-chamber.js](../../game/data/areas/ch02-a07-water-chamber.js) | 有缺口 | 画面 M23 |
+| [data/areas/ch02-a08-guard-hall.js](../../game/data/areas/ch02-a08-guard-hall.js) | 有缺口 | 画面 M23 |
 | [data/assets.js](../../game/data/assets.js) | 有缺口 | M01–M04 |
 | [data/autopilot-routes.js](../../game/data/autopilot-routes.js) | 已对齐 |  |
 | [data/ch01-encounters.js](../../game/data/ch01-encounters.js) | 已对齐 |  |
@@ -164,6 +165,7 @@
 | [render/flow-effects.js](../../game/render/flow-effects.js) | 已对齐 | |
 | [render/foe-figures.js](../../game/render/foe-figures.js) | 已对齐 | 临时图形 |
 | [render/guardian-figure.js](../../game/render/guardian-figure.js) | 有缺口 | M14 |
+| [render/gatekeeper-figure.js](../../game/render/gatekeeper-figure.js) | 有缺口 | 临时画面，正式画面见 M23 |
 | [render/land-looks.js](../../game/render/land-looks.js) | 有缺口 | 临时画面，正式画面见 M23 |
 | [render/combat-sprites.js](../../game/render/combat-sprites.js) | 有缺口 | M04 |
 | [render/perception-layer.js](../../game/render/perception-layer.js) | 已对齐 | |
