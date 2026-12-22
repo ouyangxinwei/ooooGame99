@@ -35,23 +35,31 @@ export function findUnused(data) {
   const encounters = Object.values(data.encounters);
   const stages = Object.values(data.interactables);
   const shops = new Set(stages.map(({ shopId }) => shopId).filter(Boolean));
+  const present = new Set(encounters.map(({ enemy }) => enemy.typeId));
   const owned = new Set([
-    ...rewards.flatMap(({ items = {} }) => Object.keys(items)),
+    // The reward of an enemy that never appears cannot be had.
+    ...rewards.filter(({ id }) => !data.enemyTypes[id] || present.has(id)).flatMap(({ items = {} }) => Object.keys(items)),
     ...Object.keys(data.config.startItems),
     ...[...shops].flatMap((id) => Object.keys(data.shops[id].stock)),
     data.config.startBuild.weaponId,
+    ...Object.values(data.config.startBuild.equipment ?? {}),
   ]);
   note("商店没有商人", data.shops, shops);
   note("武器得不到", data.weapons, owned);
   note("装备得不到", data.equipment, owned);
   note("物品得不到", data.items, owned);
   note("技能用不到", data.skills, new Set(Object.values(data.weapons).filter(({ id }) => owned.has(id)).map(({ skillId }) => skillId)));
-  note("敌人没有出场", data.enemyTypes, new Set(encounters.map(({ enemy }) => enemy.typeId)));
+  note("敌人没有出场", data.enemyTypes, present);
   note("声音没有触发条件", data.sounds, new Set(data.soundCues.map(({ sound }) => sound)));
+  // The first cue that fits is played, so one behind a more general cue of the same event never is.
+  data.soundCues.forEach((cue, index) => {
+    const covers = ({ event, when = {} }) => event === cue.event && Object.entries(when).every(([key, value]) => cue.when?.[key] === value);
+    if (data.soundCues.slice(0, index).some(covers)) notes.push(`声音条件轮不到 ${cue.sound}（${cue.event}）`);
+  });
   return notes;
 }
 
-/** Every number that decides how hard the game is, in one page of Markdown. */
+/** The numbers of fights, growth and trade, in one page of Markdown. Sizes and positions stay in the data. */
 export function createNumberTable(data) {
   const { config } = data;
   const nameOf = (id) => (data.items[id] ?? data.weapons[id] ?? data.equipment[id])?.name ?? id;
@@ -64,7 +72,7 @@ export function createNumberTable(data) {
   return `${[
     "# 数值总表",
     "",
-    "本文件由 `npm run check -- --write` 生成，**不要手工修改**。数值在 `game/data/` 里改，改完重新生成。规则和含义以 `design/` 为准。时间单位是秒，距离单位是地图坐标。",
+    "本文件由 `npm run check -- --write` 生成，**不要手工修改**。数值在 `game/data/` 里改，改完重新生成。规则和含义以 `design/` 为准。只列战斗、成长和交易的主要数值。时间单位是秒，距离单位是地图坐标。",
     "",
     "## 主角",
     "",
@@ -74,20 +82,20 @@ export function createNumberTable(data) {
     ...table(["等级", "需要的总经验", "比 1 级多"], data.levels.map(({ level, exp, modifiers: m }) => [level, exp, modifiers(m)])),
     "## 武器和技能",
     "",
-    ...table(["名称", "伤害", "距离", "宽度", "出手", "收招", "冷却", "技能"], [
+    ...table(["名称", "伤害", "距离", "宽度", "出手", "收招", "冷却", "技能或效果"], [
       ...Object.values(data.weapons).map((w) => [w.name, w.attackDamage, w.attackReach, w.attackWidth, seconds(w.attackWindupSteps), seconds(w.attackRecoverySteps), "—", data.skills[w.skillId]?.name ?? "—"]),
-      ...Object.values(data.skills).map((s) => [s.name, `武器 ${s.damageBonus >= 0 ? "+" : ""}${s.damageBonus}`, s.attackReach, s.attackWidth, seconds(s.attackWindupSteps), seconds(s.attackRecoverySteps), seconds(s.cooldownSteps), "—"]),
+      ...Object.values(data.skills).map((s) => [s.name, `武器 ${s.damageBonus >= 0 ? "+" : ""}${s.damageBonus}`, s.attackReach, s.attackWidth, seconds(s.attackWindupSteps), seconds(s.attackRecoverySteps), seconds(s.cooldownSteps), effect(s.effect)]),
     ]),
     "## 装备和物品",
     "",
     ...table(["名称", "类别", "效果"], [
       ...Object.values(data.equipment).map((e) => [e.name, "装备", modifiers(e.modifiers)]),
-      ...Object.values(data.items).map((i) => [i.name, i.id === config.currencyItemId ? "货币" : "物品", i.use ? i.description : "—"]),
+      ...Object.values(data.items).map((i) => [i.name, i.id === config.currencyItemId ? "货币" : "物品", effect(i.use)]),
     ]),
     "## 敌人",
     "",
-    ...table(["名称", "生命", "伤害", "速度", "攻击间隔", "用基础攻击要打中几次"], Object.values(data.enemyTypes).map((e) => [e.name, e.hp, e.damage, e.speed, seconds(e.cooldownSteps), Math.ceil(e.hp / data.weapons[config.startBuild.weaponId].attackDamage)])),
-    ...table(["敌人", "招式", "预警", "判定半径", "硬直"], Object.values(data.enemyTypes).flatMap((e) => Object.entries(e.attacks ?? { "普通攻击": e }).map(([name, a]) => [e.name, ATTACK_NAMES[name] ?? name, seconds(a.windupSteps), a.telegraphRadius, a.chained ? "—" : seconds(a.recoverySteps)]))),
+    ...table(["名称", "生命", "伤害", "速度", "收招后至少再等", "打中主角后的硬直", "生命剩多少时换招式", "用基础攻击要打中几次"], Object.values(data.enemyTypes).map((e) => [e.name, e.hp, e.damage, e.speed, seconds(e.cooldownSteps), e.hitRecoverySteps === undefined ? "—" : seconds(e.hitRecoverySteps), e.lateHp ?? "—", Math.ceil(e.hp / data.weapons[config.startBuild.weaponId].attackDamage)])),
+    ...table(["敌人", "招式", "多近时出招", "预警", "挥击", "判定半径", "硬直"], Object.values(data.enemyTypes).flatMap((e) => Object.entries(e.attacks ?? { "普通攻击": e }).map(([name, a]) => [e.name, ATTACK_NAMES[name] ?? name, a.attackStartDistance, seconds(a.windupSteps), seconds(a.strikeSteps), a.telegraphRadius, a.chained ? "—" : seconds(a.recoverySteps)]))),
     "## 奖励",
     "",
     ...table(["来源", "经验", "物品"], [
@@ -102,6 +110,15 @@ export function createNumberTable(data) {
 
 const STAT_NAMES = { maxHp: "生命", attackDamage: "伤害", attackReach: "距离", attackWidth: "宽度", attackWindupSteps: "出手步数", attackRecoverySteps: "收招步数" };
 const ATTACK_NAMES = { slam: "砸地", chainSlam: "连续砸地的第一下", quake: "震地" };
+
+const EFFECTS = { heal: ({ amount }) => `恢复 ${amount} 点生命`, push: ({ distance }) => `推开 ${distance}` };
+
+/** What an item or a skill does, from its numbers and not from its description. */
+function effect(use) {
+  if (!use) return "—";
+  const { effect: name = use.kind, kind, ...numbers } = use;
+  return EFFECTS[name]?.(use) ?? `${name} ${Object.values(numbers).join(" ")}`;
+}
 
 function seconds(steps) {
   return String(Number((steps / STEPS_PER_SECOND).toFixed(2)));

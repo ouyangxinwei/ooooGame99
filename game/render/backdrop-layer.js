@@ -162,7 +162,7 @@ function drawGaugeStone(context, { x, y, w, h }) {
   fill(COLORS.stoneLight, x + 1, y + 1, w - 2, 1);
   fill(COLORS.stoneFace, x + 1, y + top + 1, w - 2, h - top - 2);
   // The marks stand on a paler strip; every third one is longer.
-  const strip = x + w * 0.62;
+  const strip = x + w - 13;
   fill(COLORS.stoneLight, strip, y + top + 1, 12, h - top - 2);
   for (let mark = y + top + 2, i = 0; mark < y + h - 1; mark += 2, i += 1) fill(COLORS.carved, strip + 1, mark, i % 3 === 0 ? 9 : 5, 1);
   fill(COLORS.puddle, x + 1, y + h - 4, w - 2, 1);

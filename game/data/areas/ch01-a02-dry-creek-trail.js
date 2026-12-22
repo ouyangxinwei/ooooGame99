@@ -43,10 +43,11 @@ export const AREA_CH01_A02 = {
     { kind: "wetstone", x: 288, y: 210, w: 34, h: 18, label: "" },
   ],
   // Not in the picture yet (0172): the last water in the bed, and the gauge the record speaks of. The gauge
-  // stands on the solid shape of the lookout wall.
+  // stands on the solid shape of the lookout wall,
+  // between its two posts. inGreybox: also drawn when the picture is missing.
   backdropDecor: [
-    { kind: "puddles", points: [[258, 273, 15], [418, 262, 11], [742, 279, 17], [905, 274, 10]] },
-    { kind: "gaugestone", x: 634, y: 12, w: 54, h: 22 },
+    { kind: "puddles", inGreybox: true, points: [[258, 273, 15], [418, 262, 11], [742, 279, 17], [905, 274, 10]] },
+    { kind: "gaugestone", inGreybox: true, x: 633, y: 12, w: 32, h: 22 },
   ],
   // Aligned with the picture (0126): solid where it shows woods, rocks, wall remains or the log.
   obstacles: [

@@ -6,7 +6,7 @@ import { LOOKS } from "../../game/render/ruins-layer.js";
 import { createCanvasRenderer } from "../../game/render/canvas-renderer.js";
 
 function createHarness({ imagesLoaded = true, data = buildGameData(), cached = false } = {}) {
-  const calls = { drawImage: [], fillRect: [], fillText: [], ellipse: [], strokes: [] };
+  const calls = { drawImage: [], fillRect: [], fills: [], fillText: [], ellipse: [], arc: [], strokes: [] };
   const context = new Proxy({}, {
     get(target, key) {
       if (key === "drawImage") return (...args) => calls.drawImage.push(args);
@@ -14,7 +14,8 @@ function createHarness({ imagesLoaded = true, data = buildGameData(), cached = f
       if (key === "fillText") return (...args) => calls.fillText.push(args);
       if (key === "ellipse") return (...args) => calls.ellipse.push(args);
       if (key === "stroke") return () => calls.strokes.push(target.strokeStyle);
-      if (key === "fillRect") return (...args) => calls.fillRect.push(args);
+      if (key === "arc") return (...args) => calls.arc.push(args);
+      if (key === "fillRect") return (...args) => { calls.fillRect.push(args); calls.fills.push(target.fillStyle); };
       if (!(key in target)) target[key] = () => {};
       return target[key];
     },
@@ -134,6 +135,21 @@ test("A02 draws its own picture, the player sprite and its labels, with no greyb
   assert.deepEqual(calls.drawImage[0].slice(1), [0, 0, 960, 540]);
   const gauge = buildGameData().areas["CH01-A02"].backdropDecor.find(({ kind }) => kind === "gaugestone");
   assert.ok(calls.fillRect.length > 0 && calls.fillRect.every(([x, y, w, h]) => x >= gauge.x && y >= gauge.y && x + w <= gauge.x + gauge.w && y + h <= gauge.y + gauge.h), "nothing but the gauge");
+});
+
+test("the puddles and the gauge with its marks, low waterline and sign are drawn, with and without the picture", () => {
+  const [puddles, gauge] = buildGameData().areas["CH01-A02"].backdropDecor;
+  const inGauge = (x, y) => x >= gauge.x && x <= gauge.x + gauge.w && y >= gauge.y && y <= gauge.y + gauge.h;
+  for (const imagesLoaded of [true, false]) {
+    const { renderer, calls } = createHarness({ imagesLoaded });
+    renderer.draw(snapshot("CH01-A02"));
+    for (const [x, y] of puddles.points) assert.ok(calls.ellipse.some(([cx, cy]) => cx === x && cy === y), `puddle at ${x}`);
+    const parts = calls.fillRect.map(([x, y, w, h], i) => ({ x, y, w, h, color: calls.fills[i] })).filter(({ x, y }) => inGauge(x, y));
+    const marks = parts.filter(({ color, h }) => color === "#2f2c26" && h === 1);
+    assert.ok(marks.length >= 4 && new Set(marks.map(({ w }) => w)).size === 2, "long and short marks");
+    assert.ok(parts.some(({ w, h, y, color }) => color.startsWith("rgba") && h === 1 && w > gauge.w / 2 && y > gauge.y + gauge.h * 0.7), "old waterline, low on the stone");
+    assert.ok(calls.arc.some(([x, y]) => inGauge(x, y)), "sign");
+  }
 });
 
 test("the gauge of A02 stands on solid ground and its puddles lie in the creek", () => {

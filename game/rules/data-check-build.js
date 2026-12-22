@@ -65,6 +65,7 @@ export function checkBuildData(data) {
   }
   for (const shop of Object.values(data.shops ?? {})) {
     if (!shop.name) problems.push(`shop ${shop.id}: name is missing`);
+    for (const side of ["stock", "buys"]) if (shop[side] === null || typeof shop[side] !== "object") problems.push(`shop ${shop.id}: ${side} is missing`);
     for (const [id, price] of [...Object.entries(shop.stock ?? {}), ...Object.entries(shop.buys ?? {})]) {
       if (!isThing(id) || id === data.config?.currencyItemId) problems.push(`shop ${shop.id}: item ${id} is missing or is the currency`);
       if (!(Number.isInteger(price) && price > 0)) problems.push(`shop ${shop.id}: price of ${id} must be a positive whole number`);

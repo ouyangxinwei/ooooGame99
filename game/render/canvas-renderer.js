@@ -154,6 +154,8 @@ export function createCanvasRenderer(canvas, data) {
       }
       // Whether a gate blocks comes from the same rule the movement uses, never from the picture.
       for (const obstacle of area.obstacles) drawObstacle(obstacle, isObstacleOpen(obstacle, state.flags), flows.getSince(obstacle.openWhenFlag, now) / GATE_SLIDE_MS, area);
+      // What a picture lacks is missing here too, and the player reads about it.
+      for (const item of area.backdropDecor ?? []) if (item.inGreybox) drawBackdropDecor(context, item, now);
       for (const item of area.decor) {
         if (drawnLate(item) && isDecorShown(item, state.flags)) drawDecor(item, now, area);
       }
