@@ -211,6 +211,9 @@ test("the defeating hit completes CH01-E004, sets the flag and clears world in t
     RULE_EVENT.ENCOUNTER_COMPLETED,
     RULE_EVENT.EVENT_COMPLETED,
     RULE_EVENT.FLAG_SET,
+    RULE_EVENT.ITEM_GAINED,
+    RULE_EVENT.EXP_GAINED,
+    RULE_EVENT.LEVEL_UP,
   ]);
   assert.deepEqual(won.events["CH01-E004"], { status: "completed" });
   assert.equal(won.flags.ch01_forest_encounter_done, true);

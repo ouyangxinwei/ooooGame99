@@ -1,0 +1,18 @@
+/**
+ * @module data/rewards
+ * Responsibility: what the player gains, and from what (0133, 0135). Pure data.
+ * Owns state: none (static content).
+ * Public API: REWARDS
+ * Depends on: none
+ *
+ * { id, exp?, items? }: id is an event (data/ch01-story), rewarded when it completes, or an enemy type
+ * (data/ch01-encounters), rewarded for each one defeated. items is { id: count } with ids of data/items,
+ * data/weapons or data/equipment. An event completes once per game, so its reward is given once.
+ * Every entry is provisional content awaiting the producer's review; story data does not know about it.
+ */
+export const REWARDS = [
+  // The old facility record in A02 and the animal tracks in A03: optional finds reward looking around.
+  { id: "CH01-E013", exp: 5, items: { "weapon.gauging-pole": 1 } },
+  { id: "CH01-E014", exp: 5, items: { "equipment.tooth-charm": 1 } },
+  { id: "CH01-ENEMY-MELEE", exp: 10, items: { "item.raider-bark": 1 } },
+];

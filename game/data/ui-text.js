@@ -74,6 +74,7 @@ export const UI_TEXT = {
     enemyPhase: { idle: "待机", approach: "接近", windup: "攻击预警", strike: "出招", recovery: "收招" },
     attackPhase: { none: "", windup: "攻击起手", recovery: "攻击收招" },
   },
+  rewards: { gained: "获得", exp: "经验", levelUp: "升到等级" },
   notices: {
     local_invalid: "本地存档无法使用，下次经过检查点时会被覆盖。",
     local_read_failed: "无法读取本地存档，本次只能使用新的存档。",

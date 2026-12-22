@@ -17,7 +17,7 @@ test("data checks find bad equipment, levels and starting builds", () => {
     [piece({ modifiers: { luck: 1 } }), "modifier luck must be a known stat"],
     [piece({ modifiers: { maxHp: 0.5 } }), "modifier maxHp must be a known stat with a whole number"],
     [piece({ name: "" }), "equipment x: name is missing"],
-    [(c) => { c.levels.push({ level: 3, modifiers: {} }); }, "levels must count up from 1"],
+    [(c) => { c.levels.push({ level: 9, exp: 99, modifiers: {} }); }, "levels must count up from 1"],
     [(c) => { c.config.startBuild.level = 9; }, "level 9 is missing"],
     [(c) => { c.config.startBuild.equipment = { body: "none" }; }, "equipment none does not fit slot body"],
     [(c) => { piece({})(c); c.config.startBuild.equipment = { charm: "x" }; }, "equipment x does not fit slot charm"],

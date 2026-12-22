@@ -1,7 +1,7 @@
 /**
  * @module rules/data-check-build
  * Responsibility: consistency checks for what the player can hold, wear and become (0129, 0130, 0133): the
- *   starting build, equipment, levels and items. Weapon numbers are checked with the enemies in data-check-combat.
+ *   starting build, equipment, levels, items and rewards. Weapon numbers are checked with the enemies in data-check-combat.
  * Owns state: none.
  * Public API: checkBuildData(data) -> string[] problems
  * Depends on: rules/player-stats
@@ -36,8 +36,19 @@ export function checkBuildData(data) {
   if (levels.length === 0) problems.push("levels must not be empty");
   levels.forEach((entry, index) => {
     if (entry.level !== index + 1) problems.push(`level ${entry.level}: levels must count up from 1`);
+    if (!Number.isInteger(entry.exp) || (index === 0 ? entry.exp !== 0 : !(entry.exp > levels[index - 1].exp))) problems.push(`level ${entry.level}: exp must be 0 for level 1 and rise with each level`);
     problems.push(...checkModifiers(`level ${entry.level}`, entry.modifiers));
   });
+
+  for (const reward of Object.values(data.rewards ?? {})) {
+    const where = `reward ${reward.id}`;
+    if (!has(data.events, reward.id) && !has(data.enemyTypes, reward.id)) problems.push(`${where}: no event or enemy type has this id`);
+    if (reward.exp !== undefined && !(Number.isInteger(reward.exp) && reward.exp > 0)) problems.push(`${where}: exp must be a positive whole number`);
+    for (const [id, count] of Object.entries(reward.items ?? {})) {
+      if (![data.items, data.weapons, data.equipment].some((table) => has(table, id))) problems.push(`${where}: item ${id} is missing`);
+      if (!(Number.isInteger(count) && count > 0)) problems.push(`${where}: count of ${id} must be a positive whole number`);
+    }
+  }
 
   const start = data.config?.startBuild ?? {};
   if (!has(data.weapons, start.weaponId)) problems.push(`config.startBuild: weapon ${start.weaponId} is missing`);

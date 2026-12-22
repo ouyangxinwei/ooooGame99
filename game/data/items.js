@@ -9,4 +9,7 @@
  * their own ids, so an id is unique across data/items, data/weapons and data/equipment. Never remove a
  * released id: saves name it.
  */
-export const ITEMS = [];
+export const ITEMS = [
+  // Provisional content (0133): it shows the system working; names and use await the producer's review.
+  { id: "item.raider-bark", name: "硬树皮", description: "从林间袭击者身上掉下来的一块树皮，比普通树皮硬得多。" },
+];

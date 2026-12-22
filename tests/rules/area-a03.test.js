@@ -422,7 +422,8 @@ test("observing the tracks starts CH01-E014 with CH01-CLUE-007 and completes wit
   assert.deepEqual(done.state.flags, CP04.flags);
   assert.deepEqual(done.state.progress.quests, CP04.progress.quests);
   assert.equal(done.state.progress.objectiveId, CP04.progress.objectiveId);
-  assert.deepEqual(types(done.events), [RULE_EVENT.EVENT_COMPLETED]);
+  assert.deepEqual(types(done.events), [RULE_EVENT.EVENT_COMPLETED, RULE_EVENT.ITEM_GAINED, RULE_EVENT.EXP_GAINED]);
+  assert.deepEqual(done.state.player.items, { "equipment.tooth-charm": 1 }, "0133");
 });
 
 test("the tracks stay open after the barrier, the gate and the encounter, and cannot be observed twice", () => {

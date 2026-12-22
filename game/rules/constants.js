@@ -79,5 +79,9 @@ export const RULE_EVENT = Object.freeze({
   ENCOUNTER_COMPLETED: "encounter.completed",
   ENCOUNTER_FAILED: "encounter.failed",
   COMBAT_HIT: "combat.hit",
+  // 0133, 0135: what the player gains (rules/rewards).
+  ITEM_GAINED: "item.gained",
+  EXP_GAINED: "exp.gained",
+  LEVEL_UP: "level.up",
   ENEMY_PHASE_CHANGED: "combat.enemy.phase.changed",
 });

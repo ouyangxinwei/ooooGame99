@@ -10,7 +10,7 @@
  *   { start, pause, resume, restart, returnToStart, setControlMode(mode), restoreFromSave, importSave(text), exportSave(),
  *     advance(elapsedMs), getSnapshot(), setVersionStatus(result) }
  * Depends on: core/control-mode, core/errors, core/freeze, core/run-status, core/version, rules/constants, rules/state,
- *   rules/step, input/autopilot, save/save-codec, app/step-scheduler
+ *   rules/step, input/autopilot, save/save-codec, app/reward-notice, app/step-scheduler
  *
  * Uses no browser API, so the whole run loop can be exercised from Node tests.
  *
@@ -45,6 +45,7 @@ import {
   summarizeSave,
 } from "../save/save-codec.js";
 import { validateSave } from "../save/save-validation.js";
+import { describeRewards } from "./reward-notice.js";
 import { createStepScheduler } from "./step-scheduler.js";
 
 const MAX_STEPS_PER_FRAME = 5;
@@ -62,6 +63,8 @@ export const NOTICE = Object.freeze({
   // 0083 decision B: the hint of a refused interaction (A04 positioning mechanism without the limit pin);
   // code is the event id, message the event's own hint text.
   INTERACTION_HINT: "interaction_hint",
+  // 0133: items, experience or a level gained; message is the finished line.
+  REWARD: "reward",
 });
 
 /** The same hint is not shown again while the last one is still on screen (about 5 s of steps). */
@@ -388,6 +391,8 @@ export function createController({
         if (event.type === RULE_EVENT.ENCOUNTER_FAILED) restartPending = true;
         if (event.type === RULE_EVENT.INTERACTION_REJECTED && event.context.hintEventId) showInteractionHint(event.context.hintEventId);
       }
+      const gained = describeRewards(result.events, data);
+      if (gained) setNotice(NOTICE.REWARD, null, gained);
       // Save the state of exactly this step, before the next step of the same frame runs.
       if (saveDue) saveAtCheckpoint();
       return true;

@@ -203,7 +203,8 @@ test("observing the old facility record starts CH01-E013 with CH01-CLUE-004 and 
   assert.equal(done.state.flags.ch01_old_facility_observed, true);
   assert.deepEqual(done.state.progress.quests, CP03.progress.quests, "observing does not change quests");
   assert.equal(done.state.progress.objectiveId, CP03.progress.objectiveId);
-  assert.deepEqual(types(done.events), [RULE_EVENT.EVENT_COMPLETED, RULE_EVENT.FLAG_SET]);
+  assert.deepEqual(types(done.events), [RULE_EVENT.EVENT_COMPLETED, RULE_EVENT.FLAG_SET, RULE_EVENT.ITEM_GAINED, RULE_EVENT.EXP_GAINED]);
+  assert.deepEqual(done.state.player.items, { "weapon.gauging-pole": 1 }, "0133: found with the record");
 });
 
 test("the record cannot be observed twice, nor once CH01-Q002 is completed (0046 section 11.2)", () => {

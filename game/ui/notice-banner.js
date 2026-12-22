@@ -21,7 +21,7 @@ export function createNoticeBanner(host, text, { durationMs = 5000 } = {}) {
     if (!notice || notice.id === shownId) return;
     shownId = notice.id;
     host.textContent = describe(notice);
-    host.classList.toggle("notice-warn", notice.kind !== "import_ok");
+    host.classList.toggle("notice-warn", !["import_ok", "reward"].includes(notice.kind));
     host.hidden = false;
     if (timer !== null) clearTimeout(timer);
     timer = setTimeout(() => {
@@ -31,8 +31,8 @@ export function createNoticeBanner(host, text, { durationMs = 5000 } = {}) {
   }
 
   function describe(notice) {
-    // 0083 decision B: an interaction hint carries its own text from story data.
-    if (notice.kind === "interaction_hint") return notice.message;
+    // An interaction hint (0083 decision B) and a reward (0133) carry their finished text.
+    if (notice.message !== undefined) return notice.message;
     const base = text.notices[notice.kind] ?? notice.kind;
     if (notice.kind !== "import_rejected") return base;
     return `${base}${text.importReasons[notice.code] ?? text.importReasons.default}`;

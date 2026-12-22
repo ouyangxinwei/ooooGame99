@@ -5,7 +5,7 @@
  * Owns state: none (pure function).
  * Public API: stepGame(state, { intents, autopilot }, data) -> { state, events }
  * Depends on: core/errors, rules/checkpoints, rules/combat, rules/constants, rules/intents, rules/movement,
- *   rules/story
+ *   rules/rewards, rules/story
  *
  * Fixed order inside one logic step (0031 section 4.3, 0036 section 4 item 1):
  *   1. intents in production order (move, interact, advance_dialogue, attack); a move is ignored while a
@@ -17,7 +17,8 @@
  *   5. checkpoints (not saveable while an event or an encounter, also a failed one, is in progress);
  *   6. exits, and the move into another area (0032: area, enteredAreaId, position and facing change
  *      together in this same step, then that area's entry events run);
- *   7. autopilot events.
+ *   7. rewards of everything completed or defeated in this step (rules/rewards);
+ *   8. autopilot events.
  * So a checkpoint touched on the step a dialogue ends or an enemy falls sees the completed, saveable
  * state. The move into another area never creates a save: progress.checkpointId keeps the last
  * checkpoint passed.
@@ -28,6 +29,7 @@ import { getActiveEncounter, isMovementLocked, startEncounterIfEntered, updateEn
 import { AUTOPILOT_PHASE, RULE_EVENT, STEP_SECONDS } from "./constants.js";
 import { INTENT_TYPE } from "./intents.js";
 import { facingFor, moveBody } from "./movement.js";
+import { grantRewards } from "./rewards.js";
 import { advanceDialogue, checkExit, completeAreaEnterEvents, hasDialogueInProgress, hasEventInProgress, startInteraction } from "./story.js";
 
 /**
@@ -138,7 +140,10 @@ export function stepGame(state, input, data) {
     ({ story } = collect(completeAreaEnterEvents(story, transition.areaId, data), events));
   }
 
-  // 7. Autopilot.
+  // 7. Rewards. app/ saves a checkpoint after the whole step, so its save holds them too.
+  ({ player } = collect(grantRewards(player, events, data), events));
+
+  // 8. Autopilot.
   events.push(...autopilotEvents(state.autopilot, nextAutopilot, areaId, data));
 
   return {

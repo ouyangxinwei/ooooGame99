@@ -59,7 +59,7 @@ test("a new weapon is only data: its damage, speed and reach decide the fight", 
 
 test("level and equipment add to the weapon's numbers, in any order, down to the lowest value", () => {
   const data = withChanges((c) => {
-    c.levels.push({ level: 2, modifiers: { maxHp: 1, attackDamage: 1 } });
+    c.levels[1].modifiers = { maxHp: 1, attackDamage: 1 };
     c.equipment["equipment.coat"] = { id: "equipment.coat", name: "测试外衣", slot: "body", modifiers: { maxHp: 2, attackRecoverySteps: 3 } };
     c.equipment["equipment.charm"] = { id: "equipment.charm", name: "测试护符", slot: "charm", modifiers: { attackWindupSteps: -99, attackReach: 5 } };
   });
@@ -71,7 +71,7 @@ test("level and equipment add to the weapon's numbers, in any order, down to the
 });
 
 test("the start of an encounter gives the player their full health", () => {
-  const data = withChanges((c) => { c.levels.push({ level: 2, modifiers: { maxHp: 4 } }); });
+  const data = withChanges((c) => { c.levels[1].modifiers = { maxHp: 4 }; });
   const state = createInitialState({ data, checkpointId: "CH01-CP04", seed: 1 });
   Object.assign(state.player, { x: 300, y: 300, build: { ...data.config.startBuild, level: 2 } });
   const result = stepGame(state, { intents: [], autopilot: state.autopilot }, data);
@@ -83,5 +83,5 @@ test("an unknown weapon, piece or level is a FatalError, not a silent default", 
   const start = data.config.startBuild;
   assert.throws(() => getPlayerStats({ build: { ...start, weaponId: "__proto__" } }, data), { code: "data.weapon.missing" });
   assert.throws(() => getPlayerStats({ build: { ...start, equipment: { body: "none" } } }, data), { code: "data.equipment.missing" });
-  assert.throws(() => getPlayerStats({ build: { ...start, level: 2 } }, data), { code: "data.level.missing" });
+  assert.throws(() => getPlayerStats({ build: { ...start, level: 99 } }, data), { code: "data.level.missing" });
 });
