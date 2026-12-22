@@ -53,10 +53,10 @@
 | G30 | 伊芙结尾时按看过的线索回应 | [A06](../../design/03-level-design/chapter-01/areas/06-return-to-village.md) | 对白固定 | **已完成（2026-12-22，0.1.47，任务 0176）** |
 | G31 | A01 可选观察：村口的井、枯菜地 | [A01](../../design/03-level-design/chapter-01/areas/01-border-village.md) | 没有 | **已完成（2026-12-22，0.1.48，任务 0177）** |
 | G32 | 竖屏时提示横过手机 | [界面设计](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md)第 10 节 | 没有提示 | **已完成（2026-12-22，0.1.49，任务 0178）** |
-| G33 | 武器升级 | [构筑设计](../../design/02-gameplay/character-build-items-and-trade-v0.1.md)第 12.1 节 | 没有 | 规则已批准；开发前要定细节，任务 0152 |
-| G34 | 小型技能树、升级得技能点 | [构筑设计](../../design/02-gameplay/character-build-items-and-trade-v0.1.md)第 12.2 节 | 没有；技能只来自武器 | 同上，要改存档 |
-| G35 | 发动技能消耗气力 | [构筑设计](../../design/02-gameplay/character-build-items-and-trade-v0.1.md)第 12.3 节 | 技能只有冷却 | 同上 |
-| G36 | 捡起的物品从地图上消失 | [构筑设计](../../design/02-gameplay/character-build-items-and-trade-v0.1.md)第 12.4 节 | 查看后能获得物品，但物件不消失 | 任务 0148 |
+| G33 | 武器升级 | [构筑设计](../../design/02-gameplay/character-build-items-and-trade-v0.1.md)第 12.1 节 | 没有 | 规则和细节已批准，任务 0152 |
+| G34 | 小型技能树、升级得技能点 | [构筑设计](../../design/02-gameplay/character-build-items-and-trade-v0.1.md)第 12.2、12.3 节 | 没有；技能只来自武器 | 同上，要改存档 |
+| G35 | 发动技能消耗气力 | [构筑设计](../../design/02-gameplay/character-build-items-and-trade-v0.1.md)第 12.4 节 | 技能只有冷却 | 同上 |
+| G36 | 捡起的物品从地图上消失 | [构筑设计](../../design/02-gameplay/character-build-items-and-trade-v0.1.md)第 12.5 节 | 查看后能获得物品，但物件不消失 | 任务 0148 |
 | G37 | 多个敌人同时出现 | [战斗设计](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md)第 3.1 节 | 一场只能有一个敌人 | 任务 0143，从第二章开始使用 |
 | G38 | Boss 形态逐章增加 | [战斗设计](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md)第 5.2 节 | 只有第一章的 1 个形态，已符合 | 任务 0147，第二章起 |
 | G39 | 5 种谜题 | [谜题设计](../../design/02-gameplay/puzzle-design-v0.1.md) | 只有第一章的导流谜题 | 任务 0149，第二章起 |
