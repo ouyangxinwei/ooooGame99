@@ -16,7 +16,7 @@
 |---|---|
 | [experience/](experience/) | [总体定位](experience/总体定位与设计优先级.md)、[核心循环](experience/玩家体验与核心循环设计.md)、[增量扩展](experience/现有演示基础与增量扩展策略.md)、[长期方向](experience/长期扩展方向.md)、[其他游戏类型](experience/游戏类型扩展.md) |
 | [systems/](systems/README.md) | 战斗、武器、技能、成长、敌人、谜题等系统的设计 |
-| [samples/](samples/README.md) | 章节与系统组合样例；[第一章 Boss 设计草案](samples/第一章Boss设计草案.md)（已采用）、[第一章待补设计草案](samples/第一章待补设计草案.md)（已采用） |
+| [samples/](samples/README.md) | 章节与系统组合样例；[第一章 Boss 设计草案](samples/第一章Boss设计草案.md)（已采用）、[第一章待补设计草案](samples/第一章待补设计草案.md)（已采用）、[第一章第三轮设计草案](samples/第一章第三轮设计草案.md)（已采用） |
 | [通用设计经验](general-design-lessons.md) | 从机制研究中提炼的通用检查点，不涉及具体作品 |
 
 工程方面的提案在[工程提案目录](../../production/06-engineering/foundation-proposals/README.md)。

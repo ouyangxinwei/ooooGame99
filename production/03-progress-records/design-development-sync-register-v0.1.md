@@ -49,6 +49,10 @@
 | G26 | A06 去上游的出口和方向标记在村庄东北侧 | [A06](../../design/03-level-design/chapter-01/areas/06-return-to-village.md) | 在西侧，与 A01 去上游的方向相反 | **已完成（2026-12-22，0.1.34，任务 0166）** |
 | G27 | 商店试用不写入正式存档 | [构筑设计](../../design/02-gameplay/character-build-items-and-trade-v0.1.md)第 8 节 | 共用一份存档，试用的钱和物品会带进正式游戏 | **已完成（2026-12-22，0.1.37，任务 0169）** |
 | G28 | 版本不一致时在画面上方提示；发布前调试面板默认收起 | [界面设计](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md)第 2.4 节 | 提示已完成（0.1.37，任务 0169）；电脑仍默认展开面板 | 面板在正式发布前改 |
+| G29 | 伊芙面向走近的主角 | [A01](../../design/03-level-design/chapter-01/areas/01-border-village.md)、[A06](../../design/03-level-design/chapter-01/areas/06-return-to-village.md) | 一直是正面 | 设计已于 2026-12-22 批准，待开发 |
+| G30 | 伊芙结尾时按看过的线索回应 | [A06](../../design/03-level-design/chapter-01/areas/06-return-to-village.md) | 对白固定 | 设计已于 2026-12-22 批准，待开发 |
+| G31 | A01 可选观察：村口的井、枯菜地 | [A01](../../design/03-level-design/chapter-01/areas/01-border-village.md) | 没有 | 设计已于 2026-12-22 批准，待开发 |
+| G32 | 竖屏时提示横过手机 | [界面设计](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md)第 10 节 | 没有提示 | 设计已于 2026-12-22 批准，待开发 |
 
 ### 0.2 两边不同，等制作人决定
 
