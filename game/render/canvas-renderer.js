@@ -84,7 +84,7 @@ export function createCanvasRenderer(canvas, data) {
     const image = canvas.ownerDocument?.createElement?.("img");
     if (image) {
       image.decoding = "async";
-      image.src = new URL("../asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png", canvas.ownerDocument.baseURI).href;
+      image.src = new URL("./asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png", canvas.ownerDocument.baseURI).href;
       villageBackground = image;
     }
   } catch {

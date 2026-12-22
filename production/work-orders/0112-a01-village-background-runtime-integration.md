@@ -7,7 +7,7 @@
 ## 资源确认
 
 - 文件：`asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png`
-- GitHub 文件记录：已存在于 main；尺寸记录 3,724,226 bytes。
+- GitHub 文件记录：原始资源位于 `asset/`；为适配 Pages 仅打包 `game/` 的发布流程，已在 `game/asset/` 复用同一 Git blob 建立部署路径（不重复上传图片内容）；文件大小 3,724,226 bytes。
 - 资源作为 A01 视觉底图；图片来源/许可登记和最终美术签收仍需补齐。
 
 ## 接入规则
