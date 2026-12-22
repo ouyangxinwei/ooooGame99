@@ -1,0 +1,63 @@
+name: 0120 Generate A01 Background Coordinate Review
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/0120-a01-background-review.yml"
+      - "scripts/generate_a01_background_review.py"
+      - "game/asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: a01-background-review
+  cancel-in-progress: false
+
+jobs:
+  generate-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: python -m pip install Pillow
+
+      - name: Generate source and logic-coordinate panels
+        run: python scripts/generate_a01_background_review.py
+
+      - name: Commit generated review evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add production/work-orders/assets/0120-a01-source-review-v0.1.jpg
+          git add production/work-orders/assets/0120-a01-logic-overlay-review-v0.1.jpg
+          git add production/work-orders/assets/0120-a01-image-mapping-metrics-v0.1.json
+          if git diff --cached --quiet; then
+            echo "Generated review evidence is unchanged."
+            exit 0
+          fi
+          git commit -m "docs(0120): generate A01 background review panels"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Could not push generated review evidence after three attempts."
+          exit 1
