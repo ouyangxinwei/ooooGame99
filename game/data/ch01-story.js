@@ -13,6 +13,8 @@
  * 0037: A04 first perception (CH01-E003, a plain interact with the source core; producer ruling
  * 2026-12-20), diversion (CH01-E006) and A05 node restoration (CH01-E007).
  * Conditions and results are plain fields, never an expression language (standard 6.4).
+ *
+ * Longer than 400 lines on purpose (standard 3.3): its parts name each other by id and are read together.
  */
 
 /**

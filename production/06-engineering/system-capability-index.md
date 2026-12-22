@@ -35,7 +35,7 @@
 - **职责边界 / 关联系统：** 提供运行时基础；不拥有玩法规则、地图数据或存档格式。与 SYS-RUN-CONTROL、SYS-VIEWPORT-RENDER、SYS-DEBUG-LOG、SYS-DATA-CHECK 协作。
 - **成熟度：** 已实现（A01–A02 范围内已验证）。
 - **权威依据：** [工程规范 V0.1](software-development-standard-v0.1.md) §3–5、§8–9、§14；模块头部注释与 [0029](../work-orders/archive/0029-mpg-runtime-foundation-and-first-village-scene.md)。
-- **代码入口：** `game/main.js`、`game/app/bootstrap.js`、`game/app/session.js`、`game/app/step-scheduler.js`、`game/rules/state.js`（GameState 构造）、`game/rules/step.js`（逻辑步处理顺序，各系统规则在其中依次调用）、`game/core/rng.js`、`game/core/freeze.js`、`game/core/errors.js`、`game/ui/error-screen.js`（错误画面）。
+- **代码入口：** `game/main.js`、`game/app/bootstrap.js`（组装）、`game/app/page.js`（页面和每帧循环）、`game/app/browser.js`、`game/app/session.js`、`game/app/step-scheduler.js`、`game/rules/state.js`（GameState 构造）、`game/rules/step.js`（逻辑步处理顺序，各系统规则在其中依次调用）、`game/core/rng.js`、`game/core/freeze.js`、`game/core/errors.js`、`game/ui/error-screen.js`（错误画面）。
 - **测试入口：** 直接：`tests/app/step-scheduler.test.js`、`tests/core/rng.test.js`、`tests/core/freeze.test.js`、`tests/rules/state.test.js`、`tests/rules/step.test.js`；错误画面暂无测试（0029 浏览器运行记录）；间接：`tests/flows/run-control.test.js`、`tests/flows/autopilot-run.test.js` 覆盖会话逻辑与重复运行，不替代浏览器帧循环检查。
 - **验证证据：** 自动化：有（0029 起 59 项；0032 交付时全套 173 项通过）；本地浏览器：有（0030 起为动画帧驱动的实际运行；0029 因内置浏览器隐藏时动画帧不触发，以定时器代替观察，见 0029 §6）；线上：有（0029/0032 部署与运行记录）；真机：待制作人验收。
 - **适用范围与限制：** A01、A02；逻辑层与绘制分离。当前固定单屏区域，不含滚动摄像机；运行时调度器不是游戏状态，不写入存档。
@@ -47,7 +47,7 @@
 - **职责边界 / 关联系统：** `app/controller.js` 唯一持有 GameState 和运行状态；UI 只调用注入命令。与 SYS-RUNTIME、SYS-SAVE、SYS-AUTOPILOT、SYS-DEBUG-LOG 关联。
 - **成熟度：** 已实现（A01–A02 范围内已验证）。
 - **权威依据：** [工程规范 V0.1](software-development-standard-v0.1.md) §4.3–4.4、§5.4；[0029](../work-orders/archive/0029-mpg-runtime-foundation-and-first-village-scene.md)、[0030](../work-orders/archive/0030-json-save-and-checkpoint-restart.md)。
-- **代码入口：** `game/app/controller.js`、`game/core/run-status.js`、`game/app/step-scheduler.js`、`game/ui/controls.js`、`game/ui/notice-banner.js`（玩家提示条：显示快照中的最新提示，如导入、存档结果，数秒后隐藏）。
+- **代码入口：** `game/app/controller.js`、`game/app/player-notices.js`（显示哪条提示）、`game/core/run-status.js`、`game/app/step-scheduler.js`、`game/ui/controls.js`、`game/ui/notice-banner.js`（玩家提示条：显示快照中的最新提示，如导入、存档结果，数秒后隐藏）。
 - **测试入口：** 直接/流程：`tests/flows/run-control.test.js`、`tests/app/step-scheduler.test.js`；覆盖开始、暂停、继续、开场重开及暂停期间不补算逻辑步。提示条显示暂无测试（0030 浏览器运行记录）。
 - **验证证据：** 自动化：有；本地浏览器：有（控制按钮运行检查，0029/0030）；线上：有（部署版本冒烟，0029/0030）；真机：待制作人验收。
 - **适用范围与限制：** 当前 MPG 控制流程；“从开场重新开始”与“从存档点恢复”是不同命令。没有设置菜单、云存档或多槽位。0036：规则事件 `encounter.failed` 让控制器设置“待重开”标记（只在应用层，不进游戏状态和存档），下一个逻辑步前恢复会话存档（没有存档时回到开局），显示提示 `encounter_restarted`；暂停期间不重开，“继续”后执行；任何其他状态替换（恢复、重开、导入）都清除该标记，所以一次失败只重开一次；遭遇失败不是运行错误，运行状态不会变成“已停止（错误）”。测试：`tests/flows/encounter-failure.test.js`。
@@ -59,7 +59,7 @@
 - **职责边界 / 关联系统：** 只读取冻结状态与地图数据并绘制，不决定移动、碰撞或剧情。与 SYS-AREA、SYS-MOVEMENT、SYS-DEBUG-LOG 关联。
 - **成熟度：** 已实现（A01–A02 范围内部分验证）。
 - **权威依据：** [MPG 实施方案](../01-roadmap/minimum-playable-game-implementation-plan-v0.1.md) §2；`game/render/canvas-renderer.js` 模块注释。
-- **代码入口：** `game/app/viewport.js`、`game/render/canvas-renderer.js`、`game/render/combat-layer.js`（遭遇绘制，读取 `rules/queries.getEncounterView`）、`game/data/assets.js`（图片清单）、`game/render/asset-store.js`（加载与选帧）、`game/style.css`、`game/app/bootstrap.js`。
+- **代码入口：** `game/app/viewport.js`、`game/render/canvas-renderer.js`、`game/render/greybox-layer.js`（没有图片时的色块）、`game/render/ruins-layer.js`（A04、A05 的程序画面）、`game/render/combat-layer.js`（遭遇绘制，读取 `rules/queries.getEncounterView`）、`game/data/assets.js`（图片清单）、`game/render/asset-store.js`（加载与选帧）、`game/style.css`、`game/app/bootstrap.js`。
 - **测试入口：** 直接：`tests/app/viewport.test.js` 只验证视口计算；Canvas 绘制调用见 `tests/render/`，图片清单见 `tests/data/assets.test.js`。间接/人工：0029、0032 浏览器运行记录检查场景画面与布局。
 - **验证证据：** 自动化：有（视口计算、绘制调用、图片清单）；本地浏览器：有（场景画面检查）；线上：有（A01/A02 页面运行）；真机：待制作人验收。
 - **适用范围与限制：** 每个区域固定 960×540 逻辑尺寸、单屏；**当前没有滚动摄像机**。坐标和灰盒绘制不是最终美术规格。0037：区域可设 `ground: "ruins"`；装饰可设 `showWhenFlag` / `hideWhenFlag`（按真实旗标显示/隐藏，判断统一走 `rules/queries.isDecorShown`，只读，不影响移动和规则）；源流核心/节点标记按其事件完成状态绘制。
@@ -155,7 +155,7 @@
 ### SYS-GAMEPAD 手柄输入（0170）
 
 - **能力：** 标准布局手柄产生与键盘相同的意图，也能操作所有窗口；提示按最后使用的设备显示。
-- **代码入口：** `game/input/gamepad-device.js`、`game/core/input-device.js`、`game/app/bootstrap.js`（每帧读取）。
+- **代码入口：** `game/input/gamepad-device.js`、`game/core/input-device.js`、`game/app/page.js`（每帧读取）。
 - **测试入口：** `tests/ui/screens.test.js`（模拟手柄运行整页）。
 - **限制：** 没有用真实手柄试过；不支持非标准布局。
 
@@ -185,7 +185,7 @@
 - **职责边界 / 关联系统：** `save/` 只处理存档对象；`app/` 协调逻辑步、存储与状态替换；UI 负责文件选择/下载。与 SYS-CHECKPOINT、SYS-RUN-CONTROL、SYS-STORY 关联。
 - **成熟度：** 已实现（A01–A03 存档结构范围内已验证）。
 - **权威依据：** [0030](../work-orders/archive/0030-json-save-and-checkpoint-restart.md)、[0031](../work-orders/archive/0031-eve-dialogue-and-mainline-entry.md)、[0032](../work-orders/archive/0032-a02-dry-creek-trail-and-water-trace-observation.md)。
-- **代码入口：** `game/save/save-codec.js`、`game/save/save-migrations.js`、`game/save/save-validation.js`、`game/save/save-validation-story.js`、`game/app/save-store.js`、`game/app/controller.js`。
+- **代码入口：** `game/save/save-codec.js`、`game/save/save-migrations.js`、`game/save/save-validation.js`、`game/save/save-validation-story.js`、`game/app/save-store.js`、`game/app/session-saves.js`（当前存档的读取、写入、导入和导出）、`game/app/controller.js`。
 - **测试入口：** 直接：`tests/save/save-codec.test.js`、`tests/save/save-migration.test.js`、`tests/app/save-store.test.js`；流程：`tests/flows/save-restore.test.js`；样例：`tests/fixtures/saves/v1-ch01-cp02.json`、`v2-ch01-cp02.json`、`v2-ch01-cp03.json`、`v2-ch01-cp04.json`、`v2-ch01-cp05.json`（0036）、`v2-ch01-cp06.json`、`v2-ch01-cp07.json`（0037）；遭遇相关存档测试：`tests/flows/encounter-failure.test.js`。
 - **验证证据：** 自动化：有（0030 120 项；0031 152 项；0032 全套 173 项）；本地浏览器：有（导出/导入/恢复检查）；线上：有（0030/0032 冒烟）；真机：待制作人验收。
 - **适用范围与限制：** schema v3；一份自动存档加 3 个手动位置（`game/app/save-slots.js`，0170），不含云存档。**存档中的 `world` 分区必须为空**（`game/save/save-validation.js:37-38`，`EMPTY_PARTITIONS`），要等新的 schema 版本定义它之后才能写入；因此在 schema 升级前，世界状态变化只能通过旗标、事件等已校验的分区表达。新增剧情 flag/event 时必须同步 `save-validation-story.js` 的允许值和语义校验，并验证旧样例仍可迁移/恢复；是否需要升 schema 由实际字段结构变化决定，不能仅因新增内容 ID 自动升级。0036：遭遇运行状态放在游戏状态 `world` 中但从不存档（检查点在遭遇中不可存档；`world` 必须为空是第二道保护）；存档校验按检查点的 `requiresFlags` 核对旗标；schema 仍为 2。0037 未改存档结构和校验代码：新增旗标/事件/任务/阶段经现有通用语义校验覆盖。
@@ -226,7 +226,7 @@
 
 - **成熟度：** 已实现（部分验证）：自动化测试与本地浏览器通过；真机与声音效果待验收。
 - **职责、接口、规则与替换方法：** 见 [模块规格](module-specs/规格-道具技能商店与声音.md)。
-- **代码入口：** `game/rules/item-effects.js`、`game/rules/skill-effects.js`、`game/rules/shops.js`、`game/app/page-menus.js`、`game/app/sound-player.js`、`game/app/sound-watcher.js`、`game/ui/shop-panel.js`；数据在 `game/data/` 的 items、skills、shops、sounds、trial。
+- **代码入口：** `game/rules/item-effects.js`、`game/rules/skill-effects.js`、`game/rules/shops.js`、`game/app/page-menus.js`、`game/app/page-sound.js`、`game/app/sound-player.js`、`game/app/sound-watcher.js`、`game/ui/shop-panel.js`；数据在 `game/data/` 的 items、skills、shops、sounds、trial。
 - **测试入口：** `tests/rules/fight-actions.test.js`、`tests/rules/shops.test.js`、`tests/app/sound-player.test.js`、`tests/app/sound-watcher.test.js`。
 
 ### SYS-DEBUG-LOG｜调试面板与日志

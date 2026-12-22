@@ -5,7 +5,7 @@
  * Public API: SOUND_EVENT, SOUND_GROUP
  * Depends on: none
  *
- * data/sounds uses them in its cues like rule events. app/sound-watcher and app/bootstrap report them.
+ * data/sounds uses them in its cues like rule events. app/sound-watcher and app/page-sound report them.
  */
 export const SOUND_EVENT = Object.freeze({
   // context.ground: "stone" or "earth".

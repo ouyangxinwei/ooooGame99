@@ -7,6 +7,8 @@
  *
  * Each waypoint has its own arrival tolerance (logical units). The last waypoint's tolerance is the
  * "arrived near the target" threshold. Waypoints must leave room for the player body (half size 8).
+ *
+ * Longer than 400 lines on purpose (standard 3.3): one list of coordinates, read area by area.
  */
 export const AUTOPILOT_ROUTES = [
   {

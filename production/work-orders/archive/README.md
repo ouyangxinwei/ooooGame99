@@ -164,3 +164,5 @@
 | 0172 | [A02 的残留浅水和旧设施](0172-a02-puddles-and-gauge.md) | 完成，游戏版本 0.1.41 |
 | 0173 | [动作和界面声音、水声、分开调音量](0173-sounds-water-and-volumes.md) | 完成，游戏版本 0.1.42 |
 | 0150 | [内容检查命令和数值总表](0150-content-check-and-number-table.md) | 完成 |
+| 0151 | [扩展手册](0151-extension-manual.md) | 完成 |
+| 0174 | [拆分过长的文件](0174-split-long-files.md) | 完成，游戏版本 0.1.43 |

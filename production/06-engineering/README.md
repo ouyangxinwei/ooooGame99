@@ -15,6 +15,7 @@
 | [puzzle-mechanics-cross-engine-study-plan-v0.1.md](puzzle-mechanics-cross-engine-study-plan-v0.1.md) | 研究规划（非强制） | 解谜机制研究范围、S0–S4 阶段、三引擎对照和验证门槛；不决定正式引擎。 |
 | [puzzle-study/README.md](puzzle-study/README.md) | 解谜机制研究资料库 | P01–P10 机制目录、统一研究卡模板和首批候选清单；当前只完成 S0 框架。 |
 | [test-evidence-and-area-testing-v0.1.md](test-evidence-and-area-testing-v0.1.md) | 当前参考 | 验证证据等级、直接测试某个区域的方法。 |
+| [extension-manual-v0.1.md](extension-manual-v0.1.md) | **扩展手册** | 想加内容时先看：改哪个文件、怎样检查、哪些事要先问制作人。 |
 | [content-number-table.md](content-number-table.md) | 数值总表（自动生成） | 由 `npm run check -- --write` 从 `game/data/` 生成；`npm run check` 检查内容。 |
 | [module-specs/](module-specs/) | 模块规格 | 已实现模块的接口、数据归属和替换方法。 |
 | [foundation-proposals/](foundation-proposals/README.md) | 工程提案（非强制） | 底座、扩展和工具设想，大多未实现。 |
