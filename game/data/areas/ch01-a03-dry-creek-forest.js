@@ -83,6 +83,8 @@ export const AREA_CH01_A03 = {
     { id: "CH01-A03-TRACKS", kind: "clue", trace: "prints", x: 380, y: 420, label: "动物痕迹" },
     { id: "CH01-A03-EXIT-RUINS", kind: "exit", x: 944, y: 140, label: "通往旧水道" },
   ],
+  // Goes when the tracks were looked at (0148).
+  pickups: [{ id: "CH01-A03-TOOTH-CHARM", itemId: "equipment.tooth-charm", eventId: "CH01-E014", x: 403, y: 424 }],
   // Space kept free for the forest encounter (0035 decision 3, used by 0036): nothing solid, no
   // checkpoint and no marker may be placed in it; CH01-CP04 and the first plan step end west of it.
   reservedSpaces: [{ id: "CH01-A03-ENCOUNTER-SPACE", x: 260, y: 220, w: 220, h: 160 }],

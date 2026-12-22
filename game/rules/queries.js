@@ -3,7 +3,7 @@
  * Responsibility: read-only accessors over GameState for input/, render/ and ui/ (standard 4.2.3).
  * Owns state: none.
  * Public API: getArea, getPlayer, getAutopilot, getCurrentTarget, getAutopilotStep, getQuestList,
- *   getObjective, getActiveDialogue, getStage, isResultStage, getObservedMarkerIds, getEncounterView,
+ *   getObjective, getActiveDialogue, getStage, isResultStage, getObservedMarkerIds, isPickupThere, getEncounterView,
  *   isDecorShown, getInteractionPrompt, getFightActions
  * Depends on: rules/combat, rules/constants, rules/enemy-behaviours, rules/item-effects, rules/player-stats, rules/shops,
  *   rules/skill-tree, rules/stamina, rules/story
@@ -168,6 +168,15 @@ export function getObservedMarkerIds(state, data) {
     if (entry?.status === EVENT_STATUS.COMPLETED || entry?.review) ids.add(target.markerId);
   }
   return ids;
+}
+
+/**
+ * Whether a thing of an area's pickups still lies there (0148): until its event, which gives it, is completed.
+ * So a save never needs to say it.
+ * @param {{ eventId: string }} thing
+ */
+export function isPickupThere({ eventId }, state) {
+  return state.events[eventId]?.status !== EVENT_STATUS.COMPLETED;
 }
 
 /**

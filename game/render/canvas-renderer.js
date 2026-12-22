@@ -7,7 +7,7 @@
  *   handleEvents(events) }
  * Depends on: core/control-mode, core/run-status, rules/queries, rules/movement, render/asset-store, render/backdrop-layer,
  *   render/combat-layer, render/combat-sprites, render/flow-effects, render/greybox-layer, render/guardian-figure, render/marker-layer,
- *   render/npc-facing, render/perception-layer, render/ruins-layer, render/scene-marks, rules/perception
+ *   render/npc-facing, render/perception-layer, render/pickup-marks, render/ruins-layer, render/scene-marks, rules/perception
  */
 import { isObstacleOpen } from "../rules/movement.js";
 import { getPerceivedPaths } from "../rules/perception.js";
@@ -21,6 +21,7 @@ import { createFlowEffects } from "./flow-effects.js";
 import { GUARDIAN_HEIGHT, createGuardianFigure } from "./guardian-figure.js";
 import { drawCreekDetail, drawDecorBlock, drawGroundBlock, drawObstacleBlock } from "./greybox-layer.js";
 import { drawPerception } from "./perception-layer.js";
+import { createPickupMarks } from "./pickup-marks.js";
 import { drawLever, drawSocket, drawSourceMarker, drawTrace } from "./marker-layer.js";
 import { createNpcFacing } from "./npc-facing.js";
 import { createRuinsLayer, drawSource } from "./ruins-layer.js";
@@ -71,6 +72,7 @@ export function createCanvasRenderer(canvas, data) {
   const enemySprite = createEnemySprite();
   const npcFacing = createNpcFacing();
   const guardian = createGuardianFigure();
+  const pickups = createPickupMarks();
   const ruins = createRuinsLayer(canvas);
   const flows = createFlowEffects(() => readClock());
   // The clock of every picture movement stands still while the game is paused.
@@ -184,6 +186,7 @@ export function createCanvasRenderer(canvas, data) {
       if (marker.id === inReach) drawReachRing(context, marker, now);
       drawMarker(marker, done, { quiet, now, player, drawName: isNear(marker) ? drawLabel : () => {} });
     };
+    pickups.draw(context, area, state, now);
     for (const marker of area.markers) if (!inFront(marker) && !hidden(marker)) showMarker(marker, isMoved(marker));
     const encounter = getEncounterView(state, data);
     const hero = pictures.get(data.config.playerSprite);
@@ -370,6 +373,7 @@ export function createCanvasRenderer(canvas, data) {
     flows.handleEvents(events);
     guardian.handleEvents(events);
     enemySprite.handleEvents(events);
+    pickups.handleEvents(events, data, readClock());
   }
 
   return Object.freeze({ resize, draw, handleEvents });

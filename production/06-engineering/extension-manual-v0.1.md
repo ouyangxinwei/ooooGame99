@@ -41,6 +41,7 @@ npm test
 | 一场战斗 | 同一文件的 `ENCOUNTERS`，加 `data/ch01-story.js` 的事件 | `enemies` 写 1 到 3 个；轮流出手的数值在 `data/game-config.js` 的 `combat` |
 | 试玩场地 | 新建 `data/trial-….js`，在 `app/game-data.js` 的 `TRIAL_PLACES` 登记 | 网址加 `?trial=名称`；内容代替第一章，另有存档；例子是 `data/trial-enemies.js` |
 | 可以调查的东西、人物、对话 | `data/ch01-story.js`，加区域文件里的标记 | 见第 3 节 |
+| 地图上能捡走的东西 | 区域文件的 `pickups`：物品、给它的事件和位置 | 事件完成就消失，不用改存档；新物品要在 `render/pickup-marks.js` 画一个小图 |
 | 对话里提到玩家看过的东西 | `data/ch01-story.js` 里事件的 `replies` | 例子是 `CH01-E009`；看没看过按事件是否完成判断 |
 | 文字 | 剧情在 `data/ch01-story.js`，界面在 `data/ui-text.js` | 剧情文字要同时写进[正式文本](../../design/03-level-design/chapter-01/chapter-01-texts-v1.0.md)，测试会对照 |
 | 图片 | `data/assets.js` | 按[素材目录](../05-assets-and-tools/art-asset-catalog-v0.1.md)，来源和许可也要登记 |
@@ -83,7 +84,6 @@ npm test
 ## 6. 现在还做不到的
 
 - Boss 形态（设计已批准，未实现）。
-- 捡起的物品从地图上消失（设计已批准，未实现）。
 - 选择用哪种道具（现在用最先得到的）。
 - 音乐。
 

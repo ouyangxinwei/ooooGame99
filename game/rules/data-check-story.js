@@ -105,7 +105,7 @@ export function checkStoryData(data, routeCrosses, growByBody) {
 
   problems.push(...checkQuestSources(data));
   for (const area of Object.values(data.areas ?? {})) {
-    problems.push(...checkConditionalObstacles(area, data), ...checkConditionalDecor(area, data), ...checkReservedSpaces(area, data));
+    problems.push(...checkConditionalObstacles(area, data), ...checkConditionalDecor(area, data), ...checkReservedSpaces(area, data), ...checkPickups(area, data));
     for (const exit of area.exits ?? []) {
       const t = exit.trigger;
       if (!area.markers.some((m) => m.id === exit.markerId)) problems.push(`exit ${exit.id}: marker ${exit.markerId} is missing`);
@@ -295,6 +295,18 @@ function checkQuestSources(data) {
     for (const questId of event.onComplete?.startQuests ?? []) add(questId, event.id);
   }
   return [...sources].filter(([, list]) => list.length > 1).map(([questId, list]) => `quest ${questId}: started by more than one source (${list.join(", ")})`);
+}
+
+/** A pickup disappears with an event of its own area that really gives that thing. */
+function checkPickups(area, data) {
+  const problems = [];
+  const here = new Set(Object.values(data.interactables ?? {}).filter((target) => target.areaId === area.id).map((target) => target.eventId));
+  for (const { id, itemId, eventId, x, y } of area.pickups ?? []) {
+    if (!here.has(eventId)) problems.push(`pickup ${id}: event ${eventId} is not looked at in this area`);
+    if (!(data.rewards?.[eventId]?.items?.[itemId] > 0)) problems.push(`pickup ${id}: event ${eventId} does not give ${itemId}`);
+    if (!(x >= 0 && x <= area.width && y >= 0 && y <= area.height)) problems.push(`pickup ${id}: is outside the area`);
+  }
+  return problems;
 }
 
 /** openWhenFlag names a flag that some event sets; otherwise the obstacle could never open. */

@@ -82,6 +82,12 @@ export const AREA_CH01_A02 = {
     { id: "CH01-A02-LOOKOUT", kind: "clue", x: 648, y: 40, label: "旧设施观察点", labelX: 746 },
     { id: "CH01-A02-EXIT-DEEP-FOREST", kind: "exit", x: 944, y: 130, label: "通往森林深处" },
   ],
+  // Things that go when their event is completed, which is also when its reward is given (0148).
+  pickups: [
+    { id: "CH01-A02-HERB-POUCH", itemId: "item.herb-pouch", eventId: "CH01-E011", x: 353, y: 228 },
+    // Leaning on the stone wall of the old facility.
+    { id: "CH01-A02-GAUGING-POLE", itemId: "weapon.gauging-pole", eventId: "CH01-E013", x: 666, y: 42 },
+  ],
   exits: [
     {
       id: "CH01-A02-EXIT-DEEP-FOREST",
