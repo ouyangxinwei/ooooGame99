@@ -1,5 +1,7 @@
 # 0096｜第一章单画面高品质网页视觉与基础战斗最小原型
 
+> **已关闭并归档（制作人 2026-12-22 决定）。** 正式画面已覆盖主要目的，剩余的测量、验收和在线预览不再进行。最终结果见[归档索引](README.md)。
+
 ## 0. 任务元数据
 - 任务编号：0096
 - 状态：进行中（第一轮程序与第二轮样张检查已完成；第三轮已确认高清平滑像素风、北/南两个主要出口、西南装饰小径及怪物 44 世界像素显示高度；0097 负责将决定落实到隔离原型与验证。素材来源/许可、正式动作帧、性能测量与制作人试玩仍待完成）
@@ -38,8 +40,8 @@
 - AGENTS.md §1–8。
 - production/01-roadmap/development-approach-and-maturity-standard-v0.1.md，尤其 MPG、L1/L2/L3、§6.1 先复用后扩展。
 - production/01-roadmap/browser-visual-quality-target-and-minimal-scene-prototype-v0.1.md。
-- [0096 美术资源—运行时接口约定与开发者执行提示词 V0.1](archive/0096-asset-runtime-interface-and-developer-prompt-v0.1.md)。
-- [0096 第一批原创像素美术资源清单与交接规范 V0.1](archive/0096-first-art-asset-batch-and-handoff-spec-v0.1.md)。
+- [0096 美术资源—运行时接口约定与开发者执行提示词 V0.1](0096-asset-runtime-interface-and-developer-prompt-v0.1.md)。
+- [0096 第一批原创像素美术资源清单与交接规范 V0.1](0096-first-art-asset-batch-and-handoff-spec-v0.1.md)。
 - production/06-engineering/README.md 与其中当前生效工程规范。
 - production/02-production-plans/visual-asset-preparation-roadmap-v0.1.md。
 - production/02-production-plans/chapter1-scene-art-breakdown-v0.1.md。
@@ -119,7 +121,7 @@
 - 不改动 GitHub Pages 部署流程，不默认把实验原型发布给玩家。
 
 ### 接口与协作约定
-- 详细接口、资源清单、动画元数据、模块职责、占位替换规则和开发者执行提示词，以 [0096 美术资源—运行时接口约定与开发者执行提示词 V0.1](archive/0096-asset-runtime-interface-and-developer-prompt-v0.1.md) 为准。
+- 详细接口、资源清单、动画元数据、模块职责、占位替换规则和开发者执行提示词，以 [0096 美术资源—运行时接口约定与开发者执行提示词 V0.1](0096-asset-runtime-interface-and-developer-prompt-v0.1.md) 为准。
 - 逻辑状态与视觉资源分离；角色/怪物逻辑不得依赖 PNG 文件名、动画帧索引或 DOM 查询。
 - 场景数据通过资源清单引用背景、光照层、精灵图、特效和天气配置。
 - 视觉层读取游戏状态并渲染；不得反向修改正式规则状态（输入意图除外）。
@@ -196,7 +198,7 @@
 - 自动化测试：`node --test "experiments/0096-visual-combat-slice/tests/*.test.js"` 19 通过 / 0 失败；根目录 `npm test` 284 通过 / 0 失败（正式游戏回归，未受影响）。
 - 浏览器运行（Claude 桌面应用内置浏览器 / Chromium 内核，本机 Windows 11，python http.server）：页面启动、13 张资源加载、无控制台错误；键盘事件驱动移动、攻击、技能直至怪物 HP 6→0 胜利；站立不动被怪物预警攻击至 HP 0 显示倒下提示；R 重开状态完整重置；穿过东侧小路切换到遗迹场景（新加载 2 张、复用 11 张、释放 2 张）；画质切换内部分辨率 480×270 / 960×540 / 1440×810、粒子 0 / 28 / 70；临时移除 `player/walk.png` 后显示洋红 MISSING 占位、HUD 提示并记 WARN，恢复文件后正常；窄窗口下视口保持 16:9 居中留白。说明：内置浏览器窗格处于后台时 requestAnimationFrame 不触发，验证时在控制台临时以定时器代替 rAF（未改代码）。
 - 未执行：性能测量（Mac mini M2、集显 Windows）、Firefox 对照、手机横屏、制作人试玩、正式美术替换、录屏。显示的 FPS 数字来自后台窗格，不作为性能数据。
-- 美术需求：[0096 美术资源需求清单 V0.1](archive/0096-art-asset-requirements-v0.1.md)。
+- 美术需求：[0096 美术资源需求清单 V0.1](0096-art-asset-requirements-v0.1.md)。
 - 与第一批交接规范对齐：技能特效 ID 采用规范中的 `effect.player.skill01`；方向 down/up/side 对应程序 south/north/east。仓库 `asset/` 中的 4 个 P0 静态样张本轮未接入（尺寸与当前像素密度约定不符、许可登记未完成），接入待办见需求清单 §7。
 - TODO：本轮未新增 TODO 标签。
 - 部署：未修改部署 workflow，未部署；`experiments/` 不会被 Pages 发布。
@@ -204,7 +206,7 @@
 
 ### 6.2 第二轮：P0 美术样张检查与真实画面适配（2026-12-21，Claude Code）
 - 依据工程规范版本：software-development-standard-v0.1。
-- 检查对象：仓库 `asset/` 4 个 P0 样张，只读，原文件未修改/覆盖/复制。结论与证据：[0096 P0 美术样张检查与真实画面适配报告 V0.1](archive/0096-p0-art-sample-review-v0.1.md)、[截图](./0096-evidence/round-2/)。
+- 检查对象：仓库 `asset/` 4 个 P0 样张，只读，原文件未修改/覆盖/复制。结论与证据：[0096 P0 美术样张检查与真实画面适配报告 V0.1](0096-p0-art-sample-review-v0.1.md)、[截图](../0096-evidence/round-2/)。
 - 结论摘要：背景构图与质量可用于原型审查（平滑缩放到 480×270），但碰撞/出口数据与其不一致；光照层偏粉紫、有洋红残边且与背景不对齐，需重新生成；玩家/怪物样张有 1–2 像素洋红抠图残边，三张图像素密度不一致，均非整数网格像素图；4 张来源/许可均待确认（背景内嵌 Meta AI 生成 C2PA/XMP 元数据，3 张 PNG 无元数据）。
 - 程序改动（不动战斗规则与世界坐标）：清单 Clip 可选 `drawHeight`、资源可选 `smoothing`；`?art=p0` 审查覆盖层（`size`/`pixelated`/`collision`/`lighting` 开关）；`art-review.html` 实测页；`image-stats`、`manifest-overlay` 纯函数模块。
 - 自动化测试：实验测试 26 通过 / 0 失败（新增 7 项）；根目录 `npm test` 284 通过 / 0 失败。
@@ -243,4 +245,4 @@
 3. **西南小径：装饰路径**，不作为第三个主要出口，不触发场景切换或主线连接。
 4. **怪物显示高度：44 世界像素**。该值是视觉绘制高度，不自动改变逻辑碰撞体、攻击范围、速度或正式敌人规格。
 
-落实任务：[0097 代码与设计同步审查问题修复及基线更新](archive/0097-code-design-synchronization-audit-and-baseline-update.md)。0097 应保留第二轮测量与历史报告，不覆盖旧证据；只有在背景实际像素构图与碰撞区域完成对照后，才能提交最终出口/障碍坐标。该决定仅适用于 0096 隔离实验，不改变正式第一章地图与 MPG 主线。
+落实任务：[0097 代码与设计同步审查问题修复及基线更新](0097-code-design-synchronization-audit-and-baseline-update.md)。0097 应保留第二轮测量与历史报告，不覆盖旧证据；只有在背景实际像素构图与碰撞区域完成对照后，才能提交最终出口/障碍坐标。该决定仅适用于 0096 隔离实验，不改变正式第一章地图与 MPG 主线。

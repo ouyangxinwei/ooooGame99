@@ -4,7 +4,7 @@
 
 - 建立日期：2026-12-21
 - 状态：第一轮程序已用占位资源跑通；第二轮已完成 P0 样张检查。第三轮已确认高清平滑像素风与怪物显示高度 44 世界像素；未被制作人明确确认的帧尺寸、帧数、FPS、方向覆盖仍为建议，不代表已批准规格。
-- 适用：[0096 Work Order](../0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md) 隔离实验原型；不是正式第一章角色/敌人/场景资产规范。
+- 适用：[0096 Work Order](0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md) 隔离实验原型；不是正式第一章角色/敌人/场景资产规范。
 - 接口依据：[0096 美术资源—运行时接口约定 V0.1](0096-asset-runtime-interface-and-developer-prompt-v0.1.md)；实际清单：`experiments/0096-visual-combat-slice/src/data/manifest.js`。
 - 与[第一批原创像素美术资源清单与交接规范 V0.1](0096-first-art-asset-batch-and-handoff-spec-v0.1.md)的关系：该规范决定批次、优先级、交付流程与验收；本文件是其 §7 要求的“开发者实际使用的 Asset ID 清单和 manifest schema”，补充程序侧真实 ID、规则时长、碰撞对齐数据和尺寸/帧数建议。两者冲突时以该规范及制作人决定为准，本文件随之修订。
 - 方向命名对照：规范中的 down / up / side 对应程序中的 `south` / `north` / `east`（`west` 默认由 `east` 镜像）。

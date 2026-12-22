@@ -101,10 +101,11 @@
 | 0092 | [顶部按钮栏在手机横屏下遮挡画面上方内容](0092-game-controls-overlap-top-of-canvas-on-mobile-landscape.md) | 完成 |
 | 0093 | [第一章支线自动演示路线（全内容演示）](0093-chapter1-optional-content-autopilot-demo-route.md) | 完成 |
 | 0095 | [第一章地图独立测试入口与相邻区域衔接验证](0095-chapter1-area-isolated-testing-and-adjacent-transition-verification.md) | 结束。做法已写入工程规范目录 |
-| 0096 | [美术资源需求清单 V0.1（程序实现侧 Asset ID 与规格建议）](0096-art-asset-requirements-v0.1.md) | 实验资料，见 0096 主单 |
-| 0096 | [美术资源—运行时接口约定与开发者执行提示词 V0.1](0096-asset-runtime-interface-and-developer-prompt-v0.1.md) | 实验资料，见 0096 主单 |
-| 0096 | [第一批原创像素美术资源清单与交接规范 V0.1](0096-first-art-asset-batch-and-handoff-spec-v0.1.md) | 实验资料，见 0096 主单 |
-| 0096 | [P0 美术样张检查与真实画面适配报告 V0.1（第二轮）](0096-p0-art-sample-review-v0.1.md) | 实验资料，见 0096 主单 |
+| 0096 | [美术资源需求清单 V0.1（程序实现侧 Asset ID 与规格建议）](0096-art-asset-requirements-v0.1.md) | 实验资料，随 0096 关闭 |
+| 0096 | [美术资源—运行时接口约定与开发者执行提示词 V0.1](0096-asset-runtime-interface-and-developer-prompt-v0.1.md) | 实验资料，随 0096 关闭 |
+| 0096 | [第一批原创像素美术资源清单与交接规范 V0.1](0096-first-art-asset-batch-and-handoff-spec-v0.1.md) | 实验资料，随 0096 关闭 |
+| 0096 | [P0 美术样张检查与真实画面适配报告 V0.1（第二轮）](0096-p0-art-sample-review-v0.1.md) | 实验资料，随 0096 关闭 |
+| 0096 | [第一章单画面高品质网页视觉与基础战斗最小原型](0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md) | 已关闭（制作人 2026-12-22）。实验代码保留，不再继续 |
 | 0097 | [第一场景背景像素坐标审查 V0.1](0097-background-pixel-coordinate-review-v0.1.md) | 结束。0096 实验坐标，正式游戏不使用 |
 | 0097 | [代码与设计同步审查问题修复及基线更新](0097-code-design-synchronization-audit-and-baseline-update.md) | 结束。0096 实验坐标，正式游戏不使用 |
 | 0097 | [北侧与南侧主要出口坐标判读记录 V0.1](0097-north-south-exit-coordinate-review-v0.1.md) | 结束。0096 实验坐标，正式游戏不使用 |
@@ -117,7 +118,8 @@
 | 0103 | [北/南出口原图像素标注模板与精测门禁](0103-north-south-exit-pixel-annotation-template-and-measurement-gate.md) | 结束。0096 实验坐标，正式游戏不使用 |
 | 0104 | [北/南出口三步批次精测与全像素证据导出](0104-north-south-exit-three-step-measurement-batch-and-native-pixel-export.md) | 结束。0096 实验坐标，正式游戏不使用 |
 | 0105 | [北/南出口坐标无关规则契约与自动化验证准备](0105-coordinate-independent-exit-contract-tests.md) | 结束。0096 实验；坐标未达高置信度 |
-| 0106–0096 | [0096 一次连续推进：坐标校准、原型实施与最终验收](0106-0096-one-pass-coordinate-calibration-and-final-acceptance.md) | 结束。0096 实验；坐标未达高置信度 |
+| 0106 | [0096 一次连续推进：坐标校准、原型实施与最终验收](0106-0096-one-pass-coordinate-calibration-and-final-acceptance.md) | 结束。0096 实验；坐标未达高置信度 |
+| 0107 | [0096 独立运行与在线体验交付方案 V0.1](0107-0096-independent-runtime-and-online-preview-delivery.md) | 已关闭（制作人 2026-12-22）。实验代码保留，不再继续 |
 | 0108 | [第一章首张地图 A01 边境村庄视觉与地图融合实施 V0.1](0108-chapter1-a01-village-map-visual-integration-from-0096.md) | 完成。A01 图片已接入 |
 | 0109 | [A01 边境村庄第二轮原型视觉样张修订 V0.1](0109-a01-village-art-sample-revision-round-2.md) | 完成。A01 图片已接入 |
 | 0110 | [A01 现有视觉候选接入准备与灰盒叠合 V0.1](0110-a01-existing-visual-candidate-integration-prep.md) | 完成。A01 图片已接入 |
@@ -145,3 +147,4 @@
 | 0153 | [把已实现的构筑、道具、技能、商店与声音写入设计基线](0153-design-baseline-update-build-items-and-trade.md) | 完成 |
 | 0154 | [合并 newDesign 与 newAIDev](0154-merge-newdesign-and-newaidev.md) | 完成 |
 | 0155 | [任务卡与设计同步](0155-sync-work-orders-with-design.md) | 完成 |
+| 0158 | [落实六项制作人决定](0158-producer-decisions-2026-12-22.md) | 完成，游戏版本 0.1.33 |

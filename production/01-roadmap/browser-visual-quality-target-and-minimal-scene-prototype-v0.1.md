@@ -4,7 +4,7 @@
 - 状态：视觉目标已记录；制作人已确认沿用精致高清像素风并批准继续推进独立原型；正式资源制作和代码实现尚未开始
 - 适用范围：ooooGame99 第一章网页游戏；定义长期视觉品质目标与一个小范围验证原型，不改变当前 MPG 主线顺序
 - 技术边界：普通本机浏览器运行；不依赖云端渲染，不要求玩家安装 Unreal Engine/Unity/Godot
-- 关联任务：[0096 单画面高品质网页视觉与基础战斗最小原型](../work-orders/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md)
+- 关联任务：[0096 单画面高品质网页视觉与基础战斗最小原型](../work-orders/archive/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md)
 
 ## 1. 目标与核心判断
 

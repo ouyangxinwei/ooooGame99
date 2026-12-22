@@ -7,7 +7,7 @@
 - 适用任务：0096 第一章单画面高品质网页视觉与基础战斗最小原型
 - 美术基线：精致高清像素风、自然系冒险世界、2D 俯视角
 - 技术边界：原生 HTML/CSS/JavaScript/Canvas 2D；不新增框架、构建工具或 npm 依赖
-- 权威任务单：[0096 Work Order](../0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md)
+- 权威任务单：[0096 Work Order](0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md)
 
 ## 1. 本文件解决什么问题
 

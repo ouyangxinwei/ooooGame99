@@ -116,7 +116,7 @@ test("the side room objects, events, flags and clues are linked as registered (0
   assert.equal(data.dialogues["CH01-CLUE-005"].lines[0].text, "托盘里留着一枚旧式维护限位销，销体上的刻痕与定位槽的形状相合。它应该能用来固定定位机构。");
   assert.deepEqual(data.dialogues["CH01-CLUE-006"].lines.map((l) => l.text), [
     "入口维护室 · 维修交接摘录。定位机构检修记录：限位销为本机构专用固定件。重新装配时，应确认销体完全卡入定位槽，再检查机构是否稳固。",
-    "检修完成后，记录当前状态并将工具归回托盘。若定位件缺失或无法卡止，不得强行操作导流装置。",
+    "检修完成后，记录当前状态并将工具归回托盘。若定位件缺失或无法卡止，不得强行操作本机构。",
   ]);
 });
 

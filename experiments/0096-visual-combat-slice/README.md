@@ -1,6 +1,6 @@
 # 0096 视觉与战斗实验切片（第一轮程序 · 占位资源）
 
-- 任务：[0096 Work Order](../../production/work-orders/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md)
+- 任务：[0096 Work Order](../../production/work-orders/archive/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md)
 - 接口依据：[0096 美术资源—运行时接口约定 V0.1](../../production/work-orders/archive/0096-asset-runtime-interface-and-developer-prompt-v0.1.md)
 - 美术需求：[0096 美术资源需求清单 V0.1](../../production/work-orders/archive/0096-art-asset-requirements-v0.1.md)
 - 依据工程规范：software-development-standard-v0.1（实验目录不在规范第 3.1 节 `game/` 范围内，沿用其模块说明、依赖方向、日志、错误、测试与命名条款）

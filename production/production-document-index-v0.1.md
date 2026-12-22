@@ -100,7 +100,7 @@
 - [任务协作规则](work-orders/collaboration-rules.md)：编号、交接、并行和验收。
 - [开发任务链](work-orders/development-task-chain.md)：系统扩展任务的顺序和任务卡；状态以任务中心为准。
 - [任务模板](work-orders/TASK-TEMPLATE.md)：本项目专用任务模板。
-- 全局任务编号与下一个可用编号以 [任务中心 README](work-orders/README.md) 为准；[0096 单画面高品质网页视觉与基础战斗最小原型](work-orders/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md) 已确认沿用精致高清像素风，现有能力复用审查完成，独立原型进行中。
+- 全局任务编号与下一个可用编号以 [任务中心 README](work-orders/README.md) 为准；[0096 单画面高品质网页视觉与基础战斗最小原型](work-orders/archive/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md) 已确认沿用精致高清像素风，现有能力复用审查完成，该实验已于 2026-12-22 关闭。
 - 早期任务中的旧仓库路径和旧提交链接属于历史上下文；当前操作使用 `ooooGame99` 仓库根目录相对路径。
 
 ## 10. 冲突判断顺序

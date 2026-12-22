@@ -20,7 +20,7 @@
 | Production 文档职责和权威来源 | [Production 权威文档关系索引](production/production-document-index-v0.1.md) |
 | 任务队列、执行记录和验收状态 | [Work Orders 任务中心](production/work-orders/README.md) |
 | 当前可运行的灰盒原型 | [打开原型](prototype/index.html) · [原型运行与试玩说明](prototype/README.md) |
-| 浏览器视觉品质目标 | [高品质网页视觉目标与单画面最小原型](production/01-roadmap/browser-visual-quality-target-and-minimal-scene-prototype-v0.1.md) · [0096 原型工作单](production/work-orders/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md) |
+| 浏览器视觉品质目标 | [高品质网页视觉目标与单画面最小原型](production/01-roadmap/browser-visual-quality-target-and-minimal-scene-prototype-v0.1.md) · [0096 原型工作单](production/work-orders/archive/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md) |
 | 美术资源与 AI 生图提示词 | [0096 美术资源与提示词基线](asset/README.md) |
 | 研究与工具调查 | [PREP-04 工具链初步调查](research/prep-04-toolchain-initial-research-2026-12-19.md) |
 | 项目级 AI 开发边界 | [AGENTS.md](AGENTS.md) |
@@ -37,7 +37,7 @@
 - AI 开发按需读取系统索引和相关地图，不默认遍历全部历史地图；系统变更按影响范围检查和回归。详见 [共用系统复用登记册与影响范围分析规范](production/06-engineering/reusable-system-registry-and-impact-analysis-v0.1.md)。
 - 下一步按 MPG 原则检查可复用行为，建立第一章真实可跑图场景；旧版四项灰盒门禁记录保留为历史验证参考，不再定义 A 线的唯一完成目标。
 - 新想法先按 [许愿池流程](production/00-governance/wish-pool-workflow-v0.1.md) 快速收集，集中整理后再决定是否转为设计或任务。
-- 已记录浏览器本机高品质 2D/2.5D 表现目标及中央小画面战斗原型构想；0096 已确认沿用精致高清像素风，现有能力复用审查完成，独立原型继续推进中，尚未实现或验收。
+- 已记录浏览器本机高品质 2D/2.5D 表现目标及中央小画面战斗原型构想；0096 已确认沿用精致高清像素风，该实验已于 2026-12-22 关闭，正式画面见 `game/`。
 
 ## Git 提交规则
 

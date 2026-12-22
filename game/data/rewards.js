@@ -16,5 +16,7 @@ export const REWARDS = [
   // The old facility record in A02 and the animal tracks in A03: optional finds reward looking around.
   { id: "CH01-E013", exp: 5, items: { "weapon.gauging-pole": 1 } },
   { id: "CH01-E014", exp: 5, items: { "equipment.tooth-charm": 1 } },
+  // Reading the maintenance record ends the optional A04 side room.
+  { id: "CH01-E017", exp: 5 },
   { id: "CH01-ENEMY-MELEE", exp: 10, items: { "item.raider-bark": 1, "item.coin": 5 } },
 ];
