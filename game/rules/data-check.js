@@ -3,13 +3,14 @@
  * Responsibility: verify that static game data is complete and consistent before a session starts.
  * Owns state: none.
  * Public API: validateGameData(data) -> void
- * Depends on: core/errors, rules/checkpoints, rules/data-check-combat, rules/data-check-story, rules/geometry,
- *   rules/movement
+ * Depends on: core/errors, rules/checkpoints, rules/data-check-assets, rules/data-check-combat,
+ *   rules/data-check-story, rules/geometry, rules/movement
  *
  * Called once at startup by app/ and by tests/data; never per frame (standard 6.6).
  */
 import { FatalError } from "../core/errors.js";
 import { isInsideRect } from "./checkpoints.js";
+import { checkAssetData } from "./data-check-assets.js";
 import { checkCombatData } from "./data-check-combat.js";
 import { checkStoryData } from "./data-check-story.js";
 import { segmentIntersectsRect } from "./geometry.js";
@@ -98,6 +99,7 @@ export function validateGameData(data) {
   problems.push(...checkRouteJoins(data, half));
   problems.push(...checkStoryData(data, (route, rect) => routeCrosses(route, rect), (rect) => grow(rect, half)));
   problems.push(...checkCombatData(data));
+  problems.push(...checkAssetData(data));
 
   if (problems.length > 0) {
     throw new FatalError(`Invalid game data: ${problems.join("; ")}`, {

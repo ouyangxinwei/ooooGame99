@@ -1,8 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { ASSETS } from "../../game/data/assets.js";
 import { createEnemySprite, drawSwing, getEnemyPose, getPlayerPose } from "../../game/render/combat-sprites.js";
 
 const enemy = (over = {}) => ({ x: 100, y: 100, phase: "idle", phaseProgress: 0, facing: "west", flashing: false, telegraph: null, ...over });
+
+const picture = { asset: ASSETS.find((asset) => asset.id === "enemy.forest-raider"), image: {} };
 
 function makeContext() {
   const calls = { drawImage: 0, fill: 0 };
@@ -24,9 +27,23 @@ test("the enemy draws back in the windup and lunges at the marked area in the st
   assert.equal(Math.abs(getEnemyPose(enemy({ phase: "recovery", phaseProgress: 1, telegraph }), 0).dx), 0, "back on its own place");
 });
 
-test("a hit enemy shows its flash", () => {
-  assert.equal(getEnemyPose(enemy({ flashing: true }), 0).flash, true);
-  assert.equal(getEnemyPose(enemy(), 0).flash, false);
+test("a hit enemy shows its hit cell", () => {
+  const cellOf = (over) => {
+    const cells = [];
+    const context = new Proxy({}, { get: (t, key) => (key === "drawImage" ? (_, x) => cells.push(x) : () => {}), set: () => true });
+    createEnemySprite().draw(context, picture, { status: "active", enemy: enemy(over) }, 0);
+    return cells[0];
+  };
+  assert.equal(cellOf({}), 0);
+  assert.equal(cellOf({ flashing: true }), 160);
+});
+
+test("actions the picture shows itself are not moved by the program", () => {
+  const telegraph = { x: 78, y: 100, radius: 22 };
+  const pose = getEnemyPose(enemy({ phase: "strike", telegraph }), 0, ["idle"]);
+  assert.deepEqual([pose.dx, pose.scaleY, pose.turn], [0, 1, 0]);
+  const fighter = { attackPhase: "recovery", attackProgress: 0, flashing: false, invulnerable: false };
+  assert.equal(getPlayerPose(fighter, "east", 0, []).dx, 0);
 });
 
 test("the player leans back, then forward along the facing, and blinks while invulnerable", () => {
@@ -51,20 +68,19 @@ test("the swing shows only after the hit was judged", () => {
 });
 
 test("the enemy falls only when its defeat was seen, and the fall ends", () => {
-  const image = {};
   const completed = { status: "completed", enemy: null };
   const loaded = makeContext();
-  createEnemySprite().drawFall(loaded.context, image, completed, 0);
+  createEnemySprite().drawFall(loaded.context, picture, completed, 0);
   assert.equal(loaded.calls.drawImage, 0, "a save made after the fight shows no enemy");
 
   const { context, calls } = makeContext();
   const sprite = createEnemySprite();
-  sprite.draw(context, image, { status: "active", enemy: enemy() }, 0);
+  sprite.draw(context, picture, { status: "active", enemy: enemy() }, 0);
   calls.drawImage = 0;
-  sprite.drawFall(context, image, completed, 10);
-  sprite.drawFall(context, image, completed, 300);
+  sprite.drawFall(context, picture, completed, 10);
+  sprite.drawFall(context, picture, completed, 300);
   assert.equal(calls.drawImage, 2);
-  sprite.drawFall(context, image, completed, 2000);
-  sprite.drawFall(context, image, completed, 2100);
+  sprite.drawFall(context, picture, completed, 2000);
+  sprite.drawFall(context, picture, completed, 2100);
   assert.equal(calls.drawImage, 2);
 });

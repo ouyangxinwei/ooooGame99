@@ -17,6 +17,8 @@ export const GAME_CONFIG = {
   // Logical units per second, and half the side of the square player body.
   playerSpeed: 90,
   playerHalfSize: 8,
+  // Picture in data/assets.
+  playerSprite: "player.hero",
   autopilot: {
     // Logic steps without getting closer to the current waypoint before entering "stuck" (2 s).
     stallStepLimit: 120,

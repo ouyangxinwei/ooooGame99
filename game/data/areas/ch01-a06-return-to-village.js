@@ -14,7 +14,7 @@ export const AREA_CH01_A06 = {
   width: 960,
   height: 540,
   ground: "village",
-  backdrop: "village",
+  backdrop: "scene.village",
   // Drawn over the village picture only (0124): what the restored water changed, traced from the
   // picture. The greybox shows the same facts through decor. Purely visual.
   backdropDecor: [
@@ -57,7 +57,7 @@ export const AREA_CH01_A06 = {
     { kind: "label", x: 856, y: 134, w: 0, h: 0, label: "沿恢复的水道旁小路返回" },
   ],
   markers: [
-    { id: "CH01-A06-NPC-EVE", kind: "npc", sprite: "eve", x: 540, y: 338, label: "伊芙" },
+    { id: "CH01-A06-NPC-EVE", kind: "npc", sprite: "npc.eve", x: 540, y: 338, label: "伊芙" },
     { id: "CH01-A06-DIRECTION", kind: "clue", x: 140, y: 350, label: "沿旧水路前往古代城市" },
     { id: "CH01-A06-EXIT-UPSTREAM", kind: "exit", facing: "west", labelBelow: true, x: 36, y: 350, label: "前往上游" },
   ],

@@ -19,7 +19,7 @@ export const AREA_CH01_A01 = {
   width: 960,
   height: 540,
   // The renderer draws the village picture instead of the greybox when it has loaded.
-  backdrop: "village",
+  backdrop: "scene.village",
   // Greybox ground, used by A06 and when the background cannot load; purely visual.
   decor: [
     { kind: "yard", x: 60, y: 120, w: 330, h: 130, label: "居民生活区" },
@@ -134,7 +134,7 @@ export const AREA_CH01_A01 = {
   ],
   // Points of interest shown on the map; not solid.
   markers: [
-    { id: "CH01-A01-NPC-EVE", kind: "npc", sprite: "eve", x: 540, y: 338, label: "伊芙" },
+    { id: "CH01-A01-NPC-EVE", kind: "npc", sprite: "npc.eve", x: 540, y: 338, label: "伊芙" },
     { id: "CH01-A01-EXIT-FOREST", kind: "exit", facing: "north", x: 822, y: 36, label: "通往枯溪" },
     { id: "CH01-A01-CANAL-MARK", kind: "clue", x: 560, y: 378, label: "停用水渠" },
   ],

@@ -5,9 +5,11 @@
  *   picture's tall things again over a character standing behind them (0040).
  * Owns state: none.
  * Public API: drawBackdropDecor(context, item), drawOccluders(context, options),
- *   drawBarrier(context, image, gate, opening)
- * Depends on: none
+ *   drawBarrier(context, picture, gate, opening, now)
+ * Depends on: render/asset-store
  */
+import { drawFrame, pickFrame } from "./asset-store.js";
+
 const COLORS = Object.freeze({
   water: "rgba(58, 138, 170, 0.62)",
   shore: "rgba(38, 74, 84, 0.55)",
@@ -38,7 +40,7 @@ export function drawBackdropDecor(context, item) {
 /**
  * @param {CanvasRenderingContext2D} context Already scaled to logical units.
  * @param {{ image: object, area: { width: number, height: number, occluders?: object[] },
- *   player: { x: number, y: number }, sprite: { halfWidth: number, height: number } }} options The
+ *   player: { x: number, y: number }, sprite: { width: number, height: number } }} options The
  *   picture, and the character's sprite size, drawn upwards from its feet at the player position.
  */
 export function drawOccluders(context, { image, area, player, sprite }) {
@@ -48,8 +50,8 @@ export function drawOccluders(context, { image, area, player, sprite }) {
     const xs = points.map(([x]) => x);
     const ys = points.map(([, y]) => y);
     const apart =
-      player.x + sprite.halfWidth <= Math.min(...xs) ||
-      player.x - sprite.halfWidth >= Math.max(...xs) ||
+      player.x + sprite.width / 2 <= Math.min(...xs) ||
+      player.x - sprite.width / 2 >= Math.max(...xs) ||
       player.y <= Math.min(...ys) ||
       player.y - sprite.height >= Math.max(...ys);
     if (apart) continue;
@@ -70,30 +72,40 @@ export function drawOccluders(context, { image, area, player, sprite }) {
 }
 
 /**
- * A barrier that closes a way until its flag is set. The picture has two cells of 80x80 units around the
- * gate's centre: closed and open.
+ * A barrier that closes a way until its flag is set, drawn around the gate's centre.
+ * @param {{ asset: object, image: object }} picture A sprite with closed and open clips; with an opening
+ *   clip its frames show the change, otherwise the pieces shake loose and give way here.
  * @param {{ x: number, y: number, w: number, h: number }} gate
- * @param {number} opening 0 closed, 1 open; between them the pieces shake loose and give way.
+ * @param {number} opening 0 closed, 1 open.
+ * @param {number} now Milliseconds.
  */
-export function drawBarrier(context, image, gate, opening) {
-  const [x, y] = [gate.x + gate.w / 2 - 40, gate.y + gate.h / 2 - 40];
-  const cell = image.naturalWidth / 2;
+export function drawBarrier(context, picture, gate, opening, now) {
+  const { clips, draw, procedural = [] } = picture.asset;
+  const middle = gate.x + gate.w / 2;
+  const x = middle - draw.width / 2;
+  const y = gate.y + gate.h / 2 + draw.feetBelow - draw.height;
+  const moving = opening > 0 && opening < 1;
   context.save();
-  if (opening < 1) {
-    context.globalAlpha = 1 - opening;
-    const shake = opening > 0 ? Math.sin(opening * 60) * 2 : 0;
-    context.drawImage(image, 0, 0, cell, image.naturalHeight, x + shake, y + opening * 10, 80, 80);
+  if (moving && clips.opening) {
+    drawFrame(context, picture, pickFrame(clips.opening, now, opening), x, y);
+  } else {
+    if (opening < 1) {
+      context.globalAlpha = 1 - opening;
+      const shake = opening > 0 ? Math.sin(opening * 60) * 2 : 0;
+      drawFrame(context, picture, pickFrame(clips.closed, now), x + shake, y + opening * 10);
+    }
+    if (opening > 0) {
+      context.globalAlpha = opening;
+      drawFrame(context, picture, pickFrame(clips.open, now), x, y);
+    }
   }
-  if (opening > 0) {
-    context.globalAlpha = opening;
-    context.drawImage(image, cell, 0, cell, image.naturalHeight, x, y, 80, 80);
-  }
-  if (opening > 0 && opening < 1) {
+  if (moving && procedural.includes("opening")) {
+    const centre = y + draw.height / 2 + 2;
     context.fillStyle = COLORS.dust;
     context.globalAlpha = 1 - opening;
     for (let i = 0; i < 9; i += 1) {
       context.beginPath();
-      context.ellipse(x + 40 + Math.cos(i * 2.3) * 34 * opening, y + 42 + Math.sin(i * 2.3) * 26 * opening, 5 + 8 * opening, 4 + 5 * opening, 0, 0, Math.PI * 2);
+      context.ellipse(middle + Math.cos(i * 2.3) * 34 * opening, centre + Math.sin(i * 2.3) * 26 * opening, 5 + 8 * opening, 4 + 5 * opening, 0, 0, Math.PI * 2);
       context.fill();
     }
   }

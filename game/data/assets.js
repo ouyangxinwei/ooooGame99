@@ -1,0 +1,93 @@
+/**
+ * @module data/assets
+ * Responsibility: the one list of pictures the game shows (0128): stable id, file, size, cells and clips.
+ *   Replacing art means replacing the file and, if its layout changed, its entry here; no other code.
+ * Owns state: none (static content).
+ * Public API: ASSETS
+ * Depends on: none
+ *
+ * What each picture must show, its prompt, source and licence: production/05-assets-and-tools/
+ * art-asset-catalog-v0.1.md, which has one section per id. Pictures never decide movement or hits.
+ *
+ * Every entry: id, type, file (relative to game/), width and height in pixels, quality ("placeholder" until
+ * the producer approves the art as final).
+ * - scene: covers its whole area, 16:9. Collision shapes and occluders in the area data follow the picture.
+ * - sprite: a sheet of cells. cell: [width, height] in pixels. draw: size in logical units, standing
+ *   feetBelow units below its position (a prop: below the centre of its gate).
+ * - clips: name -> { frames: [[column, row], ...], frameMs? }. With frameMs the frames loop; without it
+ *   they are spread once over the action. The name is an action, or "action.facing" (south, north, east,
+ *   west) for one direction; a missing clip falls back to the action, then to idle.
+ *   Actions: characters idle, walk, attackWindup, attackRecovery, hit; enemies idle, approach, windup,
+ *   strike, recovery, hit, fall; props closed, opening, open.
+ * - procedural: actions the program also moves (lean, lunge, shake, sink). Remove an action here once its
+ *   own frames show the whole movement.
+ * - mirrorFacing: a clip without its own direction is mirrored when facing this way.
+ * - shadow: half width and half height of the ground shadow; debris: colours of the pieces when it falls.
+ */
+export const ASSETS = [
+  { id: "scene.village", type: "scene", file: "asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png", width: 1672, height: 941, quality: "placeholder" },
+  { id: "scene.dry-creek", type: "scene", file: "asset/backgrounds/ch01-a02-dry-creek-trail.webp", width: 1920, height: 1080, quality: "placeholder" },
+  { id: "scene.forest-deep", type: "scene", file: "asset/backgrounds/ch01-a03-dry-creek-forest.webp", width: 1920, height: 1080, quality: "placeholder" },
+  {
+    id: "player.hero",
+    type: "sprite",
+    file: "asset/characters/player/player-sprite-sheet.png",
+    width: 1024,
+    height: 1024,
+    quality: "placeholder",
+    cell: [256, 256],
+    draw: { width: 48, height: 48, feetBelow: 0 },
+    // The sheet has some side views in the row of the other direction, so its rows are not used whole.
+    clips: {
+      "idle.south": { frames: [[0, 0]] },
+      "idle.west": { frames: [[0, 1]] },
+      "idle.east": { frames: [[1, 2]] },
+      "idle.north": { frames: [[0, 3]] },
+      "walk.south": { frames: [[0, 0], [1, 0], [2, 0], [3, 0]], frameMs: 140 },
+      "walk.west": { frames: [[0, 1], [1, 1]], frameMs: 140 },
+      "walk.east": { frames: [[1, 2], [2, 2]], frameMs: 140 },
+      "walk.north": { frames: [[0, 3], [1, 3], [2, 3], [3, 3]], frameMs: 140 },
+    },
+    procedural: ["attackWindup", "attackRecovery", "hit"],
+  },
+  {
+    id: "npc.eve",
+    type: "sprite",
+    file: "asset/characters/npc/eve-sprite-sheet.png",
+    width: 1024,
+    height: 1024,
+    quality: "placeholder",
+    cell: [256, 256],
+    draw: { width: 50, height: 50, feetBelow: 2 },
+    clips: { idle: { frames: [[0, 0]] } },
+  },
+  {
+    id: "enemy.forest-raider",
+    type: "sprite",
+    file: "asset/characters/enemies/forest-raider.webp",
+    width: 320,
+    height: 160,
+    quality: "placeholder",
+    cell: [160, 160],
+    draw: { width: 50, height: 50, feetBelow: 3 },
+    clips: { idle: { frames: [[0, 0]] }, hit: { frames: [[1, 0]] } },
+    procedural: ["idle", "approach", "windup", "strike", "recovery", "hit", "fall"],
+    mirrorFacing: "east",
+    shadow: [18, 5.5],
+    debris: ["#6fae35", "#c9c92f", "#7a4a26"],
+  },
+  {
+    id: "prop.forest-barrier",
+    type: "sprite",
+    file: "asset/props/ch01-a03-barrier.webp",
+    width: 320,
+    height: 160,
+    quality: "placeholder",
+    cell: [160, 160],
+    draw: { width: 80, height: 80, feetBelow: 40 },
+    clips: { closed: { frames: [[0, 0]] }, open: { frames: [[1, 0]] } },
+    // Without its own clip the opening fades from closed to open, shaking, with dust.
+    procedural: ["opening"],
+    openingMs: 700,
+  },
+];

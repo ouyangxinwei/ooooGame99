@@ -25,7 +25,7 @@ export const AREA_CH01_A03 = {
   width: 960,
   height: 540,
   // 0127: scripts/a03-background.js composes the picture on these coordinates.
-  backdrop: "forest-deep",
+  backdrop: "scene.forest-deep",
   // Not solid; purely visual.
   decor: [
     // The creek bed narrows as it goes deeper into the forest.
@@ -56,7 +56,7 @@ export const AREA_CH01_A03 = {
   ],
   obstacles: [
     // The maintenance entrance. Blocks until CH01-E005 sets ch01_forest_gate_open (0035 item 3).
-    { id: "CH01-A03-GATE", kind: "gate", x: 760, y: 118, w: 24, h: 44, sprite: "barrier", openWhenFlag: "ch01_forest_gate_open" },
+    { id: "CH01-A03-GATE", kind: "gate", x: 760, y: 118, w: 24, h: 44, sprite: "prop.forest-barrier", openWhenFlag: "ch01_forest_gate_open" },
     // Rock walls of the corridor leading to the entrance. The south wall runs to the east edge, so the
     // only way to the exit is through the entrance.
     { id: "wall-north", kind: "rock", x: 694, y: 0, w: 190, h: 118 },

@@ -5,32 +5,35 @@
  *   they never decide a hit, and positions used by rules are not changed.
  * Owns state: the enemy last seen and when it fell, for the fall after it has left the state (presentation
  *   only, never saved).
- * Public API: getEnemyPose(enemy, now), getPlayerPose(fighter, facing, now), drawSwing(context, fighter,
- *   player), createEnemySprite() -> { draw(context, image, view, now), drawFall(context, image, view, now) }
- * Depends on: none
+ * Public API: getEnemyPose(enemy, now, procedural), getPlayerPose(fighter, facing, now, procedural),
+ *   getPlayerActions(player, fighter), drawSwing(context, fighter, player), createEnemySprite() ->
+ *   { draw(context, picture, view, now), drawFall(context, picture, view, now) }
+ * Depends on: render/asset-store
+ *
+ * Which actions are moved here, and which only by the picture's own frames, is the "procedural" list of
+ * the picture in data/assets.
  */
+import { drawFrame, pickClip, pickFrame } from "./asset-store.js";
+
 const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });
 const FACING_ANGLE = Object.freeze({ east: 0, south: Math.PI / 2, west: Math.PI, north: -Math.PI / 2 });
-// The enemy picture has two cells: the enemy and its white flash; its feet are on the lower edge.
-const CELL = 160;
-const ENEMY_HEIGHT = 50;
-const FEET_BELOW_CENTRE = 3;
 const FALL_MS = 650;
 const COLORS = Object.freeze({
   shadow: "rgba(18, 24, 12, 0.38)",
   swing: "255, 246, 214",
   spark: "#fff3c4",
-  leaves: ["#6fae35", "#c9c92f", "#7a4a26"],
 });
-const REST = Object.freeze({ dx: 0, dy: 0, scaleX: 1, scaleY: 1, turn: 0, flash: false });
+const ALL_ACTIONS = Object.freeze(["idle", "approach", "windup", "strike", "recovery", "attackWindup", "attackRecovery", "hit", "fall"]);
+const REST = Object.freeze({ dx: 0, dy: 0, scaleX: 1, scaleY: 1, turn: 0 });
 
 /**
  * @param {{ phase: string, phaseProgress: number, facing: string, flashing: boolean, x: number, y: number,
  *   telegraph: { x: number, y: number }|null }} enemy From the encounter view.
  * @param {number} now Milliseconds.
- * @returns {{ dx, dy, scaleX, scaleY, turn, flash }} Offset in units, scale about the feet, turn in radians.
+ * @param {string[]} [procedural] Actions moved by the program; the others stay in place.
+ * @returns {{ dx, dy, scaleX, scaleY, turn }} Offset in units, scale about the feet, turn in radians.
  */
-export function getEnemyPose(enemy, now) {
+export function getEnemyPose(enemy, now, procedural = ALL_ACTIONS) {
   const p = enemy.phaseProgress;
   // It lunges towards the marked area, which is fixed when the windup starts.
   let [tx, ty] = FACING_VECTOR[enemy.facing] ?? [-1, 0];
@@ -38,8 +41,10 @@ export function getEnemyPose(enemy, now) {
     const length = Math.hypot(enemy.telegraph.x - enemy.x, enemy.telegraph.y - enemy.y) || 1;
     [tx, ty] = [(enemy.telegraph.x - enemy.x) / length, (enemy.telegraph.y - enemy.y) / length];
   }
-  const pose = { ...REST, flash: enemy.flashing };
-  if (enemy.phase === "idle") {
+  const pose = { ...REST };
+  if (!procedural.includes(enemy.phase)) {
+    // Its own frames show the whole movement.
+  } else if (enemy.phase === "idle") {
     pose.scaleY = 1 + 0.025 * Math.sin(now / 420);
   } else if (enemy.phase === "approach") {
     pose.dy = -Math.abs(Math.sin(now / 130)) * 3;
@@ -66,7 +71,7 @@ export function getEnemyPose(enemy, now) {
     pose.scaleY = 0.9 + 0.02 * Math.sin(now / 160);
     pose.turn = tx * 0.2 * back;
   }
-  if (enemy.flashing) pose.dx += Math.sin(now / 14) * 2;
+  if (enemy.flashing && procedural.includes("hit")) pose.dx += Math.sin(now / 14) * 2;
   return pose;
 }
 
@@ -74,17 +79,35 @@ export function getEnemyPose(enemy, now) {
  * @param {object|null|undefined} fighter The player's part of the encounter view.
  * @param {string} facing
  * @param {number} now Milliseconds.
+ * @param {string[]} [procedural] Actions moved by the program; the others stay in place.
  * @returns {{ dx: number, dy: number, alpha: number }}
  */
-export function getPlayerPose(fighter, facing, now) {
+export function getPlayerPose(fighter, facing, now, procedural = ALL_ACTIONS) {
   if (!fighter) return { dx: 0, dy: 0, alpha: 1 };
   const [fx, fy] = FACING_VECTOR[facing] ?? [1, 0];
   const p = fighter.attackProgress;
-  const reach = fighter.attackPhase === "windup" ? -3 * p : fighter.attackPhase === "recovery" ? 8 * Math.max(0, 1 - p * 1.4) : 0;
-  const shake = fighter.flashing ? Math.sin(now / 14) * 2 : 0;
+  let reach = 0;
+  if (fighter.attackPhase === "windup" && procedural.includes("attackWindup")) reach = -3 * p;
+  if (fighter.attackPhase === "recovery" && procedural.includes("attackRecovery")) reach = 8 * Math.max(0, 1 - p * 1.4);
+  const shake = fighter.flashing && procedural.includes("hit") ? Math.sin(now / 14) * 2 : 0;
   // Blinks for as long as another blow would do nothing.
   const alpha = fighter.invulnerable && Math.floor(now / 70) % 2 === 0 ? 0.45 : 1;
   return { dx: fx * reach + shake, dy: fy * reach, alpha };
+}
+
+/**
+ * What the player's picture should show, in order of preference.
+ * @param {{ moving: boolean }} player
+ * @param {object|null|undefined} fighter The player's part of the encounter view.
+ * @returns {string[]}
+ */
+export function getPlayerActions(player, fighter) {
+  const actions = [];
+  if (fighter?.flashing) actions.push("hit");
+  if (fighter?.attackPhase === "windup") actions.push("attackWindup");
+  if (fighter?.attackPhase === "recovery") actions.push("attackRecovery");
+  if (player.moving) actions.push("walk");
+  return actions;
 }
 
 /** The player's swing: a crescent over the attack area on the steps after the hit is judged. */
@@ -107,34 +130,40 @@ export function createEnemySprite() {
   let last = null;
   let fall = null;
 
-  function drawCell(context, image, enemy, pose, alpha = 1) {
-    const size = ENEMY_HEIGHT;
-    const feet = enemy.y + FEET_BELOW_CENTRE;
+  function drawBody(context, picture, enemy, pose, { actions, now, progress, alpha = 1 }) {
+    const { asset } = picture;
+    const { width, height, feetBelow } = asset.draw;
+    const [shadowX, shadowY] = asset.shadow ?? [width * 0.36, width * 0.11];
+    const clip = pickClip(asset, actions, enemy.facing);
+    const feet = enemy.y + feetBelow;
     context.save();
     context.fillStyle = COLORS.shadow;
     context.globalAlpha = alpha;
     context.beginPath();
-    context.ellipse(enemy.x + pose.dx * 0.6, feet - 1, 18, 5.5, 0, 0, Math.PI * 2);
+    context.ellipse(enemy.x + pose.dx * 0.6, feet - 1, shadowX, shadowY, 0, 0, Math.PI * 2);
     context.fill();
     context.translate(enemy.x + pose.dx, feet + pose.dy);
     context.rotate(pose.turn);
-    // The picture looks at the viewer; it is mirrored so that a turn to the other side can be seen.
-    context.scale(enemy.facing === "east" ? -pose.scaleX : pose.scaleX, pose.scaleY);
-    context.drawImage(image, pose.flash ? CELL : 0, 0, CELL, CELL, -size / 2, -size, size, size);
+    // A picture without a view for this side is mirrored, so that a turn can be seen.
+    const mirrored = !clip.directed && enemy.facing === asset.mirrorFacing;
+    context.scale(mirrored ? -pose.scaleX : pose.scaleX, pose.scaleY);
+    drawFrame(context, picture, pickFrame(clip, now, progress), -width / 2, -height);
     context.restore();
   }
 
   /** @param {object|null} view getEncounterView result. */
-  function draw(context, image, view, now) {
+  function draw(context, picture, view, now) {
     if (!view?.enemy) return;
     last = view.status === "active" ? view.enemy : null;
     fall = null;
-    drawCell(context, image, view.enemy, getEnemyPose(view.enemy, now));
+    const { phase, phaseProgress, flashing } = view.enemy;
+    const actions = flashing ? ["hit", phase] : [phase];
+    drawBody(context, picture, view.enemy, getEnemyPose(view.enemy, now, picture.asset.procedural), { actions, now, progress: phaseProgress });
     if (view.enemy.flashing) drawSpark(context, view.enemy);
   }
 
-  /** The enemy sinks and bursts into leaves once the encounter, seen running before, is completed. */
-  function drawFall(context, image, view, now) {
+  /** The enemy sinks and bursts into pieces, or plays its fall clip, once the encounter, seen running before, is completed. */
+  function drawFall(context, picture, view, now) {
     if (view?.status !== "completed") {
       if (!view?.enemy) last = null;
       return;
@@ -149,13 +178,20 @@ export function createEnemySprite() {
       fall = null;
       return;
     }
-    drawCell(context, image, fall.enemy, { ...REST, scaleX: 1 + 0.25 * p, scaleY: 1 - 0.75 * p, flash: p < 0.2 }, 1 - p);
+    if (!(picture.asset.procedural ?? []).includes("fall")) {
+      drawBody(context, picture, fall.enemy, REST, { actions: ["fall"], now, progress: p, alpha: Math.min(1, (1 - p) * 4) });
+      return;
+    }
+    const actions = p < 0.2 ? ["hit", "fall"] : ["fall"];
+    drawBody(context, picture, fall.enemy, { ...REST, scaleX: 1 + 0.25 * p, scaleY: 1 - 0.75 * p }, { actions, now, progress: p, alpha: 1 - p });
+    const debris = picture.asset.debris ?? [];
+    if (debris.length === 0) return;
     context.save();
     context.globalAlpha = 1 - p;
     for (let i = 0; i < 14; i += 1) {
       const angle = i * 2.4;
       const distance = (10 + (i % 5) * 6) * Math.sqrt(p) * 1.4;
-      context.fillStyle = COLORS.leaves[i % COLORS.leaves.length];
+      context.fillStyle = debris[i % debris.length];
       context.beginPath();
       context.ellipse(fall.enemy.x + Math.cos(angle) * distance, fall.enemy.y - 14 + Math.sin(angle) * distance * 0.7 + 22 * p * p, 3.2, 1.7, angle + p * 5, 0, Math.PI * 2);
       context.fill();

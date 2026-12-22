@@ -58,11 +58,11 @@
 - **职责边界 / 关联系统：** 只读取冻结状态与地图数据并绘制，不决定移动、碰撞或剧情。与 SYS-AREA、SYS-MOVEMENT、SYS-DEBUG-LOG 关联。
 - **成熟度：** 已实现（A01–A02 范围内部分验证）。
 - **权威依据：** [MPG 实施方案](../01-roadmap/minimum-playable-game-implementation-plan-v0.1.md) §2；`game/render/canvas-renderer.js` 模块注释。
-- **代码入口：** `game/app/viewport.js`、`game/render/canvas-renderer.js`、`game/render/combat-layer.js`（遭遇绘制，读取 `rules/queries.getEncounterView`）、`game/style.css`、`game/app/bootstrap.js`。
-- **测试入口：** 直接：`tests/app/viewport.test.js` 只验证视口计算；Canvas 实际绘制没有专门自动化测试。间接/人工：0029、0032 浏览器运行记录检查场景画面与布局。
-- **验证证据：** 自动化：有（视口计算；无 Canvas 绘制单测）；本地浏览器：有（场景画面检查）；线上：有（A01/A02 页面运行）；真机：待制作人验收。
+- **代码入口：** `game/app/viewport.js`、`game/render/canvas-renderer.js`、`game/render/combat-layer.js`（遭遇绘制，读取 `rules/queries.getEncounterView`）、`game/data/assets.js`（图片清单）、`game/render/asset-store.js`（加载与选帧）、`game/style.css`、`game/app/bootstrap.js`。
+- **测试入口：** 直接：`tests/app/viewport.test.js` 只验证视口计算；Canvas 绘制调用见 `tests/render/`，图片清单见 `tests/data/assets.test.js`。间接/人工：0029、0032 浏览器运行记录检查场景画面与布局。
+- **验证证据：** 自动化：有（视口计算、绘制调用、图片清单）；本地浏览器：有（场景画面检查）；线上：有（A01/A02 页面运行）；真机：待制作人验收。
 - **适用范围与限制：** 每个区域固定 960×540 逻辑尺寸、单屏；**当前没有滚动摄像机**。坐标和灰盒绘制不是最终美术规格。0037：区域可设 `ground: "ruins"`；装饰可设 `showWhenFlag` / `hideWhenFlag`（按真实旗标显示/隐藏，判断统一走 `rules/queries.isDecorShown`，只读，不影响移动和规则）；源流核心/节点标记按其事件完成状态绘制。
-- **最近变更：** 0036，提交见 [0036 执行记录](../work-orders/0036-a03-forest-encounter-minimum-combat.md)（新增 `combat-layer.js`，绘制器接入遭遇）；绘制器此前由 0032 更新，提交 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)；视口基础来自 0029（[5c0c3f0](https://github.com/ouyangxinwei/ooooGame99/commit/5c0c3f0)）。
+- **最近变更：** 0128，图片改为按 `game/data/assets.js` 清单加载，换图步骤见[图片素材目录](../05-assets-and-tools/art-asset-catalog-v0.1.md)；0036，提交见 [0036 执行记录](../work-orders/0036-a03-forest-encounter-minimum-combat.md)（新增 `combat-layer.js`，绘制器接入遭遇）；绘制器此前由 0032 更新，提交 [bff067e](https://github.com/ouyangxinwei/ooooGame99/commit/bff067e)；视口基础来自 0029（[5c0c3f0](https://github.com/ouyangxinwei/ooooGame99/commit/5c0c3f0)）。
 
 ### SYS-MOVEMENT｜移动与碰撞
 

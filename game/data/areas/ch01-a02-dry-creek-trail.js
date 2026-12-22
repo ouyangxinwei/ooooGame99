@@ -24,7 +24,7 @@ export const AREA_CH01_A02 = {
   width: 960,
   height: 540,
   // 0126: scripts/a02-background.js composes the picture on these coordinates.
-  backdrop: "dry-creek",
+  backdrop: "scene.dry-creek",
   // Not solid; purely visual. The creek bed is drawn as a former waterway (cracked, banked), not a road.
   decor: [
     { kind: "creek", x: 0, y: 250, w: 300, h: 40, label: "干涸河床" },

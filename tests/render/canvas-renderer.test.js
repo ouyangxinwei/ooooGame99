@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildGameData } from "../../game/app/game-data.js";
+import { withChanges } from "../fixtures/game-data.js";
 import { createCanvasRenderer } from "../../game/render/canvas-renderer.js";
 
-function createHarness({ imagesLoaded = true } = {}) {
+function createHarness({ imagesLoaded = true, data = buildGameData() } = {}) {
   const calls = { drawImage: [], fillRect: [], fillText: [], ellipse: [], strokes: [] };
   const context = new Proxy({}, {
     get(target, key) {
@@ -23,15 +24,18 @@ function createHarness({ imagesLoaded = true } = {}) {
     baseURI: "https://example.test/game/index.html",
     createElement(tag) {
       assert.equal(tag, "img");
-      // Real picture sizes: the renderer refuses sheets that are too small for their cells.
-      const size = () => (!imagesLoaded ? [0, 0] : /barrier|raider/.test(image.src) ? [320, 160] : [1024, 1024]);
+      // Real picture sizes: the renderer refuses files smaller than their entry in data/assets.
+      const size = () => {
+        const asset = Object.values(data.assets).find(({ file }) => image.src.endsWith(file));
+        return imagesLoaded && asset ? [asset.width, asset.height] : [0, 0];
+      };
       const image = { complete: imagesLoaded, get naturalWidth() { return size()[0]; }, get naturalHeight() { return size()[1]; } };
       images.push(image);
       return image;
     },
   };
   const canvas = { style: {}, ownerDocument: document, getContext: () => context, width: 960, height: 540 };
-  const renderer = createCanvasRenderer(canvas, buildGameData());
+  const renderer = createCanvasRenderer(canvas, data);
   renderer.resize(960, 540, 1);
   const find = (part) => images.find((image) => image.src.includes(part));
   return { renderer, calls, images: { village: find("isometric"), creek: find("ch01-a02"), player: find("player-sprite"), forest: find("ch01-a03-dry"), barrier: find("ch01-a03-barrier"), enemy: find("forest-raider"), eve: find("eve-sprite") } };
@@ -208,4 +212,53 @@ test("the player's side views come only from cells that face that way", () => {
   };
   assert.deepEqual(cells("east", false), [1, 2], "cell 0 of the row faces west");
   assert.deepEqual(cells("west", false), [0, 1]);
+});
+
+test("a new sheet with its own frames needs only data: walk, attack and direction cells", () => {
+  // A replacement as a stronger tool may deliver it: other cell size, more frames, real side views.
+  const data = withChanges((c) => {
+    Object.assign(c.assets["player.hero"], { width: 768, height: 384, cell: [96, 96], draw: { width: 64, height: 64, feetBelow: 4 }, procedural: [] });
+    c.assets["player.hero"].clips = {
+      idle: { frames: [[0, 0]] },
+      "walk.east": { frames: [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1]], frameMs: 1 },
+      "attackWindup.east": { frames: [[6, 1], [7, 1]] },
+    };
+  });
+  const { renderer, calls, images } = createHarness({ data });
+  const cell = (view) => {
+    calls.drawImage.length = 0;
+    renderer.draw(view);
+    return calls.drawImage.find(([image]) => image === images.player);
+  };
+  const walking = cell(snapshot("CH01-A03", "east", true));
+  assert.deepEqual([walking[2], walking[3], walking[7], walking[8]], [96, 96, 64, 64]);
+  assert.equal(walking[6], 370 + 4 - 64, "the feet stand feetBelow units under the position");
+
+  const attacking = snapshot("CH01-A03", "east", true);
+  attacking.state.world.encounter = {
+    id: "CH01-ENC-FOREST",
+    status: "active",
+    enemy: { typeId: "CH01-ENEMY-MELEE", x: 440, y: 300, facing: "east", hp: 3, phase: "approach", phaseSteps: 0, telegraph: null, flashSteps: 0 },
+    player: { hp: 3, attackPhase: "windup", attackSteps: 4, invulnSteps: 0, flashSteps: 0 },
+  };
+  assert.equal(cell(attacking)[1], 7 * 96, "the attack plays over its own length");
+  assert.equal(cell(snapshot("CH01-A03", "north", true))[1], 0, "a missing direction falls back to idle");
+});
+
+test("a barrier with its own opening clip plays it", (t) => {
+  let now = 1000;
+  t.mock.method(Date, "now", () => now);
+  const data = withChanges((c) => {
+    Object.assign(c.assets["prop.forest-barrier"], { width: 800, procedural: [] });
+    c.assets["prop.forest-barrier"].clips = { closed: { frames: [[0, 0]] }, opening: { frames: [[1, 0], [2, 0], [3, 0]] }, open: { frames: [[4, 0]] } };
+  });
+  const { renderer, calls, images } = createHarness({ data });
+  const cellAt = (time, flags) => {
+    now = time;
+    calls.drawImage.length = 0;
+    renderer.draw(snapshot("CH01-A03", "south", false, flags));
+    return calls.drawImage.filter(([image]) => image === images.barrier).map((args) => args[1] / 160);
+  };
+  const open = { ch01_forest_gate_open: true };
+  assert.deepEqual([cellAt(1000, {}), cellAt(1010, open), cellAt(1300, open), cellAt(1650, open), cellAt(1800, open)], [[0], [0], [2], [3], [4]]);
 });

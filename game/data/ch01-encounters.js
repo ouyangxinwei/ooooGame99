@@ -27,6 +27,8 @@ export const ENEMY_TYPES = [
     // Player-facing name approved in 0090 section 3.5 (synced by 0091); the id and every number below
     // stay as 0036 set them.
     name: "林间袭击者",
+    // Picture in data/assets.
+    sprite: "enemy.forest-raider",
     hp: 3,
     speed: 60,
     halfSize: 10,
