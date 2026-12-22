@@ -7,9 +7,9 @@ import { loadGameData } from "../fixtures/game-data.js";
 
 const data = loadGameData();
 
-test("initial state has the seven standard partitions", () => {
+test("initial state has the eight standard partitions", () => {
   const state = createInitialState({ data, checkpointId: "CH01-CP01", seed: 1 });
-  assert.deepEqual(Object.keys(state).sort(), ["autopilot", "events", "flags", "player", "progress", "rng", "world"]);
+  assert.deepEqual(Object.keys(state).sort(), ["autopilot", "events", "flags", "player", "progress", "puzzles", "rng", "world"]);
 });
 
 test("initial state is placed at the checkpoint with an idle autopilot", () => {

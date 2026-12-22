@@ -76,6 +76,8 @@ export function buildGameData({ trial = null } = {}) {
     sounds: indexById(SOUNDS),
     soundCues: SOUND_CUES,
     soundLoops: indexById(SOUND_LOOPS),
+    // None yet (0149); saves already have a place for them.
+    puzzles: {},
     worldMaps: indexById(WORLD_MAPS),
     assets: indexById(ASSETS),
     config: { ...GAME_CONFIG, startItems },

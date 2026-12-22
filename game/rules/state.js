@@ -6,14 +6,16 @@
  *   createCheckpointAutopilot(checkpoint, data) -> autopilot partition
  * Depends on: core/errors, core/rng, rules/constants, rules/geometry
  *
- * GameState top-level partitions (standard 5.1) and their fields (save schema 3):
+ * GameState top-level partitions (standard 5.1) and their fields (save schema 4):
  * - progress: chapterId, areaId, enteredAreaId (null before the first step), checkpointId,
  *   quests ({ questId: "active"|"completed" }), objectiveId, stage
- * - player: x, y, facing, moving, build ({ weaponId, equipment: { slot: pieceId }, level, exp }), items
- *   ({ id: count }; what the player owns, worn pieces included) (0132)
+ * - player: x, y, facing, moving, build ({ weaponId, equipment: { slot: pieceId }, level, exp,
+ *   weaponLevels, learnedSkills, carriedSkillId }; see data/game-config), items ({ id: count }; what the player
+ *   owns, worn pieces included) (0132, 0152)
  * - flags: { flagId: true } (only flags set by events)
  * - events: { eventId: { status: "completed" } | { status: "in_progress", dialogueId, lineIndex, replies? } }
- * - world: {} (nothing changes the world before A03)
+ * - world: {} in a save; the running encounter and what is perceived now live here
+ * - puzzles: { puzzleId: { partId: position } }, only for puzzles the player has touched (0152)
  * - autopilot: planId, stepIndex, phase, routeId, waypointIndex, bestDistance, stallSteps, stuckReason,
  *   actionSent (interact step: intent already sent), waitSteps (steps the current dialogue line has
  *   been shown), seenLineIndex (dialogue line the autopilot is waiting on, or null)
@@ -105,6 +107,8 @@ export function createInitialState({ data, checkpointId, seed }) {
     flags: {},
     events: {},
     world: {},
+    // Where the movable parts of each puzzle stand (0149): puzzle id -> { part id: position }.
+    puzzles: {},
     // A new run stands on the checkpoint's own position, before the route's first waypoint.
     autopilot: { ...createCheckpointAutopilot(checkpoint, data), waypointIndex: 0 },
     rng: createRngState(seed),

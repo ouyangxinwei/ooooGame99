@@ -26,7 +26,7 @@ npm test
 
 | 想加的东西 | 改哪个文件 | 注意 |
 |---|---|---|
-| 武器 | `data/weapons.js` | 想带技能就写 `skillId` |
+| 武器 | `data/weapons.js` | 想带技能就写 `skillId`；升级写在 `upgrades` |
 | 装备 | `data/equipment.js` | 部位在同一文件的 `EQUIPMENT_SLOTS` |
 | 物品、道具 | `data/items.js` | 能使用的写 `use` |
 | 新的道具效果 | `rules/item-effects.js` 加一个函数 | 再由物品的 `use.effect` 指定 |
@@ -81,7 +81,7 @@ npm test
 
 ## 6. 现在还做不到的
 
-- Boss 形态、武器升级、技能树、气力（设计已批准，未实现）。
+- Boss 形态、技能树、气力（设计已批准，未实现）。
 - 从技能树学习和选择技能（现在由武器决定）。
 - 捡起的物品从地图上消失（设计已批准，未实现）。
 - 选择用哪种道具（现在用最先得到的）。

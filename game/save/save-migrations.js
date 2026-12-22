@@ -6,7 +6,8 @@
  *
  * Version history: 1 (0030: position, checkpoint, autopilot route progress, rng);
  *   2 (0031: quests, objective, stage, flags, events, autopilot plan step and dialogue wait);
- *   3 (0132: player.build and player.items).
+ *   3 (0132: player.build and player.items);
+ *   4 (0152: player.build.weaponLevels, learnedSkills and carriedSkillId; puzzles).
  * Depends on: save/save-errors, save/save-relocations
  *
  * To change the save structure: raise SAVE_SCHEMA_VERSION, add MIGRATIONS[old] = (save) => newSave,
@@ -15,10 +16,10 @@
 import { SAVE_ERROR, rejectSave } from "./save-errors.js";
 import { relocateSave } from "./save-relocations.js";
 
-export const SAVE_SCHEMA_VERSION = 3;
+export const SAVE_SCHEMA_VERSION = 4;
 
 // MIGRATIONS[n] turns a version n save into a version n + 1 save.
-const MIGRATIONS = Object.freeze({ 1: migrateV1ToV2, 2: migrateV2ToV3 });
+const MIGRATIONS = Object.freeze({ 1: migrateV1ToV2, 2: migrateV2ToV3, 3: migrateV3ToV4 });
 
 // Content IDs of the only chapter/plan that schema 1 saves can come from (0029/0030). A migration
 // describes a frozen past version, so these stay literal even if data/ changes later.
@@ -77,6 +78,18 @@ function migrateV2ToV3(save) {
   const build = { weaponId: "weapon.basic", equipment: {}, level: 1, exp: 0 };
   // The save's own fields win, so a wrong one is rejected by validation instead of being replaced.
   return { ...save, schemaVersion: 3, state: { ...state, player: { build, items: {}, ...state.player } } };
+}
+
+/**
+ * Schema 3 -> 4 (0152). Version 3 code had no weapon levels, skills to learn or puzzles with a state of their
+ * own, so every version 3 save has none of them. A level its experience is now enough for is given after
+ * validation (save-codec), not here.
+ */
+function migrateV3ToV4(save) {
+  const state = save.state;
+  if (!isObject(state) || !isObject(state.player) || !isObject(state.player.build)) return { ...save, schemaVersion: 4 };
+  const build = { weaponLevels: {}, learnedSkills: [], carriedSkillId: null, ...state.player.build };
+  return { ...save, schemaVersion: 4, state: { puzzles: {}, ...state, player: { ...state.player, build } } };
 }
 
 function isObject(value) {

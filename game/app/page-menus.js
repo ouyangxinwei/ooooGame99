@@ -2,7 +2,7 @@
  * @module app/page-menus
  * Responsibility: opening and closing the bag and the shop (0136, 0139), one at a time, and turning their
  *   choices into intents.
- * Owns state: none (the panels know whether they are open).
+ * Owns state: whether the open question came from the bag (the panels know whether they are open).
  * Public API: createPageMenus({ shell, data, controller, menu, releaseInputs }) ->
  *   { isOpen(), toggleBag(), openShop(shopId), close(), update(snapshot) }
  * Depends on: core/control-mode, core/run-status, rules/intents, rules/queries, rules/shops, ui/bag-panel, ui/shop-panel
@@ -12,7 +12,7 @@
  */
 import { CONTROL_MODE } from "../core/control-mode.js";
 import { RUN_STATUS } from "../core/run-status.js";
-import { createEquipIntent, createTradeIntent } from "../rules/intents.js";
+import { createEquipIntent, createTradeIntent, createUpgradeIntent } from "../rules/intents.js";
 import { getActiveDialogue, getEncounterView } from "../rules/queries.js";
 import { getShopInReach } from "../rules/shops.js";
 import { createBagPanel } from "../ui/bag-panel.js";
@@ -24,16 +24,24 @@ import { createShopPanel } from "../ui/shop-panel.js";
  *   menu is input/menu-input; releaseInputs lets go of keys and fingers, so the player does not keep walking.
  */
 export function createPageMenus({ shell, data, controller, menu, releaseInputs }) {
-  const bag = createBagPanel(shell.bagHost, data, { onChoose: (slot, itemId) => menu.request(createEquipIntent(slot, itemId)), onClose: close });
+  const bag = createBagPanel(shell.bagHost, data, { onChoose: (slot, itemId) => menu.request(createEquipIntent(slot, itemId)), onUpgrade: askToUpgrade, onClose: close });
   const shop = createShopPanel(shell.shopHost, data, { onTrade: (side, shopId, itemId) => menu.request(createTradeIntent(side, shopId, itemId)), onClose: close });
   const dialog = createConfirmDialog(shell.confirmHost, data.text.confirm);
+  let askedByBag = false;
 
   /**
-   * Ask first. Questions come from the menus, where the game stands still already; "no" goes back to them.
+   * Ask first. These questions come from the menus, where the game stands still already; "no" goes back to them.
    * @param {string} kind A question of data.text.confirm. @param {() => void} run
    */
   function confirm(kind, run) {
     dialog.ask(kind, { onYes: run, onNo: releaseInputs });
+  }
+
+  /** Over the running game, like the bag it belongs to: it goes when the bag closes. */
+  function askToUpgrade(weaponId) {
+    askedByBag = true;
+    const answered = (run) => () => { askedByBag = false; run(); };
+    dialog.ask("upgrade", { onYes: answered(() => menu.request(createUpgradeIntent(weaponId))), onNo: answered(() => {}), returnFocus: true });
   }
 
   const isOpen = () => bag.isOpen() || shop.isOpen();
@@ -44,6 +52,8 @@ export function createPageMenus({ shell, data, controller, menu, releaseInputs }
   }
 
   function close() {
+    if (askedByBag) dialog.dismiss();
+    askedByBag = false;
     bag.setOpen(false);
     shop.close();
     releaseInputs();

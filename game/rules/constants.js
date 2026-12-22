@@ -92,6 +92,9 @@ export const RULE_EVENT = Object.freeze({
   // 0134 (rules/player-build).
   EQUIPMENT_CHANGED: "equipment.changed",
   EQUIP_REJECTED: "equip.rejected",
+  // 0152 (rules/weapon-upgrades).
+  WEAPON_UPGRADED: "weapon.upgraded",
+  UPGRADE_REJECTED: "weapon.upgrade.rejected",
   // 0137 (rules/item-effects), 0138 (rules/shops), 0140 (rules/combat).
   ITEM_USED: "item.used",
   ITEM_USE_REJECTED: "item.use.rejected",

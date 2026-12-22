@@ -98,6 +98,35 @@ test("a manual slot keeps the last automatic save, asks before it is replaced, a
   win.frame(5);
 });
 
+test("the bag asks before an upgrade; the question goes with the bag, and nothing is upgraded behind it", () => {
+  const save = JSON.parse(fixture("v4-ch01-cp06-upgraded"));
+  Object.assign(save.state.player.items, { "item.coin": 5, "item.raider-bark": 1, "weapon.gauging-pole": 1 });
+  const { win, press, confirm } = openPage({ storage: createFakeStorage({ [KEY]: JSON.stringify(save) }) });
+  const bag = () => allElements(win.root).find((element) => element.classList.contains("bag"));
+  const ask = () => allElements(bag()).find((element) => element.tagName === "BUTTON" && element.textContent.startsWith("升级") && !element.disabled).click();
+  press("继续游戏");
+  win.key("KeyB");
+  win.frame(2);
+  ask();
+  assert.equal(confirm().hidden, false);
+  assert.match(confirm().textContent, /不能退回/);
+  win.key("KeyB");
+  win.frame(2);
+  assert.deepEqual([bag().hidden, confirm().hidden], [false, false], "the question comes first");
+  press("取消", confirm());
+  assert.match(bag().textContent, /旧测水杆　已升级 0/);
+  ask();
+  press("关闭", bag());
+  assert.deepEqual([bag().hidden, confirm().hidden], [true, true]);
+  win.key("KeyB");
+  win.frame(2);
+  assert.match(bag().textContent, /旧测水杆　已升级 0/);
+  ask();
+  press("确定", confirm());
+  win.frame(5);
+  assert.match(bag().textContent, /旧测水杆　已升级 1/);
+});
+
 test("a full or missing storage never breaks the slots", () => {
   const storage = createFakeStorage({ [KEY]: CP07 });
   const { press, menu } = openPage({ storage });

@@ -70,7 +70,7 @@ test("passing CH01-CP02 creates exactly one save holding the state of the trigge
   assert.deepEqual(controller.getSnapshot().save, {
     checkpointId: "CH01-CP02",
     createdAt: "2026-12-20T00:00:00.000Z",
-    schemaVersion: 3,
+    schemaVersion: 4,
     persisted: true,
   });
 });

@@ -105,7 +105,7 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
       fail(stage, error);
     }
   };
-  /** Questions are asked over the pause menu, never over a running game. */
+  /** These questions are asked over the pause menu, not over a running game. */
   const holdStill = () => { if (controller.pause()) refreshControls(); };
   const hasSave = () => controller.getSnapshot().save !== null;
   const inRun = () => controller.getSnapshot().runStatus !== RUN_STATUS.NOT_STARTED;
@@ -283,7 +283,7 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
     togglePause,
     handleEvents,
     useDevice: (value) => { if (value !== device) { useDevice(value); refreshControls(); } },
-    toggleBag: () => !stopped && menus.toggleBag(),
+    toggleBag: () => !stopped && !menus.dialog.isOpen() && menus.toggleBag(),
     toggleMap: () => { if (stopped || menus.dialog.isOpen()) return false; commands.toggleMap(); return true; },
     isMenuOpen: menus.isOpen,
     isWindowOpen: () => !stopped && topWindow() !== null,

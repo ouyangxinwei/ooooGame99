@@ -36,8 +36,14 @@ export function checkBuildData(data) {
     if (use && !Object.hasOwn(ITEM_EFFECTS, use.effect)) problems.push(`item ${id}: unknown effect ${use.effect}`);
     if (use?.effect === "heal" && !(Number.isInteger(use.amount) && use.amount > 0)) problems.push(`item ${id}: amount must be a positive whole number`);
   }
-  for (const id of Object.keys(data.weapons ?? {})) {
+  for (const [id, weapon] of Object.entries(data.weapons ?? {})) {
     if (has(data.equipment, id)) problems.push(`weapon ${id}: id is also equipment`);
+    (weapon.upgrades ?? []).forEach(({ cost = {}, modifiers }, index) => {
+      const where = `weapon ${id} upgrade ${index + 1}`;
+      const fair = Object.entries(cost).length > 0 && Object.entries(cost).every(([itemId, count]) => has(data.items, itemId) && Number.isInteger(count) && count > 0);
+      if (!fair) problems.push(`${where}: cost must name known items with positive whole numbers`);
+      problems.push(...checkModifiers(where, modifiers));
+    });
   }
 
   const levels = data.levels ?? [];

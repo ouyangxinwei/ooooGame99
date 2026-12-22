@@ -4,11 +4,12 @@
  * Owns state: none (pure functions; writes the new player.build).
  * Public API: WEAPON_SLOT, equip(player, { slot, itemId }, { fighting }, data) -> { player, events },
  *   getBagView(state, data)
- * Depends on: rules/constants, rules/player-items, rules/player-stats
+ * Depends on: rules/constants, rules/player-items, rules/player-stats, rules/weapon-upgrades
  */
 import { RULE_EVENT } from "./constants.js";
 import { ITEM_KIND, getItemInfo, isWeaponOwned } from "./player-items.js";
 import { getPlayerStats } from "./player-stats.js";
+import { getUpgradeView } from "./weapon-upgrades.js";
 
 /** The slot name of the weapon; data/equipment must not use it. */
 export const WEAPON_SLOT = "weapon";
@@ -55,6 +56,7 @@ function slotOf({ kind, entry }) {
  * Everything the bag shows. changes lists how each stat would differ from now with that choice.
  * @returns {{ level: number, exp: number, nextLevelExp: number|null, stats: object,
  *   slots: Array<{ slot: string, options: Array<{ itemId: string|null, name: string|null, worn: boolean, changes: Record<string, number> }> }>,
+ *   weapons: Array<{ weaponId: string, name: string, level: number, next: object|null }>,
  *   items: Array<{ id: string, name: string, description: string, count: number }> }}
  */
 export function getBagView(state, data) {
@@ -82,6 +84,7 @@ export function getBagView(state, data) {
     nextLevelExp: data.levels[build.level]?.exp ?? null,
     stats,
     slots,
+    weapons: slots[0].options.map(({ itemId, name }) => ({ weaponId: itemId, name, ...getUpgradeView(player, itemId, data) })),
     items: owned.filter((item) => item.kind === ITEM_KIND.ITEM).map(({ id, entry, count }) => ({ id, name: entry.name, description: entry.description, count })),
   };
 }

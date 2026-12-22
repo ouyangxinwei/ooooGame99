@@ -11,7 +11,7 @@
 import { getItemInfo, isWeaponOwned } from "../rules/player-items.js";
 import { SAVE_ERROR, rejectSave } from "./save-errors.js";
 
-const BUILD_KEYS = ["weaponId", "equipment", "level", "exp"];
+const BUILD_KEYS = ["weaponId", "equipment", "level", "exp", "weaponLevels", "learnedSkills", "carriedSkillId"];
 
 /**
  * @param {{ build: unknown, items: unknown }} player Saved player partition, content not yet trusted.
@@ -34,6 +34,13 @@ export function validateBuild(player, data) {
   check(data.levels.some((entry) => entry.level === build.level), "build.level");
   // Not compared with the level: thresholds may be tuned later without rejecting older saves.
   check(isCount(build.exp), "build.exp");
+  check(isObject(build.weaponLevels), "build.weaponLevels");
+  for (const [id, level] of Object.entries(build.weaponLevels)) {
+    check(Object.hasOwn(data.weapons, id) && isWeaponOwned(player, id, data) && isCount(level) && level > 0 && level <= (data.weapons[id].upgrades?.length ?? 0), "build.weaponLevels");
+  }
+  // There is nothing to learn yet.
+  check(Array.isArray(build.learnedSkills) && build.learnedSkills.length === 0, "build.learnedSkills");
+  check(build.carriedSkillId === null, "build.carriedSkillId");
 }
 
 function check(ok, field) {

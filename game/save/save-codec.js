@@ -4,11 +4,12 @@
  * Owns state: none.
  * Public API: serializeSave(state, { createdAt, gameVersion }), saveToText(saveObject),
  *   parseSaveText(text), deserializeSave(saveObject, data), readSaveText(text, data), summarizeSave(saveObject)
- * Depends on: save/save-errors, save/save-migrations, save/save-validation
+ * Depends on: rules/rewards, save/save-errors, save/save-migrations, save/save-validation
  *
- * Save object (schemaVersion 3): { schemaVersion, createdAt, gameVersion, checkpointId, state }, where
- * state is the complete GameState (all seven partitions, including autopilot and rng).
+ * Save object (schemaVersion 4): { schemaVersion, createdAt, gameVersion, checkpointId, state }, where
+ * state is the complete GameState (all eight partitions, including autopilot and rng).
  */
+import { raiseLevel } from "../rules/rewards.js";
 import { SAVE_ERROR, rejectSave } from "./save-errors.js";
 import { SAVE_SCHEMA_VERSION, migrateSave } from "./save-migrations.js";
 import { validateSave } from "./save-validation.js";
@@ -66,9 +67,7 @@ export function parseSaveText(text) {
  * @throws {RecoverableError} With a SAVE_ERROR code.
  */
 export function deserializeSave(saveObject, data) {
-  const { save } = migrateSave(saveObject);
-  validateSave(save, data);
-  return structuredClone(save.state);
+  return readSave(saveObject, data).state;
 }
 
 /**
@@ -80,8 +79,15 @@ export function deserializeSave(saveObject, data) {
  * @throws {RecoverableError} With a SAVE_ERROR code.
  */
 export function readSaveText(text, data) {
-  const { save, migratedFrom } = migrateSave(parseSaveText(text));
-  validateSave(save, data);
+  return readSave(parseSaveText(text), data);
+}
+
+function readSave(saveObject, data) {
+  const { save: migrated, migratedFrom } = migrateSave(saveObject);
+  validateSave(migrated, data);
+  // Levels added to the game later (0152): what the player has gained already counts for them.
+  const player = raiseLevel(migrated.state.player, data);
+  const save = { ...migrated, state: { ...migrated.state, player } };
   return { save, state: structuredClone(save.state), migratedFrom };
 }
 

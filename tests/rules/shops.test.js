@@ -62,6 +62,18 @@ test("a refused trade changes nothing", () => {
   }
 });
 
+test("an upgraded weapon cannot be sold, held or not, and the window says why", () => {
+  for (const weaponId of ["weapon.basic", POLE]) {
+    const state = atEve({ items: { [POLE]: 1 } });
+    Object.assign(state.player.build, { weaponId, weaponLevels: { [POLE]: 1 } });
+    const result = step(state, createTradeIntent("sell", SHOP, POLE));
+    assert.equal(of(result.events, RULE_EVENT.TRADE_REJECTED).reason, "upgraded");
+    assert.equal(result.state.player.items[POLE], 1);
+    assert.equal(getShopView(state, SHOP, data).sell.find((row) => row.itemId === POLE).reason, "upgraded");
+  }
+  assert.ok(data.text.shop.reasons.upgraded);
+});
+
 test("the shop window lists goods with prices and says what is not possible", () => {
   const view = getShopView(atEve({ items: { [COIN]: 3, "item.raider-bark": 1 } }), SHOP, data);
   assert.deepEqual(view.buy.map((r) => [r.itemId, r.reason]), [[HERB, null], ["equipment.tooth-charm", "too_expensive"]]);

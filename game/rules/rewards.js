@@ -3,7 +3,7 @@
  * Responsibility: give the player the items and experience of what happened in a step, and raise the level
  *   (0133, 0135).
  * Owns state: none (pure function; writes the new player.items and player.build).
- * Public API: grantRewards(player, stepEvents, data) -> { player, events }
+ * Public API: grantRewards(player, stepEvents, data) -> { player, events }, raiseLevel(player, data) -> player
  * Depends on: rules/constants, rules/player-items
  *
  * The one place where anything is gained: a new source (a chest, a quest) only has to be named in
@@ -45,11 +45,21 @@ function rewardSources(type, context, data) {
 function gainExp(player, amount, sourceId, data, events) {
   const { level: from } = player.build;
   const exp = player.build.exp + amount;
-  // Never lowers a level, also when the thresholds were raised after the save was made.
-  const level = data.levels.reduce((best, entry) => (exp >= entry.exp ? Math.max(best, entry.level) : best), from);
+  const next = raiseLevel({ ...player, build: { ...player.build, exp } }, data);
+  const { level } = next.build;
   events.push(info(RULE_EVENT.EXP_GAINED, { sourceId, amount, total: exp }));
   if (level > from) events.push(info(RULE_EVENT.LEVEL_UP, { from, to: level }));
-  return { ...player, build: { ...player.build, exp, level } };
+  return next;
+}
+
+/**
+ * The highest level the player's experience is enough for. Never lowers a level, also when the thresholds were
+ * raised after the save was made.
+ */
+export function raiseLevel(player, data) {
+  const { exp, level: from } = player.build;
+  const level = data.levels.reduce((best, entry) => (exp >= entry.exp ? Math.max(best, entry.level) : best), from);
+  return level === from ? player : { ...player, build: { ...player.build, level } };
 }
 
 function info(type, context) {

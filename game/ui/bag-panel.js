@@ -1,8 +1,8 @@
 /**
  * @module ui/bag-panel
- * Responsibility: the bag (0136): level, stats, weapon and equipment choices, and items.
+ * Responsibility: the bag (0136): level, stats, weapon and equipment choices, weapon upgrades (0152) and items.
  * Owns state: whether it is open and what was last drawn (interface state only, never saved).
- * Public API: createBagPanel(host, data, { onChoose(slot, itemId), onClose() }) ->
+ * Public API: createBagPanel(host, data, { onChoose(slot, itemId), onUpgrade(weaponId), onClose() }) ->
  *   { isOpen(), setOpen(open), update(snapshot) }
  * Depends on: core/control-mode, rules/player-build, ui/panel-elements
  *
@@ -16,9 +16,9 @@ import { createPanelElements } from "./panel-elements.js";
 /**
  * @param {HTMLElement} host Element inside the stage.
  * @param {object} data Frozen game data.
- * @param {{ onChoose: (slot: string, itemId: string|null) => void, onClose: () => void }} commands
+ * @param {{ onChoose: (slot: string, itemId: string|null) => void, onUpgrade: (weaponId: string) => void, onClose: () => void }} commands
  */
-export function createBagPanel(host, data, { onChoose, onClose }) {
+export function createBagPanel(host, data, { onChoose, onUpgrade, onClose }) {
   const { element, button, header, replace } = createPanelElements(host);
   const text = data.text.bag;
   let open = false;
@@ -55,10 +55,26 @@ export function createBagPanel(host, data, { onChoose, onClose }) {
       }
       nodes.push(row);
     }
+    nodes.push(element("div", "bag-slot", text.upgrades.title));
+    for (const weapon of view.weapons) nodes.push(drawUpgrade(weapon, canChange));
     nodes.push(element("div", "bag-slot", text.items));
     for (const item of view.items) nodes.push(element("div", "", `${item.name} ×${item.count}　${item.description}`));
     if (view.items.length === 0) nodes.push(element("div", "bag-dim", text.empty));
     replace(nodes);
+  }
+
+  /** One owned weapon: its level, what the next one brings, its price and what is missing. */
+  function drawUpgrade({ weaponId, name, level, next }, canChange) {
+    const row = element("div", "bag-row");
+    const words = text.upgrades;
+    row.append(element("span", "", `${name}　${words.level} ${level}${next ? "" : `　${words.highest}`}`));
+    if (!next) return row;
+    const missing = next.cost.filter((item) => item.missing > 0);
+    const price = next.cost.map((item) => `${item.name} ${item.count}`).join("、");
+    const upgrade = button(`${words.button}${describe(next.modifiers)}`, () => onUpgrade(weaponId));
+    upgrade.disabled = !canChange || missing.length > 0;
+    row.append(upgrade, element("span", "bag-dim", `${words.needs} ${price}${missing.length > 0 ? `；${words.missing} ${missing.map((item) => `${item.name} ${item.missing}`).join("、")}` : ""}`));
+    return row;
   }
 
   function describe(changes) {

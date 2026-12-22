@@ -21,6 +21,8 @@ export const INTENT_TYPE = Object.freeze({
   ATTACK: "attack",
   // 0134: hold a weapon or wear a piece the player owns. Refused during an encounter.
   EQUIP: "equip",
+  // 0152: make an owned weapon one level better. Refused during an encounter.
+  UPGRADE: "upgrade",
   // 0137: use an owned item in a running encounter; itemId null takes the first usable one.
   USE_ITEM: "use_item",
   // 0140: like attack, with the skill of the held weapon.
@@ -38,6 +40,11 @@ export const INTENT_TYPE = Object.freeze({
  */
 export function createEquipIntent(slot, itemId) {
   return { type: INTENT_TYPE.EQUIP, slot, itemId };
+}
+
+/** @returns {{ type: "upgrade", weaponId: string }} */
+export function createUpgradeIntent(weaponId) {
+  return { type: INTENT_TYPE.UPGRADE, weaponId };
 }
 
 /** @returns {{ type: "skill" }} */

@@ -14,8 +14,8 @@ import { SAVE_SCHEMA_VERSION } from "./save-migrations.js";
 import { validateBuild } from "./save-validation-build.js";
 import { validateStory } from "./save-validation-story.js";
 
-const PARTITIONS = ["progress", "player", "flags", "events", "world", "autopilot", "rng"];
-// Schema version 3 is closed: every object accepts exactly these keys.
+const PARTITIONS = ["progress", "player", "flags", "events", "world", "puzzles", "autopilot", "rng"];
+// Schema version 4 is closed: every object accepts exactly these keys.
 const TOP_KEYS = ["schemaVersion", "createdAt", "gameVersion", "checkpointId", "state"];
 const KEYS = {
   progress: ["chapterId", "areaId", "enteredAreaId", "checkpointId", "quests", "objectiveId", "stage"],
@@ -90,6 +90,7 @@ export function validateSave(saveObject, data) {
   if (typeof player.moving !== "boolean") invalidType("state.player.moving");
 
   validateBuild(player, data);
+  validatePuzzles(state.puzzles, data);
   validateRng(rng);
 
   const checkpoint = ownValue(data.checkpoints, saveObject.checkpointId);
@@ -124,6 +125,17 @@ export function validateSave(saveObject, data) {
   }
   validateStory(state, data, rejectSave);
   validateAutopilot(autopilot, data, area.id, checkpoint);
+}
+
+/** Only known puzzles with exactly their own parts, each in a position it can stand in. */
+function validatePuzzles(puzzles, data) {
+  for (const [puzzleId, places] of Object.entries(puzzles)) {
+    const parts = ownValue(data.puzzles, puzzleId)?.parts;
+    const ok = parts && places !== null && typeof places === "object" && !Array.isArray(places) &&
+      Object.keys(places).length === Object.keys(parts).length &&
+      Object.entries(places).every(([id, place]) => Object.hasOwn(parts, id) && Number.isInteger(place) && place >= 0 && place < parts[id].positions);
+    if (!ok) rejectSave(SAVE_ERROR.PUZZLE_INVALID, "Invalid puzzle state", { puzzleId });
+  }
 }
 
 function validateAutopilot(autopilot, data, areaId, checkpoint) {

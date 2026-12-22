@@ -9,7 +9,7 @@
 
 2026-12-22 核对，对象是游戏 0.1.33 和当时的 `design/`。同日又对**全部** `design/` 和 `game/` 双向核对一遍，每个文件的结论见[全库对照表](design-code-coverage-v0.1.md)。**以本节为准；第 1 节以后的“当前状态”是 2026-12-19 至 20 的记录，不再更新。**
 
-第二至四章游戏里还没有内容，整体视为“未做”，不逐条列出。G33–G39 是制作人 2026-12-22 批准的共用规则，例外列在这里；都不是马上要做的。
+第二至四章游戏里还没有内容，整体视为“未做”，不逐条列出。G33–G39 是制作人 2026-12-22 批准的共用规则，例外列在这里。
 
 编号、对白、目标、物品说明、画面名称、奖励、存档点名称、武器、技能、装备、等级和商店由自动测试 `tests/design/chapter-01-sync.test.js` 持续检查。其余内容靠人工核对，可能有遗漏。
 
@@ -53,8 +53,8 @@
 | G30 | 伊芙结尾时按看过的线索回应 | [A06](../../design/03-level-design/chapter-01/areas/06-return-to-village.md) | 对白固定 | **已完成（2026-12-22，0.1.47，任务 0176）** |
 | G31 | A01 可选观察：村口的井、枯菜地 | [A01](../../design/03-level-design/chapter-01/areas/01-border-village.md) | 没有 | **已完成（2026-12-22，0.1.48，任务 0177）** |
 | G32 | 竖屏时提示横过手机 | [界面设计](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md)第 10 节 | 没有提示 | **已完成（2026-12-22，0.1.49，任务 0178）** |
-| G33 | 武器升级 | [构筑设计](../../design/02-gameplay/character-build-items-and-trade-v0.1.md)第 12.1 节 | 没有 | 规则和细节已批准，任务 0152 |
-| G34 | 小型技能树、升级得技能点 | [构筑设计](../../design/02-gameplay/character-build-items-and-trade-v0.1.md)第 12.2、12.3 节 | 没有；技能只来自武器 | 同上，要改存档 |
+| G33 | 武器升级 | [构筑设计](../../design/02-gameplay/character-build-items-and-trade-v0.1.md)第 12.1 节 | 没有 | **已完成（2026-12-22，0.1.53，任务 0152）** |
+| G34 | 小型技能树、升级得技能点 | [构筑设计](../../design/02-gameplay/character-build-items-and-trade-v0.1.md)第 12.2、12.3 节 | 没有；技能只来自武器 | 规则和细节已批准，任务 0152；存档已准备好 |
 | G35 | 发动技能消耗气力 | [构筑设计](../../design/02-gameplay/character-build-items-and-trade-v0.1.md)第 12.4 节 | 技能只有冷却 | 同上 |
 | G36 | 捡起的物品从地图上消失 | [构筑设计](../../design/02-gameplay/character-build-items-and-trade-v0.1.md)第 12.5 节 | 查看后能获得物品，但物件不消失 | 任务 0148 |
 | G37 | 多个敌人同时出现 | [战斗设计](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md)第 3.1 节 | 一场只能有一个敌人 | **已完成（2026-12-22，0.1.52，任务 0143）**；在试玩入口，第二章起正式使用 |

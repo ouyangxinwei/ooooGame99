@@ -271,7 +271,7 @@ test("the pictures follow the three flags (0087 truth table)", () => {
 
 // --- Saves ---
 
-test("each side room stage survives save and load under schema 2; a flag without its event is refused", () => {
+test("each side room stage survives save and load under the current schema; a flag without its event is refused", () => {
   const stages = [
     { flags: { [PIN]: true }, events: { "CH01-E015": { status: "completed" } } },
     { flags: { [PIN]: true, [LOCKED]: true }, events: { "CH01-E015": { status: "completed" }, "CH01-E016": { status: "completed" } } },
@@ -282,7 +282,7 @@ test("each side room stage survives save and load under schema 2; a flag without
   ];
   for (const changes of stages) {
     const save = serializeSave(at(CP06, AT_LOCK, changes), { createdAt: "t", gameVersion: "test" });
-    assert.equal(save.schemaVersion, 3);
+    assert.equal(save.schemaVersion, 4);
     assert.doesNotThrow(() => validateSave(structuredClone(save), data));
     const restored = deserializeSave(structuredClone(save), data);
     for (const flagId of SIDE_FLAGS) assert.equal(restored.flags[flagId], changes.flags[flagId]);

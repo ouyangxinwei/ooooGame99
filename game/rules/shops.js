@@ -5,13 +5,14 @@
  * Public API: getShopInReach({ story, world, player }, data) -> shop|null,
  *   trade({ story, world, player }, { side, shopId, itemId }, data) -> { player, events },
  *   getPrice(shop, side, itemId) -> number|null, getShopView(state, shopId, data)
- * Depends on: rules/constants, rules/player-items, rules/story
+ * Depends on: rules/constants, rules/player-items, rules/story, rules/weapon-upgrades
  *
  * One trade moves one piece and its price together, or nothing.
  */
 import { RULE_EVENT } from "./constants.js";
 import { changeItemCount, getItemInfo } from "./player-items.js";
 import { explainInteraction, findNearestInteractable } from "./story.js";
+import { getWeaponLevel } from "./weapon-upgrades.js";
 
 /** The shop of the nearest interactable: only once its own event is completed, so stories come first. */
 export function getShopInReach({ story, world, player }, data) {
@@ -42,7 +43,10 @@ function explainTrade(player, side, itemId, price, data) {
   if (side === "buy") return (player.items[data.config.currencyItemId] ?? 0) >= price ? null : "too_expensive";
   const count = player.items[itemId] ?? 0;
   if (count === 0) return "not_owned";
-  return count === 1 && isInUse(player, itemId) ? "in_use" : null;
+  if (count > 1) return null;
+  // What was put into it would be lost with it (0152).
+  if (getWeaponLevel(player.build, itemId) > 0) return "upgraded";
+  return isInUse(player, itemId) ? "in_use" : null;
 }
 
 function isInUse({ build }, itemId) {

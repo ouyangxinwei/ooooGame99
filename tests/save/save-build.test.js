@@ -9,19 +9,22 @@ import { loadGameData, withChanges } from "../fixtures/game-data.js";
 const META = { createdAt: "2026-12-22T00:00:00.000Z", gameVersion: "test" };
 const FIXTURE_V2 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp04.json", import.meta.url), "utf8");
 const FIXTURE_V3 = readFileSync(new URL("../fixtures/saves/v3-ch01-cp09.json", import.meta.url), "utf8");
-const START = { weaponId: "weapon.basic", equipment: {}, level: 1, exp: 0 };
+const START = { weaponId: "weapon.basic", equipment: {}, level: 1, exp: 0, weaponLevels: {}, learnedSkills: [], carriedSkillId: null };
 
 const data = withChanges((c) => {
   c.items["item.test"] = { id: "item.test", name: "测试物品", description: "测试" };
   c.weapons["weapon.test"] = { ...c.weapons["weapon.basic"], id: "weapon.test" };
+  c.weapons["weapon.other"] = { ...c.weapons["weapon.basic"], id: "weapon.other" };
   c.equipment["equipment.test"] = { id: "equipment.test", name: "测试护符", slot: "charm", modifiers: { maxHp: 1 } };
   while (c.levels.length < 2) c.levels.push({ level: 2, modifiers: {} });
 });
 
+const RICH = { weaponId: "weapon.test", equipment: { charm: "equipment.test" }, level: 2, exp: 12, weaponLevels: { "weapon.test": 1, "weapon.basic": 2 }, learnedSkills: [], carriedSkillId: null };
+
 /** A save of a player holding, wearing and owning something of every kind. */
 function richSave(change = () => {}) {
   const state = createInitialState({ data, checkpointId: "CH01-CP01", seed: 7 });
-  state.player.build = { weaponId: "weapon.test", equipment: { charm: "equipment.test" }, level: 2, exp: 12 };
+  state.player.build = structuredClone(RICH);
   state.player.items = { "item.test": 3, "weapon.test": 1, "equipment.test": 1 };
   change(state.player);
   return saveToText(serializeSave(state, META));
@@ -32,12 +35,14 @@ test("a version 2 save gets the starting weapon, level 1 and no items, and keeps
   assert.equal(migratedFrom, 2);
   const { build, items, ...player } = state.player;
   assert.deepEqual([build, items], [START, {}]);
-  assert.deepEqual({ ...state, player }, JSON.parse(FIXTURE_V2).state);
+  const { puzzles, ...rest } = state;
+  assert.deepEqual(puzzles, {});
+  assert.deepEqual({ ...rest, player }, JSON.parse(FIXTURE_V2).state);
 });
 
 test("weapon, equipment, level, experience and items survive saving and loading", () => {
   const { state, save } = readSaveText(richSave(), data);
-  assert.deepEqual(state.player.build, { weaponId: "weapon.test", equipment: { charm: "equipment.test" }, level: 2, exp: 12 });
+  assert.deepEqual(state.player.build, RICH);
   assert.deepEqual(state.player.items, { "item.test": 3, "weapon.test": 1, "equipment.test": 1 });
   assert.deepEqual(readSaveText(saveToText(save), data).save, save);
 });
@@ -56,6 +61,12 @@ const REJECTED = [
   ["negative experience", (p) => (p.build.exp = -1)],
   ["an extra build field", (p) => (p.build.gold = 5)],
   ["a missing build field", (p) => delete p.build.exp],
+  ["a weapon level above the highest", (p) => (p.build.weaponLevels["weapon.test"] = 3)],
+  ["a weapon level of zero", (p) => (p.build.weaponLevels["weapon.test"] = 0)],
+  ["a level of an unknown weapon", (p) => (p.build.weaponLevels = JSON.parse('{"__proto__": 1}'))],
+  ["a level of a weapon the player does not own", (p) => (p.build.weaponLevels = { "weapon.other": 1 })],
+  ["skills nobody can have learned", (p) => (p.build.learnedSkills = ["skill.pole-shove"])],
+  ["a carried skill that was not learned", (p) => (p.build.carriedSkillId = "skill.pole-shove")],
 ];
 for (const [name, change] of REJECTED) {
   test(`a save with ${name} is rejected`, () => {
@@ -67,16 +78,50 @@ test("a current save without items is incomplete, not silently filled", () => {
   assert.throws(() => readSaveText(richSave((p) => delete p.items), data), { code: SAVE_ERROR.MISSING_FIELD });
 });
 
-test("the version 3 fixture of a full run validates and restores (baseline for future migrations)", () => {
+test("the version 3 save of a full run gets the fields of version 4 and keeps everything else (0152)", () => {
   const { state, migratedFrom } = readSaveText(FIXTURE_V3, loadGameData());
-  assert.equal(migratedFrom, null);
+  assert.equal(migratedFrom, 3);
   // 0167: the guardian and the branch board came before a diversion this save already has; no reward for them.
   const saved = JSON.parse(FIXTURE_V3).state;
   assert.deepEqual(state, {
     ...saved,
+    player: { ...saved.player, build: { ...saved.player.build, weaponLevels: {}, learnedSkills: [], carriedSkillId: null } },
+    puzzles: {},
     flags: { ...saved.flags, ch01_a04_guardian_stopped: true, ch01_a04_branch_board_raised: true },
     events: { ...saved.events, "CH01-E018": { status: "completed" }, "CH01-E020": { status: "completed" } },
   });
   assert.deepEqual(state.player.items, { "weapon.gauging-pole": 1, "item.raider-bark": 1, "equipment.tooth-charm": 1 });
   assert.deepEqual([state.player.build.level, state.player.build.exp], [2, 20]);
+});
+
+test("a save whose experience is enough for a level added later gets that level; a level is never taken away", () => {
+  const more = structuredClone(data);
+  more.levels.push({ level: 3, exp: 12, modifiers: { maxHp: 1 } });
+  assert.equal(readSaveText(richSave(), more).state.player.build.level, 3);
+  assert.equal(readSaveText(richSave(), more).save.state.player.build.level, 3, "also in the save that is kept");
+  const dearer = structuredClone(data);
+  dearer.levels[1].exp = 500;
+  assert.equal(readSaveText(richSave(), dearer).state.player.build.level, 2);
+});
+
+test("a puzzle state must name a known puzzle, all of its parts and places they can stand in", () => {
+  const withPuzzle = structuredClone(data);
+  withPuzzle.puzzles = { "puzzle.test": { id: "puzzle.test", parts: { gate: { positions: 3 }, valve: { positions: 2 } } } };
+  const saveWith = (puzzles) => {
+    const state = createInitialState({ data: withPuzzle, checkpointId: "CH01-CP01", seed: 7 });
+    return saveToText(serializeSave({ ...state, puzzles }, META));
+  };
+  const good = { "puzzle.test": { gate: 2, valve: 0 } };
+  assert.deepEqual(readSaveText(saveWith(good), withPuzzle).state.puzzles, good);
+  for (const wrong of [{ "puzzle.none": {} }, { "puzzle.test": { gate: 2 } }, { "puzzle.test": { gate: 3, valve: 0 } }, { "puzzle.test": { gate: 1, valve: 0.5 } }, { "puzzle.test": { gate: 1, lid: 0 } }, { "puzzle.test": null }]) {
+    assert.throws(() => readSaveText(saveWith(wrong), withPuzzle), { code: SAVE_ERROR.PUZZLE_INVALID }, JSON.stringify(wrong));
+  }
+});
+
+test("the version 4 fixture validates and restores unchanged (baseline for future migrations)", () => {
+  const text = readFileSync(new URL("../fixtures/saves/v4-ch01-cp06-upgraded.json", import.meta.url), "utf8");
+  const { state, migratedFrom } = readSaveText(text, loadGameData());
+  assert.equal(migratedFrom, null);
+  assert.deepEqual(state, JSON.parse(text).state);
+  assert.deepEqual(state.player.build.weaponLevels, { "weapon.basic": 1 });
 });

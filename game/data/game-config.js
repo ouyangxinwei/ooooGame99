@@ -38,8 +38,9 @@ export const GAME_CONFIG = {
     keepDistance: 40,
   },
   // What the player starts with (0129, 0130): ids in data/weapons, data/equipment (by slot) and data/growth.
-  // exp is the total ever gained (0132). The starting weapon needs no item: the player can always go back to it.
-  startBuild: { weaponId: "weapon.basic", equipment: {}, level: 1, exp: 0 },
+  // exp is the total ever gained (0132). weaponLevels: weapon id -> level, 0 left out; learnedSkills: ids in
+  // the order learned; carriedSkillId: the one taken into fights (0152). The starting weapon needs no item: the player can always go back to it.
+  startBuild: { weaponId: "weapon.basic", equipment: {}, level: 1, exp: 0, weaponLevels: {}, learnedSkills: [], carriedSkillId: null },
   // What a new game owns (0138): { id: count } of data/items, data/weapons or data/equipment.
   startItems: {},
   // The item shops are paid with.

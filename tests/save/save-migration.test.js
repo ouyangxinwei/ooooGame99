@@ -180,16 +180,17 @@ test("saves from before the guardian (0167) still load: a diverted one counts as
     const old = JSON.parse(read(id));
     assert.equal(old.gameVersion, "0.1.34");
     const { save, state, migratedFrom } = readSaveText(read(id), data);
-    assert.equal(migratedFrom, null, "the save structure is the same");
+    assert.equal(migratedFrom, 3);
     for (const eventId of NEW_EVENTS) assert.deepEqual(state.events[eventId], { status: "completed" }, id);
     for (const flagId of NEW_FLAGS) assert.equal(state.flags[flagId], true, id);
-    assert.deepEqual(state.player, old.state.player, "no reward for a fight that did not happen");
+    assert.deepEqual([state.player.items, state.player.build.exp], [old.state.player.items, old.state.player.build.exp], "no reward for a fight that did not happen");
     assert.deepEqual(readSaveText(saveToText(save), data).save, save, "loading it again changes nothing");
     // The same save claiming to be from now is not repaired.
     assert.throws(() => readSaveText(JSON.stringify({ ...old, gameVersion: "0.1.35" }), data), (e) => e.code === SAVE_ERROR.STORY_INCONSISTENT);
   }
   const before = JSON.parse(read("cp06"));
-  assert.deepEqual(readSaveText(read("cp06"), data).state, before.state);
+  const { build, ...player } = before.state.player;
+  assert.deepEqual(readSaveText(read("cp06"), data).state, { ...before.state, player: { ...player, build: { ...build, weaponLevels: {}, learnedSkills: [], carriedSkillId: null } }, puzzles: {} });
 });
 
 const FIXTURE_CP03 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp03.json", import.meta.url), "utf8");

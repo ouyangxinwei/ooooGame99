@@ -28,7 +28,7 @@ test("the player can hold an owned weapon and wear an owned piece, and take both
   let { state, events } = equipStep(stateWith({ [POLE]: 1, [CHARM]: 1 }), WEAPON_SLOT, POLE);
   assert.deepEqual(events[0].context, { slot: "weapon", from: "weapon.basic", to: POLE });
   ({ state } = equipStep(state, "charm", CHARM));
-  assert.deepEqual(state.player.build, { weaponId: POLE, equipment: { charm: CHARM }, level: 1, exp: 0 });
+  assert.deepEqual(state.player.build, { weaponId: POLE, equipment: { charm: CHARM }, level: 1, exp: 0, weaponLevels: {}, learnedSkills: [], carriedSkillId: null });
   assert.equal(getPlayerStats(state.player, data).maxHp, 4);
   assert.equal(getPlayerStats(state.player, data).attackReach, 40);
   assert.deepEqual(state.player.items, { [POLE]: 1, [CHARM]: 1 }, "worn things stay owned");

@@ -86,6 +86,7 @@ export function createNumberTable(data) {
       ...Object.values(data.weapons).map((w) => [w.name, w.attackDamage, w.attackReach, w.attackWidth, seconds(w.attackWindupSteps), seconds(w.attackRecoverySteps), "—", data.skills[w.skillId]?.name ?? "—"]),
       ...Object.values(data.skills).map((s) => [s.name, `武器 ${s.damageBonus >= 0 ? "+" : ""}${s.damageBonus}`, s.attackReach, s.attackWidth, seconds(s.attackWindupSteps), seconds(s.attackRecoverySteps), seconds(s.cooldownSteps), effect(s.effect)]),
     ]),
+    ...table(["武器升级", "第几级", "材料", "效果"], Object.values(data.weapons).flatMap((w) => (w.upgrades ?? []).map(({ cost, modifiers: m }, index) => [w.name, index + 1, goods(cost), modifiers(m)]))),
     "## 装备和物品",
     "",
     ...table(["名称", "类别", "效果"], [

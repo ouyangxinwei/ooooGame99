@@ -61,6 +61,27 @@ test("a trial has a save of its own", () => {
   assert.equal(createSaveStore(storage, getTrialStorageKey("shop")).read(), "trial");
 });
 
+test("the bag offers an upgrade with its effect and price, says what is missing, and reports the choice", () => {
+  const box = host();
+  const chosen = [];
+  const bag = createBagPanel(box, data, { onChoose() {}, onUpgrade: (id) => chosen.push(id), onClose() {} });
+  const { state } = newController().getSnapshot();
+  const show = (items, weaponLevels = {}) => {
+    bag.setOpen(true);
+    bag.update({ state: { ...state, player: { ...state.player, items, build: { ...state.player.build, weaponLevels } } }, controlMode: "manual" });
+  };
+  show({ "item.coin": 2 });
+  assert.equal(findButton(box, "升级").disabled, true);
+  assert.ok(box.textContent.includes("需要 旧铜钱 5、硬树皮 1；还差 旧铜钱 3、硬树皮 1"), box.textContent);
+  assert.ok(findButton(box, "收招时间 -4"));
+  show({ "item.coin": 5, "item.raider-bark": 1 });
+  findButton(box, "升级").click();
+  assert.deepEqual(chosen, ["weapon.basic"]);
+  show({}, { "weapon.basic": 2 });
+  assert.ok(box.textContent.includes("已到最高"));
+  assert.ok(!findButton(box, "升级"));
+});
+
 test("the note about an old page stays until it is closed, and only for a real difference", () => {
   const box = host();
   let reloads = 0;
@@ -84,7 +105,7 @@ test("the note about an old page stays until it is closed, and only for a real d
 
 test("the bag says in words what is in use and why nothing can be changed", () => {
   const box = host();
-  const bag = createBagPanel(box, data, { onChoose() {}, onClose() {} });
+  const bag = createBagPanel(box, data, { onChoose() {}, onUpgrade() {}, onClose() {} });
   const { state } = newController().getSnapshot();
   bag.setOpen(true);
   bag.update({ state, controlMode: "manual" });
@@ -92,6 +113,6 @@ test("the bag says in words what is in use and why nothing can be changed", () =
   assert.ok(!box.textContent.includes("不能更换"));
   bag.setOpen(true);
   bag.update({ state, controlMode: "autopilot" });
-  assert.ok(box.textContent.includes("自动演示时不能更换装备"));
+  assert.ok(box.textContent.includes("自动演示时不能更换和升级"));
   assert.equal(findButton(box, "✓ 使用中").disabled, true);
 });

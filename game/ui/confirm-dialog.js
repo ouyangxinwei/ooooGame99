@@ -11,12 +11,18 @@ import { createPanelElements } from "./panel-elements.js";
 export function createConfirmDialog(host, text) {
   const { element, button, replace } = createPanelElements(host);
   let pending = null;
+  let asker = null;
   host.hidden = true;
   host.setAttribute("role", "alertdialog");
 
-  /** @param {string} kind A question of text.questions. @param {{ onYes: () => void, onNo?: () => void }} answers */
+  /**
+   * @param {string} kind A question of text.questions.
+   * @param {{ onYes: () => void, onNo?: () => void, returnFocus?: boolean }} answers returnFocus: the button that
+   *   asked stays on screen and gets the focus back.
+   */
   function ask(kind, answers) {
     pending = answers;
+    asker = answers.returnFocus ? host.ownerDocument.activeElement : null;
     host.hidden = false;
     const row = element("div", "bag-row");
     const no = button(text.no, cancel);
@@ -30,6 +36,8 @@ export function createConfirmDialog(host, text) {
     const answers = pending;
     pending = null;
     host.hidden = true;
+    asker?.focus();
+    asker = null;
     return answers;
   }
 

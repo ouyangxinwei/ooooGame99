@@ -5,10 +5,10 @@
  * Owns state: none (pure function).
  * Public API: stepGame(state, { intents, autopilot }, data) -> { state, events }
  * Depends on: core/errors, rules/checkpoints, rules/combat, rules/constants, rules/intents, rules/movement,
- *   rules/item-effects, rules/perception, rules/player-build, rules/rewards, rules/shops, rules/story
+ *   rules/item-effects, rules/perception, rules/player-build, rules/rewards, rules/shops, rules/story, rules/weapon-upgrades
  *
  * Fixed order inside one logic step (0031 section 4.3, 0036 section 4 item 1):
- *   1. intents in production order (move, interact, advance_dialogue, attack, skill, equip, use_item, trade, perceive); a move is ignored while a
+ *   1. intents in production order (move, interact, advance_dialogue, attack, skill, equip, upgrade, use_item, trade, perceive); a move is ignored while a
  *      dialogue is read, while the player's attack runs, or after an encounter has failed;
  *   2. events, dialogue, quests and flags (area-enter events);
  *   3. the running encounter (rules/combat): player attack -> enemy behaviour -> hits -> result; a win
@@ -35,6 +35,7 @@ import { equip } from "./player-build.js";
 import { grantRewards } from "./rewards.js";
 import { getShopInReach, trade } from "./shops.js";
 import { advanceDialogue, checkExit, completeAreaEnterEvents, hasDialogueInProgress, hasEventInProgress, startInteraction } from "./story.js";
+import { upgradeWeapon } from "./weapon-upgrades.js";
 
 /**
  * @typedef {{ type: string, level: "DEBUG"|"INFO"|"WARN", context: object }} StepEvent
@@ -93,6 +94,8 @@ export function stepGame(state, input, data) {
       ({ player } = collect(trade({ story, world, player }, intent, data), events));
     } else if (intent.type === INTENT_TYPE.EQUIP) {
       ({ player } = collect(equip(player, intent, { fighting: getActiveEncounter(world) !== null }, data), events));
+    } else if (intent.type === INTENT_TYPE.UPGRADE) {
+      ({ player } = collect(upgradeWeapon(player, intent.weaponId, { fighting: getActiveEncounter(world) !== null }, data), events));
     } else if (intent.type === INTENT_TYPE.INTERACT) {
       const shop = getShopInReach({ story, world, player }, data);
       if (shop) events.push({ type: RULE_EVENT.SHOP_OPENED, level: "INFO", context: { areaId, shopId: shop.id } });
