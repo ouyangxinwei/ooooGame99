@@ -3,7 +3,7 @@
  * Responsibility: the complete list of input intent types and their constructors (standard 5.2).
  * Owns state: none.
  * Public API: INTENT_TYPE, createMoveIntent(dx, dy), createInteractIntent(), createAdvanceDialogueIntent(),
- *   createAttackIntent()
+ *   createAttackIntent(), createEquipIntent(slot, itemId)
  * Depends on: none
  *
  * Every input source (autopilot, keyboard, touch later) must produce only these objects.
@@ -18,7 +18,18 @@ export const INTENT_TYPE = Object.freeze({
   // 0036: start a normal attack in the facing direction. Ignored outside a running encounter and while
   // an attack is already in progress; during the attack's windup and recovery move intents are ignored.
   ATTACK: "attack",
+  // 0134: hold a weapon or wear a piece the player owns. Refused during an encounter.
+  EQUIP: "equip",
 });
+
+/**
+ * @param {string} slot "weapon" or a slot of data/equipment.
+ * @param {string|null} itemId Null takes the piece off, or goes back to the starting weapon.
+ * @returns {{ type: "equip", slot: string, itemId: string|null }}
+ */
+export function createEquipIntent(slot, itemId) {
+  return { type: INTENT_TYPE.EQUIP, slot, itemId };
+}
 
 /** @returns {{ type: "attack" }} */
 export function createAttackIntent() {

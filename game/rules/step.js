@@ -5,10 +5,10 @@
  * Owns state: none (pure function).
  * Public API: stepGame(state, { intents, autopilot }, data) -> { state, events }
  * Depends on: core/errors, rules/checkpoints, rules/combat, rules/constants, rules/intents, rules/movement,
- *   rules/rewards, rules/story
+ *   rules/player-build, rules/rewards, rules/story
  *
  * Fixed order inside one logic step (0031 section 4.3, 0036 section 4 item 1):
- *   1. intents in production order (move, interact, advance_dialogue, attack); a move is ignored while a
+ *   1. intents in production order (move, interact, advance_dialogue, attack, equip); a move is ignored while a
  *      dialogue is read, while the player's attack runs, or after an encounter has failed;
  *   2. events, dialogue, quests and flags (area-enter events);
  *   3. the running encounter (rules/combat): player attack -> enemy behaviour -> hits -> result; a win
@@ -29,6 +29,7 @@ import { getActiveEncounter, isMovementLocked, startEncounterIfEntered, updateEn
 import { AUTOPILOT_PHASE, RULE_EVENT, STEP_SECONDS } from "./constants.js";
 import { INTENT_TYPE } from "./intents.js";
 import { facingFor, moveBody } from "./movement.js";
+import { equip } from "./player-build.js";
 import { grantRewards } from "./rewards.js";
 import { advanceDialogue, checkExit, completeAreaEnterEvents, hasDialogueInProgress, hasEventInProgress, startInteraction } from "./story.js";
 
@@ -81,6 +82,8 @@ export function stepGame(state, input, data) {
     } else if (intent.type === INTENT_TYPE.ATTACK) {
       // Resolved in the encounter update below, after every move of this step.
       attackRequested = true;
+    } else if (intent.type === INTENT_TYPE.EQUIP) {
+      ({ player } = collect(equip(player, intent, { fighting: getActiveEncounter(world) !== null }, data), events));
     } else if (intent.type === INTENT_TYPE.INTERACT) {
       ({ story } = collect(startInteraction(story, player, data), events));
     } else if (intent.type === INTENT_TYPE.ADVANCE_DIALOGUE) {

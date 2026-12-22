@@ -1,6 +1,6 @@
 /**
  * @module ui/controls
- * Responsibility: start / control mode / pause / resume / restart / return / save buttons and the debug panel toggle.
+ * Responsibility: start / control mode / pause / resume / restart / return / bag / save buttons and the debug panel toggle.
  * Owns state: none (buttons reflect the run status and save presence passed in).
  * Public API: createControls(host, commands, text) -> { update({ runStatus, panelVisible, hasSave, controlMode }) }
  * Depends on: core/run-status
@@ -11,7 +11,7 @@ import { RUN_STATUS } from "../core/run-status.js";
 
 /**
  * @param {HTMLElement} host
- * @param {{ start: Function, toggleControlMode?: Function, returnToStart?: Function, pause: Function, resume: Function, restart: Function, togglePanel: Function,
+ * @param {{ start: Function, toggleControlMode?: Function, returnToStart?: Function, toggleBag?: Function, pause: Function, resume: Function, restart: Function, togglePanel: Function,
  *   restoreSave?: Function, exportSave?: Function, importSaveText?: (text: string) => void,
  *   importReadFailed?: () => void }} commands
  * @param {object} text UI_TEXT.
@@ -36,6 +36,7 @@ export function createControls(host, commands, text) {
   const resumeButton = make(text.buttons.resume, () => commands.resume());
   const restartButton = make(text.buttons.restart, () => commands.restart());
   const returnButton = make(text.buttons.returnToStart, () => commands.returnToStart?.());
+  const bagButton = make(text.buttons.bag, () => commands.toggleBag?.());
   const restoreButton = make(text.buttons.restoreSave, () => commands.restoreSave?.());
   const exportButton = make(text.buttons.exportSave, () => commands.exportSave?.());
   const fileInput = doc.createElement("input");
@@ -68,6 +69,7 @@ export function createControls(host, commands, text) {
     modeButton.hidden = runStatus !== RUN_STATUS.NOT_STARTED;
     modeButton.textContent = `${text.buttons.controlMode}：${text.controlMode[controlMode] ?? ""}`;
     returnButton.hidden = runStatus !== RUN_STATUS.RUNNING && runStatus !== RUN_STATUS.PAUSED;
+    bagButton.hidden = runStatus !== RUN_STATUS.RUNNING;
     pauseButton.hidden = runStatus !== RUN_STATUS.RUNNING;
     resumeButton.hidden = runStatus !== RUN_STATUS.PAUSED;
     restartButton.hidden = runStatus !== RUN_STATUS.RUNNING && runStatus !== RUN_STATUS.PAUSED;

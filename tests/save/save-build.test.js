@@ -8,6 +8,7 @@ import { loadGameData, withChanges } from "../fixtures/game-data.js";
 
 const META = { createdAt: "2026-12-22T00:00:00.000Z", gameVersion: "test" };
 const FIXTURE_V2 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp04.json", import.meta.url), "utf8");
+const FIXTURE_V3 = readFileSync(new URL("../fixtures/saves/v3-ch01-cp09.json", import.meta.url), "utf8");
 const START = { weaponId: "weapon.basic", equipment: {}, level: 1, exp: 0 };
 
 const data = withChanges((c) => {
@@ -64,4 +65,12 @@ for (const [name, change] of REJECTED) {
 
 test("a current save without items is incomplete, not silently filled", () => {
   assert.throws(() => readSaveText(richSave((p) => delete p.items), data), { code: SAVE_ERROR.MISSING_FIELD });
+});
+
+test("the version 3 fixture of a full run validates and restores (baseline for future migrations)", () => {
+  const { state, migratedFrom } = readSaveText(FIXTURE_V3, loadGameData());
+  assert.equal(migratedFrom, null);
+  assert.deepEqual(state, JSON.parse(FIXTURE_V3).state);
+  assert.deepEqual(state.player.items, { "weapon.gauging-pole": 1, "item.raider-bark": 1, "equipment.tooth-charm": 1 });
+  assert.deepEqual([state.player.build.level, state.player.build.exp], [2, 20]);
 });

@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 3,
+  "createdAt": "2026-12-22T00:00:00.000Z",
+  "gameVersion": "0.1.26",
+  "checkpointId": "CH01-CP09",
+  "state": {
+    "progress": {
+      "chapterId": "CH01",
+      "areaId": "CH01-A06",
+      "enteredAreaId": "CH01-A06",
+      "checkpointId": "CH01-CP09",
+      "quests": {
+        "CH01-Q001": "completed",
+        "CH01-Q002": "completed",
+        "CH01-Q003": "completed",
+        "CH01-Q004": "completed",
+        "CH01-Q005": "active"
+      },
+      "objectiveId": "CH01-OBJ-TALK-EVE-END",
+      "stage": "village_return"
+    },
+    "player": {
+      "x": 713.700961153426,
+      "y": 251.36415171710163,
+      "facing": "south",
+      "moving": true,
+      "build": {
+        "weaponId": "weapon.basic",
+        "equipment": {},
+        "level": 2,
+        "exp": 20
+      },
+      "items": {
+        "weapon.gauging-pole": 1,
+        "item.raider-bark": 1,
+        "equipment.tooth-charm": 1
+      }
+    },
+    "flags": {
+      "ch01_intro_talk_done": true,
+      "ch01_investigation_started": true,
+      "ch01_creek_trace_observed": true,
+      "ch01_old_facility_observed": true,
+      "ch01_forest_encounter_done": true,
+      "ch01_forest_barrier_found": true,
+      "ch01_forest_gate_open": true,
+      "ch01_perception_tutorial_done": true,
+      "ch01_a04_limit_pin_obtained": true,
+      "ch01_a04_positioning_mechanism_locked": true,
+      "ch01_a04_maintenance_record_found": true,
+      "ch01_diversion_aligned": true,
+      "ch01_node_stabilized": true,
+      "ch01_returned_to_village": true
+    },
+    "events": {
+      "CH01-E001": {
+        "status": "completed"
+      },
+      "CH01-E002": {
+        "status": "completed"
+      },
+      "CH01-E011": {
+        "status": "completed"
+      },
+      "CH01-E013": {
+        "status": "completed"
+      },
+      "CH01-E004": {
+        "status": "completed"
+      },
+      "CH01-E012": {
+        "status": "completed"
+      },
+      "CH01-E005": {
+        "status": "completed"
+      },
+      "CH01-E014": {
+        "status": "completed"
+      },
+      "CH01-E003": {
+        "status": "completed"
+      },
+      "CH01-E015": {
+        "status": "completed"
+      },
+      "CH01-E016": {
+        "status": "completed"
+      },
+      "CH01-E017": {
+        "status": "completed"
+      },
+      "CH01-E006": {
+        "status": "completed"
+      },
+      "CH01-E007": {
+        "status": "completed"
+      },
+      "CH01-E008": {
+        "status": "completed"
+      }
+    },
+    "world": {},
+    "autopilot": {
+      "planId": "CH01-A06-PLAN",
+      "stepIndex": 1,
+      "phase": "running",
+      "routeId": "CH01-A06-R02",
+      "waypointIndex": 3,
+      "bestDistance": 76.15522833501542,
+      "stallSteps": 0,
+      "stuckReason": null,
+      "actionSent": false,
+      "waitSteps": 0,
+      "seenLineIndex": null
+    },
+    "rng": {
+      "seed": 20261220,
+      "state": 20261220
+    }
+  }
+}

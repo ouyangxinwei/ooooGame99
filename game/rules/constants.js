@@ -83,5 +83,8 @@ export const RULE_EVENT = Object.freeze({
   ITEM_GAINED: "item.gained",
   EXP_GAINED: "exp.gained",
   LEVEL_UP: "level.up",
+  // 0134 (rules/player-build).
+  EQUIPMENT_CHANGED: "equipment.changed",
+  EQUIP_REJECTED: "equip.rejected",
   ENEMY_PHASE_CHANGED: "combat.enemy.phase.changed",
 });

@@ -1,6 +1,6 @@
 /**
  * @module input/manual-input
- * Responsibility: join the devices of a manual run (keyboard, touch) into the one source app/ reads.
+ * Responsibility: join the devices of a manual run (keyboard, touch, menus) into the one source app/ reads.
  * Owns state: none.
  * Public API: combineInputs(sources) -> { takeIntents(), clear() }
  * Depends on: rules/intents

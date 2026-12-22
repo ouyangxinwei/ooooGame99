@@ -103,3 +103,14 @@ test("text fields, browser shortcuts and Space on a focused button keep their ow
   }
   assert.deepEqual(keyboard.takeIntents(), []);
 });
+
+test("B asks app/ for the bag, once per press, also while the game takes no character keys", () => {
+  let asked = 0;
+  const keyboard = createKeyboardInput({ isActive: () => false, onPauseToggle: () => false, onBagToggle: () => { asked += 1; return true; } });
+  const down = key("KeyB");
+  keyboard.handleKeyDown(down);
+  keyboard.handleKeyDown(key("KeyB", { repeat: true }));
+  assert.equal(asked, 1);
+  assert.ok(down.prevented);
+  assert.deepEqual(keyboard.takeIntents(), []);
+});

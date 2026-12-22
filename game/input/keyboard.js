@@ -1,9 +1,10 @@
 /**
  * @module input/keyboard
  * Responsibility: turn keyboard events into the intents of each logic step (0040): WASD moves while held,
- *   E interacts, Space advances the dialogue, J attacks (once per press), Esc asks app/ to pause or resume.
+ *   E interacts, Space advances the dialogue, J attacks (once per press), Esc asks app/ to pause or resume, B to open or
+ *   close the bag (0136).
  * Owns state: held movement keys and presses not yet taken (interface state only, never saved).
- * Public API: createKeyboardInput({ isActive, onPauseToggle }) ->
+ * Public API: createKeyboardInput({ isActive, onPauseToggle, onBagToggle? }) ->
  *   { handleKeyDown(event), handleKeyUp(event), takeIntents(), clear(), attach(win) }
  * Depends on: rules/intents
  *
@@ -17,10 +18,10 @@ const ACTION_KEYS = Object.freeze({ KeyE: createInteractIntent, Space: createAdv
 const TEXT_FIELDS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 
 /**
- * @param {{ isActive: () => boolean, onPauseToggle: () => boolean }} options isActive: whether the game
- *   takes character keys now (manual mode, running). onPauseToggle returns whether it did anything.
+ * @param {{ isActive: () => boolean, onPauseToggle: () => boolean, onBagToggle?: () => boolean }} options isActive: whether the game
+ *   takes character keys now (manual mode, running). onPauseToggle and onBagToggle return whether they did anything.
  */
-export function createKeyboardInput({ isActive, onPauseToggle }) {
+export function createKeyboardInput({ isActive, onPauseToggle, onBagToggle = () => false }) {
   const held = new Set();
   // Movement keys pressed since the last step: a tap shorter than one step still moves once.
   const tapped = new Set();
@@ -30,6 +31,10 @@ export function createKeyboardInput({ isActive, onPauseToggle }) {
     if (event.ctrlKey || event.metaKey || event.altKey || isTextField(event.target)) return;
     if (event.code === "Escape") {
       if (!event.repeat && onPauseToggle()) event.preventDefault();
+      return;
+    }
+    if (event.code === "KeyB") {
+      if (!event.repeat && onBagToggle()) event.preventDefault();
       return;
     }
     if (!isActive()) return;

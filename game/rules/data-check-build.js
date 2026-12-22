@@ -4,8 +4,9 @@
  *   starting build, equipment, levels, items and rewards. Weapon numbers are checked with the enemies in data-check-combat.
  * Owns state: none.
  * Public API: checkBuildData(data) -> string[] problems
- * Depends on: rules/player-stats
+ * Depends on: rules/player-build, rules/player-stats
  */
+import { WEAPON_SLOT } from "./player-build.js";
 import { PLAYER_STATS } from "./player-stats.js";
 
 /**
@@ -15,6 +16,7 @@ import { PLAYER_STATS } from "./player-stats.js";
 export function checkBuildData(data) {
   const problems = [];
   const slots = data.equipmentSlots ?? [];
+  if (slots.includes(WEAPON_SLOT)) problems.push(`equipment slot ${WEAPON_SLOT} is the weapon's own`);
   const has = (table, key) => Object.hasOwn(table ?? {}, key);
 
   for (const piece of Object.values(data.equipment ?? {})) {
