@@ -3,7 +3,7 @@
  * Responsibility: the temporary picture of open land and of the old city (0186): earth and grass, roads, rock, trees,
  *   houses, walls and fields, drawn by the program on the shapes of the area data until there are pictures.
  * Owns state: none.
- * Public API: LAND_LOOKS, drawLand(context, area)
+ * Public API: LAND_LOOKS, drawLand(context, area), drawPerson(context, marker)
  * Depends on: none
  *
  * Used by areas with ground "land", next to the looks of the ruins. Every shape stays inside its item, so what is solid
@@ -75,6 +75,33 @@ export function drawLand(context, area) {
     const y = noise(i * 13 + 9) * area.height;
     for (const at of [0, 3, 6]) fill(context, COLORS.leafLight, x + at, y - (at === 3 ? 6 : 4), 1, at === 3 ? 6 : 4);
   }
+}
+
+/** What people without a picture wear, by the marker's clothes: [coat, hair, something light over it]. */
+const CLOTHES = Object.freeze({
+  scholar: ["#4f6483", "#5a4634", "#c9bfa4"],
+  founder: ["#7a3f3a", "#3a332e", "#b99a56"],
+  keeper: ["#6d6a4e", "#a8a39a", "#8f8a68"],
+  trader: ["#8a6236", "#4a3526", "#c4a26a"],
+});
+const PLAIN = ["#7b7060", "#5b4531", "#9a8f7a"];
+
+/** A person seen like the player, with the feet a little below the marker, where they stand. */
+export function drawPerson(context, { x, y, clothes }) {
+  const [coat, hair, light] = CLOTHES[clothes] ?? PLAIN;
+  context.fillStyle = COLORS.shadow;
+  context.beginPath();
+  context.ellipse(x, y + 8, 9, 3, 0, 0, Math.PI * 2);
+  context.fill();
+  fill(context, COLORS.door, x - 5, y + 1, 4, 7);
+  fill(context, COLORS.door, x + 1, y + 1, 4, 7);
+  fill(context, coat, x - 7, y - 13, 14, 16);
+  fill(context, light, x - 7, y - 13, 14, 3);
+  fill(context, light, x - 1, y - 10, 2, 11);
+  fill(context, "#d9b48f", x - 5, y - 23, 10, 10);
+  fill(context, hair, x - 6, y - 26, 12, 6);
+  fill(context, hair, x - 6, y - 22, 2, 6);
+  fill(context, hair, x + 4, y - 22, 2, 6);
 }
 
 function drawRoad(context, { x, y, w, h }) {

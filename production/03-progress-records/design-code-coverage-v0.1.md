@@ -114,10 +114,12 @@
 | [data/areas/ch01-a05-sourceflow-node.js](../../game/data/areas/ch01-a05-sourceflow-node.js) | 有缺口 | M05 |
 | [data/areas/ch01-a06-return-to-village.js](../../game/data/areas/ch01-a06-return-to-village.js) | 有缺口 | M13 |
 | [data/areas/ch02-a01-old-trade-road.js](../../game/data/areas/ch02-a01-old-trade-road.js) | 有缺口 | 画面 M23 |
+| [data/areas/ch02-a02-post-canyon.js](../../game/data/areas/ch02-a02-post-canyon.js) | 有缺口 | 画面 M23 |
 | [data/assets.js](../../game/data/assets.js) | 有缺口 | M01–M04 |
 | [data/autopilot-routes.js](../../game/data/autopilot-routes.js) | 已对齐 |  |
 | [data/ch01-encounters.js](../../game/data/ch01-encounters.js) | 已对齐 |  |
 | [data/ch01-story.js](../../game/data/ch01-story.js) | 已对齐 |  |
+| [data/ch02-play.js](../../game/data/ch02-play.js) | 有缺口 | G44、G45 |
 | [data/ch02-story.js](../../game/data/ch02-story.js) | 有缺口 | G44、G45 |
 | [data/ch02-walks.js](../../game/data/ch02-walks.js) | 有缺口 | G44、G45 |
 | [data/checkpoints.js](../../game/data/checkpoints.js) | 已对齐 |  |

@@ -3,7 +3,7 @@
  * Responsibility: interaction (NPCs, observable things and mechanisms), events, dialogue and clues,
  *   quests, flags and exits, including the move into another area (pure state transitions).
  * Owns state: none (pure functions over plain state parts).
- * Public API: findNearestInteractable, explainInteraction, canReview, getRefusalHint, startInteraction, advanceDialogue, answerOffer, isOfferWaiting,
+ * Public API: findNearestInteractable, explainInteraction, canReview, getRefusalHint, getTargetEvent, startInteraction, advanceDialogue, answerOffer, isOfferWaiting,
  *   completeAreaEnterEvents, completeEvent, hasEventInProgress, hasDialogueInProgress,
  *   getDialogueInProgress, checkExit, explainExit, getNextChapterExit
  * Depends on: rules/checkpoints, rules/commissions, rules/constants
@@ -74,7 +74,12 @@ export function explainInteraction(story, player, targetId, data) {
   }
   if (hasEventInProgress(story.events)) return { code: "busy", detail: "" };
   // Operated by rules/puzzles, without an event of its own.
-  if (target.kind === "puzzle") return isPuzzleLocked(target, story.events, data) ? { code: "already_completed", detail: target.puzzleId } : null;
+  if (target.kind === "puzzle") {
+    if (isPuzzleLocked(target, story.events, data)) return { code: "already_completed", detail: target.puzzleId };
+    // Closed until what comes before it is done (0187).
+    const missing = missingRequirement(story, getTargetEvent(target, data).requires);
+    return missing ? { code: "precondition", detail: missing } : null;
+  }
   const event = data.events[target.eventId];
   if (story.events[event.id]?.status === EVENT_STATUS.COMPLETED) {
     return { code: "already_completed", detail: event.id };
@@ -82,6 +87,11 @@ export function explainInteraction(story, player, targetId, data) {
   if (isCommissionOver(event, story, data)) return { code: "precondition", detail: "commission is over" };
   const missing = missingRequirement(story, event.requires);
   return missing ? { code: "precondition", detail: missing } : null;
+}
+
+/** The event a thing starts; for a part of a puzzle the one that its solution completes. */
+export function getTargetEvent({ eventId, puzzleId }, data) {
+  return data.events[eventId ?? data.puzzles[puzzleId]?.eventId];
 }
 
 /** Whether operating this thing of a puzzle does nothing any more, because the puzzle is solved (0149). */
@@ -128,7 +138,7 @@ export function startInteraction(story, player, data) {
   if (problem && !review) {
     const eventId = nearest?.target.eventId ?? null;
     const context = { areaId, targetId, targetKind, eventId, reason: problem.code, detail: problem.detail };
-    const hint = problem.code === "precondition" ? getRefusalHint(story, data.events[eventId]) : null;
+    const hint = problem.code === "precondition" ? getRefusalHint(story, getTargetEvent(nearest.target, data)) : null;
     if (hint) context.hint = hint;
     return { story, events: [ruleEvent(RULE_EVENT.INTERACTION_REJECTED, "INFO", context)] };
   }

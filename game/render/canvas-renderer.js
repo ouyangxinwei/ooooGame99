@@ -7,7 +7,7 @@
  *   handleEvents(events) }
  * Depends on: core/control-mode, core/run-status, rules/queries, rules/movement, render/asset-store, render/backdrop-layer,
  *   render/combat-layer, render/combat-sprites, render/flow-effects, render/foe-figures, render/greybox-layer, render/guardian-figure, render/marker-layer,
- *   render/npc-facing, render/perception-layer, render/pickup-marks, render/puzzle-layer, render/ruins-layer, render/scene-marks, rules/perception
+ *   render/land-looks, render/npc-facing, render/perception-layer, render/pickup-marks, render/puzzle-layer, render/ruins-layer, render/scene-marks, rules/perception
  */
 import { isObstacleOpen } from "../rules/movement.js";
 import { getPerceivedPaths } from "../rules/perception.js";
@@ -25,6 +25,7 @@ import { drawPerception } from "./perception-layer.js";
 import { createPickupMarks } from "./pickup-marks.js";
 import { createPuzzleLayer } from "./puzzle-layer.js";
 import { drawLever, drawSocket, drawSourceMarker, drawTrace } from "./marker-layer.js";
+import { drawPerson } from "./land-looks.js";
 import { createNpcFacing } from "./npc-facing.js";
 import { createRuinsLayer, drawSource } from "./ruins-layer.js";
 import { drawExitHint, drawFlowingWater, drawReachRing, drawTraceMark } from "./scene-marks.js";
@@ -333,6 +334,11 @@ export function createCanvasRenderer(canvas, data) {
     if ((quiet && !marker.sprite) || marker.trace) {
       if (marker.kind === "exit") drawExitHint(context, marker);
       drawLabel(marker.label, marker.labelX ?? marker.x, marker.labelBelow ? marker.y + 26 : marker.y - (marker.trace === "sign" ? 36 : 16), COLORS.labelLight);
+      return;
+    }
+    if (marker.kind === "npc" && marker.clothes) {
+      drawPerson(context, marker);
+      drawLabel(marker.label, marker.x, marker.y - 36, COLORS.labelLight);
       return;
     }
     context.fillStyle = COLORS[marker.kind] ?? COLORS.clue;

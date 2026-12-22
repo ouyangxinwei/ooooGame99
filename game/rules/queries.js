@@ -19,7 +19,7 @@ import { getPuzzlePlaces } from "./puzzles.js";
 import { getShopInReach } from "./shops.js";
 import { getFightSkills } from "./skill-tree.js";
 import { getStamina } from "./stamina.js";
-import { canReview, explainInteraction, findNearestInteractable, getDialogueInProgress, getNextChapterExit, getRefusalHint } from "./story.js";
+import { canReview, explainInteraction, findNearestInteractable, getDialogueInProgress, getNextChapterExit, getRefusalHint, getTargetEvent } from "./story.js";
 
 /** @returns {object|null} Static data of the current area. */
 export function getArea(state, data) {
@@ -123,7 +123,7 @@ export function getInteractionPrompt(state, data) {
   if (getShopInReach({ story: state, world: state.world, player: state.player }, data)) return { targetId: target.id, name: target.name, kind: "shop" };
   const problem = explainInteraction(state, state.player, target.id, data);
   if (problem?.code === "already_completed" && canReview(state, target, data)) return { targetId: target.id, name: target.name, kind: target.kind === "npc" ? "npc" : "review" };
-  if (problem && !(problem.code === "precondition" && getRefusalHint(state, data.events[target.eventId]))) return null;
+  if (problem && !(problem.code === "precondition" && getRefusalHint(state, getTargetEvent(target, data)))) return null;
   return { targetId: target.id, name: target.name, kind: target.kind };
 }
 

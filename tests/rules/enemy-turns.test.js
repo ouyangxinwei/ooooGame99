@@ -220,7 +220,7 @@ test("at most three, not on top of each other, all with a known type", () => {
   assert.throws(broken((enemies) => { enemies[2].typeId = "none"; }), /enemy type none is missing/);
 });
 
-test("the trial has a content of its own; the real game keeps one enemy per fight", () => {
+test("the trial has a content of its own; chapter 1 keeps one enemy per fight", () => {
   assert.deepEqual(Object.keys(data.areas), ["TRIAL-ENEMIES"]);
-  assert.ok(Object.values(loadGameData().encounters).every(({ enemies }) => enemies.length === 1));
+  assert.ok(Object.values(loadGameData().encounters).filter(({ id }) => id.startsWith("CH01")).every(({ enemies }) => enemies.length === 1));
 });

@@ -30,7 +30,7 @@ export function checkPuzzleData(data) {
   for (const event of Object.values(data.events ?? {})) {
     if (event.kind !== "puzzle") continue;
     if (!puzzles.some(({ id, eventId }) => id === event.puzzleId && eventId === event.id)) problems.push(`event ${event.id}: puzzle ${event.puzzleId} is missing or not linked to it`);
-    if (event.requires !== undefined) problems.push(`event ${event.id}: a puzzle event is completed by its parts and cannot require anything else`);
+    problems.push(...checkOpening(event, data));
   }
   const setByEvents = new Set(Object.values(data.events ?? {}).flatMap((event) => event.onComplete?.setFlags ?? []));
   // A part shows water by a flag of its own area's puzzle.
@@ -66,6 +66,14 @@ export function createPlanFlags(data, { startsWithFlags = [] } = {}) {
     if (flags[puzzle.solvedWhen]) complete(data.events?.[puzzle.eventId]);
   }
   return { flags, follow };
+}
+
+/** What must be done before the parts can be moved (0187): only flags, each with a line that says so. */
+function checkOpening({ id, requires, refusalHints = [] }, data) {
+  if (requires === undefined) return [];
+  const flags = requires.flags ?? [];
+  const ok = Object.keys(requires).every((key) => key === "flags") && flags.length > 0 && flags.every((flagId) => Object.hasOwn(data.flags ?? {}, flagId) && refusalHints.some(({ flag, text }) => flag === flagId && text));
+  return ok ? [] : [`event ${id}: a puzzle can only require known flags, each with a refusal hint`];
 }
 
 function checkTarget(target, data) {

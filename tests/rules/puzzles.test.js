@@ -382,7 +382,8 @@ test("the data checks find puzzles that cannot work", () => {
     [/falls back to something else/, (d) => { d.puzzles["puzzle.trial-ways"].parts.west.fallsBack = "no"; }],
     [/needs a look/, (d) => { delete d.areas[JOIN].markers[0].look; }],
     [/unknown field keepMoving/, (d) => { d.puzzles["puzzle.trial-level"].keepMoving = true; }],
-    [/cannot require anything/, (d) => { d.events["TRIAL-PUZZLES-E-SPLIT"].requires = {}; }],
+    [/can only require known flags/, (d) => { d.events["TRIAL-PUZZLES-E-SPLIT"].requires = {}; }],
+    [/can only require known flags/, (d) => { d.events["TRIAL-PUZZLES-E-SPLIT"].requires = { flags: ["trial_puzzle_join_done"] }; }],
     [/not linked to it/, (d) => { d.events.OTHER = { ...d.events["TRIAL-PUZZLES-E-SPLIT"], id: "OTHER" }; }],
     ...[{ sum: { gate: 1 }, min: NaN }, { at: {} }, { sum: {}, min: 1 }, { flags: [] }, { at: { gate: [0] }, plus: 1 }, { sum: { gate: 1 }, min: 3, max: 1 }].map((condition) => (
       [/unknown or empty part/, (d) => { d.puzzles["puzzle.trial-split"].flags[0].when = [condition]; }]

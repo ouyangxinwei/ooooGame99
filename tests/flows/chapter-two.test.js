@@ -6,8 +6,9 @@ import { createController } from "../../game/app/controller.js";
 import { createSaveStore } from "../../game/app/save-store.js";
 import { AUTOPILOT_PHASE, STEP_MS } from "../../game/rules/constants.js";
 import { validateGameData } from "../../game/rules/data-check.js";
-import { createNextChapterIntent } from "../../game/rules/intents.js";
-import { getNextChapter } from "../../game/rules/queries.js";
+import { createAdvanceDialogueIntent, createInteractIntent, createMoveIntent, createNextChapterIntent } from "../../game/rules/intents.js";
+import { withPuzzleFlags } from "../../game/rules/puzzles.js";
+import { getInteractionPrompt, getNextChapter, isDecorShown } from "../../game/rules/queries.js";
 import { createInitialState } from "../../game/rules/state.js";
 import { stepGame } from "../../game/rules/step.js";
 import { createStoryOverlay } from "../../game/ui/story-overlay.js";
@@ -101,4 +102,101 @@ test("the way into the next chapter must arrive on a checkpoint that can be save
   assert.throws(broken((exit) => { exit.onReach.transition.position.x += 1; }), /does not arrive on checkpoint/);
   assert.throws(broken((exit) => { delete exit.requiresFlags; }), /needs a checkpoint and flags/);
   assert.throws(broken((exit, copy) => { copy.checkpoints["CH02-CP01"].saveable = false; }), /cannot be saved/);
+});
+
+/** The state right after arriving in chapter 2. */
+function enterChapterTwo() {
+  const controller = newController();
+  controller.importSave(OLD_END);
+  controller.resume();
+  controller.goToNextChapter();
+  controller.advance(STEP_MS);
+  return controller;
+}
+
+test("the demo goes through chapter 2 as far as it is made, and every save on its way plays on to the same end", () => {
+  const controller = enterChapterTwo();
+  const saves = new Map();
+  let counted = 0;
+  const keep = ({ autoSaveCount }) => {
+    if (autoSaveCount !== counted) saves.set(controller.exportSave().text, JSON.parse(controller.exportSave().text).checkpointId);
+    counted = autoSaveCount;
+  };
+  keep(controller.getSnapshot());
+  const end = runToEnd(controller, keep);
+  assert.deepEqual([...saves.values()], LAST.checkpoints);
+  assert.deepEqual([end.progress.areaId, end.progress.stage, end.progress.objectiveId], [LAST.areaId, LAST.stage, LAST.objectiveId]);
+  for (const [text, id] of saves) {
+    const again = newController();
+    assert.deepEqual(again.importSave(text), { ok: true, persisted: true }, id);
+    again.resume();
+    const other = runToEnd(again);
+    assert.deepEqual([other.progress, other.flags, other.events], [end.progress, end.flags, end.events], id);
+  }
+});
+const LAST = { areaId: "CH02-A02", stage: "ch02_canyon", objectiveId: "CH02-OBJ-CITY", checkpoints: ["CH02-CP01", "CH02-CP02"] };
+
+/** A player at the controls from the start of chapter 2. */
+function createPlayer(change = (state) => state) {
+  let state = change(enterChapterTwo().getSnapshot().state);
+  const said = [];
+  const send = (...intents) => {
+    const result = stepGame(state, { intents, autopilot: state.autopilot }, data);
+    ({ state } = result);
+    for (const { context } of result.events) if (context.hint) said.push(context.hint);
+    return result.events;
+  };
+  const walk = (...points) => {
+    for (const [x, y] of points) {
+      const { areaId } = state.progress;
+      for (let i = 0; i < 1500; i += 1) {
+        const [dx, dy] = [x - state.player.x, y - state.player.y];
+        if (Math.hypot(dx, dy) < 2 || state.progress.areaId !== areaId) break;
+        send(createMoveIntent(dx / Math.hypot(dx, dy), dy / Math.hypot(dx, dy)));
+      }
+    }
+  };
+  const interact = () => {
+    send(createInteractIntent());
+    for (let i = 0; i < 12 && Object.values(state.events).some(({ status }) => status === "in_progress"); i += 1) send(createAdvanceDialogueIntent());
+  };
+  return { send, walk, interact, said, get state() { return state; } };
+}
+/** As if everything up to an area had been done. */
+const standIn = (areaId, position, more) => (state) => ({ ...state, player: { ...state.player, ...position }, progress: { ...state.progress, areaId, enteredAreaId: areaId, ...more } });
+
+test("the road is only free after the fight, also for who walks round it", () => {
+  const player = createPlayer();
+  player.walk([316, 300], [316, 440], [508, 440], [508, 145], [900, 145], [900, 300], [945, 300]);
+  assert.equal(player.state.progress.areaId, "CH02-A01");
+  assert.match(player.said.at(-1), /先回头看看/);
+});
+
+test("the stones in the canyon wait for the core, and the core for the first talk", () => {
+  const player = createPlayer(standIn("CH02-A02", { x: 60, y: 402 }, { stage: "ch02_canyon" }));
+  const turnFirst = () => { player.walk([300, 402], [300, 226], [354, 194]); player.interact(); };
+  turnFirst();
+  assert.deepEqual([player.state.puzzles, player.said.at(-1)], [{}, "先问问设施门口的人。"]);
+  assert.equal(getInteractionPrompt(player.state, data).kind, "puzzle");
+  player.walk([300, 226], [284, 226]);
+  player.interact();
+  assert.equal(player.state.flags.ch02_core_touched, undefined);
+  player.walk([300, 402], [690, 402], [698, 390]);
+  player.interact();
+  assert.equal(player.state.progress.objectiveId, "CH02-OBJ-FACILITY");
+  turnFirst();
+  assert.deepEqual([player.state.puzzles, player.said.at(-1)], [{}, "先看看水从哪里来。"]);
+  player.walk([284, 226]);
+  player.interact();
+  turnFirst();
+  assert.equal(player.state.puzzles["puzzle.ch02-canyon"].a, 1);
+});
+
+test("however the stones lie, perceiving shows one way of the water from the spring", () => {
+  const area = data.areas["CH02-A02"];
+  for (let i = 0; i < 128; i += 1) {
+    const parts = { a: i % 4, b: (i >> 2) % 4, c: (i >> 4) % 4, d: i >> 6 };
+    const flags = withPuzzleFlags({}, { "puzzle.ch02-canyon": parts }, data);
+    assert.equal(area.waterways.paths.filter((path) => isDecorShown(path, flags)).length, 1, JSON.stringify(parts));
+  }
 });

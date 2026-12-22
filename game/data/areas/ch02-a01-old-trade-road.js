@@ -47,5 +47,15 @@ export const AREA_CH02_A01 = {
     { id: "CH02-A01-CITY", kind: "clue", x: 830, y: 64, label: "远处的古代城市" },
     { id: "CH02-A01-EXIT-EAST", kind: "exit", x: 944, y: 300, label: "驿站峡谷" },
   ],
-  exits: [],
+  reservedSpaces: [{ id: "CH02-A01-ENCOUNTER-SPACE", x: 600, y: 160, w: 280, h: 270 }],
+  exits: [
+    {
+      id: "CH02-A01-EXIT-EAST",
+      markerId: "CH02-A01-EXIT-EAST",
+      trigger: { x: 928, y: 270, w: 32, h: 60 },
+      requiresFlags: ["ch02_road_fight_done"],
+      refusalHints: [{ flag: "ch02_road_fight_done", text: "林间的身影还在附近。先回头看看。" }],
+      onReach: { stage: "ch02_canyon", objectiveId: "CH02-OBJ-ROAD", transition: { areaId: "CH02-A02", position: { x: 30, y: 402 }, facing: "east" } },
+    },
+  ],
 };

@@ -273,7 +273,7 @@ test("what someone asks for is answered in a window; the pause menu lists it onl
   assert.match(shell.menuHost.textContent, /让菜地有水.*打开东边旧渠上的小闸门.*看菜地的人/);
 });
 
-test("the check finds a commission nobody offers, and the chapter has none", () => {
+test("the check finds a commission nobody offers, and chapter 1 has none", () => {
   const broken = (change) => {
     const copy = structuredClone(data);
     change(copy);
@@ -291,6 +291,6 @@ test("the check finds a commission nobody offers, and the chapter has none", () 
   assert.match(broken((c) => { c.events["TRIAL-EXPLORE-E-BAR"].onComplete = { objectiveId: "TRIAL-EXPLORE-OBJ-END" }; }), /walks back to/);
   assert.match(broken((c) => { c.stageInfo.explore_canal.alsoAreaIds = ["NOWHERE"]; }), /NOWHERE is missing/);
   const chapter = loadGameData();
-  assert.deepEqual(Object.values(chapter.quests).filter(({ commission }) => commission), []);
-  assert.deepEqual(Object.values(chapter.areas).flatMap(({ exits = [] }) => exits).filter(({ onReach }) => onReach.stage === undefined), []);
+  assert.deepEqual(Object.values(chapter.quests).filter(({ id, commission }) => commission && id.startsWith("CH01")), []);
+  assert.deepEqual(Object.values(chapter.areas).filter(({ id }) => id.startsWith("CH01")).flatMap(({ exits = [] }) => exits).filter(({ onReach }) => onReach.stage === undefined), []);
 });
