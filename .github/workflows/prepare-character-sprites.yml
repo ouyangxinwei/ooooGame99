@@ -37,7 +37,6 @@ jobs:
         run: |
           mkdir -p asset/characters/player asset/characters/npc
           cp game/asset/characters/player/player-sprite-sheet.png asset/characters/player/player-sprite-sheet.png
-          cp game/asset/characters/npc/eve-sprite-sheet.png game/asset/characters/npc/eve-sprite-sheet.png
           cp game/asset/characters/npc/eve-sprite-sheet.png asset/characters/npc/eve-sprite-sheet.png
 
       - name: Commit prepared sprite sheets
