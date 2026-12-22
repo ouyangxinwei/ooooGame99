@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 960 540">
+  <title>A01 背景坐标叠合审查图 V0.1</title>
+  <desc>960x540 logical coordinate grid over the A01 background. Red rectangles are current collision obstacles, cyan dashed rectangles are greybox road decor candidates and are not approved walkable boundaries, yellow markers are points of interest and triggers.</desc>
+  <image x="0" y="0" width="960" height="540" preserveAspectRatio="none" xlink:href="https://raw.githubusercontent.com/ouyangxinwei/ooooGame99/main/game/asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png"/>
+  <defs>
+    <pattern id="minor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width=".65"/></pattern>
+    <pattern id="major" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#00e5ff" stroke-opacity=".72" stroke-width="1.1"/></pattern>
+    <style>
+      .axis{font:9px monospace;fill:#fff;paint-order:stroke;stroke:#111;stroke-width:2px;stroke-linejoin:round}
+      .tag{font:10px sans-serif;font-weight:bold;fill:#fff;paint-order:stroke;stroke:#111;stroke-width:2.8px;stroke-linejoin:round}
+      .ob{fill:#ff1744;fill-opacity:.17;stroke:#ff1744;stroke-width:2}
+      .road{fill:#00e5ff;fill-opacity:.10;stroke:#00e5ff;stroke-width:2;stroke-dasharray:7 4}
+      .trigger{fill:#ffea00;fill-opacity:.25;stroke:#ffea00;stroke-width:2}
+      .poi{fill:#ffea00;stroke:#111;stroke-width:1.5}
+      .route{fill:none;stroke:#ff9800;stroke-width:2.5;stroke-dasharray:6 4;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+  </defs>
+  <rect width="960" height="540" fill="url(#minor)"/>
+  <rect width="960" height="540" fill="url(#major)"/>
+  <!-- Axis labels every 100 logical units -->
+  <g class="axis">
+    <text x="3" y="10">Y=0</text><text x="3" y="110">Y=100</text><text x="3" y="210">Y=200</text><text x="3" y="310">Y=300</text><text x="3" y="410">Y=400</text><text x="3" y="510">Y=500</text>
+    <text x="100" y="12">X=100</text><text x="200" y="12">X=200</text><text x="300" y="12">X=300</text><text x="400" y="12">X=400</text><text x="500" y="12">X=500</text><text x="600" y="12">X=600</text><text x="700" y="12">X=700</text><text x="800" y="12">X=800</text><text x="900" y="12">X=900</text>
+  </g>
+  <!-- Greybox road decor: visual candidate extents only, not walkable polygons -->
+  <g class="road">
+    <rect x="0" y="303" width="400" height="24"/><rect x="240" y="170" width="20" height="135"/>
+    <rect x="580" y="110" width="24" height="90"/><rect x="580" y="110" width="380" height="24"/>
+    <rect x="600" y="335" width="120" height="20"/><rect x="690" y="335" width="20" height="95"/>
+    <rect x="680" y="386" width="40" height="26"/>
+  </g>
+  <!-- Existing solid rectangular obstacles; exact logic bounds -->
+  <g class="ob">
+    <rect x="140" y="60" width="80" height="60"/><rect x="300" y="55" width="80" height="60"/>
+    <rect x="80" y="380" width="90" height="70"/><rect x="230" y="390" width="80" height="60"/>
+    <rect x="465" y="240" width="50" height="50"/><rect x="405" y="205" width="22" height="22"/>
+    <rect x="600" y="390" width="80" height="18"/><rect x="720" y="390" width="240" height="18"/>
+  </g>
+  <!-- Checkpoints -->
+  <g>
+    <circle cx="30" cy="315" r="7" fill="#00e676" stroke="#111" stroke-width="2"/><text class="tag" x="40" y="306">CP01 (30,315)</text>
+    <rect class="trigger" x="380" y="299" width="12" height="32"/><text class="tag" x="395" y="294">CP02 trigger</text>
+  </g>
+  <!-- NPC and exit -->
+  <circle class="poi" cx="548" cy="262" r="6"/><text class="tag" x="558" y="255">Eve (548,262), r=40</text>
+  <rect class="trigger" x="896" y="106" width="32" height="32"/><circle class="poi" cx="912" cy="122" r="5"/><text class="tag" x="785" y="98">A01→A02 exit trigger</text>
+  <!-- A01 R01/R02 autopilot waypoint centers -->
+  <polyline class="route" points="200,315 440,315 530,315 530,280"/>
+  <polyline class="route" points="592,280 592,122 912,122"/>
+  <g class="tag"><text x="208" y="341">R01</text><text x="600" y="150">R02</text></g>
+  <!-- Legend -->
+  <g transform="translate(12 455)">
+    <rect x="0" y="0" width="320" height="72" rx="5" fill="#111" fill-opacity=".78" stroke="#fff" stroke-opacity=".65"/>
+    <rect x="10" y="10" width="16" height="10" class="ob"/><text class="tag" x="32" y="19">当前障碍矩形</text>
+    <rect x="150" y="10" width="16" height="10" class="road"/><text class="tag" x="172" y="19">灰盒道路候选（非通行证明）</text>
+    <circle cx="18" cy="38" r="5" class="poi"/><text class="tag" x="32" y="42">NPC / 出口标记</text>
+    <rect x="150" y="30" width="16" height="12" class="trigger"/><text class="tag" x="172" y="42">触发区域</text>
+    <path d="M10 57H28" class="route"/><text class="tag" x="32" y="61">自动路线 waypoint 连线（示意）</text>
+    <text class="tag" x="205" y="61">网格：20 / 100 units</text>
+  </g>
+  <rect x=".5" y=".5" width="959" height="539" fill="none" stroke="#00e5ff" stroke-width="1"/>
+</svg>
