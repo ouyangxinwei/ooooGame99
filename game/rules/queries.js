@@ -4,12 +4,15 @@
  * Owns state: none.
  * Public API: getArea, getPlayer, getAutopilot, getCurrentTarget, getAutopilotStep, getQuestList,
  *   getObjective, getActiveDialogue, getStage, isResultStage, getObservedMarkerIds, getEncounterView,
- *   isDecorShown, getInteractionPrompt
- * Depends on: rules/combat, rules/constants, rules/player-stats, rules/story
+ *   isDecorShown, getInteractionPrompt, getFightActions
+ * Depends on: rules/combat, rules/constants, rules/item-effects, rules/player-stats, rules/shops, rules/skill-effects,
+ *   rules/story
  */
-import { ENEMY_PHASE, PLAYER_ATTACK_PHASE, playerAttackRect } from "./combat.js";
+import { ENEMY_PHASE, PLAYER_ATTACK_PHASE, getActionStats, playerAttackRect } from "./combat.js";
 import { AUTOPILOT_PHASE, EVENT_STATUS } from "./constants.js";
-import { getPlayerStats } from "./player-stats.js";
+import { findUsableItem } from "./item-effects.js";
+import { getShopInReach } from "./shops.js";
+import { getPlayerSkill } from "./skill-effects.js";
 import { explainInteraction, findNearestInteractable, getDialogueInProgress, isHintedRefusal } from "./story.js";
 
 /** @returns {object|null} Static data of the current area. */
@@ -105,14 +108,30 @@ export function getActiveDialogue(state, data) {
 /**
  * What an interact intent would act on now, by the same rule that applies it; also when it would only
  * show a hint. Null when nothing would happen.
- * @returns {{ targetId: string, name: string, kind: "npc"|"observable"|"mechanism" } | null}
+ * @returns {{ targetId: string, name: string, kind: "npc"|"observable"|"mechanism"|"shop" } | null}
  */
 export function getInteractionPrompt(state, data) {
   const target = findNearestInteractable(state.progress.areaId, state.player, data)?.target;
   if (!target) return null;
+  if (getShopInReach({ story: state, world: state.world, player: state.player }, data)) return { targetId: target.id, name: target.name, kind: "shop" };
   const problem = explainInteraction(state, state.player, target.id, data);
   if (problem && !isHintedRefusal(problem, data.events[target.eventId])) return null;
   return { targetId: target.id, name: target.name, kind: target.kind };
+}
+
+/**
+ * The skill and item the player could use in the running encounter (0137, 0140); null outside one.
+ * @returns {null | { skill: { name: string, ready: boolean }|null, item: { name: string, count: number }|null }}
+ */
+export function getFightActions(state, data) {
+  const encounter = state.world.encounter;
+  if (encounter?.status !== "active") return null;
+  const skill = getPlayerSkill(state.player, data);
+  const itemId = findUsableItem(state.player, data);
+  return {
+    skill: skill ? { name: skill.name, ready: !(encounter.player.skillCooldown > 0) } : null,
+    item: itemId ? { name: data.items[itemId].name, count: state.player.items[itemId] } : null,
+  };
 }
 
 /** @returns {string} progress.stage. */
@@ -177,8 +196,8 @@ export function getEncounterView(state, data) {
   const type = data.enemyTypes[running.enemy.typeId];
   const enemy = running.enemy;
   const combat = data.config.combat;
-  const stats = getPlayerStats(state.player, data);
   const fighter = running.player;
+  const stats = getActionStats(state.player, fighter, data);
   return {
     id: running.id,
     status: running.status,

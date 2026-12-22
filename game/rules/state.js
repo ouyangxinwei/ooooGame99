@@ -100,7 +100,7 @@ export function createInitialState({ data, checkpointId, seed }) {
       facing: checkpoint.facing,
       moving: false,
       build: structuredClone(data.config.startBuild),
-      items: {},
+      items: { ...data.config.startItems },
     },
     flags: {},
     events: {},

@@ -40,6 +40,10 @@ export const GAME_CONFIG = {
   // What the player starts with (0129, 0130): ids in data/weapons, data/equipment (by slot) and data/growth.
   // exp is the total ever gained (0132). The starting weapon needs no item: the player can always go back to it.
   startBuild: { weaponId: "weapon.basic", equipment: {}, level: 1, exp: 0 },
+  // What a new game owns (0138): { id: count } of data/items, data/weapons or data/equipment.
+  startItems: {},
+  // The item shops are paid with.
+  currencyItemId: "item.coin",
   // Player combat numbers (0036): greybox placeholders awaiting play-testing. Steps are logic steps.
   combat: {
     // Health at the start of every encounter; it is never carried out of one (0036 decision 8).

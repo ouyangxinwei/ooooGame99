@@ -3,7 +3,8 @@
  * Responsibility: the complete list of input intent types and their constructors (standard 5.2).
  * Owns state: none.
  * Public API: INTENT_TYPE, createMoveIntent(dx, dy), createInteractIntent(), createAdvanceDialogueIntent(),
- *   createAttackIntent(), createEquipIntent(slot, itemId)
+ *   createAttackIntent(), createEquipIntent(slot, itemId), createSkillIntent(), createUseItemIntent(itemId?),
+ *   createTradeIntent(side, shopId, itemId)
  * Depends on: none
  *
  * Every input source (autopilot, keyboard, touch later) must produce only these objects.
@@ -20,6 +21,12 @@ export const INTENT_TYPE = Object.freeze({
   ATTACK: "attack",
   // 0134: hold a weapon or wear a piece the player owns. Refused during an encounter.
   EQUIP: "equip",
+  // 0137: use an owned item in a running encounter; itemId null takes the first usable one.
+  USE_ITEM: "use_item",
+  // 0140: like attack, with the skill of the held weapon.
+  SKILL: "skill",
+  // 0138: buy or sell one piece at the merchant in reach.
+  TRADE: "trade",
 });
 
 /**
@@ -29,6 +36,21 @@ export const INTENT_TYPE = Object.freeze({
  */
 export function createEquipIntent(slot, itemId) {
   return { type: INTENT_TYPE.EQUIP, slot, itemId };
+}
+
+/** @returns {{ type: "skill" }} */
+export function createSkillIntent() {
+  return { type: INTENT_TYPE.SKILL };
+}
+
+/** @returns {{ type: "use_item", itemId: string|null }} */
+export function createUseItemIntent(itemId = null) {
+  return { type: INTENT_TYPE.USE_ITEM, itemId };
+}
+
+/** @returns {{ type: "trade", side: "buy"|"sell", shopId: string, itemId: string }} */
+export function createTradeIntent(side, shopId, itemId) {
+  return { type: INTENT_TYPE.TRADE, side, shopId, itemId };
 }
 
 /** @returns {{ type: "attack" }} */

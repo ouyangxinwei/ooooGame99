@@ -6,14 +6,16 @@
  * Owns state: none (pure functions; the running encounter lives in GameState.world.encounter).
  * Public API: ENEMY_PHASE, ENCOUNTER_STATUS, PLAYER_ATTACK_PHASE, getActiveEncounter, isPlayerAttacking,
  *   isMovementLocked, startEncounterIfEntered, updateEncounter, playerAttackRect,
- *   isEnemyInAttackRange, isBodyInTelegraph
- * Depends on: rules/checkpoints, rules/constants, rules/enemy-behaviours, rules/player-stats, rules/story
+ *   isEnemyInAttackRange, isBodyInTelegraph, getActionStats
+ * Depends on: rules/checkpoints, rules/constants, rules/enemy-behaviours, rules/player-stats,
+ *   rules/skill-effects, rules/story
  *
  * State of a running encounter (0036 decision 8): world.encounter = { id, status, player, enemy }, written
  * only here, cleared ({} world) in the very step the enemy is defeated, kept with status "failed" after a
  * failure until app/ replaces the whole state from a save. It is never saved: a checkpoint is not saveable
  * while world.encounter exists, and save validation rejects a non-empty world as a second guard.
- * - player: { hp, attackPhase: "none"|"windup"|"recovery", attackSteps, invulnSteps, flashSteps }
+ * - player: { hp, attackPhase: "none"|"windup"|"recovery", attackSteps, invulnSteps, flashSteps } and,
+ *   once a skill was used (0140), skillCooldown and, while it runs, skillId
  * - enemy: { typeId, x, y, facing, hp, phase: "approach"|"windup"|"strike"|"recovery", phaseSteps,
  *   cooldownSteps, invulnSteps, flashSteps, telegraph: null | { x, y, radius } }
  * Health exists only during an encounter: every encounter starts at full health and none is carried out
@@ -23,6 +25,7 @@ import { isInsideRect } from "./checkpoints.js";
 import { EVENT_STATUS, RULE_EVENT } from "./constants.js";
 import { ENEMY_BEHAVIOURS, ENEMY_PHASE } from "./enemy-behaviours.js";
 import { getPlayerStats } from "./player-stats.js";
+import { SKILL_EFFECTS, getPlayerSkill, getSkillStats } from "./skill-effects.js";
 import { completeEvent, hasEventInProgress } from "./story.js";
 
 export { ENEMY_PHASE };
@@ -71,9 +74,15 @@ export function playerAttackRect(player, { attackReach, attackWidth }) {
  * Shared by the hit rule and the autopilot, so the autopilot never guesses differently from rules.
  * @returns {boolean}
  */
-export function isEnemyInAttackRange(player, enemy, data) {
+export function isEnemyInAttackRange(player, enemy, data, stats = getPlayerStats(player, data)) {
   const halfSize = data.enemyTypes[enemy.typeId].halfSize;
-  return rectsOverlap(playerAttackRect(player, getPlayerStats(player, data)), bodyRect(enemy.x, enemy.y, halfSize));
+  return rectsOverlap(playerAttackRect(player, stats), bodyRect(enemy.x, enemy.y, halfSize));
+}
+
+/** The player's numbers for what the fighter is doing: the normal attack, or the skill while it runs. */
+export function getActionStats(player, fighter, data) {
+  const stats = getPlayerStats(player, data);
+  return fighter.skillId ? getSkillStats(stats, data.skills[fighter.skillId]) : stats;
 }
 
 /**
@@ -144,21 +153,24 @@ export function startEncounterIfEntered({ story, world, player }, data) {
  *      failure marks the encounter "failed" and reports encounter.failed once.
  * A failed encounter does nothing any more: the enemy stops and attack requests are ignored.
  * @param {{ story: object, world: object, player: object }} parts player is this step's moved player.
- * @param {boolean} attackRequested An attack intent arrived in this step.
+ * @param {null|"attack"|"skill"} action What the player asked for in this step. A skill the player does not
+ *   have or that is cooling down does nothing.
  * @param {object} data Frozen game data.
  * @returns {{ story: object, world: object, events: object[] }}
  */
-export function updateEncounter({ story, world, player }, attackRequested, data) {
+export function updateEncounter({ story, world, player }, action, data) {
   const running = getActiveEncounter(world);
   if (!running || running.status !== ENCOUNTER_STATUS.ACTIVE) return { story, world, events: [] };
   const areaId = story.progress.areaId;
   const combat = data.config.combat;
-  const stats = getPlayerStats(player, data);
   const type = data.enemyTypes[running.enemy.typeId];
   const events = [];
 
   // 1. Timers and the player's attack.
   const fighter = { ...running.player, invulnSteps: countDown(running.player.invulnSteps), flashSteps: countDown(running.player.flashSteps) };
+  if (fighter.skillCooldown > 0) fighter.skillCooldown -= 1;
+  const stats = getActionStats(player, fighter, data);
+  const usedSkill = fighter.skillId ? data.skills[fighter.skillId] : null;
   let playerStrikes = false;
   if (fighter.attackPhase === PLAYER_ATTACK_PHASE.WINDUP) {
     fighter.attackSteps += 1;
@@ -172,8 +184,15 @@ export function updateEncounter({ story, world, player }, attackRequested, data)
     if (fighter.attackSteps >= stats.attackRecoverySteps) {
       fighter.attackPhase = PLAYER_ATTACK_PHASE.NONE;
       fighter.attackSteps = 0;
+      delete fighter.skillId;
     }
-  } else if (attackRequested) {
+  } else if (action === "skill") {
+    const skill = getPlayerSkill(player, data);
+    if (skill && !(fighter.skillCooldown > 0)) {
+      Object.assign(fighter, { attackPhase: PLAYER_ATTACK_PHASE.WINDUP, attackSteps: 0, skillId: skill.id, skillCooldown: skill.cooldownSteps });
+      events.push(ruleEvent(RULE_EVENT.SKILL_STARTED, "INFO", { areaId, encounterId: running.id, skillId: skill.id }));
+    }
+  } else if (action === "attack") {
     fighter.attackPhase = PLAYER_ATTACK_PHASE.WINDUP;
     fighter.attackSteps = 0;
   }
@@ -187,9 +206,10 @@ export function updateEncounter({ story, world, player }, attackRequested, data)
   }
 
   // 3. Hits. A body that is invulnerable takes no damage; each strike is judged in one step only.
-  if (playerStrikes && enemy.invulnSteps === 0 && isEnemyInAttackRange(player, enemy, data)) {
+  if (playerStrikes && enemy.invulnSteps === 0 && isEnemyInAttackRange(player, enemy, data, stats)) {
     enemy = { ...enemy, hp: Math.max(0, enemy.hp - stats.attackDamage), invulnSteps: type.invulnSteps, flashSteps: combat.hitFlashSteps };
-    events.push(ruleEvent(RULE_EVENT.COMBAT_HIT, "INFO", { areaId, encounterId: running.id, attacker: "player", target: type.id, damage: stats.attackDamage, hp: enemy.hp }));
+    events.push(ruleEvent(RULE_EVENT.COMBAT_HIT, "INFO", { areaId, encounterId: running.id, attacker: "player", target: type.id, damage: stats.attackDamage, hp: enemy.hp, ...(usedSkill ? { skillId: usedSkill.id } : {}) }));
+    if (usedSkill?.effect && enemy.hp > 0) enemy = SKILL_EFFECTS[usedSkill.effect.kind](enemy, usedSkill.effect, { type, player, area, flags: story.flags });
   }
   if (behaved.strikes && enemy.hp > 0 && fighter.invulnSteps === 0 && isBodyInTelegraph(player, data.config.playerHalfSize, enemy.telegraph)) {
     fighter.hp = Math.max(0, fighter.hp - type.damage);

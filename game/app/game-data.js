@@ -2,7 +2,7 @@
  * @module app/game-data
  * Responsibility: assemble the static data modules into one frozen, id-indexed object.
  * Owns state: none.
- * Public API: buildGameData() -> GameData
+ * Public API: buildGameData({ trial }?) -> GameData
  * Depends on: core/errors, core/freeze, data/*
  *
  * data/ files cannot import each other (standard 6.1), so assembly happens here.
@@ -25,24 +25,30 @@ import { GAME_CONFIG } from "../data/game-config.js";
 import { LEVELS } from "../data/growth.js";
 import { ITEMS } from "../data/items.js";
 import { REWARDS } from "../data/rewards.js";
+import { SHOPS } from "../data/shops.js";
+import { SKILLS } from "../data/skills.js";
+import { SOUNDS, SOUND_CUES } from "../data/sounds.js";
+import { TRIALS } from "../data/trial.js";
 import { UI_TEXT } from "../data/ui-text.js";
 import { WEAPONS } from "../data/weapons.js";
 
 /**
+ * @param {{ trial?: string|null }} [options] A name of data/trial; an unknown one changes nothing.
  * @returns {{ areas, checkpoints, autopilotRoutes, autopilotPlans, interactables, flags, quests, objectives,
  *   events, dialogues, encounters, enemyTypes: object, stages: string[], stageInfo: object, weapons: object, equipment: object,
- *   equipmentSlots: string[], levels: object[], items: object, rewards: object, assets: object, config: object, text: object }}
+ *   equipmentSlots: string[], levels: object[], items: object, rewards: object, skills: object, shops: object, sounds: object, soundCues: object[], assets: object, config: object, text: object }}
  *   Deep-frozen; every collection except stages (stage ids in run order) is keyed by id. Object key order is data order, which
  *   rules rely on for "definition order" (standard 5.5.4).
  * @throws {FatalError} On a duplicate id.
  */
-export function buildGameData() {
+export function buildGameData({ trial = null } = {}) {
+  const { merchants = {}, startItems = GAME_CONFIG.startItems } = trial !== null && Object.hasOwn(TRIALS, trial) ? TRIALS[trial] : {};
   return deepFreeze({
     areas: indexById([AREA_CH01_A01, AREA_CH01_A02, AREA_CH01_A03, AREA_CH01_A04, AREA_CH01_A05, assembleReturnVillage()]),
     checkpoints: indexById(CHECKPOINTS),
     autopilotRoutes: indexById(AUTOPILOT_ROUTES),
     autopilotPlans: indexById(AUTOPILOT_PLANS),
-    interactables: indexById(INTERACTABLES),
+    interactables: indexById(INTERACTABLES.map((target) => (merchants[target.id] ? { ...target, shopId: merchants[target.id] } : target))),
     flags: indexById(FLAGS),
     quests: indexById(QUESTS),
     objectives: indexById(OBJECTIVES),
@@ -58,8 +64,12 @@ export function buildGameData() {
     items: indexById(ITEMS),
     levels: LEVELS,
     rewards: indexById(REWARDS),
+    skills: indexById(SKILLS),
+    shops: indexById(SHOPS),
+    sounds: indexById(SOUNDS),
+    soundCues: SOUND_CUES,
     assets: indexById(ASSETS),
-    config: GAME_CONFIG,
+    config: { ...GAME_CONFIG, startItems },
     text: UI_TEXT,
   });
 }

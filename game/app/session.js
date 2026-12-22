@@ -2,7 +2,7 @@
  * @module app/session
  * Responsibility: validate data and create the controller, reporting startup failure instead of throwing.
  * Owns state: none.
- * Public API: createGameSession({ data, logger, saveStore?, now?, autopilotRoute?, controlMode?, manualInput? }) -> { ok: true, controller } | { ok: false, error }
+ * Public API: createGameSession({ data, logger, saveStore?, now?, autopilotRoute?, controlMode?, manualInput?, onEvents? }) -> { ok: true, controller } | { ok: false, error }
  * Depends on: core/logger, rules/data-check, app/controller
  */
 import { createLogger } from "../core/logger.js";
@@ -11,12 +11,12 @@ import { createController } from "./controller.js";
 
 /**
  * @param {{ data: object, logger: object, saveStore?: object|null, now?: () => string, autopilotRoute?: string,
- *   controlMode?: string, manualInput?: object }} options
+ *   controlMode?: string, manualInput?: object, onEvents?: Function }} options
  *   logger is the controller's logger; startup failures are logged under this module's own name. saveStore,
- *   now, autopilotRoute (0093), controlMode and manualInput (0040) are passed to the controller unchanged.
+ *   now, autopilotRoute (0093), controlMode, manualInput (0040) and onEvents (0142) are passed to the controller unchanged.
  * @returns {{ ok: true, controller: object } | { ok: false, error: Error }}
  */
-export function createGameSession({ data, logger, saveStore = null, now, autopilotRoute, controlMode, manualInput }) {
+export function createGameSession({ data, logger, saveStore = null, now, autopilotRoute, controlMode, manualInput, onEvents }) {
   try {
     validateGameData(data);
     const controller = createController({
@@ -29,6 +29,7 @@ export function createGameSession({ data, logger, saveStore = null, now, autopil
       autopilotRoute,
       controlMode,
       manualInput,
+      onEvents,
     });
     return { ok: true, controller };
   } catch (error) {

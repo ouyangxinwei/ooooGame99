@@ -5,15 +5,13 @@
  *   save download, show the error screen.
  * Owns state: references to the controller, renderer and UI objects of the page; last frame time.
  * Public API: bootstrap(win)
- * Depends on: core/*, data/ui-text, input/keyboard, input/manual-input, input/menu-input, input/touch, rules/intents, rules/queries, app/game-data, app/save-store, app/session, app/version-check, app/viewport,
+ * Depends on: core/*, data/ui-text, input/keyboard, input/manual-input, input/menu-input, input/touch, app/game-data, app/page-menus, app/save-store, app/session, app/sound-player, app/version-check, app/viewport,
  *   render/canvas-renderer, ui/*
  */
 import { CONTROL_MODE } from "../core/control-mode.js";
 import { configureLogging, createLogger, getRecentLogs } from "../core/logger.js";
 import { RUN_STATUS } from "../core/run-status.js";
-import { AUTOPILOT_ROUTE } from "../rules/constants.js";
-import { createEquipIntent } from "../rules/intents.js";
-import { getActiveDialogue, getEncounterView } from "../rules/queries.js";
+import { AUTOPILOT_ROUTE, RULE_EVENT } from "../rules/constants.js";
 import { GAME_VERSION } from "../core/version.js";
 import { UI_TEXT } from "../data/ui-text.js";
 import { createKeyboardInput } from "../input/keyboard.js";
@@ -21,7 +19,6 @@ import { combineInputs } from "../input/manual-input.js";
 import { createMenuInput } from "../input/menu-input.js";
 import { createTouchInput } from "../input/touch.js";
 import { createCanvasRenderer } from "../render/canvas-renderer.js";
-import { createBagPanel } from "../ui/bag-panel.js";
 import { createControlHints } from "../ui/control-hints.js";
 import { createControls } from "../ui/controls.js";
 import { createDebugPanel } from "../ui/debug-panel.js";
@@ -31,10 +28,14 @@ import { createNoticeBanner } from "../ui/notice-banner.js";
 import { createStoryOverlay } from "../ui/story-overlay.js";
 import { createTouchControls } from "../ui/touch-controls.js";
 import { buildGameData } from "./game-data.js";
+import { createPageMenus } from "./page-menus.js";
 import { createSaveStore } from "./save-store.js";
 import { createGameSession } from "./session.js";
+import { createSoundPlayer } from "./sound-player.js";
 import { checkServerVersion } from "./version-check.js";
 import { fitViewport } from "./viewport.js";
+
+const SOUND_KEY = "silent-realm.sound";
 
 /**
  * Start the game in the given window. Never throws: failures are logged and shown on screen.
@@ -54,7 +55,8 @@ export function bootstrap(win) {
   doc.title = UI_TEXT.pageTitle;
 
   try {
-    const data = buildGameData();
+    // 0139: ?trial=shop tries things that are not placed in the real game yet (data/trial).
+    const data = buildGameData({ trial: params.get("trial") });
     // 0093: ?route=full runs the full-content demo (main line plus optional content); anything else the main line.
     const autopilotRoute = params.get("route") === AUTOPILOT_ROUTE.FULL ? AUTOPILOT_ROUTE.FULL : AUTOPILOT_ROUTE.MAIN;
     log.info("app.autopilot.route", { route: autopilotRoute });
@@ -62,7 +64,7 @@ export function bootstrap(win) {
     let page = null;
     const isActive = () => {
       const snapshot = controller?.getSnapshot();
-      return snapshot?.controlMode === CONTROL_MODE.MANUAL && snapshot.runStatus === RUN_STATUS.RUNNING && page?.isBagOpen() !== true;
+      return snapshot?.controlMode === CONTROL_MODE.MANUAL && snapshot.runStatus === RUN_STATUS.RUNNING && page?.isMenuOpen() !== true;
     };
     const keyboard = createKeyboardInput({ isActive, onPauseToggle: () => page?.togglePause() === true, onBagToggle: () => page?.toggleBag() === true });
     const touch = createTouchInput({ isActive });
@@ -72,6 +74,7 @@ export function bootstrap(win) {
       // The full-content demo link starts in autopilot mode; the start screen can change it.
       controlMode: autopilotRoute === AUTOPILOT_ROUTE.FULL ? CONTROL_MODE.AUTOPILOT : CONTROL_MODE.MANUAL,
       manualInput: combineInputs([keyboard, touch, menu]),
+      onEvents: (events) => page?.handleEvents(events),
       data,
       logger: createLogger("app/controller"),
       saveStore: createSaveStore(localStorageOrNull(win, log)),
@@ -99,8 +102,9 @@ function isTouchDevice(win) {
 }
 
 /**
- * @returns {{ togglePause: () => boolean, toggleBag: () => boolean, isBagOpen: () => boolean }} The commands of
- *   the pause and bag keys; false when there was nothing to do.
+ * @returns {{ togglePause: () => boolean, toggleBag: () => boolean, isMenuOpen: () => boolean,
+ *   handleEvents: (events: object[]) => void }} The commands of the pause and bag keys (false when there was
+ *   nothing to do), and what the page does with rule events.
  */
 function startPage(win, root, data, controller, { keyboard, touch, menu }, log) {
   const shell = createGameShell(root);
@@ -111,22 +115,15 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
   const story = createStoryOverlay(shell.storyHost, data);
   const hints = createControlHints(shell.hintHost, data);
   const touchControls = createTouchControls(shell.touchHost, shell.storyHost, touch, data);
-  const bag = createBagPanel(shell.bagHost, data, {
-    onChoose: (slot, itemId) => menu.request(createEquipIntent(slot, itemId)),
-    onClose: () => bag.setOpen(false),
+  const menus = createPageMenus({ shell, data, controller, menu, releaseInputs: () => { keyboard.clear(); touch.clear(); } });
+  const sound = createSoundPlayer({
+    data,
+    createContext: () => new (win.AudioContext ?? win.webkitAudioContext)(),
+    loadFile: async (file) => (await win.fetch(new URL(`../${file}`, import.meta.url))).arrayBuffer(),
+    logger: createLogger("app/sound-player"),
+    muted: readSetting(win, SOUND_KEY) === "off",
   });
-  // Not while something needs the player's answer. The game goes on behind the bag, but nothing can start
-  // a fight or a dialogue while the player stands still, and the choices take effect at once.
-  const canOpenBag = ({ state, runStatus }) =>
-    runStatus === RUN_STATUS.RUNNING && !getActiveDialogue(state, data) && !["active", "failed"].includes(getEncounterView(state, data)?.status);
-  const toggleBag = () => {
-    if (stopped || (!bag.isOpen() && !canOpenBag(controller.getSnapshot()))) return false;
-    bag.setOpen(!bag.isOpen());
-    // A key or finger held when the bag opens must not keep the player walking.
-    keyboard.clear();
-    touch.clear();
-    return true;
-  };
+  for (const type of ["pointerdown", "keydown"]) win.addEventListener(type, sound.unlock, true);
   // The device used last decides which controls are shown, for machines with both.
   let usesTouch = isTouchDevice(win);
   const setUsesTouch = (value) => {
@@ -151,7 +148,7 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
 
   const refreshControls = () => {
     const snapshot = controller.getSnapshot();
-    controls.update({ runStatus: snapshot.runStatus, panelVisible: panel.isVisible(), hasSave: snapshot.save !== null, controlMode: snapshot.controlMode });
+    controls.update({ runStatus: snapshot.runStatus, panelVisible: panel.isVisible(), hasSave: snapshot.save !== null, controlMode: snapshot.controlMode, soundOn: !sound.isMuted() });
     notices.show(snapshot.notice);
     panel.refresh();
   };
@@ -186,7 +183,12 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
       controller.importSave(null);
       refreshControls();
     }),
-    toggleBag: guard("bag", toggleBag),
+    toggleBag: guard("bag", menus.toggleBag),
+    toggleSound: guard("sound", () => {
+      sound.setMuted(!sound.isMuted());
+      writeSetting(win, SOUND_KEY, sound.isMuted() ? "off" : "on");
+      refreshControls();
+    }),
     togglePanel: guard("panel", () => {
       panel.setVisible(!panel.isVisible());
       refreshControls();
@@ -243,8 +245,7 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
       story.update(snapshot, usesTouch);
       hints.update(snapshot, usesTouch);
       touchControls.update(snapshot, usesTouch);
-      if (bag.isOpen() && !canOpenBag(snapshot)) bag.setOpen(false);
-      bag.update(snapshot);
+      menus.update(snapshot);
       if (snapshot.notice !== lastNotice || (snapshot.save !== null) !== hadSave) {
         // A checkpoint save happened during this frame: refresh buttons and show its notice.
         lastNotice = snapshot.notice;
@@ -260,13 +261,39 @@ function startPage(win, root, data, controller, { keyboard, touch, menu }, log) 
   win.requestAnimationFrame(frame);
 
   const togglePause = () => {
-    if (bag.isOpen()) return toggleBag();
+    if (stopped) return false;
+    if (menus.isOpen()) {
+      menus.close();
+      return true;
+    }
     const { runStatus } = controller.getSnapshot();
-    if (stopped || (runStatus !== RUN_STATUS.RUNNING && runStatus !== RUN_STATUS.PAUSED)) return false;
+    if (runStatus !== RUN_STATUS.RUNNING && runStatus !== RUN_STATUS.PAUSED) return false;
     commands[runStatus === RUN_STATUS.RUNNING ? "pause" : "resume"]();
     return true;
   };
-  return { togglePause, toggleBag, isBagOpen: bag.isOpen };
+  const handleEvents = (events) => {
+    sound.handleEvents(events);
+    const opened = events.find((event) => event.type === RULE_EVENT.SHOP_OPENED);
+    if (opened) menus.openShop(opened.context.shopId);
+  };
+  return { togglePause, toggleBag: () => !stopped && menus.toggleBag(), isMenuOpen: menus.isOpen, handleEvents };
+}
+
+/** A small preference of this browser; without storage it lasts for the page only. */
+function readSetting(win, key) {
+  try {
+    return win.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeSetting(win, key, value) {
+  try {
+    win.localStorage.setItem(key, value);
+  } catch {
+    // The choice still holds until the page is closed.
+  }
 }
 
 /** localStorage may be missing or throw (privacy modes); the game then keeps session-only saves. */

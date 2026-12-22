@@ -10,7 +10,7 @@
  */
 import { CONTROL_MODE } from "../core/control-mode.js";
 import { RUN_STATUS } from "../core/run-status.js";
-import { getActiveDialogue, getEncounterView, getInteractionPrompt, getObjective, isResultStage } from "../rules/queries.js";
+import { getActiveDialogue, getEncounterView, getFightActions, getInteractionPrompt, getObjective, isResultStage } from "../rules/queries.js";
 
 /**
  * @param {HTMLElement} host Element inside the stage.
@@ -38,11 +38,18 @@ export function createControlHints(host, data) {
     if (runStatus === RUN_STATUS.NOT_STARTED) return manual ? keys : text.autopilot;
     if (!manual || getActiveDialogue(state, data) || isResultStage(state, data)) return "";
     if (runStatus === RUN_STATUS.PAUSED) return touch ? text.touchPaused : text.paused;
-    if (getEncounterView(state, data)?.status === "active") return touch ? text.touchCombat : text.combat;
+    if (getEncounterView(state, data)?.status === "active") return `${touch ? text.touchCombat : text.combat}${touch ? "" : describeActions(getFightActions(state, data))}`;
     const prompt = getInteractionPrompt(state, data);
     if (prompt) return `${touch ? "" : `${text.interactKey} `}${text.interact[prompt.kind]}：${prompt.name}`;
     const objective = getObjective(state, data);
     return `${objective ? `${text.objective}：${objective.label}　` : ""}${keys}`;
+  }
+
+  function describeActions({ skill, item }) {
+    const parts = [];
+    if (skill) parts.push(`K ${skill.name}${skill.ready ? "" : text.coolingDown}`);
+    if (item) parts.push(`Q ${item.name} ×${item.count}`);
+    return parts.map((part) => ` · ${part}`).join("");
   }
 
   return Object.freeze({ update });

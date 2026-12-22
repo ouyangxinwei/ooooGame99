@@ -10,7 +10,7 @@
 import { CONTROL_MODE } from "../core/control-mode.js";
 import { RUN_STATUS } from "../core/run-status.js";
 import { TOUCH_ACTION } from "../input/touch.js";
-import { getActiveDialogue, getEncounterView, getInteractionPrompt } from "../rules/queries.js";
+import { getActiveDialogue, getEncounterView, getFightActions, getInteractionPrompt } from "../rules/queries.js";
 
 /**
  * @param {HTMLElement} host Layer over the stage.
@@ -38,6 +38,9 @@ export function createTouchControls(host, storyHost, touch, data) {
   };
   const attackButton = makeButton("touch-attack");
   attackButton.textContent = text.attackButton;
+  // Shown only in a fight, when the player has a skill or a usable item (0137, 0141).
+  const skillButton = makeButton("touch-skill");
+  const itemButton = makeButton("touch-item");
   const actionButton = makeButton("touch-action");
   let action = TOUCH_ACTION.INTERACT;
   let stickPointer = null;
@@ -90,6 +93,8 @@ export function createTouchControls(host, storyHost, touch, data) {
       run(event);
     });
   onPress(attackButton, () => touch.press(TOUCH_ACTION.ATTACK));
+  onPress(skillButton, () => touch.press(TOUCH_ACTION.SKILL));
+  onPress(itemButton, () => touch.press(TOUCH_ACTION.USE_ITEM));
   onPress(actionButton, () => touch.press(action));
   storyHost.addEventListener("pointerdown", (event) => {
     if (event.pointerType !== "mouse" && action === TOUCH_ACTION.ADVANCE) touch.press(action);
@@ -114,6 +119,16 @@ export function createTouchControls(host, storyHost, touch, data) {
     if (actionButton.textContent !== label) actionButton.textContent = label;
     actionButton.classList.toggle("touch-ready", talking || prompt !== null);
     attackButton.classList.toggle("touch-ready", getEncounterView(state, data)?.status === "active");
+    const fight = getFightActions(state, data);
+    show(skillButton, fight?.skill, text.skillButton, fight?.skill?.ready);
+    show(itemButton, fight?.item, `${text.itemButton} ${fight?.item?.count}`, true);
+  }
+
+  function show(button, thing, label, ready) {
+    button.hidden = !thing;
+    if (!thing) return;
+    if (button.textContent !== label) button.textContent = label;
+    button.classList.toggle("touch-ready", ready);
   }
 
   return Object.freeze({ update });

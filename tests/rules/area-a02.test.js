@@ -77,7 +77,7 @@ test("advancing the last clue line completes the observation and sets its flag o
   assert.equal(state.flags.ch01_creek_trace_observed, true);
   assert.deepEqual(state.progress.quests, CP03.progress.quests, "observing does not change quests");
   assert.equal(state.progress.objectiveId, CP03.progress.objectiveId);
-  assert.deepEqual(types(events), [RULE_EVENT.EVENT_COMPLETED, RULE_EVENT.FLAG_SET]);
+  assert.deepEqual(types(events), [RULE_EVENT.EVENT_COMPLETED, RULE_EVENT.FLAG_SET, RULE_EVENT.ITEM_GAINED]);
 });
 
 test("the nearest object is chosen when an NPC and an observable thing are both in reach", () => {

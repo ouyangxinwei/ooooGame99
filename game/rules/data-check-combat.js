@@ -1,15 +1,16 @@
 /**
  * @module rules/data-check-combat
- * Responsibility: consistency checks for the combat data of 0036: player combat numbers, weapons, enemy types,
+ * Responsibility: consistency checks for the combat data of 0036: player combat numbers, weapons, skills, enemy types,
  *   encounters and their events, combat plan steps and the numbers the autopilot's win depends on.
  * Owns state: none.
  * Public API: checkCombatData(data) -> string[] problems
- * Depends on: rules/checkpoints, rules/constants, rules/enemy-behaviours, rules/movement
+ * Depends on: rules/checkpoints, rules/constants, rules/enemy-behaviours, rules/movement, rules/skill-effects
  */
 import { isInsideRect } from "./checkpoints.js";
 import { STEP_SECONDS } from "./constants.js";
 import { ENEMY_BEHAVIOURS } from "./enemy-behaviours.js";
 import { isBodyBlocked } from "./movement.js";
+import { SKILL_EFFECTS } from "./skill-effects.js";
 
 const PLAYER_NUMBERS = ["playerHp"];
 const PLAYER_STEPS = ["playerInvulnSteps", "hitFlashSteps"];
@@ -34,6 +35,7 @@ export function checkCombatData(data) {
     if (!(Number.isInteger(combat[key]) && combat[key] > 0)) problems.push(`config.combat.${key} must be a positive integer`);
   }
   const weapons = Object.values(data.weapons ?? {});
+  problems.push(...checkSkills(data));
   for (const weapon of weapons) {
     if (!weapon.name) problems.push(`weapon ${weapon.id}: name is missing`);
     for (const key of WEAPON_NUMBERS) {
@@ -84,6 +86,27 @@ export function checkCombatData(data) {
     for (const flagId of checkpoint.requiresFlags ?? []) {
       if (!Object.hasOwn(data.flags ?? {}, flagId)) problems.push(`checkpoint ${checkpoint.id}: required flag ${flagId} is missing`);
     }
+  }
+  return problems;
+}
+
+function checkSkills(data) {
+  const problems = [];
+  for (const skill of Object.values(data.skills ?? {})) {
+    const where = `skill ${skill.id}`;
+    if (!skill.name) problems.push(`${where}: name is missing`);
+    if (!(Number.isInteger(skill.damageBonus) && skill.damageBonus >= 0)) problems.push(`${where}: damageBonus must be a whole number, 0 or more`);
+    for (const key of ["attackReach", "attackWidth"]) {
+      if (!(skill[key] > 0)) problems.push(`${where}: ${key} must be positive`);
+    }
+    for (const key of [...WEAPON_STEPS, "cooldownSteps"]) {
+      if (!(Number.isInteger(skill[key]) && skill[key] > 0)) problems.push(`${where}: ${key} must be a positive integer`);
+    }
+    if (skill.effect && !Object.hasOwn(SKILL_EFFECTS, skill.effect.kind)) problems.push(`${where}: unknown effect ${skill.effect.kind}`);
+    if (skill.effect?.kind === "push" && !(skill.effect.distance > 0)) problems.push(`${where}: push distance must be positive`);
+  }
+  for (const weapon of Object.values(data.weapons ?? {})) {
+    if (weapon.skillId !== undefined && !Object.hasOwn(data.skills ?? {}, weapon.skillId)) problems.push(`weapon ${weapon.id}: skill ${weapon.skillId} is missing`);
   }
   return problems;
 }

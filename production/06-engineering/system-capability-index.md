@@ -197,7 +197,7 @@
 - **代码入口：** `game/rules/combat.js`、`game/rules/enemy-behaviours.js`（敌人行为，0131）、`game/rules/player-stats.js`（主角数值，0129/0130）、`game/data/weapons.js`、`game/data/equipment.js`、`game/data/growth.js`、`game/rules/step.js`、`game/rules/intents.js`、`game/data/ch01-encounters.js`（遭遇与敌人类型）、`game/data/game-config.js`（`combat`、`autopilot` 战斗参数）、`game/rules/queries.js`（`getEncounterView`）。
 - **测试入口：** 直接：`tests/rules/combat.test.js`、`tests/input/autopilot-combat.test.js`、`tests/data/combat-data.test.js`；流程：`tests/flows/encounter-failure.test.js`、`tests/flows/mainline.test.js`。
 - **验证证据：** 自动化：有（0036 交付时全套 224 项通过；反向验证：去掉“只在出招那一步判定”、去掉受击无敌、让自动驾驶不躲避，各有测试失败）；本地浏览器：有（敌人待机、预警、命中、击倒、失败自动重来、手机横屏）；线上：有（0.1.6 部署后新游戏跑到终点）；真机与战斗手感：待人工验收（没有真人输入）。
-- **适用范围与限制：** 只有一种敌人、一个遭遇、一次只一个遭遇；没有“解除”方式、连招、技能、击退、远程攻击、声音；主角生命值只在遭遇中存在，不带出战斗、不进存档。所有数值是占位值，待试玩调整。
+- **适用范围与限制：** 只有一种敌人、一个遭遇、一次只一个遭遇；没有“解除”方式、连招、远程攻击（技能、推开和声音见 SYS-ACTIONS）；主角生命值只在遭遇中存在，不带出战斗、不进存档。所有数值是占位值，待试玩调整。
 - **最近变更：** 0036，提交见 [0036 执行记录](../work-orders/0036-a03-forest-encounter-minimum-combat.md)（新增）。
 
 ### SYS-BUILD｜物品、装备、成长与背包（0129–0136）
@@ -206,6 +206,13 @@
 - **职责、接口、规则与替换方法：** 见 [模块规格](../../newDesign/07-开发任务/规格-角色构筑与物品.md)。
 - **代码入口：** `game/rules/rewards.js`、`game/rules/player-build.js`、`game/rules/player-stats.js`、`game/ui/bag-panel.js`；数据在 `game/data/` 的 weapons、equipment、items、growth、rewards。
 - **测试入口：** `tests/rules/rewards.test.js`、`tests/rules/player-build.test.js`、`tests/save/save-build.test.js`。
+
+### SYS-ACTIONS｜使用道具、技能、商店与声音（0137–0142）
+
+- **成熟度：** 已实现（部分验证）：自动化测试与本地浏览器通过；真机与声音效果待验收。
+- **职责、接口、规则与替换方法：** 见 [模块规格](../../newDesign/07-开发任务/规格-道具技能商店与声音.md)。
+- **代码入口：** `game/rules/item-effects.js`、`game/rules/skill-effects.js`、`game/rules/shops.js`、`game/app/page-menus.js`、`game/app/sound-player.js`、`game/ui/shop-panel.js`；数据在 `game/data/` 的 items、skills、shops、sounds、trial。
+- **测试入口：** `tests/rules/fight-actions.test.js`、`tests/rules/shops.test.js`、`tests/app/sound-player.test.js`。
 
 ### SYS-DEBUG-LOG｜调试面板与日志
 

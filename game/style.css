@@ -184,6 +184,26 @@ body {
   height: 64px;
 }
 
+/* Left of the attack button and of the action button (0137, 0141). */
+.touch-skill {
+  right: 100px;
+  bottom: 84px;
+  width: 58px;
+  height: 58px;
+}
+
+.touch-item {
+  right: 98px;
+  bottom: 14px;
+  width: 58px;
+  height: 58px;
+  font-size: 13px;
+}
+
+.touch-button[hidden] {
+  display: none;
+}
+
 /* The text boxes keep clear of the stick and the buttons. */
 .stage-touch .story {
   width: min(100% - 268px, 640px);
@@ -191,7 +211,7 @@ body {
 }
 
 .stage-touch .hints {
-  max-width: calc(100% - 268px);
+  max-width: calc(100% - 330px);
 }
 
 @media (max-width: 560px) {
@@ -207,7 +227,7 @@ body {
   }
 }
 
-/* The bag (0136). */
+/* The bag and the shop (0136, 0139). */
 .bag {
   position: absolute;
   inset: 8px;
@@ -245,6 +265,10 @@ body {
 .bag-slot {
   min-width: 3em;
   color: #f0d78a;
+}
+
+.bag-reason {
+  color: #f0b75a;
 }
 
 .bag-dim {

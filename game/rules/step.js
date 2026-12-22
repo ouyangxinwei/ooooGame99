@@ -5,10 +5,10 @@
  * Owns state: none (pure function).
  * Public API: stepGame(state, { intents, autopilot }, data) -> { state, events }
  * Depends on: core/errors, rules/checkpoints, rules/combat, rules/constants, rules/intents, rules/movement,
- *   rules/player-build, rules/rewards, rules/story
+ *   rules/item-effects, rules/player-build, rules/rewards, rules/shops, rules/story
  *
  * Fixed order inside one logic step (0031 section 4.3, 0036 section 4 item 1):
- *   1. intents in production order (move, interact, advance_dialogue, attack, equip); a move is ignored while a
+ *   1. intents in production order (move, interact, advance_dialogue, attack, skill, equip, use_item, trade); a move is ignored while a
  *      dialogue is read, while the player's attack runs, or after an encounter has failed;
  *   2. events, dialogue, quests and flags (area-enter events);
  *   3. the running encounter (rules/combat): player attack -> enemy behaviour -> hits -> result; a win
@@ -28,9 +28,11 @@ import { findReachedCheckpoint } from "./checkpoints.js";
 import { getActiveEncounter, isMovementLocked, startEncounterIfEntered, updateEncounter } from "./combat.js";
 import { AUTOPILOT_PHASE, RULE_EVENT, STEP_SECONDS } from "./constants.js";
 import { INTENT_TYPE } from "./intents.js";
+import { useItem } from "./item-effects.js";
 import { facingFor, moveBody } from "./movement.js";
 import { equip } from "./player-build.js";
 import { grantRewards } from "./rewards.js";
+import { getShopInReach, trade } from "./shops.js";
 import { advanceDialogue, checkExit, completeAreaEnterEvents, hasDialogueInProgress, hasEventInProgress, startInteraction } from "./story.js";
 
 /**
@@ -73,7 +75,7 @@ export function stepGame(state, input, data) {
   // 1. Intents, in production order.
   let player = { ...state.player, moving: false };
   let world = state.world;
-  let attackRequested = false;
+  let action = null;
   for (const intent of intents) {
     if (intent.type === INTENT_TYPE.MOVE) {
       // The player stands still while a dialogue is read, during an attack, and after a failed encounter.
@@ -81,11 +83,19 @@ export function stepGame(state, input, data) {
       player = applyMove(player, intent, area, story.flags, data);
     } else if (intent.type === INTENT_TYPE.ATTACK) {
       // Resolved in the encounter update below, after every move of this step.
-      attackRequested = true;
+      action ??= "attack";
+    } else if (intent.type === INTENT_TYPE.SKILL) {
+      action = "skill";
+    } else if (intent.type === INTENT_TYPE.USE_ITEM) {
+      ({ player, world } = collect(useItem({ player, world }, intent.itemId, data), events));
+    } else if (intent.type === INTENT_TYPE.TRADE) {
+      ({ player } = collect(trade({ story, world, player }, intent, data), events));
     } else if (intent.type === INTENT_TYPE.EQUIP) {
       ({ player } = collect(equip(player, intent, { fighting: getActiveEncounter(world) !== null }, data), events));
     } else if (intent.type === INTENT_TYPE.INTERACT) {
-      ({ story } = collect(startInteraction(story, player, data), events));
+      const shop = getShopInReach({ story, world, player }, data);
+      if (shop) events.push({ type: RULE_EVENT.SHOP_OPENED, level: "INFO", context: { areaId, shopId: shop.id } });
+      else ({ story } = collect(startInteraction(story, player, data), events));
     } else if (intent.type === INTENT_TYPE.ADVANCE_DIALOGUE) {
       ({ story } = collect(advanceDialogue(story, data), events));
     } else {
@@ -100,7 +110,7 @@ export function stepGame(state, input, data) {
   if (newlyEntered) ({ story } = collect(completeAreaEnterEvents(story, newlyEntered, data), events));
 
   // 3. The running encounter; 4. an encounter starting at the player's position.
-  ({ story, world } = collect(updateEncounter({ story, world, player }, attackRequested, data), events));
+  ({ story, world } = collect(updateEncounter({ story, world, player }, action, data), events));
   ({ story, world } = collect(startEncounterIfEntered({ story, world, player }, data), events));
 
   // 5. Checkpoints, on the position at the end of this step. A checkpoint whose requiresFlags are not set

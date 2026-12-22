@@ -11,8 +11,10 @@
  * Every entry is provisional content awaiting the producer's review; story data does not know about it.
  */
 export const REWARDS = [
+  // The water trace on A02's main path, so everyone has one herb pouch for the first fight.
+  { id: "CH01-E011", items: { "item.herb-pouch": 1 } },
   // The old facility record in A02 and the animal tracks in A03: optional finds reward looking around.
   { id: "CH01-E013", exp: 5, items: { "weapon.gauging-pole": 1 } },
   { id: "CH01-E014", exp: 5, items: { "equipment.tooth-charm": 1 } },
-  { id: "CH01-ENEMY-MELEE", exp: 10, items: { "item.raider-bark": 1 } },
+  { id: "CH01-ENEMY-MELEE", exp: 10, items: { "item.raider-bark": 1, "item.coin": 5 } },
 ];

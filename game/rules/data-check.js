@@ -4,7 +4,7 @@
  * Owns state: none.
  * Public API: validateGameData(data) -> void
  * Depends on: core/errors, rules/checkpoints, rules/data-check-assets, rules/data-check-build,
- *   rules/data-check-combat, rules/data-check-story, rules/geometry, rules/movement
+ *   rules/data-check-combat, rules/data-check-sounds, rules/data-check-story, rules/geometry, rules/movement
  *
  * Called once at startup by app/ and by tests/data; never per frame (standard 6.6).
  */
@@ -13,6 +13,7 @@ import { isInsideRect } from "./checkpoints.js";
 import { checkAssetData } from "./data-check-assets.js";
 import { checkBuildData } from "./data-check-build.js";
 import { checkCombatData } from "./data-check-combat.js";
+import { checkSoundData } from "./data-check-sounds.js";
 import { checkStoryData } from "./data-check-story.js";
 import { segmentIntersectsRect } from "./geometry.js";
 import { isBodyBlocked, isObstacleOpen } from "./movement.js";
@@ -102,6 +103,7 @@ export function validateGameData(data) {
   problems.push(...checkCombatData(data));
   problems.push(...checkAssetData(data));
   problems.push(...checkBuildData(data));
+  problems.push(...checkSoundData(data));
 
   if (problems.length > 0) {
     throw new FatalError(`Invalid game data: ${problems.join("; ")}`, {

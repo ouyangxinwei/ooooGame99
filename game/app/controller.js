@@ -6,7 +6,7 @@
  *   the session save (latest valid save object and whether it reached local storage), last notice,
  *   the control mode, and the "restart pending" mark of a failed encounter (run control, never in
  *   GameState or saves).
- * Public API: createController({ data, checkpointId, seed, logger, saveStore?, now?, controlMode?, manualInput? }) ->
+ * Public API: createController({ data, checkpointId, seed, logger, saveStore?, now?, controlMode?, manualInput?, onEvents? }) ->
  *   { start, pause, resume, restart, returnToStart, setControlMode(mode), restoreFromSave, importSave(text), exportSave(),
  *     advance(elapsedMs), getSnapshot(), setVersionStatus(result) }
  * Depends on: core/control-mode, core/errors, core/freeze, core/run-status, core/version, rules/constants, rules/state,
@@ -79,6 +79,7 @@ const HINT_REPEAT_STEPS = Math.round(5000 / STEP_MS);
  *   saveStore defaults to none (every save is session only); now returns an ISO time for createdAt.
  *   autopilotRoute (0093) defaults to the main line; "full" also follows the detours (optional content).
  *   planInput defaults to the autopilot on that route; tests pass another one.
+ *   onEvents(events) is told every step's rule events, for sound and windows; it must not throw.
  *   manualInput (input/keyboard) is the source of a manual run.
  * @throws {FatalError} When the initial state cannot be built from data.
  */
@@ -93,6 +94,7 @@ export function createController({
   planInput = (state, gameData) => planAutopilot(state, gameData, { route: autopilotRoute }),
   controlMode: initialControlMode = CONTROL_MODE.AUTOPILOT,
   manualInput = null,
+  onEvents = () => {},
 }) {
   const scheduler = createStepScheduler({ stepMs: STEP_MS, maxStepsPerFrame: MAX_STEPS_PER_FRAME });
   let state = openingState();
@@ -395,6 +397,7 @@ export function createController({
       if (gained) setNotice(NOTICE.REWARD, null, gained);
       // Save the state of exactly this step, before the next step of the same frame runs.
       if (saveDue) saveAtCheckpoint();
+      if (result.events.length > 0) onEvents(result.events);
       return true;
     } catch (error) {
       // Unrecoverable: stop the loop so an inconsistent state never keeps running (standard 9.1).

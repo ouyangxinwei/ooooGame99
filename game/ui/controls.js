@@ -1,8 +1,8 @@
 /**
  * @module ui/controls
- * Responsibility: start / control mode / pause / resume / restart / return / bag / save buttons and the debug panel toggle.
+ * Responsibility: start / control mode / pause / resume / restart / return / bag / sound / save buttons and the debug panel toggle.
  * Owns state: none (buttons reflect the run status and save presence passed in).
- * Public API: createControls(host, commands, text) -> { update({ runStatus, panelVisible, hasSave, controlMode }) }
+ * Public API: createControls(host, commands, text) -> { update({ runStatus, panelVisible, hasSave, controlMode, soundOn }) }
  * Depends on: core/run-status
  *
  * Buttons only call the command functions injected by app/ (standard 4.2.2); they never touch game state.
@@ -11,7 +11,7 @@ import { RUN_STATUS } from "../core/run-status.js";
 
 /**
  * @param {HTMLElement} host
- * @param {{ start: Function, toggleControlMode?: Function, returnToStart?: Function, toggleBag?: Function, pause: Function, resume: Function, restart: Function, togglePanel: Function,
+ * @param {{ start: Function, toggleControlMode?: Function, returnToStart?: Function, toggleBag?: Function, toggleSound?: Function, pause: Function, resume: Function, restart: Function, togglePanel: Function,
  *   restoreSave?: Function, exportSave?: Function, importSaveText?: (text: string) => void,
  *   importReadFailed?: () => void }} commands
  * @param {object} text UI_TEXT.
@@ -55,10 +55,11 @@ export function createControls(host, commands, text) {
   });
   host.append(fileInput);
   const importButton = make(text.buttons.importSave, () => fileInput.click());
+  const soundButton = make("", () => commands.toggleSound?.());
   const panelButton = make(text.buttons.hidePanel, () => commands.togglePanel());
 
-  /** @param {{ runStatus: string, panelVisible: boolean, hasSave?: boolean, controlMode?: string }} view */
-  function update({ runStatus, panelVisible, hasSave = false, controlMode }) {
+  /** @param {{ runStatus: string, panelVisible: boolean, hasSave?: boolean, controlMode?: string, soundOn?: boolean }} view */
+  function update({ runStatus, panelVisible, hasSave = false, controlMode, soundOn = true }) {
     const usable = runStatus !== RUN_STATUS.FAILED;
     restoreButton.hidden = !usable;
     restoreButton.disabled = !hasSave;
@@ -73,6 +74,7 @@ export function createControls(host, commands, text) {
     pauseButton.hidden = runStatus !== RUN_STATUS.RUNNING;
     resumeButton.hidden = runStatus !== RUN_STATUS.PAUSED;
     restartButton.hidden = runStatus !== RUN_STATUS.RUNNING && runStatus !== RUN_STATUS.PAUSED;
+    soundButton.textContent = soundOn ? text.buttons.soundOn : text.buttons.soundOff;
     panelButton.textContent = panelVisible ? text.buttons.hidePanel : text.buttons.showPanel;
   }
 

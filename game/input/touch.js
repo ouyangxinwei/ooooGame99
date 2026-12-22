@@ -9,14 +9,16 @@
  *
  * The stick sets only the direction: beyond its dead zone the character walks at full speed, like with keys.
  */
-import { createAdvanceDialogueIntent, createAttackIntent, createInteractIntent, createMoveIntent } from "../rules/intents.js";
+import { createAdvanceDialogueIntent, createAttackIntent, createInteractIntent, createMoveIntent, createSkillIntent, createUseItemIntent } from "../rules/intents.js";
 
-export const TOUCH_ACTION = Object.freeze({ INTERACT: "interact", ADVANCE: "advance", ATTACK: "attack" });
+export const TOUCH_ACTION = Object.freeze({ INTERACT: "interact", ADVANCE: "advance", ATTACK: "attack", SKILL: "skill", USE_ITEM: "use_item" });
 
 const CREATE_INTENT = Object.freeze({
   [TOUCH_ACTION.INTERACT]: createInteractIntent,
   [TOUCH_ACTION.ADVANCE]: createAdvanceDialogueIntent,
   [TOUCH_ACTION.ATTACK]: createAttackIntent,
+  [TOUCH_ACTION.SKILL]: createSkillIntent,
+  [TOUCH_ACTION.USE_ITEM]: () => createUseItemIntent(),
 });
 // Fraction of the stick radius within which a resting thumb does not move the character.
 const DEAD_ZONE = 0.25;

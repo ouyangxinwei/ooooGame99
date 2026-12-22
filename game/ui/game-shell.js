@@ -3,7 +3,7 @@
  * Responsibility: build the page structure: control bar on its own row, stage with canvas below it (0092: the
  *   buttons never cover the picture), and the debug panel host at the bottom.
  * Owns state: none.
- * Public API: createGameShell(root) -> { stage, canvas, controlsHost, noticeHost, storyHost, hintHost, touchHost, bagHost, panelHost }
+ * Public API: createGameShell(root) -> { stage, canvas, controlsHost, noticeHost, storyHost, hintHost, touchHost, bagHost, shopHost, panelHost }
  * Depends on: none
  */
 
@@ -32,9 +32,12 @@ export function createGameShell(root) {
   const bagHost = doc.createElement("div");
   bagHost.className = "bag";
   bagHost.hidden = true;
-  stage.append(canvas, touchHost, hintHost, storyHost, bagHost, noticeHost);
+  const shopHost = doc.createElement("div");
+  shopHost.className = "bag";
+  shopHost.hidden = true;
+  stage.append(canvas, touchHost, hintHost, storyHost, bagHost, shopHost, noticeHost);
   const panelHost = doc.createElement("section");
   panelHost.className = "debug-panel";
   root.replaceChildren(controlsHost, stage, panelHost);
-  return { stage, canvas, controlsHost, noticeHost, storyHost, hintHost, touchHost, bagHost, panelHost };
+  return { stage, canvas, controlsHost, noticeHost, storyHost, hintHost, touchHost, bagHost, shopHost, panelHost };
 }

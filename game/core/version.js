@@ -8,4 +8,4 @@
  * Keep the declaration on one line in the form below: app/version-check parses this
  * file's text from the server to detect mixed old/new module caches (D-013).
  */
-export const GAME_VERSION = "0.1.26";
+export const GAME_VERSION = "0.1.32";

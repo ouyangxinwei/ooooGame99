@@ -4,12 +4,13 @@
  *   (0133, 0135).
  * Owns state: none (pure function; writes the new player.items and player.build).
  * Public API: grantRewards(player, stepEvents, data) -> { player, events }
- * Depends on: rules/constants
+ * Depends on: rules/constants, rules/player-items
  *
  * The one place where anything is gained: a new source (a chest, a quest) only has to be named in
  * data/rewards and reported as a rule event here.
  */
 import { RULE_EVENT } from "./constants.js";
+import { changeItemCount } from "./player-items.js";
 
 /**
  * @param {object} player The player at the end of the step.
@@ -25,9 +26,8 @@ export function grantRewards(player, stepEvents, data) {
     if (sourceId === null || !Object.hasOwn(data.rewards, sourceId)) continue;
     const { exp = 0, items = {} } = data.rewards[sourceId];
     for (const [itemId, count] of Object.entries(items)) {
-      const total = (next.items[itemId] ?? 0) + count;
-      next = { ...next, items: { ...next.items, [itemId]: total } };
-      events.push(info(RULE_EVENT.ITEM_GAINED, { sourceId, itemId, count, total }));
+      next = changeItemCount(next, itemId, count);
+      events.push(info(RULE_EVENT.ITEM_GAINED, { sourceId, itemId, count, total: next.items[itemId] }));
     }
     if (exp > 0) next = gainExp(next, exp, sourceId, data, events);
   }

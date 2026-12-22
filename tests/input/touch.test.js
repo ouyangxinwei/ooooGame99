@@ -25,7 +25,7 @@ test("the stick gives a full-speed direction while held, and stops when let go",
 
 test("each press acts once", () => {
   const { touch } = make();
-  for (const [action, type] of [[TOUCH_ACTION.INTERACT, "interact"], [TOUCH_ACTION.ADVANCE, "advance_dialogue"], [TOUCH_ACTION.ATTACK, "attack"]]) {
+  for (const [action, type] of [[TOUCH_ACTION.INTERACT, "interact"], [TOUCH_ACTION.ADVANCE, "advance_dialogue"], [TOUCH_ACTION.ATTACK, "attack"], [TOUCH_ACTION.SKILL, "skill"]]) {
     touch.press(action);
     assert.deepEqual(touch.takeIntents(), [{ type }]);
     assert.deepEqual(touch.takeIntents(), []);

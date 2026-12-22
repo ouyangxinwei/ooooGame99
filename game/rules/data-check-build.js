@@ -1,11 +1,13 @@
 /**
  * @module rules/data-check-build
  * Responsibility: consistency checks for what the player can hold, wear and become (0129, 0130, 0133): the
- *   starting build, equipment, levels, items and rewards. Weapon numbers are checked with the enemies in data-check-combat.
+ *   starting build, equipment, levels, items, rewards
+ *   and shops. Weapon numbers are checked with the enemies in data-check-combat.
  * Owns state: none.
  * Public API: checkBuildData(data) -> string[] problems
- * Depends on: rules/player-build, rules/player-stats
+ * Depends on: rules/item-effects, rules/player-build, rules/player-stats
  */
+import { ITEM_EFFECTS } from "./item-effects.js";
 import { WEAPON_SLOT } from "./player-build.js";
 import { PLAYER_STATS } from "./player-stats.js";
 
@@ -30,6 +32,10 @@ export function checkBuildData(data) {
     if (!item.name || !item.description) problems.push(`item ${item.id}: name or description is missing`);
     if (has(data.weapons, item.id) || has(data.equipment, item.id)) problems.push(`item ${item.id}: id is also a weapon or equipment`);
   }
+  for (const { id, use } of Object.values(data.items ?? {})) {
+    if (use && !Object.hasOwn(ITEM_EFFECTS, use.effect)) problems.push(`item ${id}: unknown effect ${use.effect}`);
+    if (use?.effect === "heal" && !(Number.isInteger(use.amount) && use.amount > 0)) problems.push(`item ${id}: amount must be a positive whole number`);
+  }
   for (const id of Object.keys(data.weapons ?? {})) {
     if (has(data.equipment, id)) problems.push(`weapon ${id}: id is also equipment`);
   }
@@ -50,6 +56,26 @@ export function checkBuildData(data) {
       if (![data.items, data.weapons, data.equipment].some((table) => has(table, id))) problems.push(`${where}: item ${id} is missing`);
       if (!(Number.isInteger(count) && count > 0)) problems.push(`${where}: count of ${id} must be a positive whole number`);
     }
+  }
+
+  const isThing = (id) => [data.items, data.weapons, data.equipment].some((table) => has(table, id));
+  if (!has(data.items, data.config?.currencyItemId)) problems.push(`config.currencyItemId: item ${data.config?.currencyItemId} is missing`);
+  for (const [id, count] of Object.entries(data.config?.startItems ?? {})) {
+    if (!isThing(id) || !(Number.isInteger(count) && count > 0)) problems.push(`config.startItems: ${id} is missing or its count is wrong`);
+  }
+  for (const shop of Object.values(data.shops ?? {})) {
+    if (!shop.name) problems.push(`shop ${shop.id}: name is missing`);
+    for (const [id, price] of [...Object.entries(shop.stock ?? {}), ...Object.entries(shop.buys ?? {})]) {
+      if (!isThing(id) || id === data.config?.currencyItemId) problems.push(`shop ${shop.id}: item ${id} is missing or is the currency`);
+      if (!(Number.isInteger(price) && price > 0)) problems.push(`shop ${shop.id}: price of ${id} must be a positive whole number`);
+    }
+    // Otherwise buying and selling again would make money out of nothing.
+    for (const [id, price] of Object.entries(shop.buys ?? {})) {
+      if (has(shop.stock, id) && price > shop.stock[id]) problems.push(`shop ${shop.id}: buys ${id} for more than it sells it`);
+    }
+  }
+  for (const target of Object.values(data.interactables ?? {})) {
+    if (target.shopId !== undefined && !has(data.shops, target.shopId)) problems.push(`interactable ${target.id}: shop ${target.shopId} is missing`);
   }
 
   const start = data.config?.startBuild ?? {};

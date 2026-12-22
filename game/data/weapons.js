@@ -14,6 +14,7 @@
 export const WEAPONS = [
   // The attack of 0036. The character design leaves weapons open, so it has no weapon of its own.
   { id: "weapon.basic", name: "基础攻击", attackDamage: 1, attackReach: 28, attackWidth: 24, attackWindupSteps: 6, attackRecoverySteps: 14 },
+  // skillId: the skill of data/skills it brings (0140), if any.
   // Provisional content (0133), awaiting the producer's review: longer reach, slower.
-  { id: "weapon.gauging-pole", name: "旧测水杆", attackDamage: 1, attackReach: 40, attackWidth: 20, attackWindupSteps: 9, attackRecoverySteps: 18 },
+  { id: "weapon.gauging-pole", name: "旧测水杆", attackDamage: 1, attackReach: 40, attackWidth: 20, attackWindupSteps: 9, attackRecoverySteps: 18, skillId: "skill.pole-shove" },
 ];

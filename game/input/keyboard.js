@@ -1,7 +1,8 @@
 /**
  * @module input/keyboard
  * Responsibility: turn keyboard events into the intents of each logic step (0040): WASD moves while held,
- *   E interacts, Space advances the dialogue, J attacks (once per press), Esc asks app/ to pause or resume, B to open or
+ *   E interacts, Space advances the dialogue, J attacks (once per press),
+ *   K uses the skill, Q an item, Esc asks app/ to pause or resume, B to open or
  *   close the bag (0136).
  * Owns state: held movement keys and presses not yet taken (interface state only, never saved).
  * Public API: createKeyboardInput({ isActive, onPauseToggle, onBagToggle? }) ->
@@ -11,10 +12,10 @@
  * It never reads or changes GameState: rules decide what an intent does. Keys are matched by
  * event.code, so they work with any keyboard layout and while a Chinese input method is on.
  */
-import { createAdvanceDialogueIntent, createAttackIntent, createInteractIntent, createMoveIntent } from "../rules/intents.js";
+import { createAdvanceDialogueIntent, createAttackIntent, createInteractIntent, createMoveIntent, createSkillIntent, createUseItemIntent } from "../rules/intents.js";
 
 const MOVE_KEYS = Object.freeze({ KeyW: [0, -1], KeyA: [-1, 0], KeyS: [0, 1], KeyD: [1, 0] });
-const ACTION_KEYS = Object.freeze({ KeyE: createInteractIntent, Space: createAdvanceDialogueIntent, KeyJ: createAttackIntent });
+const ACTION_KEYS = Object.freeze({ KeyE: createInteractIntent, Space: createAdvanceDialogueIntent, KeyJ: createAttackIntent, KeyK: createSkillIntent, KeyQ: () => createUseItemIntent() });
 const TEXT_FIELDS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 
 /**
