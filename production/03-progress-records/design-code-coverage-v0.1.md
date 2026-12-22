@@ -31,7 +31,7 @@
 | [01-story/character-relationships-and-character-arcs-v0.1.md](../../design/01-story/character-relationships-and-character-arcs-v0.1.md) | 已对齐 | 居民见 M13；第二至四章未做 |
 | [01-story/four-chapter-mainline-skeleton-l1-v0.1.md](../../design/01-story/four-chapter-mainline-skeleton-l1-v0.1.md) | 有缺口 | G01；第二至四章未做 |
 | [01-story/four-chapter-story-flow-and-event-continuity-v0.1.md](../../design/01-story/four-chapter-story-flow-and-event-continuity-v0.1.md) | 已对齐 | 第二至四章未做 |
-| [01-story/story-framework-v0.2.md](../../design/01-story/story-framework-v0.2.md) | 等决定 | N13；另有 G23；第二至四章未做 |
+| [01-story/story-framework-v0.2.md](../../design/01-story/story-framework-v0.2.md) | 有缺口 | G23；第二至四章未做 |
 | [02-gameplay/character-build-items-and-trade-v0.1.md](../../design/02-gameplay/character-build-items-and-trade-v0.1.md) | 有缺口 | G27 |
 | [02-gameplay/combat-enemy-and-boss-design-v0.1.md](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 有缺口 | G01；第二至四章未做 |
 | [02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md](../../design/02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md) | 已对齐 | 连接部分属第二至四章，未做 |
