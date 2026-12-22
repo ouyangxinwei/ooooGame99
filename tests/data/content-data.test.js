@@ -58,6 +58,7 @@ test("the forest enemy has its approved name and unchanged id and combat numbers
       id: "CH01-ENEMY-MELEE",
       name: "林间袭击者",
       sprite: "enemy.forest-raider",
+      behaviour: "melee",
       hp: 3,
       speed: 60,
       halfSize: 10,

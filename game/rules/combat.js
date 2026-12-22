@@ -1,13 +1,13 @@
 /**
  * @module rules/combat
  * Responsibility: the minimum combat loop of 0036: starting an encounter when the player enters its
- *   trigger, the player's normal attack, the basic melee enemy (approach, windup, strike, recovery), hits
+ *   trigger, the player's normal attack, the enemy's step (rules/enemy-behaviours), hits
  *   with invulnerability, defeat (completes the encounter's event) and failure (pure state transitions).
  * Owns state: none (pure functions; the running encounter lives in GameState.world.encounter).
  * Public API: ENEMY_PHASE, ENCOUNTER_STATUS, PLAYER_ATTACK_PHASE, getActiveEncounter, isPlayerAttacking,
  *   isMovementLocked, startEncounterIfEntered, updateEncounter, playerAttackRect,
  *   isEnemyInAttackRange, isBodyInTelegraph
- * Depends on: rules/checkpoints, rules/constants, rules/movement, rules/player-stats, rules/story
+ * Depends on: rules/checkpoints, rules/constants, rules/enemy-behaviours, rules/player-stats, rules/story
  *
  * State of a running encounter (0036 decision 8): world.encounter = { id, status, player, enemy }, written
  * only here, cleared ({} world) in the very step the enemy is defeated, kept with status "failed" after a
@@ -20,25 +20,16 @@
  * (0036 decision 8). No random numbers: the same inputs always give the same fight.
  */
 import { isInsideRect } from "./checkpoints.js";
-import { EVENT_STATUS, RULE_EVENT, STEP_SECONDS } from "./constants.js";
-import { facingFor, moveBody } from "./movement.js";
+import { EVENT_STATUS, RULE_EVENT } from "./constants.js";
+import { ENEMY_BEHAVIOURS, ENEMY_PHASE } from "./enemy-behaviours.js";
 import { getPlayerStats } from "./player-stats.js";
 import { completeEvent, hasEventInProgress } from "./story.js";
 
-/** Enemy behaviour phases. "idle" is shown before the encounter starts and is never stored. */
-export const ENEMY_PHASE = Object.freeze({
-  IDLE: "idle",
-  APPROACH: "approach",
-  WINDUP: "windup",
-  STRIKE: "strike",
-  RECOVERY: "recovery",
-});
+export { ENEMY_PHASE };
 
 export const ENCOUNTER_STATUS = Object.freeze({ ACTIVE: "active", FAILED: "failed" });
 
 export const PLAYER_ATTACK_PHASE = Object.freeze({ NONE: "none", WINDUP: "windup", RECOVERY: "recovery" });
-
-const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });
 
 /** @returns {object|null} The running (or failed, not yet restarted) encounter of the world partition. */
 export function getActiveEncounter(world) {
@@ -189,7 +180,7 @@ export function updateEncounter({ story, world, player }, attackRequested, data)
 
   // 2. Enemy behaviour.
   const area = data.areas[areaId];
-  const behaved = behave(running.enemy, type, player, area, story.flags);
+  const behaved = ENEMY_BEHAVIOURS[type.behaviour](running.enemy, type, { player, area, flags: story.flags });
   let enemy = behaved.enemy;
   if (enemy.phase !== running.enemy.phase) {
     events.push(ruleEvent(RULE_EVENT.ENEMY_PHASE_CHANGED, "DEBUG", { areaId, encounterId: running.id, from: running.enemy.phase, to: enemy.phase }));
@@ -220,55 +211,6 @@ export function updateEncounter({ story, world, player }, attackRequested, data)
     return { story, world: { ...world, encounter: { ...running, status: ENCOUNTER_STATUS.FAILED, player: fighter, enemy } }, events };
   }
   return { story, world: { ...world, encounter: { ...running, player: fighter, enemy } }, events };
-}
-
-/** Advance the enemy one step. strikes: this is the step its attack is judged. */
-function behave(previous, type, player, area, flags) {
-  const enemy = {
-    ...previous,
-    invulnSteps: countDown(previous.invulnSteps),
-    flashSteps: countDown(previous.flashSteps),
-    phaseSteps: previous.phaseSteps + 1,
-  };
-  switch (previous.phase) {
-    case ENEMY_PHASE.WINDUP:
-      // Stands still; the telegraphed area stays where it was set.
-      if (enemy.phaseSteps >= type.windupSteps) return { enemy: { ...enemy, phase: ENEMY_PHASE.STRIKE, phaseSteps: 0 }, strikes: true };
-      return { enemy, strikes: false };
-    case ENEMY_PHASE.STRIKE:
-      if (enemy.phaseSteps >= type.strikeSteps) return { enemy: { ...enemy, phase: ENEMY_PHASE.RECOVERY, phaseSteps: 0, telegraph: null }, strikes: false };
-      return { enemy, strikes: false };
-    case ENEMY_PHASE.RECOVERY:
-      if (enemy.phaseSteps >= type.recoverySteps) {
-        return { enemy: { ...enemy, phase: ENEMY_PHASE.APPROACH, phaseSteps: 0, cooldownSteps: type.cooldownSteps }, strikes: false };
-      }
-      return { enemy, strikes: false };
-    default:
-      return { enemy: approach(enemy, type, player, area, flags), strikes: false };
-  }
-}
-
-function approach(enemy, type, player, area, flags) {
-  const cooldownSteps = countDown(enemy.cooldownSteps);
-  const dx = player.x - enemy.x;
-  const dy = player.y - enemy.y;
-  const distance = Math.hypot(dx, dy);
-  if (distance <= type.attackStartDistance) {
-    // Close enough: wait out the cooldown, then start the windup towards where the player stands now.
-    if (cooldownSteps > 0) return { ...enemy, cooldownSteps };
-    const [fx, fy] = distance > 0 ? [dx / distance, dy / distance] : FACING_VECTOR[enemy.facing];
-    return {
-      ...enemy,
-      cooldownSteps,
-      phase: ENEMY_PHASE.WINDUP,
-      phaseSteps: 0,
-      facing: facingFor(fx, fy, enemy.facing),
-      telegraph: { x: enemy.x + fx * type.telegraphOffset, y: enemy.y + fy * type.telegraphOffset, radius: type.telegraphRadius },
-    };
-  }
-  // The same collision rule as the player (SYS-MOVEMENT), including obstacles opened by flags.
-  const moved = moveBody(enemy, { dx: dx / distance, dy: dy / distance }, { speed: type.speed, stepSeconds: STEP_SECONDS, halfSize: type.halfSize, area, flags });
-  return { ...enemy, cooldownSteps, x: moved.x, y: moved.y, facing: facingFor(dx, dy, enemy.facing) };
 }
 
 function bodyRect(x, y, halfSize) {

@@ -25,6 +25,7 @@ test("data checks find bad encounters, enemy numbers, combat steps and checkpoin
     [(c) => { enc(c).enemy.x = 490; }, "enemy must start inside the reserved space"],
     [(c) => { c.events["CH01-E004"].onComplete.setFlags = []; }, "sets no flag"],
     [(c) => { enc(c).eventId = "CH01-E005"; }, "is missing or not its encounter event"],
+    [(c) => { enemy(c).behaviour = "toString"; }, "unknown behaviour toString"],
     [(c) => { enemy(c).hp = 0; }, "hp must be positive"],
     [(c) => { enemy(c).windupSteps = 1.5; }, "windupSteps must be a positive integer"],
     [(c) => { c.weapons["weapon.basic"].attackReach = -1; }, "weapon weapon.basic: attackReach must be positive"],

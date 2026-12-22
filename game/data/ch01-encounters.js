@@ -11,7 +11,7 @@
  */
 
 /**
- * Enemy types. The only behaviour (0036 decision 1): idle -> approach -> windup (stands still, the attack
+ * Enemy types. behaviour names a function of rules/enemy-behaviours (0131). melee (0036 decision 1): idle -> approach -> windup (stands still, the attack
  * area is fixed and shown) -> strike (the hit is judged on its first step only) -> recovery (the opening
  * for a counter-attack) -> approach again; defeated when hp reaches 0.
  * - halfSize: half the side of the square body.
@@ -29,6 +29,7 @@ export const ENEMY_TYPES = [
     name: "林间袭击者",
     // Picture in data/assets.
     sprite: "enemy.forest-raider",
+    behaviour: "melee",
     hp: 3,
     speed: 60,
     halfSize: 10,

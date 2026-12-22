@@ -4,10 +4,11 @@
  *   encounters and their events, combat plan steps and the numbers the autopilot's win depends on.
  * Owns state: none.
  * Public API: checkCombatData(data) -> string[] problems
- * Depends on: rules/checkpoints, rules/constants, rules/movement
+ * Depends on: rules/checkpoints, rules/constants, rules/enemy-behaviours, rules/movement
  */
 import { isInsideRect } from "./checkpoints.js";
 import { STEP_SECONDS } from "./constants.js";
+import { ENEMY_BEHAVIOURS } from "./enemy-behaviours.js";
 import { isBodyBlocked } from "./movement.js";
 
 const PLAYER_NUMBERS = ["playerHp"];
@@ -50,6 +51,7 @@ export function checkCombatData(data) {
   if (!(autopilot.keepDistance > 0)) problems.push("config.autopilot.keepDistance must be positive");
 
   for (const type of Object.values(data.enemyTypes ?? {})) {
+    if (!Object.hasOwn(ENEMY_BEHAVIOURS, type.behaviour)) problems.push(`enemy type ${type.id}: unknown behaviour ${type.behaviour}`);
     for (const key of ENEMY_NUMBERS) {
       if (!(type[key] > 0)) problems.push(`enemy type ${type.id}: ${key} must be positive`);
     }
