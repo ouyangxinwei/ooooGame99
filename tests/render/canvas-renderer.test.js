@@ -23,7 +23,9 @@ function createHarness({ imagesLoaded = true } = {}) {
     baseURI: "https://example.test/game/index.html",
     createElement(tag) {
       assert.equal(tag, "img");
-      const image = { complete: imagesLoaded, naturalWidth: imagesLoaded ? 1024 : 0, naturalHeight: imagesLoaded ? 1024 : 0 };
+      // Real picture sizes: the renderer refuses sheets that are too small for their cells.
+      const size = () => (!imagesLoaded ? [0, 0] : /barrier|raider/.test(image.src) ? [320, 160] : [1024, 1024]);
+      const image = { complete: imagesLoaded, get naturalWidth() { return size()[0]; }, get naturalHeight() { return size()[1]; } };
       images.push(image);
       return image;
     },
@@ -32,7 +34,7 @@ function createHarness({ imagesLoaded = true } = {}) {
   const renderer = createCanvasRenderer(canvas, buildGameData());
   renderer.resize(960, 540, 1);
   const find = (part) => images.find((image) => image.src.includes(part));
-  return { renderer, calls, images: { village: find("isometric"), creek: find("ch01-a02"), player: find("player-sprite"), eve: find("eve-sprite") } };
+  return { renderer, calls, images: { village: find("isometric"), creek: find("ch01-a02"), player: find("player-sprite"), forest: find("ch01-a03-dry"), barrier: find("ch01-a03-barrier"), enemy: find("forest-raider"), eve: find("eve-sprite") } };
 }
 
 function snapshot(areaId, facing = "south", moving = false, flags = {}) {
@@ -143,7 +145,7 @@ test("A02 falls back to its greybox when images are not loaded", () => {
 
 test("areas without a backdrop keep the greybox and the plain player marker", () => {
   const { renderer, calls } = createHarness();
-  renderer.draw(snapshot("CH01-A03"));
+  renderer.draw(snapshot("CH01-A04"));
   assert.equal(calls.drawImage.length, 0);
   assert.ok(calls.fillRect.length > 1);
 });
@@ -170,4 +172,40 @@ test("the autopilot's target cross is not drawn in a keyboard run", () => {
   };
   assert.equal(crosses("autopilot"), 1);
   assert.equal(crosses("manual"), 0);
+});
+
+function drawnNames(calls, images) {
+  return calls.drawImage.map(([image]) => Object.keys(images).find((name) => images[name] === image));
+}
+
+test("A03 draws its picture, the closed barrier, the enemy and the player", () => {
+  const { renderer, calls, images } = createHarness();
+  const view = snapshot("CH01-A03");
+  renderer.draw(view);
+  assert.deepEqual(drawnNames(calls, images), ["forest", "barrier", "enemy", "player"], "the player stands south of the enemy");
+  assert.equal(calls.drawImage[1][1], 0, "the closed cell");
+  assert.ok(shownTexts(calls).includes("堵住的维护入口"));
+  calls.drawImage.length = 0;
+  view.state.player.y = 250;
+  renderer.draw(view);
+  assert.deepEqual(drawnNames(calls, images), ["forest", "barrier", "player", "enemy"], "north of the enemy they are behind it");
+});
+
+test("an open barrier shows its open cell and loses the name of the blocked entrance", () => {
+  const { renderer, calls, images } = createHarness();
+  renderer.draw(snapshot("CH01-A03", "south", false, { ch01_forest_gate_open: true }));
+  const barrier = calls.drawImage.filter(([image]) => image === images.barrier);
+  assert.deepEqual(barrier.map((args) => args[1]), [160], "already open when first seen: no opening effect");
+  assert.ok(!shownTexts(calls).includes("堵住的维护入口"));
+});
+
+test("the player's side views come only from cells that face that way", () => {
+  const cells = (facing, moving) => {
+    const { renderer, calls, images } = createHarness();
+    renderer.draw(snapshot("CH01-A02", facing, moving));
+    const [, x, y] = calls.drawImage.find(([image]) => image === images.player);
+    return [x / 256, y / 256];
+  };
+  assert.deepEqual(cells("east", false), [1, 2], "cell 0 of the row faces west");
+  assert.deepEqual(cells("west", false), [0, 1]);
 });

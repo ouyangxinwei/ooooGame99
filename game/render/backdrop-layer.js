@@ -4,7 +4,8 @@
  *   canal, filled buckets and new shoots, which the caller chooses from the real flags; and draw the
  *   picture's tall things again over a character standing behind them (0040).
  * Owns state: none.
- * Public API: drawBackdropDecor(context, item), drawOccluders(context, options)
+ * Public API: drawBackdropDecor(context, item), drawOccluders(context, options),
+ *   drawBarrier(context, image, gate, opening)
  * Depends on: none
  */
 const COLORS = Object.freeze({
@@ -15,6 +16,7 @@ const COLORS = Object.freeze({
   dampSoil: "rgba(74, 44, 20, 0.3)",
   sprout: "#5fae3a",
   sproutLight: "#a6d957",
+  dust: "rgba(190, 164, 122, 0.8)",
   hiddenRing: "rgba(244, 239, 224, 0.75)",
 });
 // The character stays visible behind a crown or roof, with a ring at their feet: dark clothes on dark
@@ -65,6 +67,37 @@ export function drawOccluders(context, { image, area, player, sprite }) {
   context.beginPath();
   context.ellipse(player.x, player.y - 1, 11, 4.5, 0, 0, Math.PI * 2);
   context.stroke();
+}
+
+/**
+ * A barrier that closes a way until its flag is set. The picture has two cells of 80x80 units around the
+ * gate's centre: closed and open.
+ * @param {{ x: number, y: number, w: number, h: number }} gate
+ * @param {number} opening 0 closed, 1 open; between them the pieces shake loose and give way.
+ */
+export function drawBarrier(context, image, gate, opening) {
+  const [x, y] = [gate.x + gate.w / 2 - 40, gate.y + gate.h / 2 - 40];
+  const cell = image.naturalWidth / 2;
+  context.save();
+  if (opening < 1) {
+    context.globalAlpha = 1 - opening;
+    const shake = opening > 0 ? Math.sin(opening * 60) * 2 : 0;
+    context.drawImage(image, 0, 0, cell, image.naturalHeight, x + shake, y + opening * 10, 80, 80);
+  }
+  if (opening > 0) {
+    context.globalAlpha = opening;
+    context.drawImage(image, cell, 0, cell, image.naturalHeight, x, y, 80, 80);
+  }
+  if (opening > 0 && opening < 1) {
+    context.fillStyle = COLORS.dust;
+    context.globalAlpha = 1 - opening;
+    for (let i = 0; i < 9; i += 1) {
+      context.beginPath();
+      context.ellipse(x + 40 + Math.cos(i * 2.3) * 34 * opening, y + 42 + Math.sin(i * 2.3) * 26 * opening, 5 + 8 * opening, 4 + 5 * opening, 0, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+  context.restore();
 }
 
 function tracePolygon(context, points) {

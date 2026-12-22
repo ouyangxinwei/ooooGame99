@@ -2,26 +2,39 @@
  * @module render/canvas-renderer
  * Responsibility: draw the area (background picture or greybox), markers, autopilot target, player and (0036) the encounter on a
  *   Canvas 2D context.
- * Owns state: canvas size and scale (presentation only, never saved).
+ * Owns state: canvas size and scale, and when a barrier was seen opening (presentation only, never saved).
  * Public API: createCanvasRenderer(canvas, data) -> { resize(cssWidth, cssHeight, pixelRatio), draw(snapshot) }
- * Depends on: core/control-mode, rules/queries, rules/movement, render/backdrop-layer, render/combat-layer
+ * Depends on: core/control-mode, rules/queries, rules/movement, render/backdrop-layer, render/combat-layer,
+ *   render/combat-sprites
  */
 import { isObstacleOpen } from "../rules/movement.js";
 import { getArea, getCurrentTarget, getEncounterView, getObservedMarkerIds, getPlayer, isDecorShown } from "../rules/queries.js";
 import { CONTROL_MODE } from "../core/control-mode.js";
-import { drawBackdropDecor, drawOccluders } from "./backdrop-layer.js";
+import { drawBackdropDecor, drawBarrier, drawOccluders } from "./backdrop-layer.js";
 import { drawEncounterBodies, drawEncounterGround } from "./combat-layer.js";
+import { createEnemySprite, drawSwing, getPlayerPose } from "./combat-sprites.js";
 
 // Labels never render smaller than this many CSS pixels, so they stay readable on small phone views.
 const MIN_LABEL_CSS_PX = 11;
 const BASE_LABEL_UNITS = 13;
 // Drawn upwards from the feet, which stand on the player position.
 const PLAYER_SPRITE = Object.freeze({ halfWidth: 24, height: 48 });
+// Sheet cells [column, row] of each walk, the first also standing still. The sheet has some side views in
+// the row of the other direction, so the rows are not used whole.
+const PLAYER_FRAMES = Object.freeze({
+  south: [[0, 0], [1, 0], [2, 0], [3, 0]],
+  west: [[0, 1], [1, 1]],
+  east: [[1, 2], [2, 2]],
+  north: [[0, 3], [1, 3], [2, 3], [3, 3]],
+});
+const BAR_ABOVE_SPRITE = 52;
+const BARRIER_OPENING_MS = 700;
 
 // Pictures by the name in an area's backdrop field; each covers its whole area.
 const BACKDROPS = Object.freeze({
   village: "./asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png",
   "dry-creek": "./asset/backgrounds/ch01-a02-dry-creek-trail.webp",
+  "forest-deep": "./asset/backgrounds/ch01-a03-dry-creek-forest.webp",
 });
 
 const COLORS = Object.freeze({
@@ -92,7 +105,7 @@ export function createCanvasRenderer(canvas, data) {
   let labelUnits = BASE_LABEL_UNITS;
   // True while the current frame has a picture behind it, where plain labels are hard to read.
   let onBackdrop = false;
-  // The pictures (areas with a backdrop: A01, A02 and A06) are presentation-only. If one cannot
+  // The pictures (areas with a backdrop: A01, A02, A03 and A06) are presentation-only. If one cannot
   // load, the greybox stays the complete fallback; game data and collision never depend on it.
   let playerSpriteSheet = null;
   let eveSpriteSheet = null;
@@ -109,6 +122,11 @@ export function createCanvasRenderer(canvas, data) {
   };
   const backdrops = Object.fromEntries(Object.entries(BACKDROPS).map(([name, path]) => [name, loadImage(path)]));
   playerSpriteSheet = loadImage("./asset/characters/player/player-sprite-sheet.png");
+  const enemySheet = loadImage("./asset/characters/enemies/forest-raider.webp");
+  const barrierSheet = loadImage("./asset/props/ch01-a03-barrier.webp");
+  const enemySprite = createEnemySprite();
+  // Gates seen closed on this page, and when each was seen to open.
+  const gatesSeen = new Map();
   eveSpriteSheet = loadImage("./asset/characters/npc/eve-sprite-sheet.png");
 
   /**
@@ -146,6 +164,10 @@ export function createCanvasRenderer(canvas, data) {
       for (const item of [...area.decor, ...(area.backdropDecor ?? [])]) {
         if (item.kind === "label" && isDecorShown(item, state.flags)) drawLabel(item.label, item.x, item.y + 14, COLORS.labelLight);
       }
+      for (const obstacle of area.obstacles) {
+        if (obstacle.kind === "gate" && isImageReady(barrierSheet, 320, 160)) drawBarrier(context, barrierSheet, obstacle, getOpening(obstacle, state.flags));
+        else if (obstacle.kind === "gate") drawObstacle(obstacle, isObstacleOpen(obstacle, state.flags));
+      }
     } else {
       // Each area gets its own ground tone.
       context.fillStyle = area.ground === "ruins" ? COLORS.ruinsGround : area.ground === "village" || area.id === "CH01-A01" ? COLORS.ground : COLORS.forestGround;
@@ -165,17 +187,39 @@ export function createCanvasRenderer(canvas, data) {
     const player = getPlayer(state);
     // A character further south stands in front of the player and is drawn after them.
     const inFront = (marker) => marker.sprite !== undefined && marker.y > player.y;
-    for (const marker of area.markers) if (!inFront(marker)) drawMarker(marker, observed.has(marker.id));
+    const openGate = area.obstacles.some((obstacle) => obstacle.kind === "gate" && isObstacleOpen(obstacle, state.flags));
+    // An opened barrier is no longer "the blocked entrance".
+    const hidden = (marker) => marker.kind === "barrier" && openGate;
+    for (const marker of area.markers) if (!inFront(marker) && !hidden(marker)) drawMarker(marker, observed.has(marker.id));
     const encounter = getEncounterView(state, data);
-    drawEncounterGround(context, encounter);
+    const sprites = onBackdrop && isImageReady(enemySheet, 320, 160) && isImageReady(playerSpriteSheet);
+    const now = Date.now();
+    drawEncounterGround(context, encounter, sprites);
     // The cross marks where the autopilot is heading; a keyboard run has no such target.
     if (snapshot.controlMode !== CONTROL_MODE.MANUAL) drawTarget(getCurrentTarget(state, data));
-    drawPlayer(player, area);
+    // Whoever stands further south is drawn over the other.
+    const enemyInFront = (encounter?.enemy?.y ?? 0) > player.y;
+    if (sprites) enemySprite.drawFall(context, enemySheet, encounter, now);
+    if (sprites && !enemyInFront) enemySprite.draw(context, enemySheet, encounter, now);
+    drawPlayer(player, area, getPlayerPose(encounter?.player, player.facing, now));
+    if (sprites) drawSwing(context, encounter?.player, player);
+    if (sprites && enemyInFront) enemySprite.draw(context, enemySheet, encounter, now);
     if (onBackdrop) {
       drawOccluders(context, { image: background, area, player, sprite: PLAYER_SPRITE });
     }
     for (const marker of area.markers) if (inFront(marker)) drawMarker(marker, observed.has(marker.id));
-    drawEncounterBodies(context, encounter, player, { playerHalfSize, labelUnits, area, text: data.text.combat });
+    drawEncounterBodies(context, encounter, player, { playerHalfSize, labelUnits, area, text: data.text.combat, spriteHeight: sprites ? BAR_ABOVE_SPRITE : undefined });
+  }
+
+  /** 0 closed, 1 open; between them for a moment after the gate was seen to open on this page. */
+  function getOpening(gate, flags) {
+    if (!isObstacleOpen(gate, flags)) {
+      gatesSeen.set(gate.id, null);
+      return 0;
+    }
+    if (!gatesSeen.has(gate.id)) return 1;
+    if (gatesSeen.get(gate.id) === null) gatesSeen.set(gate.id, Date.now());
+    return Math.min(1, (Date.now() - gatesSeen.get(gate.id)) / BARRIER_OPENING_MS);
   }
 
   function drawDecor(item) {
@@ -349,16 +393,17 @@ export function createCanvasRenderer(canvas, data) {
     context.stroke();
   }
 
-  function drawPlayer(player, area) {
+  function drawPlayer(player, area, pose) {
     if (area.backdrop !== undefined && isImageReady(playerSpriteSheet)) {
       // 4x4 sheet: front, left-facing, right-facing, back. Keep the logical foot point
       // at the existing player position; collision remains the configured 8-unit half-size.
-      const row = ({ south: 0, west: 1, east: 2, north: 3 })[player.facing] ?? 0;
-      // Four columns are animation frames for the selected facing row.
-      // Frame zero is the idle pose; moving cycles through all four frames.
+      const frames = PLAYER_FRAMES[player.facing] ?? PLAYER_FRAMES.south;
+      // The first frame is the idle pose; moving cycles through all frames of the facing.
       const frameDurationMs = 140;
-      const column = player.moving ? Math.floor(Date.now() / frameDurationMs) % 4 : 0;
-      drawSpriteCell(playerSpriteSheet, column, row, player.x - PLAYER_SPRITE.halfWidth, player.y - PLAYER_SPRITE.height, PLAYER_SPRITE.halfWidth * 2, PLAYER_SPRITE.height);
+      const [column, row] = frames[player.moving ? Math.floor(Date.now() / frameDurationMs) % frames.length : 0];
+      context.globalAlpha = pose.alpha;
+      drawSpriteCell(playerSpriteSheet, column, row, player.x + pose.dx - PLAYER_SPRITE.halfWidth, player.y + pose.dy - PLAYER_SPRITE.height, PLAYER_SPRITE.halfWidth * 2, PLAYER_SPRITE.height);
+      context.globalAlpha = 1;
       return;
     }
     const size = playerHalfSize * 2;
@@ -374,8 +419,9 @@ export function createCanvasRenderer(canvas, data) {
     context.stroke();
   }
 
-  function isImageReady(image) {
-    return image?.complete === true && image.naturalWidth >= 1024 && image.naturalHeight >= 1024;
+  /** Loaded and large enough for the cells read from it (the character sheets are 1024x1024). */
+  function isImageReady(image, width = 1024, height = 1024) {
+    return image?.complete === true && image.naturalWidth >= width && image.naturalHeight >= height;
   }
 
   function drawSpriteCell(image, column, row, x, y, width, height) {

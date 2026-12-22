@@ -1,7 +1,7 @@
 /**
  * @module data/areas/ch01-a03-dry-creek-forest
  * Responsibility: greybox layout of chapter 1 area CH01-A03 (deep dry creek forest and the maintenance
- *   entrance to the old waterway), L1 placeholder geometry.
+ *   entrance to the old waterway), greybox shapes that match its picture.
  * Owns state: none (static content; frozen by app/ at startup).
  * Public API: AREA_CH01_A03
  * Depends on: none
@@ -24,6 +24,8 @@ export const AREA_CH01_A03 = {
   name: "A03 枯溪森林深处",
   width: 960,
   height: 540,
+  // 0127: scripts/a03-background.js composes the picture on these coordinates.
+  backdrop: "forest-deep",
   // Not solid; purely visual.
   decor: [
     // The creek bed narrows as it goes deeper into the forest.
@@ -54,24 +56,26 @@ export const AREA_CH01_A03 = {
   ],
   obstacles: [
     // The maintenance entrance. Blocks until CH01-E005 sets ch01_forest_gate_open (0035 item 3).
-    { id: "CH01-A03-GATE", kind: "gate", x: 760, y: 118, w: 24, h: 44, openWhenFlag: "ch01_forest_gate_open" },
-    // Rock walls of the corridor leading to the entrance.
-    { id: "wall-north", kind: "rock", x: 700, y: 60, w: 180, h: 58 },
-    { id: "wall-south", kind: "rock", x: 700, y: 162, w: 180, h: 40 },
-    { id: "rock-01", kind: "rock", x: 600, y: 360, w: 30, h: 20 },
-    { id: "rock-02", kind: "rock", x: 820, y: 300, w: 34, h: 22 },
-    { id: "tree-01", kind: "tree", x: 30, y: 60, w: 44, h: 44 },
-    { id: "tree-02", kind: "tree", x: 140, y: 140, w: 44, h: 44 },
-    { id: "tree-03", kind: "tree", x: 250, y: 50, w: 44, h: 44 },
-    { id: "tree-04", kind: "tree", x: 380, y: 130, w: 44, h: 44 },
-    { id: "tree-05", kind: "tree", x: 600, y: 40, w: 44, h: 44 },
-    { id: "tree-06", kind: "tree", x: 900, y: 40, w: 40, h: 40 },
-    { id: "tree-07", kind: "tree", x: 40, y: 470, w: 50, h: 50 },
-    { id: "tree-08", kind: "tree", x: 220, y: 470, w: 50, h: 50 },
-    { id: "tree-09", kind: "tree", x: 560, y: 470, w: 50, h: 50 },
-    { id: "tree-10", kind: "tree", x: 720, y: 250, w: 50, h: 50 },
-    { id: "tree-11", kind: "tree", x: 880, y: 470, w: 50, h: 50 },
-    { id: "tree-12", kind: "tree", x: 900, y: 220, w: 44, h: 44 },
+    { id: "CH01-A03-GATE", kind: "gate", x: 760, y: 118, w: 24, h: 44, sprite: "barrier", openWhenFlag: "ch01_forest_gate_open" },
+    // Rock walls of the corridor leading to the entrance. The south wall runs to the east edge, so the
+    // only way to the exit is through the entrance.
+    { id: "wall-north", kind: "rock", x: 694, y: 0, w: 190, h: 118 },
+    { id: "wall-south", kind: "rock", x: 694, y: 162, w: 266, h: 40 },
+    // Aligned with the picture (0127): solid where it shows woods, rocks or undergrowth.
+    { id: "woods-north-west", kind: "hedge", x: 0, y: 0, w: 200, h: 222 },
+    { id: "woods-north", kind: "hedge", x: 200, y: 0, w: 200, h: 150 },
+    { id: "woods-north-middle", kind: "hedge", x: 400, y: 0, w: 294, h: 100 },
+    { id: "woods-north-east", kind: "hedge", x: 884, y: 0, w: 76, h: 100 },
+    { id: "woods-east", kind: "hedge", x: 822, y: 202, w: 138, h: 164 },
+    { id: "ferns", kind: "hedge", x: 690, y: 250, w: 100, h: 84 },
+    { id: "boulders", kind: "rock", x: 572, y: 352, w: 130, h: 50 },
+    { id: "rock-creek-west", kind: "rock", x: 58, y: 404, w: 22, h: 11 },
+    { id: "rock-creek-middle", kind: "rock", x: 457, y: 401, w: 27, h: 14 },
+    { id: "rock-creek-east", kind: "rock", x: 831, y: 428, w: 22, h: 11 },
+    { id: "stump", kind: "log", x: 204, y: 490, w: 76, h: 50 },
+    { id: "bush-south", kind: "hedge", x: 350, y: 512, w: 250, h: 28 },
+    { id: "bush-south-top", kind: "hedge", x: 428, y: 492, w: 44, h: 20 },
+    { id: "undergrowth-south-east", kind: "hedge", x: 650, y: 486, w: 310, h: 54 },
   ],
   markers: [
     { id: "CH01-A03-BARRIER", kind: "barrier", x: 756, y: 140, label: "堵住的维护入口" },

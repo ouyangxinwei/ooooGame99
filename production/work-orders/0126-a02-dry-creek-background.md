@@ -15,7 +15,7 @@
 - 图片未加载时仍回退到灰盒。
 - 地图边缘的标记文字不再被画面切掉（全部区域生效）。
 
-重新生成：在仓库根目录启动本地服务器，打开 `scripts/a02-background.html`，点“保存”。移动 A02 的路、河床或标记时，需同时修改脚本与 `game/data/areas/ch01-a02-dry-creek-trail.js`。
+重新生成：在仓库根目录启动本地服务器，打开 `scripts/map-backgrounds.html`，点“保存”。移动 A02 的路、河床或标记时，需同时修改脚本与 `game/data/areas/ch01-a02-dry-creek-trail.js`。
 
 ## 2. 验证（2026-12-22）
 

@@ -169,7 +169,7 @@ export function getEncounterView(state, data) {
     return {
       id: encounter.id,
       status: "idle",
-      enemy: { ...enemyStatic(type), x: encounter.enemy.x, y: encounter.enemy.y, facing: encounter.enemy.facing, hp: type.hp, phase: ENEMY_PHASE.IDLE, telegraph: null, windupProgress: 0, flashing: false },
+      enemy: { ...enemyStatic(type), x: encounter.enemy.x, y: encounter.enemy.y, facing: encounter.enemy.facing, hp: type.hp, phase: ENEMY_PHASE.IDLE, telegraph: null, phaseProgress: 0, windupProgress: 0, flashing: false },
       player: null,
     };
   }
@@ -189,6 +189,8 @@ export function getEncounterView(state, data) {
       phase: enemy.phase,
       telegraph: enemy.telegraph,
       // 0..1 through the windup; 1 while striking (the area is drawn solid).
+      // 0..1 through the current phase where it has a fixed length; the picture's poses follow it.
+      phaseProgress: Math.min(1, enemy.phaseSteps / ({ [ENEMY_PHASE.WINDUP]: type.windupSteps, [ENEMY_PHASE.STRIKE]: type.strikeSteps, [ENEMY_PHASE.RECOVERY]: type.recoverySteps }[enemy.phase] ?? Infinity)),
       windupProgress: enemy.phase === ENEMY_PHASE.WINDUP ? enemy.phaseSteps / type.windupSteps : enemy.phase === ENEMY_PHASE.STRIKE ? 1 : 0,
       flashing: enemy.flashSteps > 0,
     },
@@ -196,6 +198,8 @@ export function getEncounterView(state, data) {
       hp: fighter.hp,
       maxHp: combat.playerHp,
       attackPhase: fighter.attackPhase,
+      attackProgress: Math.min(1, fighter.attackSteps / (fighter.attackPhase === PLAYER_ATTACK_PHASE.WINDUP ? combat.attackWindupSteps : combat.attackRecoverySteps)),
+      invulnerable: fighter.invulnSteps > 0,
       // The attack area while attacking; "striking" on the steps right after the hit step.
       attackRect: fighter.attackPhase === PLAYER_ATTACK_PHASE.NONE ? null : playerAttackRect(state.player, combat),
       striking: fighter.attackPhase === PLAYER_ATTACK_PHASE.RECOVERY && fighter.attackSteps < combat.hitFlashSteps,

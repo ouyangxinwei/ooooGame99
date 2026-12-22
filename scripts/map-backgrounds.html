@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>地图背景合成</title>
+<style>body { margin: 0; background: #222; color: #eee; font: 14px sans-serif; } canvas { max-width: 100%; display: block; } a { color: #9cf; }</style>
+<p id="status">正在合成…</p>
+<script type="module">
+  // ?map=a02 or ?map=a03: composes the pictures of one map and offers each for saving.
+  const map = new URLSearchParams(location.search).get("map") === "a03" ? "a03" : "a02";
+  const { composeAll } = await import(`./${map}-background.js`);
+  window.results = {};
+  for (const [name, canvas] of Object.entries(await composeAll())) {
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.92));
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = name;
+    link.textContent = `保存 ${name}（${Math.round(blob.size / 1024)} KB）`;
+    document.body.append(link, canvas);
+    window.results[name] = blob;
+  }
+  document.getElementById("status").textContent = "完成";
+  window.done = true;
+</script>

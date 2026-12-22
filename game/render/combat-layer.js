@@ -1,7 +1,8 @@
 /**
  * @module render/combat-layer
  * Responsibility: draw the forest encounter (0036): the enemy, its telegraphed attack area, the player's
- *   attack area, hit flashes, health bars and the failure text. Greybox shapes only.
+ *   attack area, hit flashes, health bars and the failure text. Greybox shapes; on an area with a picture
+ *   (0127) the bodies and the swing come from render/combat-sprites and only the rest is drawn here.
  * Owns state: none (draws the view rules/queries.getEncounterView gives for one snapshot).
  * Public API: drawEncounterGround(context, view), drawEncounterBodies(context, view, player, options)
  * Depends on: none
@@ -31,8 +32,9 @@ const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1
  * windup, solid on the strike) and the player's attack area while attacking.
  * @param {CanvasRenderingContext2D} context
  * @param {object|null} view getEncounterView result.
+ * @param {boolean} [sprites] Whether the player's swing is drawn as a sprite effect instead.
  */
-export function drawEncounterGround(context, view) {
+export function drawEncounterGround(context, view, sprites = false) {
   const enemy = view?.enemy;
   if (enemy?.telegraph) {
     const alpha = enemy.phase === "strike" ? 0.75 : 0.15 + 0.45 * enemy.windupProgress;
@@ -45,7 +47,7 @@ export function drawEncounterGround(context, view) {
     context.stroke();
   }
   const rect = view?.player?.attackRect;
-  if (rect) {
+  if (rect && !sprites) {
     // Outline during the windup; filled on the steps right after the hit is judged.
     context.strokeStyle = COLORS.attack;
     context.fillStyle = COLORS.attack;
@@ -64,25 +66,28 @@ export function drawEncounterGround(context, view) {
  * @param {object|null} view getEncounterView result.
  * @param {{ x: number, y: number }} player Player position.
  * @param {{ playerHalfSize: number, labelUnits: number, area: { width: number, height: number },
- *   text: { failed: string, failedHint: string } }} options
+ *   text: { failed: string, failedHint: string }, spriteHeight?: number }} options spriteHeight: set when
+ *   sprites show the bodies; the bars then go above them, the enemy's higher so that both can be read.
  */
 export function drawEncounterBodies(context, view, player, options) {
   if (!view) return;
   const enemy = view.enemy;
-  if (enemy) drawEnemy(context, enemy, view.status !== "idle");
+  const { spriteHeight } = options;
+  if (enemy && !spriteHeight) drawEnemy(context, enemy);
+  if (enemy && view.status !== "idle") drawBar(context, enemy.x, enemy.y - (spriteHeight ? spriteHeight + 9 : enemy.halfSize + 10), enemy.hp, enemy.maxHp, COLORS.hpEnemy);
   if (view.player) {
     const half = options.playerHalfSize;
-    if (view.player.flashing) {
+    if (view.player.flashing && !spriteHeight) {
       context.strokeStyle = COLORS.flash;
       context.lineWidth = 3;
       context.strokeRect(player.x - half - 3, player.y - half - 3, half * 2 + 6, half * 2 + 6);
     }
-    drawBar(context, player.x, player.y - half - 8, view.player.hp, view.player.maxHp, COLORS.hpPlayer);
+    drawBar(context, player.x, player.y - (spriteHeight ?? half + 8), view.player.hp, view.player.maxHp, COLORS.hpPlayer);
   }
   if (view.status === "failed") drawFailed(context, options);
 }
 
-function drawEnemy(context, enemy, showBar) {
+function drawEnemy(context, enemy) {
   const half = enemy.halfSize;
   context.fillStyle = enemy.flashing ? COLORS.flash : COLORS.enemy;
   context.strokeStyle = COLORS.enemyEdge;
@@ -101,7 +106,6 @@ function drawEnemy(context, enemy, showBar) {
   context.moveTo(enemy.x, enemy.y);
   context.lineTo(enemy.x + fx * (half + 6), enemy.y + fy * (half + 6));
   context.stroke();
-  if (showBar) drawBar(context, enemy.x, enemy.y - half - 10, enemy.hp, enemy.maxHp, COLORS.hpEnemy);
 }
 
 function drawBar(context, x, y, hp, maxHp, color) {
