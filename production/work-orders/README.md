@@ -131,7 +131,7 @@
 - 提案区的哪些内容要采用（见[设计提案区](../../design/06-proposals/README.md)）。
 - 参考游戏研究原文移到哪个独立资料库。
 - 只改 `scripts/` 或 `production/` 时，GitHub 是否也自动运行测试（要改自动测试流程，见 [0150](archive/0150-content-check-and-number-table.md)）。
-- 武器升级、技能树和气力的细节（0152，规则已批准，要改存档格式），见构筑设计第 12.5 节。
+- 武器升级、技能树、气力、多个敌人、Boss 形态和谜题的细节（0143–0152），见[细节草案](../../design/06-proposals/samples/成长战斗谜题细节草案.md)。
 
 2026-12-22 的六项决定已落实，见 [0158](archive/0158-producer-decisions-2026-12-22.md)。
 
