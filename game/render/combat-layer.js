@@ -4,7 +4,7 @@
  *   attack area, hit flashes, health bars and the failure text. Greybox shapes; on an area with a picture
  *   (0127) the bodies and the swing come from render/combat-sprites and only the rest is drawn here.
  * Owns state: none (draws the view rules/queries.getEncounterView gives for one snapshot).
- * Public API: drawEncounterGround(context, view), drawEncounterBodies(context, view, player, options)
+ * Public API: drawEncounterGround(context, view), drawTelegraphOver(context, view), drawEncounterBodies(context, view, player, options)
  * Depends on: none
  *
  * Everything drawn here comes from the encounter view, which comes from the state: the picture never
@@ -57,6 +57,19 @@ export function drawEncounterGround(context, view, sprites = false) {
     else context.strokeRect(rect.x, rect.y, rect.w, rect.h);
     context.globalAlpha = 1;
   }
+}
+
+/** The danger area once more, faint, over the bodies: a picture standing in it must not hide it. */
+export function drawTelegraphOver(context, view) {
+  const telegraph = view?.enemy?.telegraph;
+  if (!telegraph) return;
+  context.fillStyle = `rgba(${COLORS.telegraph}, ${0.1 + 0.22 * view.enemy.windupProgress})`;
+  context.strokeStyle = `rgba(${COLORS.telegraph}, 0.95)`;
+  context.lineWidth = 2;
+  context.beginPath();
+  context.arc(telegraph.x, telegraph.y, telegraph.radius, 0, Math.PI * 2);
+  context.fill();
+  context.stroke();
 }
 
 /**

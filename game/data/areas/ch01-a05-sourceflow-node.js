@@ -59,11 +59,12 @@ export const AREA_CH01_A05 = {
       markerId: "CH01-A05-EXIT-RETURN",
       trigger: { x: 928, y: 252, w: 32, h: 40 },
       requiresFlags: ["ch01_node_stabilized"],
+      refusalHints: [{ flag: "ch01_node_stabilized", text: "节点还没有恢复，现在离开还太早。" }],
       onReach: {
         stage: "village_return",
         objectiveId: "CH01-OBJ-TALK-EVE-END",
         startQuests: ["CH01-Q005"],
-        transition: { areaId: "CH01-A06", position: { x: 822, y: 16 }, facing: "south" },
+        transition: { areaId: "CH01-A06", position: { x: 822, y: 46 }, facing: "south" },
       },
     },
   ],

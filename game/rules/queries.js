@@ -13,7 +13,7 @@ import { AUTOPILOT_PHASE, EVENT_STATUS } from "./constants.js";
 import { findUsableItem } from "./item-effects.js";
 import { getShopInReach } from "./shops.js";
 import { getPlayerSkill } from "./skill-effects.js";
-import { explainInteraction, findNearestInteractable, getDialogueInProgress, isHintedRefusal } from "./story.js";
+import { explainInteraction, findNearestInteractable, getDialogueInProgress, getRefusalHint } from "./story.js";
 
 /** @returns {object|null} Static data of the current area. */
 export function getArea(state, data) {
@@ -115,7 +115,7 @@ export function getInteractionPrompt(state, data) {
   if (!target) return null;
   if (getShopInReach({ story: state, world: state.world, player: state.player }, data)) return { targetId: target.id, name: target.name, kind: "shop" };
   const problem = explainInteraction(state, state.player, target.id, data);
-  if (problem && !isHintedRefusal(problem, data.events[target.eventId])) return null;
+  if (problem && !(problem.code === "precondition" && getRefusalHint(state, data.events[target.eventId]))) return null;
   return { targetId: target.id, name: target.name, kind: target.kind };
 }
 
@@ -127,7 +127,7 @@ export function getFightActions(state, data) {
   const encounter = state.world.encounter;
   if (encounter?.status !== "active") return null;
   const skill = getPlayerSkill(state.player, data);
-  const itemId = findUsableItem(state.player, data);
+  const itemId = findUsableItem(state.player, data, encounter.player);
   return {
     skill: skill ? { name: skill.name, ready: !(encounter.player.skillCooldown > 0) } : null,
     item: itemId ? { name: data.items[itemId].name, count: state.player.items[itemId] } : null,

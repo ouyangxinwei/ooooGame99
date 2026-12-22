@@ -106,7 +106,7 @@ test("the side room objects, events, flags and clues are linked as registered (0
   const [e15, e16, e17] = SIDE_EVENTS.map((id) => data.events[id]);
   assert.deepEqual([e15.kind, e15.dialogueId, e15.requires.flags, e15.onComplete.setFlags], ["observe", "CH01-CLUE-005", [], [PIN]]);
   assert.deepEqual([e16.kind, e16.requires.flags, e16.onComplete.setFlags], ["operate", [PIN], [LOCKED]]);
-  assert.deepEqual(e16.missingFlagHint, { flag: PIN, text: HINT });
+  assert.deepEqual(e16.refusalHints, [{ flag: PIN, text: HINT }]);
   assert.deepEqual([e17.kind, e17.dialogueId, e17.requires.flags, e17.onComplete.setFlags], ["observe", "CH01-CLUE-006", [LOCKED], [RECORD]]);
   for (const e of [e15, e16, e17]) {
     assert.equal(e.onComplete.objectiveId, undefined);
@@ -120,13 +120,13 @@ test("the side room objects, events, flags and clues are linked as registered (0
   ]);
 });
 
-test("a hint must name one of the event's required flags and carry text", () => {
+test("a refusal hint must name a known flag and carry text", () => {
   const broken = withChanges((d) => {
-    d.events["CH01-E016"].missingFlagHint = { flag: "ch01_diversion_aligned", text: "" };
+    d.events["CH01-E016"].refusalHints = [{ flag: "no_such_flag", text: "" }];
   });
   assert.throws(() => validateGameData(broken), (error) => {
     const problems = error.context.problems.join("\n");
-    return problems.includes("missingFlagHint flag ch01_diversion_aligned is not a required flag") && problems.includes("missingFlagHint has no text");
+    return problems.includes("refusal hint flag no_such_flag is missing") && problems.includes("refusal hint has no text");
   });
 });
 
@@ -197,7 +197,7 @@ test("E015: the pin is obtained only after the clue has been read, once", () => 
   assert.equal(state.flags[PIN], true);
   const again = interact(state);
   assert.equal(rejection(again.events).reason, "already_completed");
-  assert.equal(rejection(again.events).hintEventId, undefined);
+  assert.equal(rejection(again.events).hint, undefined);
   assert.equal(again.state.flags, state.flags);
 });
 
@@ -205,8 +205,8 @@ test("E016 without the pin is refused with the hint and changes nothing; with it
   const without = at(CP06, AT_LOCK);
   const refused = interact(without);
   assert.deepEqual(
-    { reason: rejection(refused.events).reason, hint: rejection(refused.events).hintEventId },
-    { reason: "precondition", hint: "CH01-E016" },
+    { reason: rejection(refused.events).reason, hint: rejection(refused.events).hint },
+    { reason: "precondition", hint: HINT },
   );
   assert.equal(refused.state.events, without.events);
   assert.equal(refused.state.flags, without.flags);
@@ -217,21 +217,21 @@ test("E016 without the pin is refused with the hint and changes nothing; with it
   assert.equal(locked.state.flags[PIN], true, "the pin is not used up");
   const again = interact(locked.state);
   assert.equal(rejection(again.events).reason, "already_completed");
-  assert.equal(rejection(again.events).hintEventId, undefined);
+  assert.equal(rejection(again.events).hint, undefined);
   assert.equal(again.state.flags[LOCKED], true);
 });
 
-test("no other refusal carries the hint: too far, busy, other events' preconditions", () => {
+test("too far and busy carry no hint; the cabinet has its own", () => {
   const far = interact(at(CP06, { x: 336, y: 300 }));
   assert.equal(findNearestInteractable("CH01-A04", { x: 336, y: 300 }, data).target.id, "CH01-MECH-A04-POSITIONING-LOCK");
   assert.equal(rejection(far.events).reason, "too_far");
-  assert.equal(rejection(far.events).hintEventId, undefined);
+  assert.equal(rejection(far.events).hint, undefined);
   const busy = interact(at(CP06, AT_LOCK, { events: { "CH01-E015": { status: "in_progress", dialogueId: "CH01-CLUE-005", lineIndex: 0 } } }));
   assert.equal(rejection(busy.events).reason, "busy");
-  assert.equal(rejection(busy.events).hintEventId, undefined);
+  assert.equal(rejection(busy.events).hint, undefined);
   const cabinet = interact(at(CP06, AT_CABINET));
   assert.equal(rejection(cabinet.events).reason, "precondition");
-  assert.equal(rejection(cabinet.events).hintEventId, undefined);
+  assert.equal(rejection(cabinet.events).hint, "柜门纹丝不动，像是被什么机构牵住了。");
   assert.equal(cabinet.state.events["CH01-E017"], undefined);
   assert.equal(cabinet.state.flags[RECORD], undefined);
 });
@@ -292,7 +292,7 @@ test("each side room stage survives save and load under schema 2; a flag without
   assert.doesNotThrow(() => validateSave(structuredClone(fixture), data), "an old save without the side room loads");
   const old = deserializeSave(structuredClone(fixture), data);
   for (const flagId of SIDE_FLAGS) assert.equal(old.flags[flagId], undefined);
-  assert.equal(rejection(interact(at(old, AT_LOCK)).events).hintEventId, "CH01-E016", "an old save counts as not started");
+  assert.equal(rejection(interact(at(old, AT_LOCK)).events).hint, HINT, "an old save counts as not started");
   const forged = { ...structuredClone(fixture), state: at(CP06, AT_LOCK, { flags: { [PIN]: true, [LOCKED]: true }, events: { "CH01-E015": { status: "completed" } } }) };
   assert.throws(
     () => validateSave(structuredClone(forged), data),

@@ -171,7 +171,7 @@ export const AUTOPILOT_ROUTES = [
     areaId: "CH01-A06",
     targetLabel: "回程起点",
     targetMarkerId: "CH01-A06-NPC-EVE",
-    waypoints: [{ x: 822, y: 40, tolerance: 6 }, { x: 822, y: 160, tolerance: 4 }],
+    waypoints: [{ x: 822, y: 52, tolerance: 6 }, { x: 822, y: 160, tolerance: 4 }],
   },
   {
     id: "CH01-A06-R02",
@@ -197,14 +197,23 @@ export const AUTOPILOT_ROUTES = [
     areaId: "CH01-A06",
     targetLabel: "上游方向标记",
     targetMarkerId: "CH01-A06-DIRECTION",
-    waypoints: [{ x: 568, y: 356, tolerance: 4 }, { x: 480, y: 356, tolerance: 6 }, { x: 480, y: 350, tolerance: 4 }, { x: 156, y: 350, tolerance: 6 }],
+    // Back the way the player came, to the sign beside the road.
+    waypoints: [
+      { x: 604, y: 350, tolerance: 4 },
+      { x: 604, y: 326, tolerance: 4 },
+      { x: 712, y: 326, tolerance: 4 },
+      { x: 712, y: 205, tolerance: 4 },
+      { x: 785, y: 205, tolerance: 4 },
+      { x: 785, y: 160, tolerance: 4 },
+      { x: 822, y: 150, tolerance: 4 },
+    ],
   },
   {
     id: "CH01-A06-R05",
     areaId: "CH01-A06",
     targetLabel: "前往上游",
     targetMarkerId: "CH01-A06-EXIT-UPSTREAM",
-    waypoints: [{ x: 60, y: 350, tolerance: 4 }, { x: 34, y: 350, tolerance: 4 }],
+    waypoints: [{ x: 822, y: 150, tolerance: 6 }, { x: 822, y: 20, tolerance: 6 }],
   },
   // 0093: detour routes of the full-content demo route; the main route never walks them.
   {

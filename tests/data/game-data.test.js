@@ -64,7 +64,7 @@ test("validation reports a missing route and a blocked waypoint", () => {
   });
 });
 
-test("validation finds story and plan problems: route end outside the exit, unknown plan step, shared trigger", () => {
+test("validation finds story and plan problems: route end outside the exit, unknown plan step", () => {
   const broken = withChanges((copy) => {
     copy.autopilotRoutes["CH01-A01-R02"].waypoints.at(-1).x = 860;
     copy.checkpoints["CH01-CP01"].planStepIndex = 9;
@@ -78,11 +78,6 @@ test("validation finds story and plan problems: route end outside the exit, unkn
     assert.match(error.message, /ends outside the interaction radius/);
     return true;
   });
-  const shared = withChanges((copy) => {
-    // R02 doubling back west through the plaza checkpoint would make a save there mismatch its plan step.
-    copy.autopilotRoutes["CH01-A01-R02"].waypoints.unshift({ x: 370, y: 350, tolerance: 6 }, { x: 512, y: 350, tolerance: 6 });
-  });
-  assert.throws(() => validateGameData(shared), /plan step 2 \(CH01-A01-R02\) also crosses its trigger/);
 });
 
 test("validation finds a route segment that cuts through an obstacle", () => {

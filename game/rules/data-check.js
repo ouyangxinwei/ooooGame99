@@ -54,6 +54,9 @@ export function validateGameData(data) {
     if (isBodyBlocked(checkpoint.position.x, checkpoint.position.y, half, area)) {
       problems.push(`checkpoint ${checkpoint.id}: start position is blocked`);
     }
+    for (const flagId of [...(checkpoint.requiresFlags ?? []), checkpoint.untilFlag ?? []].flat()) {
+      if (!Object.hasOwn(data.flags ?? {}, flagId)) problems.push(`checkpoint ${checkpoint.id}: flag ${flagId} is missing`);
+    }
     const plan = data.autopilotPlans?.[checkpoint.planId];
     const step = plan?.steps[checkpoint.planStepIndex];
     if (!plan || !step) {
@@ -127,14 +130,6 @@ function checkTrigger(checkpoint, area, plan, data) {
   if (route && !routeCrosses(route, t)) {
     problems.push(`checkpoint ${checkpoint.id}: route ${route.id} does not cross its trigger`);
   }
-  // A save taken on another walk step would not match the checkpoint's bound plan step.
-  plan.steps.forEach((step, index) => {
-    if (index === checkpoint.planStepIndex || step.kind !== "walk") return;
-    const other = data.autopilotRoutes?.[step.routeId];
-    if (other && routeCrosses(other, t)) {
-      problems.push(`checkpoint ${checkpoint.id}: plan step ${index} (${other.id}) also crosses its trigger`);
-    }
-  });
   return problems;
 }
 

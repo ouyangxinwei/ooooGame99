@@ -12,7 +12,7 @@ import { getArea, getCurrentTarget, getEncounterView, getObservedMarkerIds, getP
 import { CONTROL_MODE } from "../core/control-mode.js";
 import { createAssetStore, drawFrame, pickClip, pickFrame } from "./asset-store.js";
 import { drawBackdropDecor, drawBarrier, drawOccluders } from "./backdrop-layer.js";
-import { drawEncounterBodies, drawEncounterGround } from "./combat-layer.js";
+import { drawEncounterBodies, drawEncounterGround, drawTelegraphOver } from "./combat-layer.js";
 import { drawLever, drawSourceMarker, drawTrace } from "./marker-layer.js";
 import { createEnemySprite, drawSwing, getPlayerActions, getPlayerPose } from "./combat-sprites.js";
 
@@ -171,6 +171,7 @@ export function createCanvasRenderer(canvas, data) {
     drawPlayer(player, hero, encounter?.player, now);
     if (sprites) drawSwing(context, encounter?.player, player);
     if (sprites && enemyInFront) enemySprite.draw(context, enemy, encounter, now);
+    if (sprites) drawTelegraphOver(context, encounter);
     if (onBackdrop) {
       drawOccluders(context, { image: background.image, area, player, sprite: data.assets[data.config.playerSprite].draw });
     }

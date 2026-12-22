@@ -117,7 +117,7 @@ export function stepGame(state, input, data) {
   // is not reached at all (0036 decision 6). A checkpoint touched during an event or an encounter (also a
   // failed one) still becomes current, but this occurrence is not saveable (standard 7.6), so app/ does
   // not save.
-  const reached = findReachedCheckpoint({ progress: story.progress, flags: story.flags }, player, data);
+  const reached = findReachedCheckpoint({ progress: story.progress, flags: story.flags }, state.player, player, data);
   if (reached) {
     story = { ...story, progress: { ...story.progress, checkpointId: reached.id } };
     const eventInProgress = hasEventInProgress(story.events) !== null || getActiveEncounter(world) !== null;

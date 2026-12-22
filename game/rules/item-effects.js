@@ -3,7 +3,7 @@
  * Responsibility: using an item in a fight (0137) and what each effect does.
  * Owns state: none (pure functions).
  * Public API: ITEM_EFFECTS, useItem({ player, world }, itemId, data) -> { player, world, events },
- *   findUsableItem(player, data) -> string|null
+ *   findUsableItem(player, data, fighter?) -> string|null
  * Depends on: rules/constants, rules/player-items, rules/player-stats
  *
  * Effects work on the player's fighter of the running encounter, because health exists only there. A new
@@ -18,9 +18,17 @@ export const ITEM_EFFECTS = Object.freeze({
   heal: (fighter, { amount }, { maxHp }) => (fighter.hp >= maxHp ? null : { ...fighter, hp: Math.min(maxHp, fighter.hp + amount) }),
 });
 
-/** @returns {string|null} The first usable item the player owns, in the order they got them. */
-export function findUsableItem(player, data) {
-  return Object.keys(player.items).find((id) => usableItem(id, data) !== null) ?? null;
+/**
+ * @param {object|null} [fighter] The player's part of the running encounter: only items that would do
+ *   something for it now.
+ * @returns {string|null} The first usable item the player owns, in the order they got them.
+ */
+export function findUsableItem(player, data, fighter = null) {
+  const stats = getPlayerStats(player, data);
+  return Object.keys(player.items).find((id) => {
+    const use = usableItem(id, data)?.use;
+    return use !== undefined && (fighter === null || ITEM_EFFECTS[use.effect](fighter, use, stats) !== null);
+  }) ?? null;
 }
 
 /**
@@ -30,7 +38,7 @@ export function findUsableItem(player, data) {
  * @returns {{ player: object, world: object, events: object[] }} Unchanged parts when refused.
  */
 export function useItem({ player, world }, itemId, data) {
-  const id = itemId ?? findUsableItem(player, data);
+  const id = itemId ?? findUsableItem(player, data, world.encounter?.player) ?? findUsableItem(player, data);
   const refuse = (reason) => ({ player, world, events: [info(RULE_EVENT.ITEM_USE_REJECTED, { itemId: id, reason })] });
   const encounter = world.encounter;
   if (encounter?.status !== "active") return refuse("no_encounter");

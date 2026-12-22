@@ -54,19 +54,23 @@ export const AREA_CH01_A06 = {
     { kind: "label", x: 555, y: 362, w: 0, h: 0, label: "支渠有水，居民可以取水", showWhenFlag: "ch01_node_stabilized" },
     { kind: "label", x: 290, y: 256, w: 0, h: 0, label: "居民取水", showWhenFlag: "ch01_node_stabilized" },
     { kind: "label", x: 735, y: 82, w: 0, h: 0, label: "上游水量仍不足" },
-    { kind: "label", x: 856, y: 134, w: 0, h: 0, label: "沿恢复的水道旁小路返回" },
   ],
   markers: [
     { id: "CH01-A06-NPC-EVE", kind: "npc", sprite: "npc.eve", x: 540, y: 338, label: "伊芙" },
-    { id: "CH01-A06-DIRECTION", kind: "clue", x: 140, y: 350, label: "沿旧水路前往古代城市" },
-    { id: "CH01-A06-EXIT-UPSTREAM", kind: "exit", facing: "west", labelBelow: true, x: 36, y: 350, label: "前往上游" },
+    { id: "CH01-A06-DIRECTION", kind: "clue", x: 846, y: 124, label: "沿旧水路前往古代城市" },
+    { id: "CH01-A06-EXIT-UPSTREAM", kind: "exit", facing: "north", labelBelow: true, x: 822, y: 24, label: "前往上游" },
   ],
   exits: [
     {
       id: "CH01-A06-EXIT-UPSTREAM",
       markerId: "CH01-A06-EXIT-UPSTREAM",
-      trigger: { x: 26, y: 334, w: 16, h: 32 },
+      // The way upstream is the way the player first left the village; they arrive just south of it.
+      trigger: { x: 802, y: 8, w: 44, h: 20 },
       requiresFlags: ["ch01_completed"],
+      refusalHints: [
+        { flag: "ch01_epilogue_talk_done", text: "先和伊芙确认村里的情况。" },
+        { flag: "ch01_completed", text: "先看看路边的方向标记。" },
+      ],
       onReach: { stage: "chapter_complete", objectiveId: "CH01-OBJ-CHAPTER-DONE" },
     },
   ],

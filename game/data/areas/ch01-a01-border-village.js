@@ -146,6 +146,7 @@ export const AREA_CH01_A01 = {
       markerId: "CH01-A01-EXIT-FOREST",
       trigger: { x: 802, y: 8, w: 44, h: 28 },
       requiresFlags: ["ch01_investigation_started"],
+      refusalHints: [{ flag: "ch01_investigation_started", text: "先和伊芙谈谈，再出发。" }],
       onReach: {
         stage: "creek_trail",
         objectiveId: "CH01-OBJ-FOLLOW-CREEK",

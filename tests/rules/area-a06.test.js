@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 import { deepFreeze } from "../../game/core/freeze.js";
 import { createController } from "../../game/app/controller.js";
 import { createSaveStore } from "../../game/app/save-store.js";
-import { AUTOPILOT_PHASE, STEP_MS } from "../../game/rules/constants.js";
-import { createAdvanceDialogueIntent, createInteractIntent } from "../../game/rules/intents.js";
+import { AUTOPILOT_PHASE, RULE_EVENT, STEP_MS } from "../../game/rules/constants.js";
+import { createAdvanceDialogueIntent, createInteractIntent, createMoveIntent } from "../../game/rules/intents.js";
 import { isDecorShown, isResultStage } from "../../game/rules/queries.js";
 import { stepGame } from "../../game/rules/step.js";
 import { validateSave } from "../../game/save/save-validation.js";
@@ -37,7 +37,7 @@ test("A06 reuses village geometry without inheriting opening objects, events, ex
   assert.equal(a06.obstacles, a01.obstacles);
   assert.ok(!a06.markers.some((m) => a01.markers.some((n) => n.id === m.id)));
   assert.deepEqual(Object.values(data.interactables).filter((x) => x.areaId === a06.id).map((x) => x.eventId), ["CH01-E009", "CH01-E010"]);
-  assert.deepEqual(Object.values(data.checkpoints).filter((x) => x.areaId === a06.id).map((x) => x.id), ["CH01-CP08", "CH01-CP09"]);
+  assert.deepEqual(Object.values(data.checkpoints).filter((x) => x.areaId === a06.id).map((x) => x.id), ["CH01-CP08", "CH01-CP09", "CH01-CP11"]);
   assert.deepEqual(Object.values(data.events).filter((x) => x.kind === "area_enter" && x.areaId === a06.id).map((x) => x.id), ["CH01-E008"]);
   const water = a06.decor.find((x) => x.kind === "water");
   const field = a06.decor.find((x) => x.kind === "recoveredfield");
@@ -49,7 +49,8 @@ test("A06 reuses village geometry without inheriting opening objects, events, ex
 
 test("direction is rejected before the epilogue; only E010 completes the chapter and the quest", () => {
   let state = cp09.state;
-  const rejected = step(at(state, 156, 350), [createInteractIntent()]);
+  const rejected = step(at(state, 846, 122), [createInteractIntent()]);
+  assert.equal(rejected.events[0].context.hint, "先和伊芙确认村里的情况。");
   assert.equal(rejected.events[0].context.reason, "precondition");
   assert.match(rejected.events[0].context.detail, /ch01_epilogue_talk_done/);
   assert.equal(rejected.state.flags.ch01_completed, undefined);
@@ -60,14 +61,20 @@ test("direction is rejected before the epilogue; only E010 completes the chapter
   assert.equal(state.flags.ch01_epilogue_talk_done, true);
   assert.equal(state.progress.quests["CH01-Q005"], "active");
   assert.equal(state.flags.ch01_completed, undefined);
-  state = step(at(state, 156, 350), [createInteractIntent()]).state;
+  // The way out says what is still missing; the player only just left its trigger's edge.
+  const early = step(at(state, 822, 29), [createMoveIntent(0, -1)]);
+  assert.deepEqual(early.events.map((e) => [e.type, e.context.hint]), [[RULE_EVENT.EXIT_BLOCKED, "先看看路边的方向标记。"]]);
+  state = step(at(state, 846, 122), [createInteractIntent()]).state;
   assert.equal(state.flags.ch01_completed, undefined);
   state = readDialogue(state, "CH01-E010");
   assert.equal(state.flags.ch01_completed, true);
   assert.equal(state.progress.quests["CH01-Q005"], "completed");
+  assert.equal(state.progress.checkpointId, "CH01-CP11", "the finished chapter is saved in the same step");
+  // Back at the start of the way: the finished chapter stays the save.
+  assert.equal(step(at(state, 822, 70)).state.progress.checkpointId, "CH01-CP11");
   assert.equal(isResultStage(state, data), false);
   assert.equal(step(state, [createInteractIntent()]).events[0].context.reason, "already_completed");
-  state = step(at(state, 34, 350)).state;
+  state = step(at(state, 822, 20)).state;
   assert.equal(state.progress.stage, "chapter_complete");
   assert.equal(state.progress.chapterId, "CH01");
   assert.equal(isResultStage(state, data), true);

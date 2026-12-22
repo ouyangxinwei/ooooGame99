@@ -242,6 +242,8 @@ export const STAGES = [
  * - kind "encounter" (0036): started when the player enters the trigger of encounterId; completed when
  *   its enemy is defeated. While it runs its entry is { status: "in_progress" } with no dialogue.
  * requires: quest statuses that must hold, flags that must be true, flags that must not be true.
+ * refusalHints: what the player is told when a condition is missing: the first entry whose flag is not set.
+ *   Exits in the area data have the same field.
  * onComplete: flags set to true, quests completed, quests started, new objective (applied in that order).
  */
 export const EVENTS = [
@@ -350,9 +352,14 @@ export const EVENTS = [
     targetId: "CH01-MECH-FOREST-GATE",
     requires: {
       quests: { "CH01-Q003": "active" },
-      flags: [],
+      // The creek bed leads round the enemy, so the device itself asks for the fight.
+      flags: ["ch01_forest_encounter_done"],
       flagsNot: ["ch01_forest_gate_open"],
     },
+    refusalHints: [
+      { flag: "ch01_forest_encounter_done", text: "林间的身影还在附近，现在动手太危险。" },
+      { flag: "ch01_forest_barrier_found", text: "装置上的连接线通向前方。先看看那边堵住了什么。" },
+    ],
     onComplete: {
       setFlags: ["ch01_forest_gate_open"],
       completeQuests: ["CH01-Q003"],
@@ -411,8 +418,6 @@ export const EVENTS = [
   {
     // 0059: optional; needs the limit pin, locks at once (the pin is not used up). Success is shown by the
     // picture only (0081 success line kept for later: operate events have no lines).
-    // missingFlagHint (0083 decision B, producer 2026-12-21): the one player-visible hint for a refused
-    // interaction, shown only when exactly this flag is the missing requirement.
     id: "CH01-E016",
     name: "定位机构卡止",
     kind: "operate",
@@ -422,10 +427,7 @@ export const EVENTS = [
       flags: ["ch01_a04_limit_pin_obtained"],
       flagsNot: [],
     },
-    missingFlagHint: {
-      flag: "ch01_a04_limit_pin_obtained",
-      text: "定位机构仍有些松动。缺少合适的限位销，无法将它固定。",
-    },
+    refusalHints: [{ flag: "ch01_a04_limit_pin_obtained", text: "定位机构仍有些松动。缺少合适的限位销，无法将它固定。" }],
     onComplete: {
       setFlags: ["ch01_a04_positioning_mechanism_locked"],
     },
@@ -442,6 +444,7 @@ export const EVENTS = [
       flags: ["ch01_a04_positioning_mechanism_locked"],
       flagsNot: [],
     },
+    refusalHints: [{ flag: "ch01_a04_positioning_mechanism_locked", text: "柜门纹丝不动，像是被什么机构牵住了。" }],
     onComplete: {
       setFlags: ["ch01_a04_maintenance_record_found"],
     },
@@ -486,6 +489,7 @@ export const EVENTS = [
     targetId: "CH01-OBS-UPSTREAM-DIRECTION",
     dialogueId: "CH01-CLUE-003",
     requires: { quests: {}, flags: ["ch01_epilogue_talk_done"], flagsNot: ["ch01_completed"] },
+    refusalHints: [{ flag: "ch01_epilogue_talk_done", text: "先和伊芙确认村里的情况。" }],
     onComplete: { setFlags: ["ch01_completed"], completeQuests: ["CH01-Q005"] },
   },
 ];

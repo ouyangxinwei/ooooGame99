@@ -41,6 +41,12 @@ test("staying inside the trigger of the current checkpoint does not trigger agai
   assert.ok(!events.some((e) => e.type === RULE_EVENT.CHECKPOINT_REACHED));
 });
 
+test("walking into the current checkpoint again reaches it again, once", () => {
+  const { state, events } = stepEast(stateAt(379, 350, "CH01-CP02"));
+  assert.equal(events.filter((e) => e.type === RULE_EVENT.CHECKPOINT_REACHED).length, 1);
+  assert.ok(!stepEast(state).events.some((e) => e.type === RULE_EVENT.CHECKPOINT_REACHED));
+});
+
 test("data check: the real route crosses every checkpoint trigger", () => {
   assert.doesNotThrow(() => validateGameData(data));
 });

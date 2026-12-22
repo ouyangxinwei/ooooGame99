@@ -73,10 +73,10 @@ test("the full route runs a new game to the end of chapter 1 with every optional
   for (const id of OPTIONAL_FLAGS) assert.equal(state.flags[id], true, id);
   // The mechanism was tried before the pin: the one hint was shown, with its own text, exactly once.
   const hints = notices.filter((n) => n.kind === NOTICE.INTERACTION_HINT);
-  assert.deepEqual(hints.map((n) => [n.code, n.message]), [["CH01-E016", data.events["CH01-E016"].missingFlagHint.text]]);
+  assert.deepEqual(hints.map((n) => [n.code, n.message]), [["CH01-E016", data.events["CH01-E016"].refusalHints[0].text]]);
   // Every checkpoint saved as on the main route, and each save loads.
   const checkpoints = written.map((text) => readSaveText(text, data).save.checkpointId);
-  assert.deepEqual(checkpoints, ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP07", "CH01-CP08", "CH01-CP09"]);
+  assert.deepEqual(checkpoints, ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP07", "CH01-CP08", "CH01-CP09", "CH01-CP09", "CH01-CP11"]);
 });
 
 test("the main route (the default) still skips every detour and shows no hint", () => {

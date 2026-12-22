@@ -60,12 +60,7 @@ export function checkStoryData(data, routeCrosses, growByBody) {
       for (const flagId of [...(requires.flags ?? []), ...(requires.flagsNot ?? [])]) {
         if (!has("flags", flagId)) problems.push(`event ${event.id}: required flag ${flagId} is missing`);
       }
-      // 0083 decision B: a hint names one of the event's own required flags and has text to show.
-      const hint = event.missingFlagHint;
-      if (hint !== undefined) {
-        if (!(requires.flags ?? []).includes(hint?.flag)) problems.push(`event ${event.id}: missingFlagHint flag ${hint?.flag} is not a required flag`);
-        if (typeof hint?.text !== "string" || hint.text.trim() === "") problems.push(`event ${event.id}: missingFlagHint has no text`);
-      }
+      problems.push(...checkRefusalHints(`event ${event.id}`, event, data));
     } else {
       problems.push(`event ${event.id}: unknown kind ${event.kind}`);
     }
@@ -113,7 +108,7 @@ export function checkStoryData(data, routeCrosses, growByBody) {
           problems.push(`exit ${exit.id}: started quest ${questId} is missing or already active in a new game`);
         }
       }
-      problems.push(...checkTransition(exit, area.id, data));
+      problems.push(...checkTransition(exit, area.id, data), ...checkRefusalHints(`exit ${exit.id}`, exit, data));
       if (!data.stages?.includes(exit.onReach?.stage)) problems.push(`exit ${exit.id}: stage ${exit.onReach?.stage} is unknown`);
       if (!has("objectives", exit.onReach?.objectiveId)) problems.push(`exit ${exit.id}: objective is missing`);
     }
@@ -141,6 +136,14 @@ export function checkStoryData(data, routeCrosses, growByBody) {
     }
   }
   return problems;
+}
+
+/** Every refusal hint names an existing flag and has text to show. */
+function checkRefusalHints(where, { refusalHints = [] }, data) {
+  return refusalHints.flatMap(({ flag, text }) => [
+    ...(Object.hasOwn(data.flags ?? {}, String(flag)) ? [] : [`${where}: refusal hint flag ${flag} is missing`]),
+    ...(typeof text === "string" && text.trim() !== "" ? [] : [`${where}: refusal hint has no text`]),
+  ]);
 }
 
 /** The steps of one route of a plan, in order; messages name each step by its index in the plan. */

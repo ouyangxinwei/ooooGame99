@@ -120,6 +120,7 @@ export const CHECKPOINTS = [
     planStepIndex: 0,
     trigger: { x: 806, y: 64, w: 32, h: 12 },
     requiresFlags: ["ch01_node_stabilized", "ch01_returned_to_village"],
+    untilFlag: "ch01_completed",
     saveable: true,
   },
   {
@@ -133,6 +134,21 @@ export const CHECKPOINTS = [
     planStepIndex: 1,
     trigger: { x: 696, y: 250, w: 32, h: 12 },
     requiresFlags: ["ch01_returned_to_village"],
+    untilFlag: "ch01_completed",
+    saveable: true,
+  },
+  {
+    // Around the direction sign: reading it completes the chapter, which is saved in that same step.
+    id: "CH01-CP11",
+    name: "第一章完成",
+    chapterId: "CH01",
+    areaId: "CH01-A06",
+    position: { x: 822, y: 150 },
+    facing: "north",
+    planId: "CH01-A06-PLAN",
+    planStepIndex: 6,
+    trigger: { x: 806, y: 80, w: 80, h: 90 },
+    requiresFlags: ["ch01_completed"],
     saveable: true,
   },
 ];

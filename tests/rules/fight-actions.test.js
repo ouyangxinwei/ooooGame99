@@ -67,6 +67,12 @@ test("a refused use keeps the item", () => {
   }
 });
 
+test("an item is offered only while it would do something", () => {
+  const items = { [HERB]: 2 };
+  assert.equal(getFightActions(fight({ items, hp: 3 }), real).item, null, "full health");
+  assert.deepEqual(getFightActions(fight({ items, hp: 2 }), real).item, { name: real.items[HERB].name, count: 2 });
+});
+
 test("the pole's skill hits a wider area once, pushes the enemy away and then cools down (0140)", () => {
   const start = fight({ weaponId: POLE });
   const { state, events } = run(start, SKILL.attackWindupSteps + 1, [createSkillIntent()]);

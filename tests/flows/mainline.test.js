@@ -114,7 +114,7 @@ test("a new game runs: village, Eve, A02, A03 (encounter, barrier, mechanism), A
   });
   assert.equal(state.progress.areaId, "CH01-A06");
   assert.equal(state.progress.chapterId, "CH01");
-  assert.equal(state.progress.checkpointId, "CH01-CP09");
+  assert.equal(state.progress.checkpointId, "CH01-CP11");
   assert.equal(state.progress.stage, "chapter_complete");
   assert.equal(data.stageInfo[state.progress.stage].result, true);
   assert.equal(state.progress.objectiveId, "CH01-OBJ-CHAPTER-DONE");
@@ -190,10 +190,13 @@ test("a new game runs: village, Eve, A02, A03 (encounter, barrier, mechanism), A
     // 0088: the approved epilogue CH01-DLG-002 has four lines.
     "dialogue.advanced:CH01-E009#3",
     "event.completed:CH01-E009",
+    // Back past the same checkpoint: what happened since is saved too.
+    "save.created:CH01-CP09",
     "event.started:CH01-E010",
     "dialogue.advanced:CH01-E010#0",
     "event.completed:CH01-E010",
     "quest.completed:CH01-Q005",
+    "save.created:CH01-CP11",
     "exit.reached:CH01-A06-EXIT-UPSTREAM",
   ]);
   assert.ok(!logger.entries.some((e) => e.event === "interaction.rejected" || e.event === "exit.blocked"));
@@ -229,22 +232,22 @@ test("saves are made only at checkpoints, never during a dialogue, an observatio
   const { controller, storage, logger } = newController();
   controller.start();
   runToEnd(controller);
-  assert.equal(storage.writes, 8);
+  assert.equal(storage.writes, 10);
   assert.deepEqual(
     logger.entries.filter((e) => e.event === "save.created").map((e) => e.context.checkpointId),
-    ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP07", "CH01-CP08", "CH01-CP09"],
+    ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP07", "CH01-CP08", "CH01-CP09", "CH01-CP09", "CH01-CP11"],
   );
-  // CP09 is after returning, before the epilogue.
+  // The last save holds the finished chapter.
   const saved = JSON.parse(storage.items.get("silent-realm.save"));
-  assert.equal(saved.checkpointId, "CH01-CP09");
+  assert.equal(saved.checkpointId, "CH01-CP11");
   assert.equal(saved.state.progress.stage, "village_return");
-  assert.equal(saved.state.progress.objectiveId, "CH01-OBJ-TALK-EVE-END");
+  assert.equal(saved.state.progress.objectiveId, "CH01-OBJ-GO-UPSTREAM");
   assert.deepEqual(saved.state.progress.quests, {
     "CH01-Q001": "completed",
     "CH01-Q002": "completed",
     "CH01-Q003": "completed",
     "CH01-Q004": "completed",
-    "CH01-Q005": "active",
+    "CH01-Q005": "completed",
   });
   assert.equal(saved.state.flags.ch01_diversion_aligned, true);
   assert.equal(saved.state.flags.ch01_perception_tutorial_done, true);
@@ -259,7 +262,7 @@ test("saves are made only at checkpoints, never during a dialogue, an observatio
   }
 });
 
-test("restoring any checkpoint save (CP02 to CP09) finishes exactly like an uninterrupted run", () => {
+test("restoring any checkpoint save (CP02 to CP11) finishes exactly like an uninterrupted run", () => {
   const { controller, storage } = newController();
   controller.start();
   let steps = 0;
@@ -274,7 +277,7 @@ test("restoring any checkpoint save (CP02 to CP09) finishes exactly like an unin
   const total = steps + 30;
   const uninterrupted = controller.getSnapshot().state;
 
-  const all = ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP07", "CH01-CP08", "CH01-CP09"];
+  const all = ["CH01-CP02", "CH01-CP03", "CH01-CP04", "CH01-CP05", "CH01-CP06", "CH01-CP07", "CH01-CP08", "CH01-CP09", "CH01-CP11"];
   assert.deepEqual(Object.keys(savesAt), all);
   for (const checkpointId of all) {
     const restored = newController().controller;
@@ -297,7 +300,7 @@ test("saves from 0030 (schema 1), 0031, 0032, 0035 and 0038 import and run throu
     assert.deepEqual(state.events["CH01-E004"], { status: "completed" });
     assert.equal(state.flags.ch01_forest_encounter_done, true);
     assert.deepEqual(state.world, {});
-    assert.equal(controller.getSnapshot().save.checkpointId, "CH01-CP09");
+    assert.equal(controller.getSnapshot().save.checkpointId, "CH01-CP11");
     // The opening event is not run again after restoring.
     assert.ok(!logger.entries.some((e) => e.event === "event.completed" && e.context.eventId === "CH01-E001"));
   }

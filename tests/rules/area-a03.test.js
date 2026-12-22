@@ -26,19 +26,13 @@ const NEAR_LEVER = { x: 640, y: 200 };
 // Story states a run passes through in A03 (each consistent with the rules' results).
 const FOUND = {
   progress: { quests: { "CH01-Q001": "completed", "CH01-Q002": "completed", "CH01-Q003": "active" }, objectiveId: "CH01-OBJ-OPEN-GATE" },
-  flags: { ch01_forest_barrier_found: true },
-  events: { "CH01-E012": { status: "completed" } },
+  flags: { ch01_forest_encounter_done: true, ch01_forest_barrier_found: true },
+  events: { "CH01-E004": { status: "completed" }, "CH01-E012": { status: "completed" } },
 };
 const OPENED = {
   progress: { quests: { "CH01-Q001": "completed", "CH01-Q002": "completed", "CH01-Q003": "completed" }, objectiveId: "CH01-OBJ-ENTER-RUINS" },
-  flags: { ch01_forest_barrier_found: true, ch01_forest_gate_open: true },
-  events: { "CH01-E012": { status: "completed" }, "CH01-E005": { status: "completed" } },
-};
-// OPENED with the forest encounter won as well (0036): what a normal run holds before the exit.
-const OPENED_FOUGHT = {
-  ...OPENED,
-  flags: { ...OPENED.flags, ch01_forest_encounter_done: true },
-  events: { ...OPENED.events, "CH01-E004": { status: "completed" } },
+  flags: { ...FOUND.flags, ch01_forest_gate_open: true },
+  events: { ...FOUND.events, "CH01-E005": { status: "completed" } },
 };
 
 /** A real A03 state (the CH01-CP04 save) moved to (x, y), with optional changes. */
@@ -180,6 +174,22 @@ test("operating before CH01-Q003 has started is rejected with precondition", () 
   assert.equal(state.flags.ch01_forest_gate_open, undefined);
 });
 
+test("the device asks for the fight first, then for the barrier, and says which", () => {
+  const refusal = (changes) => {
+    const { state, events } = step(inA03(NEAR_LEVER, changes), [createInteractIntent()]);
+    assert.equal(state.flags.ch01_forest_gate_open, undefined);
+    return events.find((e) => e.type === RULE_EVENT.INTERACTION_REJECTED).context;
+  };
+  const enemyAlive = "林间的身影还在附近，现在动手太危险。";
+  assert.equal(refusal({}).hint, enemyAlive, "both missing: only the first one");
+  // The creek bed leads round the enemy to the barrier.
+  const { ch01_forest_encounter_done: _, ...flags } = FOUND.flags;
+  const around = { ...inA03(NEAR_LEVER, FOUND), flags: { ...CP04.flags, ...flags } };
+  assert.equal(step(deepFreeze(around), [createInteractIntent()]).events[0].context.hint, enemyAlive);
+  const fought = { flags: { ch01_forest_encounter_done: true }, events: { "CH01-E004": { status: "completed" } } };
+  assert.equal(refusal(fought).hint, "装置上的连接线通向前方。先看看那边堵住了什么。");
+});
+
 test("operating completes at once: flag, quest, objective and collision change in the same step", () => {
   const before = inA03(NEAR_LEVER, FOUND);
   const { state, events } = step(before, [createInteractIntent()]);
@@ -226,7 +236,7 @@ test("the A03 exit needs the won encounter and the open gate, then moves the pla
   const blocked = step(inA03({ x: 927, y: 140 }, FOUND), [createMoveIntent(1, 0)]);
   assert.equal(blocked.events[0].type, RULE_EVENT.EXIT_BLOCKED);
   assert.equal(blocked.events[0].context.reason, "flag_missing");
-  const { state } = step(inA03({ x: 944, y: 140 }, OPENED_FOUGHT), []);
+  const { state } = step(inA03({ x: 944, y: 140 }, OPENED), []);
   assert.equal(state.progress.stage, "waterway_ruins");
   assert.equal(state.progress.areaId, "CH01-A04");
   assert.equal(state.progress.objectiveId, "CH01-OBJ-SEARCH-RUINS");
@@ -338,8 +348,8 @@ test("A03 saves are rejected when a forest flag or quest has no source", () => {
   // The mechanism operated without the barrier found: CH01-Q003 has no source.
   assertInconsistent({
     progress: { quests: { "CH01-Q001": "completed", "CH01-Q002": "active", "CH01-Q003": "completed" }, objectiveId: "CH01-OBJ-ENTER-RUINS" },
-    flags: { ch01_forest_gate_open: true },
-    events: { "CH01-E005": { status: "completed" } },
+    flags: { ch01_forest_encounter_done: true, ch01_forest_gate_open: true },
+    events: { "CH01-E004": { status: "completed" }, "CH01-E005": { status: "completed" } },
   }, "quest_source");
 });
 
@@ -427,7 +437,7 @@ test("observing the tracks starts CH01-E014 with CH01-CLUE-007 and completes wit
 });
 
 test("the tracks stay open after the barrier, the gate and the encounter, and cannot be observed twice", () => {
-  for (const changes of [FOUND, OPENED_FOUGHT]) {
+  for (const changes of [FOUND, OPENED]) {
     const started = step(inA03(AT_TRACKS, changes), [createInteractIntent()]);
     assert.equal(started.state.events["CH01-E014"]?.status, "in_progress");
   }

@@ -3,7 +3,7 @@
  * Responsibility: interaction (NPCs, observable things and mechanisms), events, dialogue and clues,
  *   quests, flags and exits, including the move into another area (pure state transitions).
  * Owns state: none (pure functions over plain state parts).
- * Public API: findNearestInteractable, explainInteraction, isHintedRefusal, startInteraction, advanceDialogue,
+ * Public API: findNearestInteractable, explainInteraction, getRefusalHint, startInteraction, advanceDialogue,
  *   completeAreaEnterEvents, completeEvent, hasEventInProgress, hasDialogueInProgress,
  *   getDialogueInProgress, checkExit, explainExit
  * Depends on: rules/constants, rules/checkpoints
@@ -73,10 +73,15 @@ export function explainInteraction(story, player, targetId, data) {
   return missing ? { code: "precondition", detail: missing } : null;
 }
 
-/** Whether a refusal is the one the event has a player hint for (0083 decision B). */
-export function isHintedRefusal(problem, event) {
-  const hint = event.missingFlagHint;
-  return hint !== undefined && problem.code === "precondition" && problem.detail === missingFlagDetail(hint.flag);
+/**
+ * What the player is told when an event or exit is refused for a missing condition: the first of its
+ * refusalHints whose flag is not set yet. Null when there is nothing to say.
+ * @param {{ flags: object }} story
+ * @param {{ refusalHints?: Array<{ flag: string, text: string }> }} holder Event or exit definition.
+ * @returns {string|null}
+ */
+export function getRefusalHint(story, holder) {
+  return (holder.refusalHints ?? []).find(({ flag }) => story.flags[flag] !== true)?.text ?? null;
 }
 
 /**
@@ -94,9 +99,8 @@ export function startInteraction(story, player, data) {
   if (problem) {
     const eventId = nearest?.target.eventId ?? null;
     const context = { areaId, targetId, targetKind, eventId, reason: problem.code, detail: problem.detail };
-    // 0083 decision B: only an event with missingFlagHint, refused for exactly that missing flag, names
-    // a hint for the player; every other refusal stays as it was (log only).
-    if (eventId && isHintedRefusal(problem, data.events[eventId])) context.hintEventId = eventId;
+    const hint = problem.code === "precondition" ? getRefusalHint(story, data.events[eventId]) : null;
+    if (hint) context.hint = hint;
     return { story, events: [ruleEvent(RULE_EVENT.INTERACTION_REJECTED, "INFO", context)] };
   }
   const event = data.events[nearest.target.eventId];
@@ -248,7 +252,8 @@ export function checkExit(story, previousPlayer, player, data) {
     const problem = explainExit(result.story, exit);
     if (problem) {
       if (!isInsideRect(previousPlayer.x, previousPlayer.y, exit.trigger)) {
-        result.events.push(ruleEvent(RULE_EVENT.EXIT_BLOCKED, "INFO", { areaId: area.id, exitId: exit.id, reason: problem.code, detail: problem.detail }));
+        const hint = getRefusalHint(result.story, exit);
+        result.events.push(ruleEvent(RULE_EVENT.EXIT_BLOCKED, "INFO", { areaId: area.id, exitId: exit.id, reason: problem.code, detail: problem.detail, ...(hint ? { hint } : {}) }));
       }
       continue;
     }
@@ -288,16 +293,12 @@ function missingRequirement(story, requires = {}) {
     if ((story.progress.quests[questId] ?? "inactive") !== status) return `quest ${questId} is not ${status}`;
   }
   for (const flagId of requires.flags ?? []) {
-    if (story.flags[flagId] !== true) return missingFlagDetail(flagId);
+    if (story.flags[flagId] !== true) return `flag ${flagId} is not set`;
   }
   for (const flagId of requires.flagsNot ?? []) {
     if (story.flags[flagId] === true) return `flag ${flagId} is already set`;
   }
   return null;
-}
-
-function missingFlagDetail(flagId) {
-  return `flag ${flagId} is not set`;
 }
 
 function ruleEvent(type, level, context) {

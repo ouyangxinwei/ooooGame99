@@ -60,8 +60,7 @@ export const NOTICE = Object.freeze({
   IMPORT_REJECTED: "import_rejected",
   // 0036: shown after the automatic restart that follows a failed encounter.
   ENCOUNTER_RESTARTED: "encounter_restarted",
-  // 0083 decision B: the hint of a refused interaction (A04 positioning mechanism without the limit pin);
-  // code is the event id, message the event's own hint text.
+  // Why an interaction or exit was refused; code is the event or exit id, message the finished text.
   INTERACTION_HINT: "interaction_hint",
   // 0133: items, experience or a level gained; message is the finished line.
   REWARD: "reward",
@@ -205,12 +204,12 @@ export function createController({
     notice = Object.freeze(message === null ? { id: noticeId, kind, code } : { id: noticeId, kind, code, message });
   }
 
-  /** A refused interaction whose rule event names a hint (0083 decision B); nothing else changes. */
-  function showInteractionHint(eventId) {
-    const repeated = notice?.kind === NOTICE.INTERACTION_HINT && notice.code === eventId && stepCount - hintShownAtStep < HINT_REPEAT_STEPS;
+  /** A refusal whose rule event carries a hint for the player; nothing else changes. */
+  function showInteractionHint({ hint, eventId, exitId }) {
+    const repeated = notice?.kind === NOTICE.INTERACTION_HINT && notice.message === hint && stepCount - hintShownAtStep < HINT_REPEAT_STEPS;
     if (repeated) return;
     hintShownAtStep = stepCount;
-    setNotice(NOTICE.INTERACTION_HINT, eventId, data.events[eventId].missingFlagHint.text);
+    setNotice(NOTICE.INTERACTION_HINT, exitId ?? eventId, hint);
   }
 
   /** At creation: adopt a valid local save as the session save; report an unusable one. */
@@ -265,10 +264,12 @@ export function createController({
 
   /** Called inside stepOnce, right after the step that reached the checkpoint (0030 section 4.3). */
   function saveAtCheckpoint() {
+    // A save holds its checkpoint's own plan step. The autopilot may pass a checkpoint on another step, for
+    // instance on its way back through the village.
+    const checkpoint = data.checkpoints[state.progress.checkpointId];
+    const onItsStep = state.autopilot.planId === checkpoint.planId && state.autopilot.stepIndex === checkpoint.planStepIndex;
     const saved =
-      controlMode === CONTROL_MODE.MANUAL
-        ? { ...state, autopilot: createCheckpointAutopilot(data.checkpoints[state.progress.checkpointId], data) }
-        : state;
+      controlMode === CONTROL_MODE.MANUAL || !onItsStep ? { ...state, autopilot: createCheckpointAutopilot(checkpoint, data) } : state;
     const save = serializeSave(saved, { createdAt: now(), gameVersion: GAME_VERSION });
     // Never keep a save that could not be loaded again: check it as an import would.
     try {
@@ -391,7 +392,7 @@ export function createController({
         if (event.type === RULE_EVENT.CHECKPOINT_REACHED && event.context.saveable) saveDue = true;
         // Rules report a failure once; it is acted on before the next logic step.
         if (event.type === RULE_EVENT.ENCOUNTER_FAILED) restartPending = true;
-        if (event.type === RULE_EVENT.INTERACTION_REJECTED && event.context.hintEventId) showInteractionHint(event.context.hintEventId);
+        if (event.context.hint) showInteractionHint(event.context);
       }
       const gained = describeRewards(result.events, data);
       if (gained) setNotice(NOTICE.REWARD, null, gained);
