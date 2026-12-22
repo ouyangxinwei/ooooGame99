@@ -386,8 +386,10 @@ function checkReservedSpaces(area, data) {
     for (const obstacle of area.obstacles ?? []) {
       if (rectsOverlap(space, obstacle)) problems.push(`${where}: overlaps obstacle ${obstacle.id}`);
     }
+    // Only what is used in the fight itself may stand there (0182).
+    const valves = new Set(Object.values(data.encounters ?? {}).flatMap(({ devices }) => (Array.isArray(devices) ? devices : [])).map(({ markerId }) => markerId));
     for (const marker of area.markers ?? []) {
-      if (isInsideRect(marker.x, marker.y, space)) problems.push(`${where}: contains marker ${marker.id}`);
+      if (!valves.has(marker.id) && isInsideRect(marker.x, marker.y, space)) problems.push(`${where}: contains marker ${marker.id}`);
     }
     for (const checkpoint of Object.values(data.checkpoints ?? {})) {
       if (checkpoint.areaId !== area.id) continue;

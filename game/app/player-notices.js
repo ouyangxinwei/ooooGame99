@@ -23,7 +23,7 @@ export const NOTICE = Object.freeze({
   NO_STAMINA: "no_stamina",
   // 0036: shown after the automatic restart that follows a failed encounter.
   ENCOUNTER_RESTARTED: "encounter_restarted",
-  // Why an interaction or exit was refused; code is the event, exit or puzzle id, message the finished text.
+  // Why an interaction or exit was refused; code is the event, exit, puzzle or device id, message the finished text.
   INTERACTION_HINT: "interaction_hint",
   // 0133: items, experience or a level gained; message is the finished line.
   REWARD: "reward",
@@ -51,11 +51,11 @@ export function createPlayerNotices(data) {
   }
 
   /** A refusal whose rule event carries a hint for the player; nothing else changes. */
-  function showInteractionHint({ hint, eventId, exitId, puzzleId }) {
+  function showInteractionHint({ hint, eventId, exitId, puzzleId, deviceId }) {
     const repeated = notice?.kind === NOTICE.INTERACTION_HINT && notice.message === hint && stepCount - hintShownAtStep < HINT_REPEAT_STEPS;
     if (repeated) return;
     hintShownAtStep = stepCount;
-    set(NOTICE.INTERACTION_HINT, exitId ?? eventId ?? puzzleId, hint);
+    set(NOTICE.INTERACTION_HINT, exitId ?? eventId ?? puzzleId ?? deviceId, hint);
   }
 
   /**

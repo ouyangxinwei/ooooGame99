@@ -52,13 +52,16 @@ export const GAME_CONFIG = {
   // Hints for puzzles (0185): how near a part they are offered, and after how long at an unsolved puzzle (90 s) or
   // how many times putting it back the player is told once that there are some.
   puzzleHints: { nearDistance: 320, remindSteps: 5400, remindResets: 3 },
+  // Water let loose in a fight (0182): reach of a valve; how long the hand is on it before the water comes and after;
+  // how long the channel is marked, the water runs, an enemy is left open, and until there is enough water again.
+  fightDevices: { reach: 36, useSteps: 12, useEndSteps: 8, warningSteps: 30, flowSteps: 40, pushDistance: 80, stunSteps: 90, refillSteps: 480 },
   // Player combat numbers (0036): greybox placeholders awaiting play-testing. Steps are logic steps.
   combat: {
     // Health at the start of every encounter; it is never carried out of one (0036 decision 8).
     playerHp: 3,
     // After being hit, steps during which further hits do nothing.
     playerInvulnSteps: 45,
-    // Several enemies (0181): where those whose turn it is not wait, the pause between two attacks, and after how
+    // Several enemies (0143): where those whose turn it is not wait, the pause between two attacks, and after how
     // long an enemy that cannot get to the player gives its turn to the next.
     waitDistance: 70,
     turnGapSteps: 30,

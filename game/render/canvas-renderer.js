@@ -11,12 +11,12 @@
  */
 import { isObstacleOpen } from "../rules/movement.js";
 import { getPerceivedPaths } from "../rules/perception.js";
-import { getArea, getCurrentTarget, getEncounterView, getInteractionPrompt, getObservedMarkerIds, getPlayer, getPuzzleParts, isDecorShown } from "../rules/queries.js";
+import { getArea, getCurrentTarget, getEncounterView, getFightDevices, getInteractionPrompt, getObservedMarkerIds, getPlayer, getPuzzleParts, isDecorShown } from "../rules/queries.js";
 import { CONTROL_MODE } from "../core/control-mode.js";
 import { RUN_STATUS } from "../core/run-status.js";
 import { createAssetStore, drawFrame, pickClip, pickFrame } from "./asset-store.js";
 import { drawBackdropDecor, drawBarrier, drawOccluders } from "./backdrop-layer.js";
-import { drawEncounterBodies, drawEncounterGround, drawForms, drawTelegraphOver } from "./combat-layer.js";
+import { drawEncounterBodies, drawEncounterGround, drawFightDevices, drawForms, drawTelegraphOver } from "./combat-layer.js";
 import { createFlowEffects } from "./flow-effects.js";
 import { GUARDIAN_HEIGHT, createGuardianFigure } from "./guardian-figure.js";
 import { drawCreekDetail, drawDecorBlock, drawGroundBlock, drawObstacleBlock } from "./greybox-layer.js";
@@ -40,6 +40,7 @@ const NAME_DISTANCE = 48;
 const EXIT_NAME_DISTANCE = 110;
 const GATE_SLIDE_MS = 500;
 const SOURCE_TURN_MS = 900;
+const DEVICE_SETTLE_MS = 900;
 
 const COLORS = Object.freeze({
   npc: "#d9a441",
@@ -82,6 +83,8 @@ export function createCanvasRenderer(canvas, data) {
   let clockRead = clock;
   let paused = false;
   const eventOfMarker = new Map(Object.values(data.interactables).map((target) => [target.markerId, target.eventId]));
+  // Devices of a fight last seen at work, and when.
+  const devicesSeen = new Map();
   // Gates seen closed on this page, and when each was seen to open.
   const gatesSeen = new Map();
 
@@ -170,6 +173,7 @@ export function createCanvasRenderer(canvas, data) {
         if (water) drawDecor(water, now, area);
       }
     }
+    drawFightDevices(context, settleDevices(getFightDevices(state, data), now), now);
     drawPerception(context, getPerceivedPaths(state, data));
     const observed = getObservedMarkerIds(state, data);
     const parts = getPuzzleParts(state, data);
@@ -224,11 +228,30 @@ export function createCanvasRenderer(canvas, data) {
     const tallest = Math.max(0, ...[hero, ...enemies.map(spriteOf)].filter(Boolean).map((picture) => picture.asset.draw.height));
     drawEncounterBodies(context, encounter, player, {
       playerHalfSize,
+      now,
       playerHeight: heroShown ? tallest + BAR_ABOVE_PICTURE : undefined,
       heightOf: (enemy) => (hasFigure(enemy) ? GUARDIAN_HEIGHT : spriteOf(enemy) ? tallest + BAR_ABOVE_PICTURE : undefined),
     });
     // Under the place of the notices.
     drawForms(context, encounter, logicalWidth / 2, 74);
+  }
+
+  /** Water still running when its fight ends does not vanish: it runs off, and its basin fills again. */
+  function settleDevices(devices, now) {
+    return devices.map((device) => {
+      if (device.phase !== "ready") {
+        devicesSeen.set(device.id, { ...device, now });
+        return device;
+      }
+      const seen = devicesSeen.get(device.id);
+      const past = seen ? (now - seen.now) / DEVICE_SETTLE_MS : 1;
+      if (past >= 1) {
+        devicesSeen.delete(device.id);
+        return device;
+      }
+      const wasWet = seen.phase === "flowing";
+      return { ...device, phase: "refilling", progress: wasWet ? past * 0.05 : 1, level: seen.level + (1 - seen.level) * past };
+    });
   }
 
   /** 0 closed, 1 open; between them for a moment after the gate was seen to open on this page. */

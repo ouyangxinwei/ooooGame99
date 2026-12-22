@@ -62,7 +62,10 @@ export const UI_TEXT = {
     attackButton: "攻击",
     skillButton: "技能",
     // Why a skill cannot be used now (rules/queries getFightActions).
-    skillProblem: { too_soon: "稍等", no_stamina: "气力不足" },
+    skillProblem: { too_soon: "稍等", no_stamina: "气力不足", empty: "积水中" },
+    // 0182: working a valve in a fight, and why nothing comes yet.
+    deviceAction: "放水",
+    deviceEmpty: "上游的水还没积满，再等一会儿。",
     perceiveButton: "感知",
     itemButton: "道具",
     advanceButton: "继续",
@@ -107,7 +110,7 @@ export const UI_TEXT = {
   // 0036 combat: panel names.
   combat: {
     encounterStatus: { idle: "未开始（敌人待机）", active: "进行中", failed: "已失败", completed: "已完成" },
-    enemyPhase: { idle: "待机", approach: "接近", windup: "攻击预警", strike: "出招", recovery: "收招" },
+    enemyPhase: { idle: "待机", approach: "接近", windup: "攻击预警", strike: "出招", recovery: "收招", change: "换形态", swept: "被水冲开" },
     attackPhase: { none: "", windup: "攻击起手", recovery: "攻击收招" },
   },
   // 0136: the bag (ui/bag-panel). stats and slots are named by the ids of rules/player-stats and data/equipment.

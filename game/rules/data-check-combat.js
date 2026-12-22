@@ -4,11 +4,13 @@
  *   encounters and their events, combat plan steps and the numbers the autopilot's win depends on.
  * Owns state: none.
  * Public API: checkCombatData(data) -> string[] problems
- * Depends on: rules/checkpoints, rules/constants, rules/enemy-behaviours, rules/movement, rules/skill-effects
+ * Depends on: rules/checkpoints, rules/constants, rules/enemy-behaviours, rules/fight-devices, rules/movement,
+ *   rules/skill-effects
  */
 import { isInsideRect } from "./checkpoints.js";
 import { STEP_SECONDS } from "./constants.js";
 import { ENEMY_BEHAVIOURS, getForm } from "./enemy-behaviours.js";
+import { checkFightDevices } from "./fight-devices.js";
 import { isBodyBlocked } from "./movement.js";
 import { SKILL_ACTIONS, SKILL_EFFECTS } from "./skill-effects.js";
 
@@ -222,6 +224,7 @@ function checkEncounter(encounter, data) {
     if (encounter.bounds && !isInsideRect(enemy.x, enemy.y, encounter.bounds)) problems.push(`${where}: enemy must start inside its bounds`);
     if (!FACINGS.has(enemy.facing)) problems.push(`${where}: enemy facing is invalid`);
   });
+  problems.push(...checkFightDevices(encounter, data));
   for (const checkpoint of Object.values(data.checkpoints ?? {})) {
     if (checkpoint.areaId !== area.id || !t) continue;
     if ((checkpoint.trigger && overlaps(checkpoint.trigger, t)) || isInsideRect(checkpoint.position.x, checkpoint.position.y, t)) {

@@ -110,7 +110,7 @@ test("without a skill the key does nothing, and nothing new appears in the state
   const { state, events } = step(fight(), [createSkillIntent()]);
   assert.deepEqual(state.world.encounter.player, { hp: 3, attackPhase: "none", attackSteps: 0, invulnSteps: 0, flashSteps: 0 });
   assert.equal(of(events, RULE_EVENT.SKILL_STARTED).length, 0);
-  assert.deepEqual(getFightActions(state, real), { skill: null, carried: null, item: null });
+  assert.deepEqual(getFightActions(state, real), { skill: null, carried: null, device: null, item: null });
 });
 
 test("a push stops at a wall", () => {

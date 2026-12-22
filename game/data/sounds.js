@@ -47,6 +47,8 @@ export const SOUNDS = [
   { id: "sound.objective", tones: [{ from: 494, to: 494, seconds: 0.1, wave: "sine", volume: 0.1 }, { from: 740, to: 740, seconds: 0.2, wave: "sine", volume: 0.09 }] },
   // The guide work of the player: the device moves, then the water takes its new way.
   { id: "sound.water-turned", tones: [{ from: 90, to: 60, seconds: 0.35, wave: "square", volume: 0.12 }, { from: 380, to: 900, seconds: 1.5, wave: "noise", volume: 0.16, at: 0.3 }] },
+  // 0182: water let loose in a fight, short and strong.
+  { id: "sound.flood", tones: [{ from: 900, to: 320, seconds: 0.8, wave: "noise", volume: 0.24 }] },
   // The ring of the node turns, water runs again, and the place answers. Calm: no charge, no burst.
   {
     id: "sound.node-restored",
@@ -103,6 +105,9 @@ export const SOUND_CUES = [
   { event: "event.completed", when: { eventId: "CH01-E006" }, sound: "sound.water-turned" },
   { event: "event.completed", when: { eventId: "CH01-E007" }, sound: "sound.node-restored" },
   { event: "event.completed", when: { cause: "puzzle_solved" }, sound: "sound.water-turned" },
+  { event: "device.used", sound: "sound.mechanism" },
+  { event: "device.flowing", sound: "sound.flood" },
+  { event: "device.rejected", sound: "sound.refused" },
   { event: "puzzle.moved", sound: "sound.mechanism" },
   { event: "puzzle.reset", sound: "sound.mechanism" },
   { event: "puzzle.rejected", sound: "sound.refused" },

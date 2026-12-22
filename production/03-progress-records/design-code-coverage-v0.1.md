@@ -33,7 +33,7 @@
 | [01-story/four-chapter-story-flow-and-event-continuity-v0.1.md](../../design/01-story/four-chapter-story-flow-and-event-continuity-v0.1.md) | 已对齐 | 第二至四章未做 |
 | [01-story/story-framework-v0.2.md](../../design/01-story/story-framework-v0.2.md) | 已对齐 | 第二至四章未做 |
 | [02-gameplay/character-build-items-and-trade-v0.1.md](../../design/02-gameplay/character-build-items-and-trade-v0.1.md) | 已对齐 |  |
-| [02-gameplay/combat-enemy-and-boss-design-v0.1.md](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 有缺口 | G40、G41；第二至四章未做 |
+| [02-gameplay/combat-enemy-and-boss-design-v0.1.md](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 有缺口 | G41；第二至四章未做 |
 | [02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md](../../design/02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md) | 已对齐 | 连接部分属第二至四章，未做 |
 | [02-gameplay/puzzle-design-v0.1.md](../../design/02-gameplay/puzzle-design-v0.1.md) | 已对齐 | 正式谜题从第二章开始 |
 | [02-gameplay/sourceflow-rules-v0.1.md](../../design/02-gameplay/sourceflow-rules-v0.1.md) | 已对齐 | 连接能力未做 |
@@ -72,7 +72,7 @@
 | [04-visual-art/ui-vfx-props-asset-candidate-research-v0.1.md](../../design/04-visual-art/ui-vfx-props-asset-candidate-research-v0.1.md) | 不涉及游戏 | 候选研究 |
 | [04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md](../../design/04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md) | 已对齐 |  |
 | [05-ui-audio/game-presentation-consistency-and-feedback-guidelines-v0.1.md](../../design/05-ui-audio/game-presentation-consistency-and-feedback-guidelines-v0.1.md) | 已对齐 |  |
-| [05-ui-audio/game-ui-and-interaction-design-v0.1.md](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md) | 有缺口 | G28、G40、G42 |
+| [05-ui-audio/game-ui-and-interaction-design-v0.1.md](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md) | 有缺口 | G28、G42 |
 | [05-ui-audio/music-and-sound-design-v0.1.md](../../design/05-ui-audio/music-and-sound-design-v0.1.md) | 有缺口 | G09 |
 | [README.md](../../design/README.md) | 索引 | 已补视觉规范 |
 
@@ -128,6 +128,7 @@
 | [data/trial.js](../../game/data/trial.js) | 已对齐 |  |
 | [data/trial-boss.js](../../game/data/trial-boss.js) | 已对齐 |  |
 | [data/trial-puzzles.js](../../game/data/trial-puzzles.js) | 已对齐 |  |
+| [data/trial-devices.js](../../game/data/trial-devices.js) | 已对齐 |  |
 | [data/trial-enemies.js](../../game/data/trial-enemies.js) | 已对齐 |  |
 | [data/ui-text.js](../../game/data/ui-text.js) | 已对齐 |  |
 | [data/world-map.js](../../game/data/world-map.js) | 已对齐 | |
@@ -176,6 +177,7 @@
 | [rules/data-check.js](../../game/rules/data-check.js) | 纯技术 |  |
 | [rules/enemy-behaviours.js](../../game/rules/enemy-behaviours.js) | 已对齐 |  |
 | [rules/enemy-turns.js](../../game/rules/enemy-turns.js) | 已对齐 |  |
+| [rules/fight-devices.js](../../game/rules/fight-devices.js) | 已对齐 |  |
 | [rules/pursuit.js](../../game/rules/pursuit.js) | 已对齐 |  |
 | [rules/puzzle-hints.js](../../game/rules/puzzle-hints.js) | 已对齐 |  |
 | [rules/geometry.js](../../game/rules/geometry.js) | 纯技术 |  |

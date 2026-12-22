@@ -32,6 +32,7 @@ import { SKILLS } from "../data/skills.js";
 import { SOUNDS, SOUND_CUES, SOUND_LOOPS } from "../data/sounds.js";
 import { TRIALS } from "../data/trial.js";
 import { TRIAL_BOSS } from "../data/trial-boss.js";
+import { TRIAL_DEVICES } from "../data/trial-devices.js";
 import { TRIAL_ENEMIES } from "../data/trial-enemies.js";
 import { TRIAL_PUZZLES } from "../data/trial-puzzles.js";
 import { UI_TEXT } from "../data/ui-text.js";
@@ -39,7 +40,7 @@ import { WEAPONS } from "../data/weapons.js";
 import { WORLD_MAPS } from "../data/world-map.js";
 
 /** Trials with a place of their own, by the name in ?trial=. */
-const TRIAL_PLACES = { enemies: TRIAL_ENEMIES, boss: TRIAL_BOSS, puzzles: TRIAL_PUZZLES };
+const TRIAL_PLACES = { enemies: TRIAL_ENEMIES, boss: TRIAL_BOSS, puzzles: TRIAL_PUZZLES, devices: TRIAL_DEVICES };
 /** Every name of ?trial=. */
 export const TRIAL_NAMES = Object.freeze([...Object.keys(TRIALS), ...Object.keys(TRIAL_PLACES)]);
 

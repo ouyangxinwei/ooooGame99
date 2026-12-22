@@ -120,6 +120,13 @@ export function getGuardianPose(enemy, now) {
     pose.sink = quake ? 0.05 : 0.1;
     pose.armRight = quake ? 0 : 1;
     pose.tilt = quake ? 0 : 0.14 * pose.side;
+  } else if (enemy.phase === "swept") {
+    // Knocked off its feet: the roots have let go of the core.
+    pose.open = 1;
+    pose.glow = 1;
+    pose.sink = 0.2;
+    pose.armLeft = 0.6;
+    pose.armRight = 0.6;
   } else if (enemy.phase === "recovery") {
     pose.open = 1;
     pose.glow = 1;

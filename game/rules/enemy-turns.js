@@ -1,6 +1,6 @@
 /**
  * @module rules/enemy-turns
- * Responsibility: several enemies in one fight (0181; combat design section 3.1): whose turn it is to attack,
+ * Responsibility: several enemies in one fight (0143; combat design section 3.1): whose turn it is to attack,
  *   where the others wait, and that their bodies keep apart.
  * Owns state: none (pure functions; the turn is kept in the running encounter).
  * Public API: startTurns(enemies), updateTurns(turn, before, after, player, combat), getHoldDistance(turn,
@@ -53,7 +53,8 @@ export function updateTurns(turn, before, after, player, combat) {
     const { holder } = turn;
     const enemy = after[holder];
     const ended = before[holder].phase === ENEMY_PHASE.RECOVERY && enemy.phase === ENEMY_PHASE.APPROACH;
-    if (ended || !isStanding(enemy)) return { holder: null, gapSteps: combat.turnGapSteps, steps: 0, waited };
+    // One carried off by water loses its turn (0182).
+    if (ended || !isStanding(enemy) || enemy.phase === ENEMY_PHASE.SWEPT) return { holder: null, gapSteps: combat.turnGapSteps, steps: 0, waited };
     const steps = BUSY.has(enemy.phase) ? 0 : turn.steps + 1;
     // It cannot get there: the next one tries.
     if (steps > combat.turnTimeoutSteps) return { holder: null, gapSteps: 0, steps: 0, waited };
@@ -73,7 +74,7 @@ function isWaiting(enemy, player, { waitDistance }) {
 }
 
 /**
- * Bodies that overlap are moved apart, never into a wall. An enemy that attacks or whose turn it is stays
+ * Bodies that overlap are moved apart, never into a wall. An enemy that attacks, whose turn it is or that water has knocked over stays
  * where it is and the others make way, sideways, so that nobody is pushed ahead of it. Where a wall leaves them
  * no room, the one on its way to the player gives way instead.
  * @param {object[]} enemies
@@ -82,7 +83,7 @@ function isWaiting(enemy, player, { waitDistance }) {
 export function keepApart(enemies, { turn, types, area, flags, bounds }) {
   if (enemies.length < 2) return enemies;
   const result = [...enemies];
-  const isFixed = (i) => turn?.holder === i || BUSY.has(result[i].phase);
+  const isFixed = (i) => turn?.holder === i || BUSY.has(result[i].phase) || result[i].phase === ENEMY_PHASE.SWEPT;
   for (let i = 0; i < result.length; i += 1) {
     for (let j = i + 1; j < result.length; j += 1) {
       if (!isStanding(result[i]) || !isStanding(result[j])) continue;
@@ -93,6 +94,7 @@ export function keepApart(enemies, { turn, types, area, flags, bounds }) {
       const [dx, dy] = length > 0 ? [(b.x - a.x) / length, (b.y - a.y) / length] : [0, 1];
       const share = isFixed(i) === isFixed(j) ? 0.5 : 1;
       const push = (enemy, sign, sideways) => {
+        if (enemy.phase === ENEMY_PHASE.SWEPT) return enemy;
         const x = sign * dx - (sideways ? sign * dy : 0);
         const y = sign * dy + (sideways ? sign * dx : 0);
         const size = Math.hypot(x, y);

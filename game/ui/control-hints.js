@@ -50,9 +50,9 @@ export function createControlHints(host, data) {
   }
 
   /** On a touch screen the buttons themselves tell it. */
-  function describeActions({ skill, carried, item }, names) {
+  function describeActions({ skill, carried, device, item }, names) {
     const parts = [];
-    for (const [key, one] of [[names.skill, skill], [names.carried, carried]]) if (one && key) parts.push(`${key} ${one.name}${one.problem ? `（${text.skillProblem[one.problem]}）` : ""}`);
+    for (const [key, one] of [[names.interact, device && { name: text.deviceAction, ...device }], [names.skill, skill], [names.carried, carried]]) if (one && key) parts.push(`${key} ${one.name}${one.problem ? `（${text.skillProblem[one.problem]}）` : ""}`);
     if (item && names.item) parts.push(`${names.item} ${item.name} ×${item.count}`);
     return parts.map((part) => ` · ${part}`).join("");
   }

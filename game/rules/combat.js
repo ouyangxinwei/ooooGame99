@@ -7,18 +7,18 @@
  * Public API: ENEMY_PHASE, ENCOUNTER_STATUS, PLAYER_ATTACK_PHASE, getActiveEncounter, isPlayerAttacking,
  *   isMovementLocked, startEncounterIfEntered, updateEncounter, playerAttackRect,
  *   isEnemyInAttackRange, isBodyInTelegraph, getActionStats
- * Depends on: rules/checkpoints, rules/constants, rules/enemy-behaviours, rules/enemy-turns, rules/geometry, rules/movement,
- *   rules/player-stats, rules/skill-effects, rules/skill-tree, rules/stamina, rules/story
+ * Depends on: rules/checkpoints, rules/constants, rules/enemy-behaviours, rules/enemy-turns, rules/fight-devices, rules/geometry,
+ *   rules/movement, rules/player-stats, rules/skill-effects, rules/skill-tree, rules/stamina, rules/story
  *
- * State of a running encounter (0036 decision 8): world.encounter = { id, status, player, enemies, turn },
+ * State of a running encounter (0036 decision 8): world.encounter = { id, status, player, enemies, turn, devices? },
  * written only here, cleared ({} world) in the very step the last enemy is defeated, kept with status "failed" after a
  * failure until app/ replaces the whole state from a save. It is never saved: a checkpoint is not saveable
  * while world.encounter exists, and save validation rejects a non-empty world as a second guard.
  * - player: { hp, attackPhase: "none"|"windup"|"recovery", attackSteps, invulnSteps, flashSteps } and,
  *   once a skill was used (0140, 0152), skillCooldown, stamina (rules/stamina) and, while it runs, skillId of an
- *   attack, dash { dx, dy, speed, left } or braceSteps; blockSteps after damage was stopped
+ *   attack, dash { dx, dy, speed, left } or braceSteps; blockSteps after damage was stopped; at a valve use { index, steps }, in its water sweep (rules/fight-devices)
  * - turn: rules/enemy-turns; null with a single enemy
- * - enemies: in the order of the data; one with hp 0 is defeated and does nothing any more. Each is { typeId, x, y, facing, hp, phase: "approach"|"windup"|"strike"|"recovery"|"change", phaseSteps,
+ * - enemies: in the order of the data; one with hp 0 is defeated and does nothing any more. Each is { typeId, x, y, facing, hp, phase: "approach"|"windup"|"strike"|"recovery"|"change"|"swept", phaseSteps,
  *   cooldownSteps, invulnSteps, flashSteps, telegraph: null | { x, y, radius, front? } }, the own fields of its
  *   behaviour, after it blocked a blow guardSteps and, from its second form on, form (0147)
  * Health exists only during an encounter: every encounter starts at full health and none is carried out
@@ -26,8 +26,9 @@
  */
 import { isInsideRect } from "./checkpoints.js";
 import { EVENT_STATUS, RULE_EVENT } from "./constants.js";
-import { ENEMY_BEHAVIOURS, ENEMY_PHASE, changeForm, getForm, isExposed, keepInBounds } from "./enemy-behaviours.js";
+import { ENEMY_BEHAVIOURS, ENEMY_PHASE, changeForm, endAttack, getForm, isExposed, keepInBounds } from "./enemy-behaviours.js";
 import { getHoldDistance, isStanding, keepApart, startTurns, updateTurns } from "./enemy-turns.js";
+import { DEVICE_PHASE, advanceDevices, findDeviceInReach, getFlood, isDeviceReady, moveSwept, startDevices, useDevice } from "./fight-devices.js";
 import { isBodyInTelegraph } from "./geometry.js";
 import { facingFor, moveBody } from "./movement.js";
 import { getPlayerStats } from "./player-stats.js";
@@ -52,9 +53,10 @@ export function isPlayerAttacking(world) {
   return (world.encounter?.player.attackPhase ?? PLAYER_ATTACK_PHASE.NONE) !== PLAYER_ATTACK_PHASE.NONE;
 }
 
-/** @returns {boolean} The player cannot walk: attacking, dashing, or the encounter has failed. */
+/** @returns {boolean} The player cannot walk: attacking, dashing, at a valve, carried by water, or the encounter has failed. */
 export function isMovementLocked(world) {
-  return isPlayerAttacking(world) || world.encounter?.player.dash !== undefined || world.encounter?.status === ENCOUNTER_STATUS.FAILED;
+  const { dash, use, sweep } = world.encounter?.player ?? {};
+  return isPlayerAttacking(world) || dash !== undefined || use !== undefined || sweep !== undefined || world.encounter?.status === ENCOUNTER_STATUS.FAILED;
 }
 
 /**
@@ -126,6 +128,7 @@ export function startEncounterIfEntered({ story, world, player }, data) {
       player: { hp: getPlayerStats(player, data).maxHp, attackPhase: PLAYER_ATTACK_PHASE.NONE, attackSteps: 0, invulnSteps: 0, flashSteps: 0 },
       enemies,
       turn: startTurns(enemies),
+      ...startDevices(encounter),
     };
     return {
       story: { ...story, events: { ...story.events, [encounter.eventId]: { status: EVENT_STATUS.IN_PROGRESS } } },
@@ -149,7 +152,7 @@ export function startEncounterIfEntered({ story, world, player }, data) {
  * A failed encounter does nothing any more: the enemy stops and attack requests are ignored.
  * @param {{ story: object, world: object, player: object }} parts player is this step's moved player.
  * @param {null|{ dx: number, dy: number }} parts.direction Where the player is pushing, for a dash.
- * @param {null|"attack"|"skill"|"carried_skill"} action What the player asked for in this step. A skill the player
+ * @param {null|"attack"|"skill"|"carried_skill"|"operate"} action What the player asked for in this step. A skill the player
  *   does not have or that follows too soon does nothing; one without enough stamina is reported.
  * @param {object} data Frozen game data.
  * @returns {{ story: object, world: object, player: object, events: object[] }} A dash moves the player.
@@ -171,7 +174,31 @@ export function updateEncounter({ story, world, player, direction = null }, acti
   fighter = refillStamina(fighter, stats.staminaRegenBonus, data);
   const usedSkill = fighter.skillId ? getSkill(player.build, fighter.skillId, data) : null;
   let playerStrikes = false;
-  if (fighter.attackPhase === PLAYER_ATTACK_PHASE.WINDUP) {
+  let { devices } = running;
+  if (devices) {
+    devices = advanceDevices(devices, data.config.fightDevices);
+    devices.forEach(({ phase }, i) => {
+      if (phase === DEVICE_PHASE.FLOWING && running.devices[i].phase !== phase) events.push(ruleEvent(RULE_EVENT.DEVICE_FLOWING, "INFO", { areaId, encounterId: running.id, deviceId: encounter.devices[i].id }));
+    });
+    const flood = fighter.sweep ? null : getFlood(player, data.config.playerHalfSize, { devices }, encounter, data.config.fightDevices);
+    if (flood) {
+      // Whatever the player was doing ends here.
+      const { dash: _dash, use: _use, skillId: _skill, braceSteps: _brace, ...rest } = fighter;
+      fighter = { ...rest, attackPhase: PLAYER_ATTACK_PHASE.NONE, attackSteps: 0, sweep: flood };
+      events.push(ruleEvent(RULE_EVENT.COMBAT_SWEPT, "INFO", { areaId, encounterId: running.id, target: "player" }));
+    }
+  }
+  if (fighter.sweep) {
+    player = moveSwept(player, fighter.sweep, { halfSize: data.config.playerHalfSize, area, flags, config: data.config.fightDevices });
+    const { sweep, ...rest } = fighter;
+    fighter = sweep.left > 1 ? { ...rest, sweep: { ...sweep, left: sweep.left - 1 } } : rest;
+  } else if (fighter.use) {
+    const { useSteps, useEndSteps } = data.config.fightDevices;
+    const steps = fighter.use.steps + 1;
+    if (steps === useSteps) devices = useDevice(devices, fighter.use.index);
+    const { use, ...rest } = fighter;
+    fighter = steps < useSteps + useEndSteps ? { ...rest, use: { ...use, steps } } : rest;
+  } else if (fighter.attackPhase === PLAYER_ATTACK_PHASE.WINDUP) {
     fighter.attackSteps += 1;
     if (fighter.attackSteps >= stats.attackWindupSteps) {
       playerStrikes = true;
@@ -197,6 +224,14 @@ export function updateEncounter({ story, world, player, direction = null }, acti
         events.push(ruleEvent(RULE_EVENT.SKILL_STARTED, "INFO", context));
       }
     }
+  } else if (action === "operate") {
+    const index = findDeviceInReach({ running, player }, data);
+    const context = { areaId, encounterId: running.id, deviceId: encounter.devices?.[index]?.id };
+    if (index >= 0 && !isDeviceReady(devices[index])) events.push(ruleEvent(RULE_EVENT.DEVICE_REJECTED, "INFO", { ...context, hint: data.text.hints.deviceEmpty }));
+    else if (index >= 0) {
+      fighter.use = { index, steps: 0 };
+      events.push(ruleEvent(RULE_EVENT.DEVICE_USED, "INFO", context));
+    }
   } else if (action === "attack") {
     fighter.attackPhase = PLAYER_ATTACK_PHASE.WINDUP;
     fighter.attackSteps = 0;
@@ -210,8 +245,12 @@ export function updateEncounter({ story, world, player, direction = null }, acti
   let enemies = running.enemies.map((before, index) => {
     if (!isStanding(before)) return before;
     const type = getForm(before, data.enemyTypes[before.typeId]);
+    const flood = devices && before.phase !== ENEMY_PHASE.SWEPT && before.phase !== ENEMY_PHASE.CHANGE ? getFlood(before, type.halfSize, { devices }, encounter, data.config.fightDevices) : null;
+    if (flood) events.push(ruleEvent(RULE_EVENT.COMBAT_SWEPT, "INFO", { areaId, encounterId: running.id, target: type.id, ...which(index) }));
     const holdDistance = getHoldDistance(running.turn, running.enemies, index, combat);
-    const behaved = ENEMY_BEHAVIOURS[type.behaviour](before, type, { player, playerHalfSize: data.config.playerHalfSize, area, flags, bounds, holdDistance });
+    const behaved = flood || before.phase === ENEMY_PHASE.SWEPT
+      ? { enemy: beSwept(before, flood, type, { area, flags, bounds, config: data.config.fightDevices }), strikes: false }
+      : ENEMY_BEHAVIOURS[type.behaviour](before, type, { player, playerHalfSize: data.config.playerHalfSize, area, flags, bounds, holdDistance });
     let { enemy } = behaved;
     if (enemy.guardSteps > 0) enemy = { ...enemy, guardSteps: enemy.guardSteps - 1 };
     if (enemy.phase !== before.phase) {
@@ -271,13 +310,27 @@ export function updateEncounter({ story, world, player, direction = null }, acti
     const { encounter: _cleared, ...rest } = world;
     return { story: done.story, world: rest, player, events: [...events, ...done.events] };
   }
-  const next = { ...running, player: fighter, enemies, turn };
+  const next = { ...running, player: fighter, enemies, turn, ...(devices ? { devices } : {}) };
   if (fighter.hp === 0) {
     const enemyHp = enemies.reduce((sum, enemy) => sum + enemy.hp, 0);
     events.push(ruleEvent(RULE_EVENT.ENCOUNTER_FAILED, "INFO", { areaId, encounterId: running.id, eventId: encounter.eventId, enemyHp }));
     return { story, world: { ...world, encounter: { ...next, status: ENCOUNTER_STATUS.FAILED } }, player, events };
   }
   return { story, world: { ...world, encounter: next }, player, events };
+}
+
+/**
+ * An enemy in the water, one step later: carried along, then standing still and open until sweptSteps are over. What
+ * it was doing is given up. flood is set in its first step only.
+ */
+function beSwept(before, flood, type, { area, flags, bounds, config }) {
+  const { sweep, sweptSteps, sweptFrom, ...rest } = flood
+    ? { ...before, phase: ENEMY_PHASE.SWEPT, phaseSteps: -1, telegraph: null, sweep: flood, sweptSteps: flood.left + config.stunSteps, sweptFrom: before.phase }
+    : before;
+  const enemy = { ...rest, phaseSteps: rest.phaseSteps + 1, invulnSteps: countDown(rest.invulnSteps), flashSteps: countDown(rest.flashSteps) };
+  if (enemy.phaseSteps >= sweptSteps) return endAttack({ ...enemy, phase: ENEMY_PHASE.APPROACH, phaseSteps: 0, cooldownSteps: type.cooldownSteps }, type, sweptFrom);
+  const moved = enemy.phaseSteps < sweep.left ? moveSwept(enemy, sweep, { halfSize: type.halfSize, area, flags, config }) : enemy;
+  return { ...keepInBounds(moved, bounds), sweep, sweptSteps, sweptFrom };
 }
 
 const FACING_VECTOR = Object.freeze({ east: { dx: 1, dy: 0 }, west: { dx: -1, dy: 0 }, north: { dx: 0, dy: -1 }, south: { dx: 0, dy: 1 } });

@@ -88,6 +88,11 @@ export const RULE_EVENT = Object.freeze({
   COMBAT_BLOCKED: "combat.blocked",
   ENCOUNTER_FORM_CHANGED: "encounter.form.changed",
   ENCOUNTER_STAGE_CHANGED: "encounter.stage.changed",
+  // 0182 (rules/combat): a device of the fight is worked, its water runs, someone is carried off, or it is not ready.
+  DEVICE_USED: "device.used",
+  DEVICE_FLOWING: "device.flowing",
+  DEVICE_REJECTED: "device.rejected",
+  COMBAT_SWEPT: "combat.swept",
   // 0133, 0135: what the player gains (rules/rewards).
   ITEM_GAINED: "item.gained",
   EXP_GAINED: "exp.gained",

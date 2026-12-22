@@ -3,7 +3,8 @@
  * Responsibility: follow the current autopilot plan step by step and produce the intents of one logic step.
  * Owns state: none (pure function; its state lives in GameState.autopilot, standard 5.3).
  * Public API: planAutopilot(snapshot, data, { route }?) -> { intents, autopilot }
- * Depends on: rules/combat, rules/constants, rules/enemy-turns, rules/intents, rules/puzzles, rules/story
+ * Depends on: rules/combat, rules/constants, rules/enemy-turns, rules/fight-devices, rules/intents, rules/puzzles,
+ *   rules/story
  *
  * The autopilot never changes coordinates, flags, events or quests: it only returns intents and its own
  * next state, which rules/step writes into GameState.autopilot. Every step is judged done from the real
@@ -20,8 +21,9 @@
  * No pathfinding and no re-planning: being stuck ends the run until a restart.
  */
 import { ENCOUNTER_STATUS, ENEMY_PHASE, getActiveEncounter, isBodyInTelegraph, isEnemyInAttackRange, isPlayerAttacking } from "../rules/combat.js";
-import { AUTOPILOT_PHASE, AUTOPILOT_ROUTE, EVENT_STATUS, STUCK_REASON } from "../rules/constants.js";
+import { AUTOPILOT_PHASE, AUTOPILOT_ROUTE, EVENT_STATUS, STEP_SECONDS, STUCK_REASON } from "../rules/constants.js";
 import { isStanding } from "../rules/enemy-turns.js";
+import { DEVICE_PHASE, findDeviceInReach, isDeviceReady, touches } from "../rules/fight-devices.js";
 import { createAdvanceDialogueIntent, createAttackIntent, createInteractIntent, createMoveIntent } from "../rules/intents.js";
 import { getPuzzlePlaces } from "../rules/puzzles.js";
 import { explainExit, explainInteraction } from "../rules/story.js";
@@ -97,6 +99,8 @@ function followingStep(plan, fromIndex) {
  * - enemy winding up or striking with the player in its telegraphed area: step straight out of it;
  * - enemy recovering: attack when an attack would hit now, otherwise close in;
  * - otherwise: close in to config.autopilot.keepDistance and wait there.
+ * With deviceStand (0182) it waits there, across a dry channel, lets the water go when an enemy will be in it, and
+ * strikes once the water has run off.
  * stallSteps counts the steps spent on this step; past encounterStuckSteps the run is "stuck".
  */
 function combatStep(snapshot, autopilot, plan, step, data) {
@@ -113,11 +117,31 @@ function combatStep(snapshot, autopilot, plan, step, data) {
   const threatens = ({ phase }) => phase === ENEMY_PHASE.WINDUP || phase === ENEMY_PHASE.STRIKE;
   const danger = enemies.find((one) => threatens(one) && isBodyInTelegraph(player, data.config.playerHalfSize, one.telegraph, dodgeMargin));
   if (danger) return { intents: [moveAway(player, danger.telegraph, danger)], autopilot: next };
+  const { devices } = data.encounters[running.id];
+  const flooding = (running.devices ?? []).findIndex(({ phase }) => phase === DEVICE_PHASE.WARNING || phase === DEVICE_PHASE.FLOWING);
+  if (step.deviceStand && !enemies.some(({ phase }) => phase === ENEMY_PHASE.SWEPT || phase === ENEMY_PHASE.RECOVERY)) {
+    if (distance(player, step.deviceStand) > 2) return { intents: [moveTowards(player, step.deviceStand)], autopilot: next };
+    const index = findDeviceInReach({ running, player }, data);
+    if (index >= 0 && isDeviceReady(running.devices[index])) {
+      const { useSteps, warningSteps } = data.config.fightDevices;
+      const { channel } = devices[index];
+      const willBeIn = enemies.some((one) => {
+        const { halfSize, speed } = data.enemyTypes[one.typeId];
+        const way = Math.min(1, (speed * STEP_SECONDS * (useSteps + warningSteps)) / distance(player, one));
+        return touches(one.x + (player.x - one.x) * way, one.y + (player.y - one.y) * way, halfSize, channel);
+      });
+      if (willBeIn) return { intents: [createInteractIntent()], autopilot: next };
+    }
+    return { intents: [], autopilot: next };
+  }
+  // Nobody walks into running water.
+  if (flooding >= 0) return { intents: [], autopilot: next };
   // Of several, the one that is open, then the one attacking, then the nearest.
   const nearest = enemies.reduce((best, one) => (distance(player, one) < distance(player, best) ? one : best));
-  const enemy = enemies.find((one) => one.phase === ENEMY_PHASE.RECOVERY) ?? enemies.find(threatens) ?? nearest;
+  const isOpen = ({ phase }) => phase === ENEMY_PHASE.RECOVERY || phase === ENEMY_PHASE.SWEPT;
+  const enemy = enemies.find(isOpen) ?? enemies.find(threatens) ?? nearest;
   const threatened = threatens(enemy);
-  if (enemy.phase === ENEMY_PHASE.RECOVERY) {
+  if (isOpen(enemy)) {
     if (isEnemyInAttackRange(player, enemy, data)) return { intents: [createAttackIntent()], autopilot: next };
     return { intents: [moveTowards(player, enemy)], autopilot: next };
   }

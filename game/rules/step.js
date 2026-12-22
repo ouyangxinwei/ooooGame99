@@ -4,7 +4,7 @@
  *   besides createInitialState and save/ deserialization (standard 4.4).
  * Owns state: none (pure function).
  * Public API: stepGame(state, { intents, autopilot }, data) -> { state, events }
- * Depends on: core/errors, rules/checkpoints, rules/combat, rules/constants, rules/intents, rules/movement,
+ * Depends on: core/errors, rules/checkpoints, rules/combat, rules/constants, rules/fight-devices, rules/intents, rules/movement,
  *   rules/item-effects, rules/perception, rules/player-build, rules/player-stats, rules/puzzles, rules/rewards, rules/shops,
  *   rules/skill-tree, rules/story, rules/weapon-upgrades
  *
@@ -28,6 +28,7 @@ import { FatalError } from "../core/errors.js";
 import { findReachedCheckpoint } from "./checkpoints.js";
 import { getActiveEncounter, isMovementLocked, startEncounterIfEntered, updateEncounter } from "./combat.js";
 import { AUTOPILOT_PHASE, RULE_EVENT, STEP_SECONDS } from "./constants.js";
+import { findDeviceInReach } from "./fight-devices.js";
 import { INTENT_TYPE } from "./intents.js";
 import { useItem } from "./item-effects.js";
 import { facingFor, moveBody } from "./movement.js";
@@ -110,6 +111,11 @@ export function stepGame(state, input, data) {
     } else if (intent.type === INTENT_TYPE.SKILL_TREE) {
       ({ player } = collect(changeSkills(player, intent, { fighting: getActiveEncounter(world) !== null }, data), events));
     } else if (intent.type === INTENT_TYPE.INTERACT) {
+      const fight = getActiveEncounter(world);
+      if (fight && findDeviceInReach({ running: fight, player }, data) >= 0) {
+        action ??= "operate";
+        continue;
+      }
       const shop = getShopInReach({ story, world, player }, data);
       const part = findPuzzleTarget({ story, player }, data);
       if (shop) events.push({ type: RULE_EVENT.SHOP_OPENED, level: "INFO", context: { areaId, shopId: shop.id } });

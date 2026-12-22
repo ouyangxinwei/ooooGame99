@@ -1,4 +1,4 @@
-// 0143 / 0181: several enemies in one fight (combat design section 3.1).
+// 0143: several enemies in one fight (combat design section 3.1).
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildGameData } from "../../game/app/game-data.js";

@@ -4,12 +4,14 @@
  * Owns state: none.
  * Public API: getArea, getPlayer, getAutopilot, getCurrentTarget, getAutopilotStep, getQuestList,
  *   getObjective, getActiveDialogue, getStage, isResultStage, getObservedMarkerIds, isPickupThere, getEncounterView,
- *   isDecorShown, getPuzzleParts, getInteractionPrompt, getFightActions
- * Depends on: rules/combat, rules/constants, rules/enemy-behaviours, rules/item-effects, rules/player-stats, rules/puzzles, rules/shops,
+ *   isDecorShown, getPuzzleParts, getInteractionPrompt, getFightActions,
+ *   getFightDevices
+ * Depends on: rules/combat, rules/constants, rules/enemy-behaviours, rules/fight-devices, rules/item-effects, rules/player-stats, rules/puzzles, rules/shops,
  *   rules/skill-tree, rules/stamina, rules/story
  */
 import { ENEMY_PHASE, PLAYER_ATTACK_PHASE, getActionStats, playerAttackRect } from "./combat.js";
 import { getForm, getPhaseSteps, isExposed } from "./enemy-behaviours.js";
+import { DEVICE_PHASE, findDeviceInReach, isDeviceReady } from "./fight-devices.js";
 import { isStanding } from "./enemy-turns.js";
 import { AUTOPILOT_PHASE, EVENT_STATUS } from "./constants.js";
 import { findUsableItem } from "./item-effects.js";
@@ -129,12 +131,14 @@ export function getInteractionPrompt(state, data) {
  * The skills and item the player could use in the running encounter (0137, 0140, 0152); null outside one. problem is
  * why a skill cannot be used now: "too_soon", "no_stamina" or null.
  * @returns {null | { skill: { name: string, problem: string|null }|null, carried: { name: string, problem: string|null }|null,
- *   item: { name: string, count: number }|null }}
+ *   device: { problem: string|null }|null, item: { name: string, count: number }|null }} device is the valve in reach
+ *   (0182), its problem "empty" while the water gathers.
  */
 export function getFightActions(state, data) {
   const encounter = state.world.encounter;
   if (encounter?.status !== "active") return null;
   const { weapon, carried } = getFightSkills(state.player, data);
+  const deviceIndex = findDeviceInReach({ running: encounter, player: state.player }, data);
   const describe = (skill) => skill && {
     name: skill.name,
     problem: getStamina(encounter.player, data) < skill.staminaCost ? "no_stamina" : encounter.player.skillCooldown > 0 ? "too_soon" : null,
@@ -143,6 +147,7 @@ export function getFightActions(state, data) {
   return {
     skill: describe(weapon),
     carried: describe(carried),
+    device: deviceIndex < 0 ? null : { problem: isDeviceReady(encounter.devices[deviceIndex]) ? null : "empty" },
     item: itemId ? { name: data.items[itemId].name, count: state.player.items[itemId] } : null,
   };
 }
@@ -215,11 +220,7 @@ export function isDecorShown(item, flags) {
  * @returns {null | { id: string, status: string, enemies: object[], player: object|null }}
  */
 export function getEncounterView(state, data) {
-  const running = state.world.encounter ?? null;
-  const here = Object.values(data.encounters).filter((e) => e.areaId === state.progress.areaId);
-  const isDone = (e) => state.events[e.eventId]?.status === EVENT_STATUS.COMPLETED;
-  // Of several in one area the next to be fought.
-  const encounter = running ? data.encounters[running.id] : here.find((e) => !isDone(e)) ?? here.at(-1);
+  const { running, isDone, encounter } = findEncounter(state, data);
   if (!encounter) return null;
   if (!running) {
     if (isDone(encounter)) return { id: encounter.id, status: "completed", enemies: [], player: null };
@@ -253,6 +254,32 @@ export function getEncounterView(state, data) {
       blocking: fighter.blockSteps > 0,
     },
   };
+}
+
+/**
+ * The devices of all fights of this area, for drawing (0182); full while theirs is not running. level: how much water stands ready, 0..1.
+ * @returns {Array<{ id: string, marker: object, channel: object, basin: object, flow: string, phase: string, progress: number, level: number }>}
+ */
+export function getFightDevices(state, data) {
+  const running = state.world.encounter;
+  const devices = Object.values(data.encounters).filter(({ areaId }) => areaId === state.progress.areaId)
+    .flatMap(({ id, devices: list = [] }) => list.map((device, index) => ({ ...device, now: running?.id === id ? running.devices[index] : undefined })));
+  const { warningSteps, flowSteps, refillSteps } = data.config.fightDevices;
+  const lengths = { [DEVICE_PHASE.READY]: 1, [DEVICE_PHASE.WARNING]: warningSteps, [DEVICE_PHASE.FLOWING]: flowSteps, [DEVICE_PHASE.REFILLING]: refillSteps };
+  return devices.map(({ id, markerId, channel, basin, flow, now }) => {
+    const { phase, steps } = now ?? { phase: DEVICE_PHASE.READY, steps: 0 };
+    const progress = steps / lengths[phase];
+    const level = phase === DEVICE_PHASE.FLOWING ? 1 - progress : phase === DEVICE_PHASE.REFILLING ? progress : 1;
+    return { id, marker: getArea(state, data).markers.find((marker) => marker.id === markerId), channel, basin, flow, phase, progress, level };
+  });
+}
+
+/** The running encounter, or of several in one area the next to be fought. */
+function findEncounter(state, data) {
+  const running = state.world.encounter ?? null;
+  const here = Object.values(data.encounters).filter((e) => e.areaId === state.progress.areaId);
+  const isDone = (e) => state.events[e.eventId]?.status === EVENT_STATUS.COMPLETED;
+  return { running, isDone, encounter: running ? data.encounters[running.id] : here.find((e) => !isDone(e)) ?? here.at(-1) };
 }
 
 function describeEnemy(enemy, index, data) {

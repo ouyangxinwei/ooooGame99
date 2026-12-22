@@ -2,7 +2,8 @@
  * @module rules/enemy-behaviours
  * Responsibility: how enemies act in a running encounter (0036; split from rules/combat by 0131).
  * Owns state: none (pure functions).
- * Public API: ENEMY_PHASE, ENEMY_BEHAVIOURS, getForm, changeForm, getAttack, getPhaseSteps, isExposed, keepInBounds
+ * Public API: ENEMY_PHASE, ENEMY_BEHAVIOURS, getForm, changeForm, getAttack, getPhaseSteps, isExposed, endAttack,
+ *   keepInBounds
  * Depends on: rules/constants, rules/geometry, rules/movement, rules/pursuit
  *
  * A new kind of enemy or a boss is a new function in ENEMY_BEHAVIOURS, named by the enemy type's
@@ -29,6 +30,8 @@ export const ENEMY_PHASE = Object.freeze({
   STRIKE: "strike",
   RECOVERY: "recovery",
   CHANGE: "change",
+  // Carried off by water, then standing still (0182): the same for every kind of enemy, see rules/combat.
+  SWEPT: "swept",
 });
 
 export const ENEMY_BEHAVIOURS = Object.freeze({ melee, guardian });
@@ -48,7 +51,7 @@ export function getForm(enemy, type) {
 export function changeForm(enemy, type) {
   const form = (enemy.form ?? 0) + 1;
   if (!type.forms?.[form]) return null;
-  const { attackId: _attack, missed: _missed, late: _late, ...rest } = enemy;
+  const { attackId: _attack, missed: _missed, late: _late, sweep: _sweep, sweptSteps: _swept, sweptFrom: _from, ...rest } = enemy;
   return { ...rest, form, hp: type.forms[form].hp, phase: ENEMY_PHASE.CHANGE, phaseSteps: 0, cooldownSteps: type.cooldownSteps, patternIndex: 0, telegraph: null };
 }
 
@@ -63,13 +66,14 @@ export function getPhaseSteps(enemy, type) {
   if (enemy.phase === ENEMY_PHASE.WINDUP) return attack.windupSteps;
   if (enemy.phase === ENEMY_PHASE.STRIKE) return attack.strikeSteps;
   if (enemy.phase === ENEMY_PHASE.CHANGE) return type.changeSteps;
+  if (enemy.phase === ENEMY_PHASE.SWEPT) return enemy.sweptSteps;
   if (enemy.phase === ENEMY_PHASE.RECOVERY) return enemy.missed === false ? type.hitRecoverySteps : attack.recoverySteps;
   return Infinity;
 }
 
-/** Whether a blow would hurt it now. A type without hurtPhases can always be hurt, but not while it changes. */
+/** Whether a blow would hurt it now. A type without hurtPhases can always be hurt, but not while it changes; one swept off its feet always. */
 export function isExposed(enemy, type) {
-  return enemy.phase !== ENEMY_PHASE.CHANGE && (type.hurtPhases?.includes(enemy.phase) ?? true);
+  return enemy.phase === ENEMY_PHASE.SWEPT || (enemy.phase !== ENEMY_PHASE.CHANGE && (type.hurtPhases?.includes(enemy.phase) ?? true));
 }
 
 /**
@@ -95,6 +99,18 @@ function guardian(previous, type, context) {
     enemy.patternIndex = enemy.late && !previous.late ? 0 : patternIndex + 1;
   }
   return { enemy: keepInBounds(enemy, context.bounds), strikes };
+}
+
+/**
+ * What an enemy with rounds of attacks goes on with after something ended the one it was in (0182): not again with an
+ * attack already done, and with its second round as soon as its health is low enough.
+ * @param {string} phase The phase it was in.
+ */
+export function endAttack(enemy, type, phase) {
+  if (!type.pattern) return enemy;
+  if (enemy.hp <= type.lateHp && !enemy.late) return { ...enemy, late: true, patternIndex: 0 };
+  const done = phase === ENEMY_PHASE.STRIKE || phase === ENEMY_PHASE.RECOVERY;
+  return done ? { ...enemy, patternIndex: (enemy.patternIndex ?? 0) + 1 } : enemy;
 }
 
 /** The enemy with its centre inside bounds; unchanged without any. */

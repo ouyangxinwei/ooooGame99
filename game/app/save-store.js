@@ -14,7 +14,7 @@ import { RecoverableError } from "../core/errors.js";
 export const SAVE_STORAGE_KEY = "silent-realm.save";
 const TRIAL_STORAGE_KEY = "silent-realm.trial-save";
 
-/** Each ?trial= keeps its own save (0181), so that nothing of it reaches the real one or another trial. */
+/** Each ?trial= keeps its own save (0143), so that nothing of it reaches the real one or another trial. */
 export function getTrialStorageKey(trial) {
   // The shop was the only trial before and keeps its key.
   return trial === "shop" ? TRIAL_STORAGE_KEY : `${TRIAL_STORAGE_KEY}.${trial}`;

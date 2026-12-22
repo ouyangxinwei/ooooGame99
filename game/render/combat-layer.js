@@ -2,9 +2,9 @@
  * @module render/combat-layer
  * Responsibility: draw the forest encounter (0036): the enemy, its telegraphed attack area, the player's
  *   attack area, hit flashes and health bars. Greybox shapes; bodies with a picture (0127) and the swing
- *   come from render/combat-sprites and only the rest is drawn here. Any number of enemies (0181).
+ *   come from render/combat-sprites and only the rest is drawn here. Any number of enemies (0143).
  * Owns state: none (draws the view rules/queries.getEncounterView gives for one snapshot).
- * Public API: drawEncounterGround(context, view), drawTelegraphOver(context, view), drawEncounterBodies(context, view, player, options),
+ * Public API: drawFightDevices(context, devices, now), drawEncounterGround(context, view), drawTelegraphOver(context, view), drawEncounterBodies(context, view, player, options),
  *   drawForms(context, view, x, y)
  * Depends on: none
  *
@@ -23,9 +23,104 @@ const COLORS = Object.freeze({
   hpPlayer: "#7fc97a",
   hpEnemy: "#d9534f",
   stamina: "#e3a23c",
+  water: "79, 159, 196",
+  foam: "214, 240, 246",
 });
 
 const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });
+
+/**
+ * The water a valve lets loose (0182): the channel marked before it comes, the water itself, and how much stands ready.
+ * @param {object[]} devices getFightDevices result.
+ * @param {number} now Milliseconds.
+ */
+export function drawFightDevices(context, devices, now) {
+  for (const { channel, basin, flow, phase, progress, marker, level } of devices) {
+    // The water upstream: it sinks as it runs out and rises again.
+    if (level > 0) {
+      const inset = 4 + (1 - level) * (Math.min(basin.w, basin.h) / 2 - 5);
+      context.fillStyle = `rgba(${COLORS.water}, ${0.45 + 0.45 * level})`;
+      context.fillRect(basin.x + inset, basin.y + inset, basin.w - inset * 2, basin.h - inset * 2);
+      context.strokeStyle = `rgba(${COLORS.foam}, 0.5)`;
+      context.lineWidth = 1;
+      context.strokeRect(basin.x + inset, basin.y + inset, basin.w - inset * 2, basin.h - inset * 2);
+    }
+    const down = flow === "north" || flow === "south";
+    const back = flow === "north" || flow === "west";
+    const { x, y, w, h } = channel;
+    if (phase === "warning") {
+      // Stripes across the whole channel: never told by the colour alone, and unlike an enemy's circle.
+      context.save();
+      context.beginPath();
+      context.rect(x, y, w, h);
+      context.clip();
+      context.fillStyle = `rgba(${COLORS.water}, ${0.12 + 0.3 * progress})`;
+      context.fillRect(x, y, w, h);
+      context.strokeStyle = `rgba(${COLORS.foam}, 0.85)`;
+      context.lineWidth = 3;
+      context.beginPath();
+      const [along, across] = down ? [h, w] : [w, h];
+      const shift = (now / 30) % 24;
+      for (let i = -1; i * 24 < along + 24; i += 1) {
+        // Arrowheads pointing where the water will push.
+        const tip = back ? along - (i * 24 + shift) : i * 24 + shift;
+        const tail = tip + (back ? 9 : -9);
+        const points = [[0, tail], [across / 2, tip], [across, tail]].map(([side, at]) => (down ? [x + side, y + at] : [x + at, y + side]));
+        points.forEach(([px, py], n) => (n === 0 ? context.moveTo(px, py) : context.lineTo(px, py)));
+      }
+      context.stroke();
+      context.restore();
+    }
+    if (phase === "warning" || phase === "flowing") {
+      context.strokeStyle = `rgba(${COLORS.foam}, 0.95)`;
+      context.lineWidth = 2;
+      context.strokeRect(x, y, w, h);
+    }
+    if (phase === "flowing") {
+      // The front runs down within a few steps; then the whole channel carries, to the last step.
+      const front = Math.min(1, 0.2 + progress * 8);
+      const [from, to] = back ? [1 - front, 1] : [0, front];
+      context.fillStyle = `rgba(${COLORS.water}, 0.85)`;
+      if (down) context.fillRect(x, y + h * from, w, h * (to - from));
+      else context.fillRect(x + w * from, y, w * (to - from), h);
+      context.strokeStyle = `rgba(${COLORS.foam}, 0.9)`;
+      context.lineWidth = 2;
+      context.beginPath();
+      const length = down ? h : w;
+      for (let i = 0; i < length / 14; i += 1) {
+        const at = ((i * 14 + (back ? -1 : 1) * (now / 4)) % length + length) % length;
+        if (at < length * from || at > length * to - 8) continue;
+        const side = 5 + ((i * 17) % ((down ? w : h) - 10));
+        if (down) { context.moveTo(x + side, y + at); context.lineTo(x + side, y + at + 8); }
+        else { context.moveTo(x + at, y + side); context.lineTo(x + at + 8, y + side); }
+      }
+      context.stroke();
+    }
+    // What is left of it runs off: it carries nobody any more.
+    if (phase === "refilling" && progress < 0.05) {
+      context.fillStyle = `rgba(${COLORS.water}, ${0.6 * (1 - progress * 20)})`;
+      context.fillRect(x, y, w, h);
+    }
+    // How much water stands ready: a gauge of four beside the valve.
+    const [gx, gy] = [marker.x - 21, marker.y - 10];
+    context.fillStyle = COLORS.hpBack;
+    context.fillRect(gx - 1, gy - 1, 7, 21);
+    context.fillStyle = `rgb(${COLORS.water})`;
+    for (let i = 0; i < Math.floor(level * 4 + 0.001); i += 1) context.fillRect(gx, gy + 15 - i * 5, 5, 4);
+  }
+}
+
+/** Water dripping from an enemy that was carried off: it stands still and is open. */
+function drawSwept(context, { x, y, halfSize }, now) {
+  context.strokeStyle = `rgba(${COLORS.foam}, 0.95)`;
+  context.lineWidth = 2;
+  for (let i = 0; i < 3; i += 1) {
+    const angle = now / 300 + (i * Math.PI * 2) / 3;
+    context.beginPath();
+    context.ellipse(x + Math.cos(angle) * 11, y - halfSize - 24 + Math.sin(angle) * 4, 3, 2, 0, 0, Math.PI * 2);
+    context.stroke();
+  }
+}
 
 /**
  * The marks on the ground: each enemy's telegraphed area (a red circle growing more opaque through the
@@ -120,6 +215,7 @@ export function drawEncounterBodies(context, view, player, options) {
   if (!view) return;
   const { playerHeight, heightOf = () => undefined } = options;
   for (const enemy of view.enemies) if (!heightOf(enemy)) drawEnemy(context, enemy);
+  for (const enemy of view.enemies) if (enemy.phase === "swept") drawSwept(context, enemy, options.now ?? 0);
   for (const enemy of view.status === "idle" ? [] : view.enemies) {
     const enemyHeight = heightOf(enemy);
     drawBar(context, enemy.x, enemy.y - (enemyHeight ? enemyHeight + 9 : enemy.halfSize + 10), enemy.hp, enemy.maxHp, COLORS.hpEnemy);
