@@ -163,3 +163,4 @@
 | 0171 | [A04、A05 的主角图片和临时画面](0171-ruins-temporary-picture.md) | 完成，游戏版本 0.1.40 |
 | 0172 | [A02 的残留浅水和旧设施](0172-a02-puddles-and-gauge.md) | 完成，游戏版本 0.1.41 |
 | 0173 | [动作和界面声音、水声、分开调音量](0173-sounds-water-and-volumes.md) | 完成，游戏版本 0.1.42 |
+| 0150 | [内容检查命令和数值总表](0150-content-check-and-number-table.md) | 完成 |
