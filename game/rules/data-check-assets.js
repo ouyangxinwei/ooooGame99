@@ -7,7 +7,7 @@
  * Depends on: none
  */
 /** Bodies drawn by the program (render/canvas-renderer) while there is no picture. */
-const FIGURES = new Set(["guardian"]);
+const FIGURES = new Set(["guardian", "thrower", "charger", "warden"]);
 const QUALITIES = new Set(["placeholder", "final"]);
 const FACINGS = new Set(["south", "north", "east", "west"]);
 const ACTIONS = new Set([

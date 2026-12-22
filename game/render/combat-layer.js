@@ -153,9 +153,18 @@ export function drawEncounterGround(context, view, sprites = false) {
   }
 }
 
-/** Exactly what rules/geometry judges: a circle, or its half towards front. */
-function traceTelegraph(context, { x, y, radius, front }) {
+/** Exactly what rules/geometry judges: a circle, its half towards front, or a lane. */
+function traceTelegraph(context, { x, y, radius, front, length, width }) {
   context.beginPath();
+  if (length) {
+    const [ax, ay] = [(-front.dy * width) / 2, (front.dx * width) / 2];
+    const [bx, by] = [x + front.dx * length, y + front.dy * length];
+    context.moveTo(x + ax, y + ay);
+    context.lineTo(bx + ax, by + ay);
+    context.lineTo(bx - ax, by - ay);
+    context.lineTo(x - ax, y - ay);
+    return context.closePath();
+  }
   if (!front) return context.arc(x, y, radius, 0, Math.PI * 2);
   const angle = Math.atan2(front.dy, front.dx);
   context.arc(x, y, radius, angle - Math.PI / 2, angle + Math.PI / 2);

@@ -3,8 +3,8 @@
  * Responsibility: several enemies in one fight (0143; combat design section 3.1): whose turn it is to attack,
  *   where the others wait, and that their bodies keep apart.
  * Owns state: none (pure functions; the turn is kept in the running encounter).
- * Public API: startTurns(enemies), updateTurns(turn, before, after, player, combat), getHoldDistance(turn,
- *   enemies, index, combat), keepApart(enemies, options), isStanding(enemy)
+ * Public API: startTurns(enemies), updateTurns(turn, before, after, player, combat, types?), getHoldDistance(turn,
+ *   enemies, index, combat, types?), keepApart(enemies, options), isStanding(enemy)
  * Depends on: rules/enemy-behaviours, rules/movement
  *
  * turn is { holder: index|null, gapSteps, steps, waited: number[] }, or null while there is only one enemy to
@@ -31,11 +31,16 @@ export function startTurns(enemies) {
 }
 
 /** How far from the player this enemy stops and waits; undefined when it may walk up and attack. */
-export function getHoldDistance(turn, enemies, index, combat) {
+export function getHoldDistance(turn, enemies, index, combat, types = {}) {
   if (!turn || turn.holder === index) return undefined;
   // The last one is free to attack, but not before the pause after the attack it saw is over.
   if (enemies.filter(isStanding).length < 2 && turn.gapSteps === 0) return undefined;
-  return combat.waitDistance;
+  return getWaitDistance(enemies[index], combat, types);
+}
+
+/** One that attacks from afar also waits there (0183). */
+function getWaitDistance({ typeId }, { waitDistance }, types) {
+  return types[typeId]?.waitsFar ? types[typeId].attackStartDistance : waitDistance;
 }
 
 /**
@@ -45,10 +50,11 @@ export function getHoldDistance(turn, enemies, index, combat) {
  * @param {object[]} after The enemies after moving and after the player's blows.
  * @param {{ x: number, y: number }} player
  * @param {{ waitDistance: number, turnGapSteps: number, turnTimeoutSteps: number }} combat
+ * @param {object} [types] Enemy types by id.
  */
-export function updateTurns(turn, before, after, player, combat) {
+export function updateTurns(turn, before, after, player, combat, types = {}) {
   if (!turn) return null;
-  const waited = after.map((enemy, i) => (!isStanding(enemy) || i === turn.holder ? 0 : turn.waited[i] + (isWaiting(enemy, player, combat) ? 1 : 0)));
+  const waited = after.map((enemy, i) => (!isStanding(enemy) || i === turn.holder ? 0 : turn.waited[i] + (isWaiting(enemy, player, combat, types) ? 1 : 0)));
   if (turn.holder !== null) {
     const { holder } = turn;
     const enemy = after[holder];
@@ -64,13 +70,13 @@ export function updateTurns(turn, before, after, player, combat) {
   // The one that has waited longest; of equals the first in the list.
   let holder = null;
   waited.forEach((steps, i) => {
-    if (steps > 0 && isWaiting(after[i], player, combat) && (holder === null || steps > waited[holder])) holder = i;
+    if (steps > 0 && isWaiting(after[i], player, combat, types) && (holder === null || steps > waited[holder])) holder = i;
   });
   return holder === null ? { ...turn, waited } : { holder, gapSteps: 0, steps: 0, waited };
 }
 
-function isWaiting(enemy, player, { waitDistance }) {
-  return enemy.phase === ENEMY_PHASE.APPROACH && Math.hypot(player.x - enemy.x, player.y - enemy.y) <= waitDistance + WAIT_SLACK;
+function isWaiting(enemy, player, combat, types) {
+  return enemy.phase === ENEMY_PHASE.APPROACH && Math.hypot(player.x - enemy.x, player.y - enemy.y) <= getWaitDistance(enemy, combat, types) + WAIT_SLACK;
 }
 
 /**

@@ -6,7 +6,7 @@
  * Public API: createCanvasRenderer(canvas, data) -> { resize(cssWidth, cssHeight, pixelRatio), draw(snapshot),
  *   handleEvents(events) }
  * Depends on: core/control-mode, core/run-status, rules/queries, rules/movement, render/asset-store, render/backdrop-layer,
- *   render/combat-layer, render/combat-sprites, render/flow-effects, render/greybox-layer, render/guardian-figure, render/marker-layer,
+ *   render/combat-layer, render/combat-sprites, render/flow-effects, render/foe-figures, render/greybox-layer, render/guardian-figure, render/marker-layer,
  *   render/npc-facing, render/perception-layer, render/pickup-marks, render/puzzle-layer, render/ruins-layer, render/scene-marks, rules/perception
  */
 import { isObstacleOpen } from "../rules/movement.js";
@@ -18,6 +18,7 @@ import { createAssetStore, drawFrame, pickClip, pickFrame } from "./asset-store.
 import { drawBackdropDecor, drawBarrier, drawOccluders } from "./backdrop-layer.js";
 import { drawEncounterBodies, drawEncounterGround, drawFightDevices, drawForms, drawTelegraphOver } from "./combat-layer.js";
 import { createFlowEffects } from "./flow-effects.js";
+import { FOE_HEIGHT, drawFoe, drawFoeFall, isFoeFigure } from "./foe-figures.js";
 import { GUARDIAN_HEIGHT, createGuardianFigure } from "./guardian-figure.js";
 import { drawCreekDetail, drawDecorBlock, drawGroundBlock, drawObstacleBlock } from "./greybox-layer.js";
 import { drawPerception } from "./perception-layer.js";
@@ -199,18 +200,19 @@ export function createCanvasRenderer(canvas, data) {
     const hero = pictures.get(data.config.playerSprite);
     const enemies = encounter?.enemies ?? [];
     const spriteOf = (enemy) => (hero && enemy.sprite ? pictures.get(enemy.sprite) : null);
-    const hasFigure = (enemy) => enemy.figure === "guardian";
+    const hasFigure = (enemy) => enemy.figure === "guardian" || isFoeFigure(enemy.figure);
     // An enemy without a picture keeps the simple shapes of both, unless it has a figure of its own.
     const heroShown = Boolean(hero) && enemies.every((enemy) => spriteOf(enemy) || hasFigure(enemy));
     drawEncounterGround(context, encounter, heroShown);
     // The cross marks where the autopilot is heading; a keyboard run has no such target.
     if (snapshot.controlMode !== CONTROL_MODE.MANUAL) drawTarget(getCurrentTarget(state, data));
     const drawEnemy = (enemy) => {
-      if (hasFigure(enemy)) guardian.draw(context, enemy, encounter.status, now);
+      if (isFoeFigure(enemy.figure)) drawFoe(context, enemy, now);
+      else if (hasFigure(enemy)) guardian.draw(context, enemy, encounter.status, now);
       else if (spriteOf(enemy)) enemySprite.draw(context, spriteOf(enemy), enemy, now);
     };
     enemySprite.update(encounter, now);
-    enemySprite.drawFalls(context, spriteOf, now);
+    enemySprite.drawFalls(context, spriteOf, now, (enemy, progress) => isFoeFigure(enemy.figure) && drawFoeFall(context, enemy, progress));
     // Whoever stands further south is drawn over the others.
     const fromNorth = [...enemies].sort((a, b) => a.y - b.y);
     for (const enemy of fromNorth) if (enemy.y <= player.y) drawEnemy(enemy);
@@ -230,7 +232,7 @@ export function createCanvasRenderer(canvas, data) {
       playerHalfSize,
       now,
       playerHeight: heroShown ? tallest + BAR_ABOVE_PICTURE : undefined,
-      heightOf: (enemy) => (hasFigure(enemy) ? GUARDIAN_HEIGHT : spriteOf(enemy) ? tallest + BAR_ABOVE_PICTURE : undefined),
+      heightOf: (enemy) => (isFoeFigure(enemy.figure) ? FOE_HEIGHT : hasFigure(enemy) ? GUARDIAN_HEIGHT : spriteOf(enemy) ? tallest + BAR_ABOVE_PICTURE : undefined),
     });
     // Under the place of the notices.
     drawForms(context, encounter, logicalWidth / 2, 74);

@@ -20,7 +20,8 @@ const WEAPON_NUMBERS = ["attackReach", "attackWidth", "attackDamage"];
 const WEAPON_STEPS = ["attackWindupSteps", "attackRecoverySteps"];
 const ENEMY_NUMBERS = ["hp", "speed", "halfSize", "damage"];
 const ENEMY_STEPS = ["cooldownSteps", "invulnSteps"];
-const ATTACK_NUMBERS = ["attackStartDistance", "telegraphRadius"];
+const ATTACK_NUMBERS = ["attackStartDistance"];
+const AREA_NUMBERS = { circle: ["telegraphRadius"], lane: ["laneLength", "laneWidth"] };
 const ATTACK_STEPS = ["windupSteps", "strikeSteps", "recoverySteps"];
 // More at once would not be readable (combat design section 3.1).
 const MAX_ENEMIES = 3;
@@ -65,6 +66,9 @@ export function checkCombatData(data) {
       if (!forms.every((form) => Number.isFinite(form[key]) && form[key] > 0)) problems.push(`enemy type ${type.id}: ${key} must be positive`);
     }
     if (type.forms) problems.push(...checkForms(type));
+    if (type.keepAway !== undefined && !(type.keepAway > 0 && type.keepAway < type.attackStartDistance && Number.isInteger(type.backOffSteps) && type.backOffSteps >= 0)) {
+      problems.push(`enemy type ${type.id}: keepAway must lie below attackStartDistance and needs backOffSteps, 0 or more`);
+    }
     for (const key of ENEMY_STEPS) {
       if (!forms.every((form) => Number.isInteger(form[key]) && form[key] > 0)) problems.push(`enemy type ${type.id}: ${key} must be a positive integer`);
     }
@@ -72,11 +76,11 @@ export function checkCombatData(data) {
     // An enemy without a list of attacks has its only one in the type itself.
     for (const [attackId, attack] of Object.entries(type.attacks ?? { "": type })) {
       const where = `enemy type ${type.id}${attackId && ` attack ${attackId}`}`;
-      for (const key of ATTACK_NUMBERS) {
+      for (const key of [...ATTACK_NUMBERS, ...AREA_NUMBERS[attack.laneLength === undefined ? "circle" : "lane"]]) {
         if (!(attack[key] > 0)) problems.push(`${where}: ${key} must be positive`);
       }
       if (attack.telegraphHalf !== undefined && attack.telegraphHalf !== true) problems.push(`${where}: telegraphHalf can only be true`);
-      if (!(attack.telegraphOffset >= 0)) problems.push(`${where}: telegraphOffset must not be negative`);
+      if (attack.laneLength === undefined && !attack.aimsAtPlayer && !(attack.telegraphOffset >= 0)) problems.push(`${where}: telegraphOffset must not be negative`);
       for (const key of ATTACK_STEPS) {
         if (!(Number.isInteger(attack[key]) && attack[key] > 0)) problems.push(`${where}: ${key} must be a positive integer`);
       }
@@ -185,7 +189,8 @@ function checkAttackRounds(type) {
 function checkAutopilotCanWin(attackWhere, type, weapon, config) {
   const problems = [];
   const where = `${attackWhere} against ${weapon.id}`;
-  const escape = type.telegraphOffset + type.telegraphRadius + config.playerHalfSize + (config.autopilot?.dodgeMargin ?? 0);
+  const reach = type.laneLength ? type.laneWidth / 2 : (type.aimsAtPlayer ? 0 : type.telegraphOffset) + type.telegraphRadius;
+  const escape = reach + config.playerHalfSize + (config.autopilot?.dodgeMargin ?? 0);
   const walked = type.windupSteps * config.playerSpeed * STEP_SECONDS;
   if (!(walked >= escape)) problems.push(`${where}: windup (${walked} units of walking) is too short to leave the attack area (${escape})`);
   if (!(type.cooldownSteps > weapon.attackWindupSteps + weapon.attackRecoverySteps)) {
@@ -224,6 +229,7 @@ function checkEncounter(encounter, data) {
     if (encounter.bounds && !isInsideRect(enemy.x, enemy.y, encounter.bounds)) problems.push(`${where}: enemy must start inside its bounds`);
     if (!FACINGS.has(enemy.facing)) problems.push(`${where}: enemy facing is invalid`);
   });
+  if (enemies.filter(({ typeId }) => data.enemyTypes?.[typeId]?.waitsFar).length > 1) problems.push(`${where}: only one enemy may attack from afar`);
   problems.push(...checkFightDevices(encounter, data));
   for (const checkpoint of Object.values(data.checkpoints ?? {})) {
     if (checkpoint.areaId !== area.id || !t) continue;

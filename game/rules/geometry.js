@@ -8,19 +8,33 @@
 
 /**
  * Whether a square body overlaps a telegraphed attack area (grown by margin): a circle, or with front only its
- * half in that direction.
+ * half in that direction, or with length a lane that begins at x, y.
  * @param {{ x: number, y: number }} body Body centre.
  * @param {number} halfSize
- * @param {{ x: number, y: number, radius: number, front?: { dx: number, dy: number } }|null} telegraph
+ * @param {{ x: number, y: number, radius?: number, front?: { dx: number, dy: number }, length?: number, width?: number }|null} telegraph
  * @param {number} [margin]
  * @returns {boolean}
  */
 export function isBodyInTelegraph(body, halfSize, telegraph, margin = 0) {
   if (!telegraph) return false;
+  if (telegraph.length) return isBodyInLane(body, halfSize, telegraph, margin);
   const nearestX = clamp(telegraph.x, body.x - halfSize, body.x + halfSize);
   const nearestY = clamp(telegraph.y, body.y - halfSize, body.y + halfSize);
   if (Math.hypot(telegraph.x - nearestX, telegraph.y - nearestY) > telegraph.radius + margin) return false;
   return !telegraph.front || reachesFront(body, halfSize, telegraph, margin);
+}
+
+/** Two boxes overlap unless some side of one of them separates them. */
+function isBodyInLane(body, halfSize, { x, y, front, length, width }, margin) {
+  const half = length / 2 + margin;
+  const centre = { x: x + (front.dx * length) / 2, y: y + (front.dy * length) / 2 };
+  const side = { dx: -front.dy, dy: front.dx };
+  return [{ dx: 1, dy: 0 }, { dx: 0, dy: 1 }, front, side].every(({ dx, dy }) => {
+    const gap = Math.abs((body.x - centre.x) * dx + (body.y - centre.y) * dy);
+    const bodyReach = halfSize * (Math.abs(dx) + Math.abs(dy));
+    const laneReach = half * Math.abs(front.dx * dx + front.dy * dy) + (width / 2 + margin) * Math.abs(side.dx * dx + side.dy * dy);
+    return gap <= bodyReach + laneReach;
+  });
 }
 
 /** The body's part in front of the dividing line, if any, comes as close as the radius. */

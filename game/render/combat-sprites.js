@@ -7,7 +7,7 @@
  *   (presentation only, never saved).
  * Public API: getEnemyPose(enemy, now, procedural), getPlayerPose(fighter, facing, now, procedural),
  *   getPlayerActions(player, fighter), drawSwing(context, fighter, player), createEnemySprite() ->
- *   { handleEvents(events), draw(context, picture, enemy, now), update(view, now), drawFalls(context, getPicture, now) }
+ *   { handleEvents(events), draw(context, picture, enemy, now), update(view, now), drawFalls(context, getPicture, now, drawOther?) }
  * Depends on: render/asset-store, rules/constants
  *
  * Which actions are moved here, and which only by the picture's own frames, is the "procedural" list of
@@ -216,11 +216,15 @@ export function createEnemySprite() {
     falls = falls.filter(({ start }) => now - start < FALL_MS);
   }
 
-  /** @param {(enemy: object) => object|null} getPicture The loaded picture of an enemy. */
-  function drawFalls(context, getPicture, now) {
+  /**
+   * @param {(enemy: object) => object|null} getPicture The loaded picture of an enemy.
+   * @param {(enemy: object, progress: number) => void} [drawOther] For one without a picture.
+   */
+  function drawFalls(context, getPicture, now, drawOther = () => {}) {
     for (const fall of falls) {
       const picture = getPicture(fall.enemy);
       if (picture) drawFall(context, picture, fall, now);
+      else drawOther(fall.enemy, (now - fall.start) / FALL_MS);
     }
   }
 

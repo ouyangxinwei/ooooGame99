@@ -210,9 +210,9 @@
 - **成熟度：** 已实现（A03 单个近战敌人范围内已验证）。
 - **权威依据：** [战斗与敌人表现设计 V0.1](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md)、[0036](../work-orders/archive/0036-a03-forest-encounter-minimum-combat.md) 决定 1–8。
 - **代码入口：** `game/rules/combat.js`、`game/rules/enemy-behaviours.js`（敌人行为，0131）、`game/rules/pursuit.js`（敌人绕过障碍，0180）、`game/rules/enemy-turns.js`（多个敌人轮流出手，0143）、`game/rules/fight-devices.js`（战斗中放水的阀门，0182）、`game/rules/player-stats.js`（主角数值，0129/0130）、`game/data/weapons.js`、`game/data/equipment.js`、`game/data/growth.js`、`game/rules/step.js`、`game/rules/intents.js`、`game/data/ch01-encounters.js`（遭遇与敌人类型）、`game/data/game-config.js`（`combat`、`autopilot` 战斗参数）、`game/rules/queries.js`（`getEncounterView`）。
-- **测试入口：** 直接：`tests/rules/combat.test.js`、`tests/rules/enemy-turns.test.js`、`tests/rules/boss-forms.test.js`、`tests/rules/fight-devices.test.js`、`tests/input/autopilot-combat.test.js`、`tests/data/combat-data.test.js`；流程：`tests/flows/encounter-failure.test.js`、`tests/flows/mainline.test.js`。
+- **测试入口：** 直接：`tests/rules/combat.test.js`、`tests/rules/enemy-turns.test.js`、`tests/rules/boss-forms.test.js`、`tests/rules/fight-devices.test.js`、`tests/rules/enemy-kinds.test.js`、`tests/input/autopilot-combat.test.js`、`tests/data/combat-data.test.js`；流程：`tests/flows/encounter-failure.test.js`、`tests/flows/mainline.test.js`。
 - **验证证据：** 自动化：有（0036 交付时全套 224 项通过；反向验证：去掉“只在出招那一步判定”、去掉受击无敌、让自动驾驶不躲避，各有测试失败）；本地浏览器：有（敌人待机、预警、命中、击倒、失败自动重来、手机横屏）；线上：有（0.1.6 部署后新游戏跑到终点）；真机与战斗手感：待人工验收（没有真人输入）。
-- **适用范围与限制：** 一次只一个遭遇，一场最多 3 个敌人（0143，`rules/enemy-turns.js` 管轮流出手和互相让开，目前只用在 `?trial=enemies`）；敌人有林间袭击者和守护者；Boss 可以有几个形态，危险范围可以是半圆（0147，目前只用在 `?trial=boss`）；战斗中能操作的机关只有放水的阀门（0182，目前只用在 `?trial=devices`）；没有“解除”方式、连招、远程攻击（技能、推开和声音见 SYS-ACTIONS）；主角生命值只在遭遇中存在，不带出战斗、不进存档。所有数值是占位值，待试玩调整。
+- **适用范围与限制：** 一次只一个遭遇，一场最多 3 个敌人（0143，`rules/enemy-turns.js` 管轮流出手和互相让开，目前只用在 `?trial=enemies`）；敌人有林间袭击者和守护者，另有投石装置、奔角兽、持盾守卫（0183，`game/data/enemy-kinds.js`，目前只用在 `?trial=foes`）；Boss 可以有几个形态，危险范围可以是半圆（0147，目前只用在 `?trial=boss`）；战斗中能操作的机关只有放水的阀门（0182，目前只用在 `?trial=devices`）；没有“解除”方式、连招（技能、推开和声音见 SYS-ACTIONS）；主角生命值只在遭遇中存在，不带出战斗、不进存档。所有数值是占位值，待试玩调整。
 - **最近变更：** 0036，提交见 [0036 执行记录](../work-orders/archive/0036-a03-forest-encounter-minimum-combat.md)（新增）。
 
 ### SYS-BUILD｜物品、装备、成长与背包（0129–0136）

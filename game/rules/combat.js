@@ -247,7 +247,7 @@ export function updateEncounter({ story, world, player, direction = null }, acti
     const type = getForm(before, data.enemyTypes[before.typeId]);
     const flood = devices && before.phase !== ENEMY_PHASE.SWEPT && before.phase !== ENEMY_PHASE.CHANGE ? getFlood(before, type.halfSize, { devices }, encounter, data.config.fightDevices) : null;
     if (flood) events.push(ruleEvent(RULE_EVENT.COMBAT_SWEPT, "INFO", { areaId, encounterId: running.id, target: type.id, ...which(index) }));
-    const holdDistance = getHoldDistance(running.turn, running.enemies, index, combat);
+    const holdDistance = getHoldDistance(running.turn, running.enemies, index, combat, data.enemyTypes);
     const behaved = flood || before.phase === ENEMY_PHASE.SWEPT
       ? { enemy: beSwept(before, flood, type, { area, flags, bounds, config: data.config.fightDevices }), strikes: false }
       : ENEMY_BEHAVIOURS[type.behaviour](before, type, { player, playerHalfSize: data.config.playerHalfSize, area, flags, bounds, holdDistance });
@@ -268,7 +268,7 @@ export function updateEncounter({ story, world, player, direction = null }, acti
     enemies = enemies.map((enemy, index) => {
       if (!isStanding(enemy) || !isEnemyInAttackRange(player, enemy, data, stats)) return enemy;
       const type = getForm(enemy, data.enemyTypes[enemy.typeId]);
-      if (!isExposed(enemy, type)) {
+      if (!isExposed(enemy, type, player)) {
         events.push(ruleEvent(RULE_EVENT.COMBAT_BLOCKED, "INFO", { areaId, encounterId: running.id, attacker: "player", target: type.id, ...which(index) }));
         return { ...enemy, guardSteps: combat.hitFlashSteps };
       }
@@ -301,7 +301,7 @@ export function updateEncounter({ story, world, player, direction = null }, acti
     events.push(ruleEvent(RULE_EVENT.COMBAT_HIT, "INFO", { areaId, encounterId: running.id, attacker: type.id, target: "player", damage: type.damage, hp: fighter.hp, ...which(index) }));
   });
   enemies = keepApart(enemies, { turn: running.turn, types: data.enemyTypes, area, flags, bounds });
-  const turn = updateTurns(running.turn, running.enemies, enemies, player, combat);
+  const turn = updateTurns(running.turn, running.enemies, enemies, player, combat, data.enemyTypes);
 
   // 4. Result.
   if (!enemies.some(isStanding)) {

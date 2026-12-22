@@ -236,7 +236,7 @@ export function getEncounterView(state, data) {
   return {
     id: running.id,
     status: running.status,
-    enemies: running.enemies.map((enemy, index) => describeEnemy(enemy, index, data)).filter(isStanding),
+    enemies: running.enemies.map((enemy, index) => describeEnemy(enemy, index, data, state.player)).filter(isStanding),
     player: {
       hp: fighter.hp,
       maxHp: stats.maxHp,
@@ -282,7 +282,7 @@ function findEncounter(state, data) {
   return { running, isDone, encounter: running ? data.encounters[running.id] : here.find((e) => !isDone(e)) ?? here.at(-1) };
 }
 
-function describeEnemy(enemy, index, data) {
+function describeEnemy(enemy, index, data, player) {
   const type = getForm(enemy, data.enemyTypes[enemy.typeId]);
   return {
     ...enemyStatic(type),
@@ -301,7 +301,7 @@ function describeEnemy(enemy, index, data) {
     windupProgress: enemy.phase === ENEMY_PHASE.WINDUP ? enemy.phaseSteps / getPhaseSteps(enemy, type) : enemy.phase === ENEMY_PHASE.STRIKE ? 1 : 0,
     flashing: enemy.flashSteps > 0,
     // Whether a blow would hurt it, whether it just blocked one, and its second round of attacks.
-    exposed: isExposed(enemy, type),
+    exposed: isExposed(enemy, type, player),
     guarding: enemy.guardSteps > 0,
     late: enemy.late === true,
     attackId: enemy.attackId ?? null,

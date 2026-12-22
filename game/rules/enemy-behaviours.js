@@ -17,9 +17,12 @@
  */
 import { STEP_SECONDS } from "./constants.js";
 import { isBodyInTelegraph } from "./geometry.js";
-import { facingFor, moveBody } from "./movement.js";
+import { facingFor, isBodyBlocked, moveBody } from "./movement.js";
 import { getNextPoint } from "./pursuit.js";
 
+const LANE_STEP = 2;
+// How far a charge turns from the straight way to the player, in radians, the smallest first.
+const LANE_TURNS = [0, 0.05, -0.05, 0.1, -0.1, 0.15, -0.15, 0.2, -0.2];
 const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });
 
 /** Enemy behaviour phases. "idle" is shown before the encounter starts and is never stored. */
@@ -71,9 +74,15 @@ export function getPhaseSteps(enemy, type) {
   return Infinity;
 }
 
-/** Whether a blow would hurt it now. A type without hurtPhases can always be hurt, but not while it changes; one swept off its feet always. */
-export function isExposed(enemy, type) {
-  return enemy.phase === ENEMY_PHASE.SWEPT || (enemy.phase !== ENEMY_PHASE.CHANGE && (type.hurtPhases?.includes(enemy.phase) ?? true));
+/**
+ * Whether a blow would hurt it now. A type without hurtPhases can always be hurt, but not while it changes; one swept off
+ * its feet always. One with guardsFront (0183) stops every blow from the side it faces.
+ * @param {{ x: number, y: number }} [player] Where the blow comes from.
+ */
+export function isExposed(enemy, type, player) {
+  if (enemy.phase === ENEMY_PHASE.SWEPT) return true;
+  if (type.guardsFront && player && facingFor(player.x - enemy.x, player.y - enemy.y, enemy.facing) === enemy.facing) return false;
+  return (enemy.phase !== ENEMY_PHASE.CHANGE && (type.hurtPhases?.includes(enemy.phase) ?? true));
 }
 
 /**
@@ -119,8 +128,15 @@ export function keepInBounds(enemy, bounds) {
   return { ...enemy, x: Math.min(bounds.x + bounds.w, Math.max(bounds.x, enemy.x)), y: Math.min(bounds.y + bounds.h, Math.max(bounds.y, enemy.y)) };
 }
 
-/** The basic melee enemy: approach, windup, strike, recovery. */
-function melee(previous, type, { player, area, flags, bounds, holdDistance }) {
+/**
+ * The basic enemy: approach, windup, strike, recovery. Its type makes other enemies of it (0183):
+ * - aimsAtPlayer: the area lies where the player stood, not in front of the enemy (a throw);
+ * - laneLength, laneWidth: it charges down a lane, which ends at a wall, and comes to a stop at its end;
+ * - keepAway: closer than this it backs off while it cannot attack yet, and for backOffSteps longer; against a wall it
+ *   attacks from where it stands;
+ * - waitsFar: while others attack it waits at its own attack distance and still backs off (rules/enemy-turns).
+ */
+function melee(previous, type, { player, playerHalfSize, area, flags, bounds, holdDistance }) {
   const enemy = {
     ...previous,
     invulnSteps: countDown(previous.invulnSteps),
@@ -136,6 +152,7 @@ function melee(previous, type, { player, area, flags, bounds, holdDistance }) {
       if (enemy.phaseSteps >= type.windupSteps) return { enemy: { ...enemy, phase: ENEMY_PHASE.STRIKE, phaseSteps: 0 }, strikes: true };
       return { enemy, strikes: false };
     case ENEMY_PHASE.STRIKE:
+      if (previous.telegraph?.length) Object.assign(enemy, charge(enemy, type, { area, flags, bounds }));
       if (enemy.phaseSteps >= type.strikeSteps) return { enemy: { ...enemy, phase: ENEMY_PHASE.RECOVERY, phaseSteps: 0, telegraph: null }, strikes: false };
       return { enemy, strikes: false };
     case ENEMY_PHASE.RECOVERY:
@@ -144,36 +161,90 @@ function melee(previous, type, { player, area, flags, bounds, holdDistance }) {
       }
       return { enemy, strikes: false };
     default:
-      return { enemy: approach(enemy, type, { player, area, flags, bounds, holdDistance }), strikes: false };
+      return { enemy: approach(enemy, type, { player, playerHalfSize, area, flags, bounds, holdDistance }), strikes: false };
   }
 }
 
-function approach(enemy, type, { player, area, flags, bounds, holdDistance }) {
+function approach(enemy, type, { player, playerHalfSize, area, flags, bounds, holdDistance }) {
   const cooldownSteps = countDown(enemy.cooldownSteps);
   const dx = player.x - enemy.x;
   const dy = player.y - enemy.y;
   const distance = Math.hypot(dx, dy);
+  const waits = holdDistance !== undefined;
+  const facing = facingFor(dx, dy, enemy.facing);
+  if (distance < type.keepAway && (waits ? type.waitsFar : cooldownSteps > 0 || (enemy.backedSteps ?? 0) < type.backOffSteps)) {
+    const away = distance > 0 ? { dx: -dx / distance, dy: -dy / distance } : { dx: -FACING_VECTOR[enemy.facing][0], dy: -FACING_VECTOR[enemy.facing][1] };
+    const moved = keepInBounds(moveBody(enemy, away, { speed: type.speed, stepSeconds: STEP_SECONDS, halfSize: type.halfSize, area, flags }), bounds);
+    if (Math.hypot(moved.x - enemy.x, moved.y - enemy.y) > 0.1) {
+      return { ...enemy, cooldownSteps, x: moved.x, y: moved.y, facing, ...(cooldownSteps > 0 || waits ? {} : { backedSteps: (enemy.backedSteps ?? 0) + 1 }) };
+    }
+  }
   // Not its turn: it waits where it is, also when the player comes closer.
   if (distance <= holdDistance) return { ...enemy, cooldownSteps, facing: facingFor(dx, dy, enemy.facing) };
-  if (distance <= type.attackStartDistance) {
+  const lane = type.laneLength && distance <= type.attackStartDistance ? findLane(enemy, type, { player, playerHalfSize, facing: enemy.facing, area, flags, bounds }) : null;
+  const wayBlocked = lane !== null && !lane.reaches;
+  if (distance <= type.attackStartDistance && !wayBlocked) {
     // Close enough: wait out the cooldown, then start the windup towards where the player stands now.
-    if (cooldownSteps > 0) return { ...enemy, cooldownSteps };
+    if (cooldownSteps > 0) return { ...enemy, cooldownSteps, ...(type.guardsFront ? { facing } : {}) };
     const [fx, fy] = distance > 0 ? [dx / distance, dy / distance] : FACING_VECTOR[enemy.facing];
-    return {
-      ...enemy,
-      cooldownSteps,
-      phase: ENEMY_PHASE.WINDUP,
-      phaseSteps: 0,
-      facing: facingFor(fx, fy, enemy.facing),
-      telegraph: { x: enemy.x + fx * type.telegraphOffset, y: enemy.y + fy * type.telegraphOffset, radius: type.telegraphRadius, ...(type.telegraphHalf ? { front: { dx: fx, dy: fy } } : {}) },
-    };
+    return startWindup(enemy, cooldownSteps, facingFor(fx, fy, enemy.facing), lane?.telegraph ?? aim(enemy, type, { player, front: { dx: fx, dy: fy } }));
   }
   // Straight on, or round what is in the way (0180); at most as far as the point it walks to.
-  const next = getNextPoint(enemy, player, { near: holdDistance ?? type.attackStartDistance, halfSize: type.halfSize, area, flags, bounds });
+  const next = getNextPoint(enemy, player, { near: holdDistance ?? (wayBlocked ? 2 * type.halfSize : type.attackStartDistance), halfSize: type.halfSize, area, flags, bounds });
   const reach = Math.max(Math.hypot(next.x - enemy.x, next.y - enemy.y), type.speed * STEP_SECONDS);
   // The same collision rule as the player (SYS-MOVEMENT), including obstacles opened by flags.
   const moved = moveBody(enemy, { dx: (next.x - enemy.x) / reach, dy: (next.y - enemy.y) / reach }, { speed: type.speed, stepSeconds: STEP_SECONDS, halfSize: type.halfSize, area, flags });
+  // It cannot come any closer either: then it charges as far as it can.
+  if (wayBlocked && cooldownSteps === 0 && Math.hypot(moved.x - enemy.x, moved.y - enemy.y) < 0.1) return startWindup(enemy, cooldownSteps, facing, lane.telegraph);
   return { ...enemy, cooldownSteps, x: moved.x, y: moved.y, facing: facingFor(dx, dy, enemy.facing) };
+}
+
+function startWindup({ backedSteps: _backed, ...enemy }, cooldownSteps, facing, telegraph) {
+  return { ...enemy, cooldownSteps, phase: ENEMY_PHASE.WINDUP, phaseSteps: 0, facing, telegraph };
+}
+
+/**
+ * The lane of a charge: straight at the player, or turned a little when an edge or a corner would stop the wider body
+ * before it gets there. reaches: whether it touches the player at all.
+ */
+function findLane(enemy, type, { player, playerHalfSize, facing, area, flags, bounds }) {
+  const straight = player.x === enemy.x && player.y === enemy.y ? Math.atan2(FACING_VECTOR[facing][1], FACING_VECTOR[facing][0]) : Math.atan2(player.y - enemy.y, player.x - enemy.x);
+  let first = null;
+  for (const turn of LANE_TURNS) {
+    const front = { dx: Math.cos(straight + turn), dy: Math.sin(straight + turn) };
+    const telegraph = { x: enemy.x, y: enemy.y, front, width: type.laneWidth, length: getFreeWay(enemy, front, type, { area, flags, bounds }) + type.halfSize };
+    if (isBodyInTelegraph(player, playerHalfSize, telegraph)) return { telegraph, reaches: true };
+    first ??= telegraph;
+  }
+  return { telegraph: first, reaches: false };
+}
+
+/** The area the attack will be judged in; it does not move any more. */
+function aim(enemy, type, { player, front }) {
+  if (type.aimsAtPlayer) return { x: player.x, y: player.y, radius: type.telegraphRadius };
+  return { x: enemy.x + front.dx * type.telegraphOffset, y: enemy.y + front.dy * type.telegraphOffset, radius: type.telegraphRadius, ...(type.telegraphHalf ? { front } : {}) };
+}
+
+/** How far the body can go straight on before a wall, at most the length of its lane. */
+function getFreeWay(enemy, { dx, dy }, { laneLength, halfSize }, { area, flags, bounds }) {
+  const isFree = (way) => {
+    const [x, y] = [enemy.x + dx * way, enemy.y + dy * way];
+    const kept = keepInBounds({ x, y }, bounds);
+    return kept.x === x && kept.y === y && !isBodyBlocked(x, y, halfSize, area, flags);
+  };
+  let way = 0;
+  while (way + LANE_STEP <= laneLength - halfSize && isFree(way + LANE_STEP)) way += LANE_STEP;
+  return way;
+}
+
+/** One step of the run to the end of the lane, also for one pushed out of it; it is there when the strike is over. */
+function charge(enemy, { strikeSteps, halfSize }, { area, flags, bounds }) {
+  const { x, y, front, length } = enemy.telegraph;
+  const way = { dx: x + front.dx * (length - halfSize) - enemy.x, dy: y + front.dy * (length - halfSize) - enemy.y };
+  const left = Math.hypot(way.dx, way.dy);
+  if (left === 0) return {};
+  const moved = keepInBounds(moveBody(enemy, { dx: way.dx / left, dy: way.dy / left }, { speed: left / Math.max(1, strikeSteps - enemy.phaseSteps + 1), stepSeconds: 1, halfSize, area, flags }), bounds);
+  return { x: moved.x, y: moved.y };
 }
 
 function countDown(value) {

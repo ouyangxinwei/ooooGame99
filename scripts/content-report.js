@@ -99,7 +99,7 @@ export function createNumberTable(data) {
     "## 敌人",
     "",
     ...table(["名称", "生命", "伤害", "速度", "收招后至少再等", "打中主角后的硬直", "生命剩多少时换招式", "用基础攻击要打中几次"], Object.values(data.enemyTypes).map((e) => [e.name, e.hp, e.damage, e.speed, seconds(e.cooldownSteps), e.hitRecoverySteps === undefined ? "—" : seconds(e.hitRecoverySteps), e.lateHp ?? "—", Math.ceil(e.hp / data.weapons[config.startBuild.weaponId].attackDamage)])),
-    ...table(["敌人", "招式", "多近时出招", "预警", "挥击", "判定半径", "硬直"], Object.values(data.enemyTypes).flatMap((e) => Object.entries(e.attacks ?? { "普通攻击": e }).map(([name, a]) => [e.name, ATTACK_NAMES[name] ?? name, a.attackStartDistance, seconds(a.windupSteps), seconds(a.strikeSteps), a.telegraphRadius, a.chained ? "—" : seconds(a.recoverySteps)]))),
+    ...table(["敌人", "招式", "多近时出招", "预警", "挥击", "判定半径", "硬直"], Object.values(data.enemyTypes).flatMap((e) => Object.entries(e.attacks ?? { "普通攻击": e }).map(([name, a]) => [e.name, ATTACK_NAMES[name] ?? name, a.attackStartDistance, seconds(a.windupSteps), seconds(a.strikeSteps), a.laneLength ? `长 ${a.laneLength}、宽 ${a.laneWidth}` : a.telegraphRadius, a.chained ? "—" : seconds(a.recoverySteps)]))),
     "## 奖励",
     "",
     ...table(["来源", "经验", "物品"], [

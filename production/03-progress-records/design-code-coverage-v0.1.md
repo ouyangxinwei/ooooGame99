@@ -33,7 +33,7 @@
 | [01-story/four-chapter-story-flow-and-event-continuity-v0.1.md](../../design/01-story/four-chapter-story-flow-and-event-continuity-v0.1.md) | 已对齐 | 第二至四章未做 |
 | [01-story/story-framework-v0.2.md](../../design/01-story/story-framework-v0.2.md) | 已对齐 | 第二至四章未做 |
 | [02-gameplay/character-build-items-and-trade-v0.1.md](../../design/02-gameplay/character-build-items-and-trade-v0.1.md) | 已对齐 |  |
-| [02-gameplay/combat-enemy-and-boss-design-v0.1.md](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 有缺口 | G41；第二至四章未做 |
+| [02-gameplay/combat-enemy-and-boss-design-v0.1.md](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 有缺口 | 第二至四章未做 |
 | [02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md](../../design/02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md) | 已对齐 | 连接部分属第二至四章，未做 |
 | [02-gameplay/puzzle-design-v0.1.md](../../design/02-gameplay/puzzle-design-v0.1.md) | 已对齐 | 正式谜题从第二章开始 |
 | [02-gameplay/sourceflow-rules-v0.1.md](../../design/02-gameplay/sourceflow-rules-v0.1.md) | 已对齐 | 连接能力未做 |
@@ -116,6 +116,7 @@
 | [data/ch01-story.js](../../game/data/ch01-story.js) | 已对齐 |  |
 | [data/checkpoints.js](../../game/data/checkpoints.js) | 已对齐 |  |
 | [data/equipment.js](../../game/data/equipment.js) | 已对齐 |  |
+| [data/enemy-kinds.js](../../game/data/enemy-kinds.js) | 已对齐 | 图形是临时的 |
 | [data/game-config.js](../../game/data/game-config.js) | 已对齐 |  |
 | [data/growth.js](../../game/data/growth.js) | 已对齐 |  |
 | [data/items.js](../../game/data/items.js) | 已对齐 |  |
@@ -129,6 +130,7 @@
 | [data/trial-boss.js](../../game/data/trial-boss.js) | 已对齐 |  |
 | [data/trial-puzzles.js](../../game/data/trial-puzzles.js) | 已对齐 |  |
 | [data/trial-devices.js](../../game/data/trial-devices.js) | 已对齐 |  |
+| [data/trial-foes.js](../../game/data/trial-foes.js) | 已对齐 |  |
 | [data/trial-enemies.js](../../game/data/trial-enemies.js) | 已对齐 |  |
 | [data/ui-text.js](../../game/data/ui-text.js) | 已对齐 |  |
 | [data/world-map.js](../../game/data/world-map.js) | 已对齐 | |
@@ -146,6 +148,7 @@
 | [render/canvas-renderer.js](../../game/render/canvas-renderer.js) | 已对齐 |  |
 | [render/combat-layer.js](../../game/render/combat-layer.js) | 已对齐 |  |
 | [render/flow-effects.js](../../game/render/flow-effects.js) | 已对齐 | |
+| [render/foe-figures.js](../../game/render/foe-figures.js) | 已对齐 | 临时图形 |
 | [render/guardian-figure.js](../../game/render/guardian-figure.js) | 有缺口 | M14 |
 | [render/combat-sprites.js](../../game/render/combat-sprites.js) | 有缺口 | M04 |
 | [render/perception-layer.js](../../game/render/perception-layer.js) | 已对齐 | |

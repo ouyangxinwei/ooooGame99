@@ -3,7 +3,7 @@
  * Responsibility: follow the current autopilot plan step by step and produce the intents of one logic step.
  * Owns state: none (pure function; its state lives in GameState.autopilot, standard 5.3).
  * Public API: planAutopilot(snapshot, data, { route }?) -> { intents, autopilot }
- * Depends on: rules/combat, rules/constants, rules/enemy-turns, rules/fight-devices, rules/intents, rules/puzzles,
+ * Depends on: rules/combat, rules/constants, rules/enemy-behaviours, rules/enemy-turns, rules/fight-devices, rules/intents, rules/puzzles,
  *   rules/story
  *
  * The autopilot never changes coordinates, flags, events or quests: it only returns intents and its own
@@ -22,11 +22,14 @@
  */
 import { ENCOUNTER_STATUS, ENEMY_PHASE, getActiveEncounter, isBodyInTelegraph, isEnemyInAttackRange, isPlayerAttacking } from "../rules/combat.js";
 import { AUTOPILOT_PHASE, AUTOPILOT_ROUTE, EVENT_STATUS, STEP_SECONDS, STUCK_REASON } from "../rules/constants.js";
+import { isExposed } from "../rules/enemy-behaviours.js";
 import { isStanding } from "../rules/enemy-turns.js";
 import { DEVICE_PHASE, findDeviceInReach, isDeviceReady, touches } from "../rules/fight-devices.js";
 import { createAdvanceDialogueIntent, createAttackIntent, createInteractIntent, createMoveIntent } from "../rules/intents.js";
 import { getPuzzlePlaces } from "../rules/puzzles.js";
 import { explainExit, explainInteraction } from "../rules/story.js";
+
+const FLANK_GAP = 22;
 
 /**
  * @param {object} snapshot Frozen GameState.
@@ -98,6 +101,7 @@ function followingStep(plan, fromIndex) {
  * - before the encounter: walk towards the enemy, which starts it when the player enters its trigger;
  * - enemy winding up or striking with the player in its telegraphed area: step straight out of it;
  * - enemy recovering: attack when an attack would hit now, otherwise close in;
+ * - an enemy that guards its front (0183): round to its side while it cannot turn;
  * - otherwise: close in to config.autopilot.keepDistance and wait there.
  * With deviceStand (0182) it waits there, across a dry channel, lets the water go when an enemy will be in it, and
  * strikes once the water has run off.
@@ -115,8 +119,9 @@ function combatStep(snapshot, autopilot, plan, step, data) {
   if (running.status === ENCOUNTER_STATUS.FAILED || isPlayerAttacking(snapshot.world)) return { intents: [], autopilot: next };
   const enemies = running.enemies.filter(isStanding);
   const threatens = ({ phase }) => phase === ENEMY_PHASE.WINDUP || phase === ENEMY_PHASE.STRIKE;
+  const typeOf = (one) => data.enemyTypes[one.typeId];
   const danger = enemies.find((one) => threatens(one) && isBodyInTelegraph(player, data.config.playerHalfSize, one.telegraph, dodgeMargin));
-  if (danger) return { intents: [moveAway(player, danger.telegraph, danger)], autopilot: next };
+  if (danger) return { intents: [danger.telegraph.length ? stepAside(player, danger.telegraph) : moveAway(player, danger.telegraph, danger)], autopilot: next };
   const { devices } = data.encounters[running.id];
   const flooding = (running.devices ?? []).findIndex(({ phase }) => phase === DEVICE_PHASE.WARNING || phase === DEVICE_PHASE.FLOWING);
   if (step.deviceStand && !enemies.some(({ phase }) => phase === ENEMY_PHASE.SWEPT || phase === ENEMY_PHASE.RECOVERY)) {
@@ -141,17 +146,36 @@ function combatStep(snapshot, autopilot, plan, step, data) {
   const isOpen = ({ phase }) => phase === ENEMY_PHASE.RECOVERY || phase === ENEMY_PHASE.SWEPT;
   const enemy = enemies.find(isOpen) ?? enemies.find(threatens) ?? nearest;
   const threatened = threatens(enemy);
+  if (typeOf(enemy).guardsFront && (threatened || isOpen(enemy))) {
+    // It cannot turn now: round to the side it does not guard.
+    if (!isExposed(enemy, typeOf(enemy), player)) return { intents: [moveTowards(player, getFlank(player, enemy, typeOf(enemy)))], autopilot: next };
+    return { intents: [isEnemyInAttackRange(player, enemy, data) ? createAttackIntent() : moveTowards(player, enemy)], autopilot: next };
+  }
   if (isOpen(enemy)) {
     if (isEnemyInAttackRange(player, enemy, data)) return { intents: [createAttackIntent()], autopilot: next };
     return { intents: [moveTowards(player, enemy)], autopilot: next };
   }
-  if (!threatened && distance(player, enemy) > keepDistance) return { intents: [moveTowards(player, enemy)], autopilot: next };
+  if (!threatened && distance(player, enemy) > (typeOf(enemy).autopilotDistance ?? keepDistance)) return { intents: [moveTowards(player, enemy)], autopilot: next };
   return { intents: [], autopilot: next };
 }
 
 function moveTowards(from, to) {
   const length = distance(from, to);
   return length > 0 ? createMoveIntent((to.x - from.x) / length, (to.y - from.y) / length) : createMoveIntent(0, 0);
+}
+
+/** Out of a lane by its nearer side. */
+function stepAside(player, { x, y, front }) {
+  const side = (player.y - y) * front.dx - (player.x - x) * front.dy < 0 ? -1 : 1;
+  return createMoveIntent(-front.dy * side, front.dx * side);
+}
+
+/** The nearer place beside an enemy, from where the player's weapon reaches it. */
+function getFlank(player, enemy, { halfSize }) {
+  const reach = halfSize + FLANK_GAP;
+  const across = enemy.facing === "east" || enemy.facing === "west";
+  const side = (across ? player.y - enemy.y : player.x - enemy.x) < 0 ? -1 : 1;
+  return across ? { x: enemy.x, y: enemy.y + side * reach } : { x: enemy.x + side * reach, y: enemy.y };
 }
 
 /** Away from the telegraph's centre; from the enemy when standing exactly on that centre. */
