@@ -17,11 +17,11 @@
 
 ### 0.1 设计有、游戏没有
 
-列在这里不等于可以开工。开工前先由制作人选定，再建任务。
+列在这里不等于可以开工。开工前先由制作人选定，再建任务。G02、G03、G13、G14、G21–G25、M22 和 N01 的细节见[待补设计草案](../../design/06-proposals/samples/第一章待补设计草案.md)，待制作人批准。
 
 | 编号 | 内容 | 设计依据 | 现状 | 下一步 |
 |---|---|---|---|---|
-| G01 | 第一章 Boss | [战斗设计](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md)第 5.1 节 | 没有；设计已于 2026-12-22 批准 | 等制作人恢复开发后建任务 |
+| G01 | 第一章 Boss | [战斗设计](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md)第 5.1 节 | 没有；设计已于 2026-12-22 批准 | 等制作人恢复开发后建任务；导流多了前置条件后，已导流的旧存档会读不出来，要一起处理 |
 | G02 | 独立的“感知”操作 | [Sourceflow 规则](../../design/02-gameplay/sourceflow-rules-v0.1.md)第 4.1 节 | 只有接触核心时的一次剧情感知 | 先定按键和用途 |
 | G03 | 导流谜题：观察导流槽、找到异常、再操作 | [交互细化](../../design/03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md)第 5.2 节 | 操作一次导流阀就完成 | 先细化谜题设计 |
 | G04 | 地图界面 | [界面设计](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md)第 4 节 | 没有 | 待排期 |
