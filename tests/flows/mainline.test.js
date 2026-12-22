@@ -8,7 +8,7 @@ import { isObstacleOpen } from "../../game/rules/movement.js";
 import { currentSave, createFakeStorage, createRecordingLogger, loadGameData } from "../fixtures/game-data.js";
 
 const data = loadGameData();
-const MAX_STEPS = 60 * 240; // 240 seconds of logic; the run from A01 to the A05 end takes well under that
+const MAX_STEPS = 60 * 240; // 240 seconds of logic; the run from A01 to the end of the chapter in A06 takes well under that
 const FIXTURE_V1 = readFileSync(new URL("../fixtures/saves/v1-ch01-cp02.json", import.meta.url), "utf8");
 const FIXTURE_V2 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp02.json", import.meta.url), "utf8");
 const FIXTURE_CP03 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp03.json", import.meta.url), "utf8");
@@ -70,7 +70,7 @@ const storyLog = (logger) =>
       return `${e.event}:${id}${e.event === "dialogue.advanced" ? `#${e.context.lineIndex}` : ""}`;
     });
 
-test("a new game runs: village, Eve, A02, A03 (encounter, barrier, mechanism), A04 (CP06, perception, CP10, guardian, board, valve), A05 (CP07, node) to the end", () => {
+test("a new game runs: village, Eve, A02, A03 (encounter, barrier, mechanism), A04 (CP06, perception, CP10, guardian, board, valve), A05 (CP07, node), A06 to the end", () => {
   const { controller, logger } = newController();
   controller.start();
   runToEnd(controller);
@@ -108,7 +108,7 @@ test("a new game runs: village, Eve, A02, A03 (encounter, barrier, mechanism), A
     "CH01-E010": { status: "completed" },
   });
   assert.deepEqual(state.world, {});
-  // 0037: four completed quests, none active (CH01-Q005 not started), and the A05 end text as the objective.
+  // All five quests are completed and the objective says that chapter 2 does not exist yet.
   assert.deepEqual(state.progress.quests, {
     "CH01-Q001": "completed",
     "CH01-Q002": "completed",
@@ -301,7 +301,7 @@ test("restoring any checkpoint save (CP02 to CP11) finishes exactly like an unin
   }
 });
 
-test("saves from 0030 (schema 1), 0031, 0032, 0035 and 0038 import and run through the encounter, A04 and A05 to the end", () => {
+test("saves from 0030 (schema 1), 0031, 0032, 0035 and 0038 import and run through the encounter, A04, A05 and A06 to the end", () => {
   for (const text of [FIXTURE_V1, FIXTURE_V2, FIXTURE_CP03, FIXTURE_CP04, FIXTURE_CP05, FIXTURE_CP06, FIXTURE_CP07, FIXTURE_CP08, FIXTURE_OLD_CP09]) {
     const { controller, logger } = newController();
     assert.deepEqual(controller.importSave(text), { ok: true, persisted: true });
@@ -334,7 +334,7 @@ test("a valid CP07 save that skipped E003 can finish without inventing perceptio
   assert.ok(!logger.entries.some((e) => e.event === "event.completed" && e.context.eventId === "CH01-E003"));
 });
 
-test("the CH01-CP03 save (0032) round-trips and runs to the A05 end", () => {
+test("the CH01-CP03 save (0032) round-trips and runs to the end of the chapter", () => {
   const { controller } = newController();
   assert.deepEqual(controller.importSave(FIXTURE_CP03), { ok: true, persisted: true });
   assert.equal(controller.exportSave().text, JSON.stringify(currentSave(FIXTURE_CP03), null, 2));
