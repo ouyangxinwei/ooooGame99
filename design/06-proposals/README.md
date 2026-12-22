@@ -14,7 +14,7 @@
 
 | 文件 | 内容 |
 |---|---|
-| [候选玩法清单](candidate-gameplay-list-v0.1.md) | 还没采用的 6 项、不采用的内容、已采用内容的去处 |
+| [候选玩法清单](candidate-gameplay-list-v0.1.md) | 还没采用的 2 项、不采用的内容、已采用内容的去处 |
 | [通用设计经验](general-design-lessons.md) | 评审新玩法时的检查点，不涉及具体作品 |
 
 工程方面的提案在[工程提案目录](../../production/06-engineering/foundation-proposals/README.md)。
