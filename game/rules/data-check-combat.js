@@ -42,7 +42,6 @@ export function checkCombatData(data) {
       if (!(Number.isInteger(weapon[key]) && weapon[key] > 0)) problems.push(`weapon ${weapon.id}: ${key} must be a positive integer`);
     }
   }
-  if (!Object.hasOwn(data.weapons ?? {}, config.startBuild?.weaponId)) problems.push(`config.startBuild: weapon ${config.startBuild?.weaponId} is missing`);
   const autopilot = config.autopilot ?? {};
   if (!(Number.isInteger(autopilot.encounterStuckSteps) && autopilot.encounterStuckSteps > 0)) {
     problems.push("config.autopilot.encounterStuckSteps must be a positive integer");

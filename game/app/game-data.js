@@ -20,13 +20,16 @@ import { AUTOPILOT_PLANS, AUTOPILOT_ROUTES } from "../data/autopilot-routes.js";
 import { ENCOUNTERS, ENEMY_TYPES } from "../data/ch01-encounters.js";
 import { DIALOGUES, EVENTS, FLAGS, INTERACTABLES, OBJECTIVES, QUESTS, STAGES } from "../data/ch01-story.js";
 import { CHECKPOINTS } from "../data/checkpoints.js";
+import { EQUIPMENT, EQUIPMENT_SLOTS } from "../data/equipment.js";
 import { GAME_CONFIG } from "../data/game-config.js";
+import { LEVELS } from "../data/growth.js";
 import { UI_TEXT } from "../data/ui-text.js";
 import { WEAPONS } from "../data/weapons.js";
 
 /**
  * @returns {{ areas, checkpoints, autopilotRoutes, autopilotPlans, interactables, flags, quests, objectives,
- *   events, dialogues, encounters, enemyTypes: object, stages: string[], stageInfo: object, weapons: object, assets: object, config: object, text: object }}
+ *   events, dialogues, encounters, enemyTypes: object, stages: string[], stageInfo: object, weapons: object, equipment: object,
+ *   equipmentSlots: string[], levels: object[], assets: object, config: object, text: object }}
  *   Deep-frozen; every collection except stages (stage ids in run order) is keyed by id. Object key order is data order, which
  *   rules rely on for "definition order" (standard 5.5.4).
  * @throws {FatalError} On a duplicate id.
@@ -48,6 +51,9 @@ export function buildGameData() {
     stages: STAGES.map((stage) => stage.id),
     stageInfo: indexById(STAGES),
     weapons: indexById(WEAPONS),
+    equipment: indexById(EQUIPMENT),
+    equipmentSlots: EQUIPMENT_SLOTS,
+    levels: LEVELS,
     assets: indexById(ASSETS),
     config: GAME_CONFIG,
     text: UI_TEXT,

@@ -47,16 +47,41 @@ test("a new weapon is only data: its damage, speed and reach decide the fight", 
     c.weapons["weapon.heavy"] = { id: "weapon.heavy", name: "测试重击", attackDamage: 2, attackReach: 60, attackWidth: 30, attackWindupSteps: 12, attackRecoverySteps: 15 };
   });
   assert.deepEqual(attackOnce(data), { hp: 2, step: 6 });
-  assert.deepEqual(attackOnce(data, { weaponId: "weapon.heavy" }), { hp: 1, step: 12 });
+  assert.deepEqual(attackOnce(data, { ...data.config.startBuild, weaponId: "weapon.heavy" }), { hp: 1, step: 12 });
   const enemy = { typeId: TYPE_ID, x: 445, y: 300 };
   const player = { x: 380, y: 300, facing: "east" };
   assert.equal(isEnemyInAttackRange(player, enemy, data), false);
-  assert.equal(isEnemyInAttackRange({ ...player, build: { weaponId: "weapon.heavy" } }, enemy, data), true, "the autopilot uses the same reach");
-  const state = fight(data, { weaponId: "weapon.heavy" });
+  assert.equal(isEnemyInAttackRange({ ...player, build: { ...data.config.startBuild, weaponId: "weapon.heavy" } }, enemy, data), true, "the autopilot uses the same reach");
+  const state = fight(data, { ...data.config.startBuild, weaponId: "weapon.heavy" });
   state.world.encounter.player.attackPhase = "windup";
   assert.equal(getEncounterView(state, data).player.attackRect.w, 60, "and so does the picture");
 });
 
-test("an unknown weapon is a FatalError, not a silent default", () => {
-  assert.throws(() => getPlayerStats({ build: { weaponId: "__proto__" } }, loadGameData()), { code: "data.weapon.missing" });
+test("level and equipment add to the weapon's numbers, in any order, down to the lowest value", () => {
+  const data = withChanges((c) => {
+    c.levels.push({ level: 2, modifiers: { maxHp: 1, attackDamage: 1 } });
+    c.equipment["equipment.coat"] = { id: "equipment.coat", name: "测试外衣", slot: "body", modifiers: { maxHp: 2, attackRecoverySteps: 3 } };
+    c.equipment["equipment.charm"] = { id: "equipment.charm", name: "测试护符", slot: "charm", modifiers: { attackWindupSteps: -99, attackReach: 5 } };
+  });
+  const build = { weaponId: "weapon.basic", level: 2, equipment: { body: "equipment.coat", charm: "equipment.charm" } };
+  const expected = { maxHp: 6, attackDamage: 2, attackReach: 33, attackWidth: 24, attackWindupSteps: 1, attackRecoverySteps: 17 };
+  assert.deepEqual(getPlayerStats({ build }, data), expected);
+  assert.deepEqual(getPlayerStats({ build: { ...build, equipment: { charm: "equipment.charm", body: "equipment.coat" } } }, data), expected);
+  assert.deepEqual(attackOnce(data, build), { hp: 1, step: 1 }, "the fight uses them");
+});
+
+test("the start of an encounter gives the player their full health", () => {
+  const data = withChanges((c) => { c.levels.push({ level: 2, modifiers: { maxHp: 4 } }); });
+  const state = createInitialState({ data, checkpointId: "CH01-CP04", seed: 1 });
+  Object.assign(state.player, { x: 300, y: 300, build: { ...data.config.startBuild, level: 2 } });
+  const result = stepGame(state, { intents: [], autopilot: state.autopilot }, data);
+  assert.equal(result.state.world.encounter.player.hp, 7);
+});
+
+test("an unknown weapon, piece or level is a FatalError, not a silent default", () => {
+  const data = loadGameData();
+  const start = data.config.startBuild;
+  assert.throws(() => getPlayerStats({ build: { ...start, weaponId: "__proto__" } }, data), { code: "data.weapon.missing" });
+  assert.throws(() => getPlayerStats({ build: { ...start, equipment: { body: "none" } } }, data), { code: "data.equipment.missing" });
+  assert.throws(() => getPlayerStats({ build: { ...start, level: 2 } }, data), { code: "data.level.missing" });
 });

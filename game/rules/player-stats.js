@@ -1,24 +1,38 @@
 /**
  * @module rules/player-stats
- * Responsibility: the only place that works out the player's effective combat numbers (0129), so that
- *   fighting, drawing and the autopilot always use the same ones.
+ * Responsibility: the only place that works out the player's effective combat numbers from weapon, level
+ *   and equipment (0129, 0130), so that fighting, drawing and the autopilot always use the same ones.
  * Owns state: none (pure functions).
- * Public API: getPlayerStats(player, data) -> { maxHp, attackDamage, attackReach, attackWidth,
+ * Public API: PLAYER_STATS, getPlayerStats(player, data) -> { maxHp, attackDamage, attackReach, attackWidth,
  *   attackWindupSteps, attackRecoverySteps }
  * Depends on: core/errors
  */
 import { FatalError } from "../core/errors.js";
 
+/** Every stat a level or a piece of equipment may change, with its lowest value. */
+export const PLAYER_STATS = Object.freeze({ maxHp: 1, attackDamage: 1, attackReach: 1, attackWidth: 1, attackWindupSteps: 1, attackRecoverySteps: 1 });
+
 /**
- * @param {{ build?: { weaponId: string } }} player The player partition; without a build of its own the
+ * The weapon's numbers and the player's health, plus the level's and each worn piece's modifiers.
+ * @param {{ build?: { weaponId: string, equipment: Record<string, string>, level: number } }} player The player partition; without a build of its own the
  *   player has config.startBuild.
  * @param {object} data Frozen game data.
- * @throws {FatalError} When the weapon does not exist.
+ * @throws {FatalError} When the weapon, a piece of equipment or the level does not exist.
  */
 export function getPlayerStats(player, data) {
   const build = player.build ?? data.config.startBuild;
-  const weapon = Object.hasOwn(data.weapons, build.weaponId) ? data.weapons[build.weaponId] : null;
-  if (!weapon) throw new FatalError(`Unknown weapon: ${build.weaponId}`, { code: "data.weapon.missing", context: { weaponId: build.weaponId } });
-  const { attackDamage, attackReach, attackWidth, attackWindupSteps, attackRecoverySteps } = weapon;
-  return { maxHp: data.config.combat.playerHp, attackDamage, attackReach, attackWidth, attackWindupSteps, attackRecoverySteps };
+  const { attackDamage, attackReach, attackWidth, attackWindupSteps, attackRecoverySteps } = pick("weapon", data.weapons, build.weaponId);
+  const stats = { maxHp: data.config.combat.playerHp, attackDamage, attackReach, attackWidth, attackWindupSteps, attackRecoverySteps };
+  const sources = [pick("level", data.levels, build.level - 1), ...Object.values(build.equipment).map((id) => pick("equipment", data.equipment, id))];
+  for (const { modifiers } of sources) {
+    for (const [key, amount] of Object.entries(modifiers)) stats[key] += amount;
+  }
+  // Limited after everything is added, so the order of the pieces never matters.
+  for (const [key, lowest] of Object.entries(PLAYER_STATS)) stats[key] = Math.max(lowest, stats[key]);
+  return stats;
+}
+
+function pick(kind, table, key) {
+  if (Object.hasOwn(table, key)) return table[key];
+  throw new FatalError(`Unknown ${kind}: ${key}`, { code: `data.${kind}.missing`, context: { key } });
 }
