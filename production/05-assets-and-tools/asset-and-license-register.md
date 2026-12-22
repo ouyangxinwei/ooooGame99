@@ -63,6 +63,8 @@
 
 `game/asset/` 中的 7 张图片全部为 **REVIEW_REQUIRED**：来源、作者、生成工具和许可尚未提供。逐项用途、文件和现状见[图片素材目录](art-asset-catalog-v0.1.md)。它们已随 GitHub Pages 验收环境部署，正式发布前必须补齐或替换。
 
+线索：林间背景原图（WebP）内嵌的元数据显示由 Meta 的 AI 生成服务产出，它是 A02、A03 背景的拼图来源之一；没有校验签名，许可仍未确认，见 [0096 样张检查](../work-orders/archive/0096-p0-art-sample-review-v0.1.md)。
+
 ## 6. 发布前检查
 
 - [ ] 所有随发行版本分发的第三方内容均已登记。

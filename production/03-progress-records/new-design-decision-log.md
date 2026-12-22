@@ -206,10 +206,10 @@
 
 ## 2026-12-22｜已实现内容写入 design/
 
-- 制作人决定以 0129–0142 已实现的内容为最新设计，写入 `design/`，见 [0153](../work-orders/0153-design-baseline-update-build-items-and-trade.md)。
+- 制作人决定以 0129–0142 已实现的内容为最新设计，写入 `design/`，见 [0153](../work-orders/archive/0153-design-baseline-update-build-items-and-trade.md)。
 - 本目录中尚未实现的设计仍是提案。以后有新玩法时，先更新 `design/` 再写代码。
 
 
 ## 2026-12-22｜目录合并
 
-- 制作人决定取消 `newDesign/` 和 `newAIDev/`，按内容并入 `design/` 和 `production/`，见 [0154](../work-orders/0154-merge-newdesign-and-newaidev.md)。
+- 制作人决定取消 `newDesign/` 和 `newAIDev/`，按内容并入 `design/` 和 `production/`，见 [0154](../work-orders/archive/0154-merge-newdesign-and-newaidev.md)。

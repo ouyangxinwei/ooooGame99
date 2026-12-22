@@ -112,15 +112,15 @@ at 40% across, 78% down. Dense old trees and roots in the upper left, ferns and 
 
 - **用途：** 主角岚，所有有背景图的区域
 - **文件：** `asset/characters/player/player-sprite-sheet.png`（1024×1024，4×4 格，每格 256×256）
-- **现状：** 临时。只有走路；部分侧面格方向画反，清单中已避开，所以左右行走各只有两帧；身体与手臂之间有少量绿色残留。
+- **现状：** 临时。外观与设计不符：设计为绿色短外套加短肩披，现图是棕色外套、没有肩披，正式图按下面的提示词重做。只有走路；部分侧面格方向画反，清单中已避开，所以左右行走各只有两帧；身体与手臂之间有少量绿色残留。
 - **来源：** 待确认（仓库 `asset/characters/player/` 中已有）
 - **许可：** 待确认
 - **约束：** 服装局部细节尚未定稿，不借换图锁定；武器不作为主要视觉元素，所以攻击不画刀剑。
 - **提示词：**
 
 ```text
-One sprite sheet of a single young border explorer: short dark hair, plain brown travel jacket, dark trousers,
-brown boots, small backpack. Practical and modest, natural colors. No visible weapon.
+One sprite sheet of a single young border explorer: short natural hair, short open forest-green jacket over a light
+lining, short rounded shoulder cape, brown and beige details, small travel backpack, tool pouch at the waist. Practical and modest, natural colors. No visible weapon.
 A strict grid of equal square cells, transparent background, feet on the same line in every cell.
 Rows, each row one action in one direction, the whole row facing the SAME way:
 idle front, idle back, idle left, idle right (4 frames each);

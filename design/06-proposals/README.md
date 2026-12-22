@@ -1,6 +1,6 @@
 # 设计提案区
 
-- 状态：**未批准的设计提案。** 2026-12-22 由原 `newDesign/` 合并而来，见 [0154](../../production/work-orders/0154-merge-newdesign-and-newaidev.md)。
+- 状态：**未批准的设计提案。** 2026-12-22 由原 `newDesign/` 合并而来，见 [0154](../../production/work-orders/archive/0154-merge-newdesign-and-newaidev.md)。
 - 作用：保存以后可能采用的玩法设计，避免和正式设计混在一起。
 
 ## 1. 使用规则

@@ -31,6 +31,7 @@
 | 玩家战斗循环、敌人行为、四章战斗递进与 Boss 规则 | [战斗与敌人表现设计 V0.1](../02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 章节文档负责遭遇位置和叙事作用；角色/敌人/Boss 概念简表负责视觉方向，不维护招式数值和战斗规则。 |
 | 武器、装备、等级、物品、奖励、武器技能、货币与商店 | [角色构筑、道具、技能与交易设计 V0.1](../02-gameplay/character-build-items-and-trade-v0.1.md) | 战斗文档负责战斗循环和敌人；UI 文档负责背包与商店窗口；章节文档只写本章的获得位置。岚的源流能力仍由 Sourceflow 规则定义。 |
 | 第一章关卡流程、区域职责与开发实施入口 | [第一章关卡实施主设计 V1.0](../03-level-design/chapter-01/chapter-01-master-v1.0.md) | 第一章区域细节由区域文件维护；逻辑区域与物理场景映射见区域地图与连接表；任务/事件条件见事件登记表。旧版[第一章完整关卡设计 V0.1](../03-level-design/chapter-01-level-design-v0.1.md)保留为原始批准基线与追溯材料，不再作为开发者首要入口。 |
+| 第一章对白、观察和提示原文 | [第一章正式文本 V1.0](../03-level-design/chapter-01/chapter-01-texts-v1.0.md) | 区域文件和事件登记表只引用编号，不另写原文。 |
 | 第二至第四章关卡流程 | [第二章](../03-level-design/chapter-02-level-design-v0.1.md)、[第三章](../03-level-design/chapter-03-level-design-v0.1.md)、[第四章](../03-level-design/chapter-04-level-design-v0.1.md) | 各章节维护自身关卡内容；跨章事件顺序回到四章事件连续性文档。 |
 | 第一章交互体验、能力教学、机关与基础战斗应用 | [第一章玩法体验与关卡交互细化 V0.1](../03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md) | 该文件继续作为交互体验与边界的权威来源；第一章主文档和区域文件只描述本章应用，不复制完整规则。 |
 | 首个 5–10 分钟可玩切片的范围与验收 | [第一段可玩内容大纲 V0.1](../03-level-design/first-playable-segment-outline-v0.1.md) | 仅定义最小原型范围，不代表完整第一章范围；完整章节入口见第一章主设计 V1.0。 |

@@ -17,6 +17,7 @@
 ## 专项管理文件
 - [区域地图与连接表](./chapter-01-area-map-and-connections-v1.0.md)
 - [任务与事件登记表](./chapter-01-event-registry-v1.0.md)
+- [正式文本](./chapter-01-texts-v1.0.md)
 - [第一章验收清单](./chapter-01-acceptance-checklist-v1.0.md)
 
 ## 公共规则（权威来源）

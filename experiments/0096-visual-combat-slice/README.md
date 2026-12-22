@@ -1,8 +1,8 @@
 # 0096 视觉与战斗实验切片（第一轮程序 · 占位资源）
 
 - 任务：[0096 Work Order](../../production/work-orders/0096-chapter1-single-screen-high-quality-web-visual-combat-slice.md)
-- 接口依据：[0096 美术资源—运行时接口约定 V0.1](../../production/work-orders/0096-asset-runtime-interface-and-developer-prompt-v0.1.md)
-- 美术需求：[0096 美术资源需求清单 V0.1](../../production/work-orders/0096-art-asset-requirements-v0.1.md)
+- 接口依据：[0096 美术资源—运行时接口约定 V0.1](../../production/work-orders/archive/0096-asset-runtime-interface-and-developer-prompt-v0.1.md)
+- 美术需求：[0096 美术资源需求清单 V0.1](../../production/work-orders/archive/0096-art-asset-requirements-v0.1.md)
 - 依据工程规范：software-development-standard-v0.1（实验目录不在规范第 3.1 节 `game/` 范围内，沿用其模块说明、依赖方向、日志、错误、测试与命名条款）
 - 性质：**隔离实验原型**。规则、数值、玩家/怪物形象均为 prototype-only，不是正式第一章战斗、角色或敌人设定；不接入正式存档、剧情、玩家入口或部署。
 
@@ -21,9 +21,9 @@ python -m http.server 8000
 - `http://localhost:8000/experiments/0096-visual-combat-slice/?art=p0`：第一场景背景、光照、玩家、怪物换成仓库 `asset/` 中的 P0 静态样张（原地引用，不复制、不修改）。所有动作暂用同一静态帧。可加 `&size=s|m|l`（显示高度候选）、`&pixelated=1`（强制最近邻）、`&collision=1`（显示碰撞/出口/身体框）、`&lighting=0`（关闭光照层）。
 - `http://localhost:8000/experiments/0096-visual-combat-slice/art-review.html`：逐张实测（尺寸、Alpha、包围盒、洋红残边、像素网格、脚底基线）与放大/合成对比。
 - 第三轮决定：高清平滑像素风；北/南为两个主要出口；西南小径为装饰；怪物显示高度 44 世界像素。具体出口/碰撞坐标由 0097 完成视觉对照后更新。
-- 检查结论：[0096 P0 美术样张检查与真实画面适配报告](../../production/work-orders/0096-p0-art-sample-review-v0.1.md)。
+- 检查结论：[0096 P0 美术样张检查与真实画面适配报告](../../production/work-orders/archive/0096-p0-art-sample-review-v0.1.md)。
 
-操作：WASD / 方向键移动；J 或空格普通攻击；K 技能；R 重开本场景；当前配置仍保留第二轮东侧出口；0097 的目标是改为北/南两个主要出口。西南小径按制作人决定仅作装饰，不触发场景切换；画面下方按钮切换 低 / 标准 / 高 画质。地址加 `?log=debug` 输出 DEBUG 日志。
+操作：WASD / 方向键移动；J 或空格普通攻击；K 技能；R 重开本场景；当前配置有北、南、东三个出口；东侧是第二轮遗留，去留未定。西南小径按制作人决定仅作装饰，不触发场景切换；画面下方按钮切换 低 / 标准 / 高 画质。地址加 `?log=debug` 输出 DEBUG 日志。
 
 ## 测试
 

@@ -19,7 +19,7 @@
 ## 状态/检查点/验收
 建议检查点：枯溪入口。
 
-**实现 ID（0032 确定，已在代码中使用；改名需提供存档迁移）：** 区域 `CH01-A02`；检查点 `CH01-CP03`（枯溪入口，(106, 130)）；异常水痕可观察物 `CH01-OBS-CREEK-TRACE` / 标记 `CH01-A02-TRACE`；观察事件 `CH01-E011`、线索 `CH01-CLUE-001`（占位文本）、状态键 `ch01_creek_trace_observed`；旧设施观察点标记 `CH01-A02-LOOKOUT`（支路，仅展示）；出口 `CH01-A02-EXIT-DEEP-FOREST`（需 `CH01-Q002` 进行中，观察不是前置）；路线 `CH01-A02-R01` / `CH01-A02-R02`、计划 `CH01-A02-PLAN`；目标 `CH01-OBJ-FOLLOW-CREEK` / `CH01-OBJ-A02-DONE`。坐标为灰盒数据，不是最终契约。
+**实现 ID（0032 确定，已在代码中使用；改名需提供存档迁移）：** 区域 `CH01-A02`；检查点 `CH01-CP03`（枯溪入口，(106, 130)）；异常水痕可观察物 `CH01-OBS-CREEK-TRACE` / 标记 `CH01-A02-TRACE`；观察事件 `CH01-E011`、线索 `CH01-CLUE-001`、状态键 `ch01_creek_trace_observed`；旧设施观察点标记 `CH01-A02-LOOKOUT`（可选支路）；出口 `CH01-A02-EXIT-DEEP-FOREST`（需 `CH01-Q002` 进行中，观察不是前置）；路线 `CH01-A02-R01` / `CH01-A02-R02`、计划 `CH01-A02-PLAN`；目标 `CH01-OBJ-FOLLOW-CREEK` / `CH01-OBJ-A02-DONE`。坐标为灰盒数据，不是最终契约。
 
 **状态与检查点：** 可记录水痕观察状态 `ch01_creek_trace_observed`；本区域不记录或触发首次感知教学，感知教学状态由 A04 的 `CH01-E003` 负责。
 
@@ -29,20 +29,17 @@
 
 - **使用的共用系统：** SYS-RUNTIME、SYS-RUN-CONTROL、SYS-VIEWPORT-RENDER、SYS-MOVEMENT、SYS-AREA、SYS-INTERACT、SYS-DIALOGUE、SYS-STORY、SYS-CHECKPOINT、SYS-AUTOPILOT、SYS-SAVE、SYS-DATA-CHECK、SYS-DEBUG-LOG。通用行为与代码入口见[共用系统能力索引](../../../../production/06-engineering/system-capability-index.md)。
 - **本地图数据：** `game/data/areas/ch01-a02-dry-creek-trail.js`；关联剧情数据 `game/data/ch01-story.js`、路线/计划 `game/data/autopilot-routes.js`、检查点 `game/data/checkpoints.js`、配置 `game/data/game-config.js`。
-- **背景图（0126）：** `game/asset/backgrounds/ch01-a02-dry-creek-trail.webp`，由 `scripts/a02-background.js` 按本图坐标合成；碰撞与画面一致，见 [0126](../../../../production/work-orders/0126-a02-dry-creek-background.md)。
+- **背景图（0126）：** `game/asset/backgrounds/ch01-a02-dry-creek-trail.webp`，由 `scripts/a02-background.js` 按本图坐标合成；碰撞与画面一致，见 [0126](../../../../production/work-orders/archive/0126-a02-dry-creek-background.md)。
 - **地图专属差异：** 干涸河床绘制细节、倒木与碎石静态障碍、主路绕行、可跳过旧设施观察支路、异常水痕标记；CH01-E011 通过普通交互完成观察并设置 `ch01_creek_trace_observed`。水痕观察不是出口前置。A02 出口自 0035 起切换到 A03（落点 (30, 300)，阶段 `forest_deep`）。
 - **已验证项：** A01→A02 真实区域切换；A02 主路移动/障碍绕行；E011 水痕观察、线索显示与状态记录；CP03；A02 出口结果阶段。自动化覆盖见 `tests/rules/area-a02.test.js`、`tests/flows/mainline.test.js`、`tests/flows/autopilot-run.test.js`、`tests/flows/save-restore.test.js`。任务记录：0032。
 - **验证维度：** 自动化测试：有（0032 交付时全套 173 项通过，含 A02 专项与主线流程）；本地浏览器：有（0032 执行记录）；线上运行：有（0032 部署后跑到 A02 出口）；真机验收：待制作人验收。
-- **未验证/限制：** 真机横屏、触控与试玩体验尚未验收；正式美术/最终线索文本待后续制作；本区域不实现感知。A02→A03 的连接已由 0035 实现（自动化测试与本地/线上浏览器运行已验证）。
+- **未验证/限制：** 真机横屏、触控与试玩体验尚未验收；正式美术待后续制作；本区域不实现感知。A02→A03 的连接已由 0035 实现（自动化测试与本地/线上浏览器运行已验证）。
 
-## 旧设施观察支路补充设计（0046，2026-12-21；待实施）
+## 可选支路：旧设施记录（已实现）
 
-- 现有标记：`CH01-A02-LOOKOUT`，坐标约 `(648,40)`；沿现有北侧支路从主路约 `(648,118)` 进入，观察点附近建议在 `(648,72)` 交互。当前仅为灰盒数据坐标，真实可达性仍待代码实施后的运行验证。
-- 拟新增对象：`CH01-OBS-OLD-FACILITY-RECORD`（observable，引用现有 marker `CH01-A02-LOOKOUT`）；拟新增事件 `CH01-E013`（observe），其 `dialogueId` 明确映射到 `CH01-CLUE-004`；线索沿用 `game/data/ch01-story.js` 现有 `DIALOGUES` observation 结构；完成后设置 `ch01_old_facility_observed`。
-- 线索内容仅说明石台测水刻度与旧水道维护标记，表明这里曾定期记录水位和巡检水道；不解释异常根因，不泄露 A04 导流谜题答案。
-- 开放条件：仅 `CH01-Q002=active`。E012 完成 Q002 后，即使返回 A02，也保持关闭；不重开任务、不补发线索。该限制必须在对象提示层避免误导玩家，若现有提示能力无法表达，应记录限制交制作人决定，不在本支路任务中新增提示系统。
-- 交互注意：现有规则按最近对象选择，再检查事件完成状态和前置条件，不自动跳过已完成/不可用对象。E011 水痕点与旧设施点相距较远，预期互不抢占；仍须在实施后定向验证。E013 完成后重复交互应被拒绝为已完成。
-- 奖励（制作人 2026-12-22）：完成 `CH01-E011` 得草药包 1；完成 `CH01-E013` 得旧测水杆和经验 5。仍为可选，规则见[角色构筑、道具、技能与交易设计](../../../02-gameplay/character-build-items-and-trade-v0.1.md)。
-- 当前状态：以上是 0046 审查后的设计补充，不代表对象、事件、线索或 flag 已写入代码；尚未运行游戏、碰撞、存档或真人试玩验证。
+- **作用：** 让玩家第一次意识到这里曾有人长期维护水道。不解释断水原因，不透露 A04 的答案。
+- **流程：** 从主路约 (648,130) 沿北侧支路走到 (648,72)，调查石台 `CH01-OBS-OLD-FACILITY-RECORD`（标记 `CH01-A02-LOOKOUT`）→ 完成 `CH01-E013`，读到 `CH01-CLUE-004`（见[正式文本](../chapter-01-texts-v1.0.md)）→ 设置 `ch01_old_facility_observed`。
+- **开放条件：** 仅 `CH01-Q002` 进行中。只能完成一次。自动演示的主线路线不进入。
+- **奖励（制作人 2026-12-22）：** `CH01-E011` 得草药包 1；`CH01-E013` 得旧测水杆和经验 5。都不是主线条件，规则见[角色构筑、道具、技能与交易设计](../../../02-gameplay/character-build-items-and-trade-v0.1.md)。
 
 - **2026-12-21（0091/0046）：** `CH01-CLUE-001` 已替换为 0090 §3.2 正式文本。旧设施观察点已实现为可选观察 `CH01-E013`（线索 `CH01-CLUE-004`，旗标 `ch01_old_facility_observed`），从主路约 (648,130) 沿支路北行至 (648,72) 可调查；自动驾驶主线不进入。手机横屏下观察点曾被页面顶部按钮栏遮挡，已由 0092 修复（按钮栏单独占一行）。

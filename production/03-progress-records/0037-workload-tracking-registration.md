@@ -3,7 +3,7 @@
 - **状态**：已登记，统计进行中；会话关联待 0037 开发会话启动时执行
 - **依据**：[claude-code-workload-tracking-design-v0.2.md](../06-engineering/claude-code-workload-tracking-design-v0.2.md)（当前生效）；做法沿用 [0036 试点登记](0036-workload-tracking-pilot-registration.md)
 - **工具**：[tools/claude-workload-tracker/](../../tools/claude-workload-tracker/README.md) 0.1.0
-- **批准**：制作人 2026-12-21 最终批准 0037，并决定开工前登记工作量统计（见 [0037 任务单](../work-orders/0037-a04-a05-old-waterway-and-sourceflow-restoration.md)第 0 节）
+- **批准**：制作人 2026-12-21 最终批准 0037，并决定开工前登记工作量统计（见 [0037 任务单](../work-orders/archive/0037-a04-a05-old-waterway-and-sourceflow-restoration.md)第 0 节）
 
 ## 1. 登记信息
 
