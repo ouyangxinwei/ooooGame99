@@ -25,16 +25,17 @@
 | [00-overview/design-document-organization-history-and-plan.md](../../design/00-overview/design-document-organization-history-and-plan.md) | 不涉及游戏 |  |
 | [00-overview/design-document-overlap-review-v0.1.md](../../design/00-overview/design-document-overlap-review-v0.1.md) | 不涉及游戏 |  |
 | [00-overview/game-experience-targets-v0.1.md](../../design/00-overview/game-experience-targets-v0.1.md) | 已对齐 |  |
-| [00-overview/gameplay-and-presentation-decisions-v0.2.md](../../design/00-overview/gameplay-and-presentation-decisions-v0.2.md) | 有缺口 | G11 |
+| [00-overview/gameplay-and-presentation-decisions-v0.2.md](../../design/00-overview/gameplay-and-presentation-decisions-v0.2.md) | 有缺口 | G11、G33–G39 |
 | [00-overview/independent-design-principles-v0.1.md](../../design/00-overview/independent-design-principles-v0.1.md) | 已对齐 |  |
 | [00-overview/overall-production-direction-v0.1.md](../../design/00-overview/overall-production-direction-v0.1.md) | 已对齐 |  |
 | [01-story/character-relationships-and-character-arcs-v0.1.md](../../design/01-story/character-relationships-and-character-arcs-v0.1.md) | 已对齐 | 居民见 M13；第二至四章未做 |
 | [01-story/four-chapter-mainline-skeleton-l1-v0.1.md](../../design/01-story/four-chapter-mainline-skeleton-l1-v0.1.md) | 已对齐 | 第二至四章未做 |
 | [01-story/four-chapter-story-flow-and-event-continuity-v0.1.md](../../design/01-story/four-chapter-story-flow-and-event-continuity-v0.1.md) | 已对齐 | 第二至四章未做 |
 | [01-story/story-framework-v0.2.md](../../design/01-story/story-framework-v0.2.md) | 已对齐 | 第二至四章未做 |
-| [02-gameplay/character-build-items-and-trade-v0.1.md](../../design/02-gameplay/character-build-items-and-trade-v0.1.md) | 已对齐 |  |
-| [02-gameplay/combat-enemy-and-boss-design-v0.1.md](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 已对齐 | 第二至四章未做 |
+| [02-gameplay/character-build-items-and-trade-v0.1.md](../../design/02-gameplay/character-build-items-and-trade-v0.1.md) | 有缺口 | G33–G36 |
+| [02-gameplay/combat-enemy-and-boss-design-v0.1.md](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 有缺口 | G37、G38；第二至四章未做 |
 | [02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md](../../design/02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md) | 已对齐 | 连接部分属第二至四章，未做 |
+| [02-gameplay/puzzle-design-v0.1.md](../../design/02-gameplay/puzzle-design-v0.1.md) | 未做 | G39；从第二章开始使用 |
 | [02-gameplay/sourceflow-rules-v0.1.md](../../design/02-gameplay/sourceflow-rules-v0.1.md) | 已对齐 | 连接能力未做 |
 | [03-level-design/README.md](../../design/03-level-design/README.md) | 索引 |  |
 | [03-level-design/chapter-01-level-design-v0.1.md](../../design/03-level-design/chapter-01-level-design-v0.1.md) | 不作依据 | 旧版，以第一章主设计为准 |
@@ -71,7 +72,7 @@
 | [04-visual-art/ui-vfx-props-asset-candidate-research-v0.1.md](../../design/04-visual-art/ui-vfx-props-asset-candidate-research-v0.1.md) | 不涉及游戏 | 候选研究 |
 | [04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md](../../design/04-visual-art/vfx-environment-feedback-and-sourceflow-visual-design-v0.1.md) | 已对齐 |  |
 | [05-ui-audio/game-presentation-consistency-and-feedback-guidelines-v0.1.md](../../design/05-ui-audio/game-presentation-consistency-and-feedback-guidelines-v0.1.md) | 已对齐 |  |
-| [05-ui-audio/game-ui-and-interaction-design-v0.1.md](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md) | 有缺口 | G28 |
+| [05-ui-audio/game-ui-and-interaction-design-v0.1.md](../../design/05-ui-audio/game-ui-and-interaction-design-v0.1.md) | 有缺口 | G28、G34、G35 |
 | [05-ui-audio/music-and-sound-design-v0.1.md](../../design/05-ui-audio/music-and-sound-design-v0.1.md) | 有缺口 | G09 |
 | [README.md](../../design/README.md) | 索引 | 已补视觉规范 |
 
