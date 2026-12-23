@@ -34,7 +34,8 @@
 | 第一章关卡流程、区域职责与开发实施入口 | [第一章关卡实施主设计 V1.0](../03-level-design/chapter-01/chapter-01-master-v1.0.md) | 第一章区域细节由区域文件维护；逻辑区域与物理场景映射见区域地图与连接表；任务/事件条件见事件登记表。旧版[第一章完整关卡设计 V0.1](../03-level-design/chapter-01-level-design-v0.1.md)保留为原始批准基线与追溯材料，不再作为开发者首要入口。 |
 | 第一章对白、观察和提示原文 | [第一章正式文本 V1.0](../03-level-design/chapter-01/chapter-01-texts-v1.0.md) | 区域文件和事件登记表只引用编号，不另写原文。 |
 | 第二章地图、事件、谜题、遭遇和原文 | [第二章主设计 V1.0](../03-level-design/chapter-02/chapter-02-master-v1.0.md)、[登记表](../03-level-design/chapter-02/chapter-02-event-registry-v1.0.md)、[正式文本](../03-level-design/chapter-02/chapter-02-texts-v1.0.md) | [第二章关卡设计 V0.1](../03-level-design/chapter-02-level-design-v0.1.md)维护体验目标和区域叙事；系统规则仍回到专项文档。 |
-| 第三、第四章关卡流程 | [第三章](../03-level-design/chapter-03-level-design-v0.1.md)、[第四章](../03-level-design/chapter-04-level-design-v0.1.md) | 各章节维护自身关卡内容；跨章事件顺序回到四章事件连续性文档。 |
+| 第三章地图、事件、谜题、遭遇和原文 | [第三章主设计 V1.0](../03-level-design/chapter-03/chapter-03-master-v1.0.md)、[登记表](../03-level-design/chapter-03/chapter-03-event-registry-v1.0.md)、[正式文本](../03-level-design/chapter-03/chapter-03-texts-v1.0.md) | [第三章关卡设计 V0.1](../03-level-design/chapter-03-level-design-v0.1.md)维护体验目标和区域叙事；系统规则仍回到专项文档。 |
+| 第四章关卡流程 | [第四章](../03-level-design/chapter-04-level-design-v0.1.md) | 章节文件维护自身关卡内容；跨章事件顺序回到四章事件连续性文档。 |
 | 第一章交互体验、能力教学、机关与基础战斗应用 | [第一章玩法体验与关卡交互细化 V0.1](../03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md) | 该文件继续作为交互体验与边界的权威来源；第一章主文档和区域文件只描述本章应用，不复制完整规则。 |
 | 首个 5–10 分钟可玩切片的范围与验收 | [第一段可玩内容大纲 V0.1](../03-level-design/first-playable-segment-outline-v0.1.md) | 仅定义最小原型范围，不代表完整第一章范围；完整章节入口见第一章主设计 V1.0。 |
 | 第一章地图空间组织、动线、探索节奏与灰盒边界 | [第一章场景与地图整体设计 V0.1](../04-visual-art/chapter1-scene-and-map-overall-design-v0.1.md) | 该文件继续维护物理空间与地图制作边界；第一章区域地图与连接表只维护逻辑区域映射、连接和返回路线。 |
