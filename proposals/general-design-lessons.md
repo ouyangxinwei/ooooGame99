@@ -1,6 +1,6 @@
 # 通用设计经验
 
-> **提案，未批准。** 这是评审新玩法时的检查点，不是新增规则。正式规则见[权威设计索引](../00-overview/authoritative-design-document-index-v0.1.md)。
+> **提案，未批准。** 这是评审新玩法时的检查点，不是新增规则。正式规则见[权威设计索引](../design/00-overview/authoritative-design-document-index-v0.1.md)。
 
 从早期机制研究中提炼，只保留通用原则，不包含任何作品的具体内容。
 

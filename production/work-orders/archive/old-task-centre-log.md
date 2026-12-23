@@ -657,4 +657,4 @@ work-orders/
 ## 0154：合并 newDesign 与 newAIDev（2026-12-22）
 
 - **状态：已完成（文档整理）；没有改动代码和正式设计规则。新功能开发暂停，待制作人确认后继续。**
-- **交付：**[工作单](0154-merge-newdesign-and-newaidev.md)、[设计提案区](../../../design/06-proposals/README.md)。
+- **交付：**[工作单](0154-merge-newdesign-and-newaidev.md)、[设计提案区](../../../proposals/README.md)。

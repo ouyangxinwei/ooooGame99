@@ -22,7 +22,7 @@
 | 文件 | 原因 |
 |---|---|
 | [第一章优先规则](../../00-governance/chapter-1-first-priority-policy-v0.1.md) | 排期决定，仍然有效 |
-| [许愿池流程](../../00-governance/wish-pool-workflow-v0.1.md)、[许愿池](../../00-governance/wish-pool.md) | 收集想法，用途独立 |
+| [许愿池流程](../../../wish-pool/workflow-v0.1.md)、[许愿池](../../../wish-pool/README.md) | 收集想法，用途独立 |
 | [双轨机制](../../00-governance/two-track-progress-and-advance-preparation-v0.1.md)、[B 线派发指南](../../00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md)、[B 线工作包](../../00-governance/parallel-preparation-work-packages-v0.1.md) | 资源准备专用 |
 
 [AI 开发体系](../../07-ai-development-system/README.md)仍是提案，不受影响。

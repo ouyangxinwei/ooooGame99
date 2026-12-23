@@ -15,7 +15,7 @@
 
 | 原位置 | 现在 |
 |---|---|
-| `newDesign/00-总体规划` 的玩法部分、`02`、`05` | [design/06-proposals](../../../design/06-proposals/README.md) |
+| `newDesign/00-总体规划` 的玩法部分、`02`、`05` | [design/06-proposals](../../../proposals/README.md) |
 | `newDesign/01`、`03`、`04` 和开发原则 | [06-engineering/foundation-proposals](../../06-engineering/foundation-proposals/README.md)；“游戏类型扩展”进提案区 |
 | 持续开发规范、执行提示词 | [00-governance](../../00-governance/) |
 | `newDesign/07` 任务清单 | [开发任务链](../development-task-chain.md) |
@@ -30,7 +30,7 @@
 
 - 任务只以任务中心为准，任务链改为它的下级清单。
 - 提案、工程提案和归档文件都加上状态说明；提案与正式设计的差异列在提案区首页。
-- 从参考研究提炼出[通用设计经验](../../../design/06-proposals/general-design-lessons.md)。
+- 从参考研究提炼出[通用设计经验](../../../proposals/general-design-lessons.md)。
 - 更新 `README.md`、`AGENTS.md` 和两份权威索引。
 - 修好 43 处合并前就失效的文档链接（只改路径，不改内容）。
 

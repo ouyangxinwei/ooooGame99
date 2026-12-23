@@ -2,7 +2,7 @@
 
 - 状态：当前生效。第四、五轮集中开发 2026-12-22 已完成，顺序见第 2.1、2.2 节，结果见[任务中心](README.md)第 2.1 节。
 - 职责：系统扩展任务（0128–0152、0182–0201）的先后顺序和任务卡。编号、完整任务队列和验收状态以[任务中心](README.md)为准。
-- 分工：正式设计在 `design/`，提案在 `design/06-proposals/`，规格在 `production/06-engineering/module-specs/`，代码在 `game/`，测试在 `tests/`。
+- 分工：正式设计在 `design/`，提案在 `proposals/`，规格在 `production/06-engineering/module-specs/`，代码在 `game/`，测试在 `tests/`。
 - 依据：[协作总规范](../00-governance/collaboration-standard-v0.1.md)、[工程规范](../06-engineering/README.md)。
 
 ## 1. 每个任务都遵守

@@ -17,7 +17,7 @@
 
 ## 1. 设计文件
 
-`design/06-proposals/`（未批准）和 `design/99-history/`（历史）不核对。
+最外层的 `proposals/`（未批准）和 `design/99-history/`（历史）不核对。
 
 | 文件 | 结论 | 说明 |
 |---|---|---|

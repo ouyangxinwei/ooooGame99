@@ -12,9 +12,9 @@
 | 想了解什么 | 入口 |
 |---|---|
 | 每一步怎么做、用什么提示词 | [使用流程手册](使用流程手册.md) |
-| 当前制作重点与许愿池 | [第一章当前唯一重点制作规则](production/00-governance/chapter-1-first-priority-policy-v0.1.md) · [许愿池](production/00-governance/wish-pool.md) |
+| 当前制作重点与许愿池 | [第一章当前唯一重点制作规则](production/00-governance/chapter-1-first-priority-policy-v0.1.md) · [许愿池](wish-pool/README.md) |
 | 设计基线、故事、玩法与关卡 | [Design 文档入口](design/README.md) |
-| 未批准的设计提案 | [设计提案区](design/06-proposals/README.md) |
+| 未批准的设计提案 | [设计提案区](proposals/README.md) |
 | 设计主题的权威文件及相互关系 | [权威设计文档关系索引](design/00-overview/authoritative-design-document-index-v0.1.md) |
 | 设计、开发、审核怎样协作 | [协作总规范](production/00-governance/collaboration-standard-v0.1.md) |
 | 开发路线、制作计划、工程与资源管理 | [Production 文档入口](production/README.md) |
@@ -30,6 +30,18 @@
 | 共用系统复用与按需检索 | [共用系统复用登记册与影响范围分析规范](production/06-engineering/reusable-system-registry-and-impact-analysis-v0.1.md) |
 | 解谜机制与多引擎研究 | [解谜机制研究与多引擎技术积累规划](production/06-engineering/puzzle-mechanics-cross-engine-study-plan-v0.1.md) |
 
+## 想法、提案和任务放在哪里
+
+这张表是唯一的一份，其他文件只链接到这里。
+
+| 内容 | 放在哪里 | 能不能作为开发依据 |
+|---|---|---|
+| 刚想到、还没分析的想法 | [许愿池](wish-pool/README.md) `wish-pool/` | 不能 |
+| 准备近期讨论、还没批准的玩法设计 | [设计提案区](proposals/README.md) `proposals/` | 不能 |
+| 分析过、暂时不做的工作（开发工具、工程规范、玩法功能都可以） | [待办整理](todo/README.md) `todo/` | 不能 |
+| 已经批准的正式设计 | [正式设计](design/README.md) `design/` | 能 |
+| 已经同意要做的任务 | [任务中心](production/work-orders/README.md) `production/work-orders/` | 能 |
+
 ## 当前进展
 
 - 四章 L1 主线骨架和主要设计基线已建立；各主题的当前有效设计以 Design 权威索引指向的专项文档为准。
@@ -39,7 +51,7 @@
 - 地图/区域开发遵循“先复用、后扩展”：先检查已实现系统，优先通过配置和数据复用；只有存在真实能力缺口时才新增代码。详细规则见 [开发推进方法与成熟度规范 §6.1](production/01-roadmap/development-approach-and-maturity-standard-v0.1.md)。
 - AI 开发按需读取系统索引和相关地图，不默认遍历全部历史地图；系统变更按影响范围检查和回归。详见 [共用系统复用登记册与影响范围分析规范](production/06-engineering/reusable-system-registry-and-impact-analysis-v0.1.md)。
 - 旧版四项灰盒门禁记录保留为历史验证参考，不再定义 A 线的唯一完成目标。
-- 新想法先按 [许愿池流程](production/00-governance/wish-pool-workflow-v0.1.md) 快速收集，集中整理后再决定是否转为设计或任务。
+- 新想法先按 [许愿池流程](wish-pool/workflow-v0.1.md) 快速收集，集中整理后再决定是否转为设计或任务。
 - 已记录浏览器本机高品质 2D/2.5D 表现目标及中央小画面战斗原型构想；0096 已确认沿用精致高清像素风，该实验已于 2026-12-22 关闭，正式画面见 `game/`。
 
 ## Git 提交规则
@@ -57,7 +69,7 @@
 
 ## 维护约定
 
-1. **Design** 决定做什么，维护游戏设计基线，未批准的内容只放在 `design/06-proposals/`；**Production** 管理怎么做和做到哪里，维护制作规则、路线、计划、工程规范、进度和任务证据；不另建平行的设计或规划目录；**Prototype** 保存用于概念验证的可运行原型；**Research** 保存研究资料；**todo** 存放已分析、暂时不做的工作，不是开发依据。
+1. **Design** 决定做什么，维护游戏设计基线，未批准的内容不放在这里；**Production** 管理怎么做和做到哪里，维护制作规则、路线、计划、工程规范、进度和任务证据；除下面的 `wish-pool/`、`proposals/`、`todo/` 外，不另建平行的设计或规划目录；**Prototype** 保存用于概念验证的可运行原型；**Research** 保存研究资料；**wish-pool**、**proposals** 和 **todo** 存放还没有决定要做的内容，分工见上面的《想法、提案和任务放在哪里》。
 2. 涉及具体规则时，优先查阅对应目录的权威文档索引，不以根目录 README 的摘要替代专项设计。
 3. 任务执行和验收状态以对应 Work Order 的最新记录为准。计划、代码提交、测试通过和制作人验收是不同状态。
 4. 历史资料用于追溯，不自动覆盖当前有效基线；第三方作品研究与原创项目内容保持隔离。

@@ -212,7 +212,7 @@ export function checkCoverage(table = readFileSync(new URL(`../../${COVERAGE}`, 
   const root = new URL("../../", import.meta.url);
   const list = (folder) => readdirSync(new URL(folder, root), { recursive: true }).map((name) => `${folder}/${name.replaceAll("\\", "/")}`);
   const files = [
-    ...list("design").filter((file) => file.endsWith(".md") && !/^design\/(06-proposals|99-history)\//.test(file)),
+    ...list("design").filter((file) => file.endsWith(".md") && !/^design\/99-history\//.test(file)),
     ...list("game").filter((file) => /\.(js|html|css)$/.test(file)),
   ];
   const rows = new Set([...table.matchAll(/^\| \[.+?\]\(\.\.\/\.\.\/(.+?)\)/gm)].map(([, file]) => file));

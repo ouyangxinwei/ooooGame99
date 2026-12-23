@@ -18,8 +18,8 @@
 | A/B 双轨项目适配 | [双轨推进机制](00-governance/two-track-progress-and-advance-preparation-v0.1.md) | 只维护 A/B 关系与协调原则；不维护当前阶段或 PREP 状态。 |
 | PREP 工作包内容与优先级 | [PREP 工作包](00-governance/parallel-preparation-work-packages-v0.1.md) | 唯一维护 PREP 定义、依赖、优先级、批次和状态的文件。 |
 | 当前章节制作范围 | [第一章当前唯一重点制作规则](00-governance/chapter-1-first-priority-policy-v0.1.md) | 第一章是当前唯一实际内容制作重点；第二至第四章暂缓实际内容开发，规定重新启动条件。 |
-| 许愿池收集与转化流程 | [许愿池流程](00-governance/wish-pool-workflow-v0.1.md) | 想法快速收集、集中整理、状态管理及转为正式设计/任务的唯一流程。 |
-| 许愿池记录 | [许愿池](00-governance/wish-pool.md) | 单一持续追加记录文件；记录不等于批准或排期。 |
+| 许愿池收集与转化流程 | [许愿池流程](../wish-pool/workflow-v0.1.md) | 想法快速收集、集中整理、状态管理及转为正式设计/任务的唯一流程。 |
+| 许愿池记录 | [许愿池](../wish-pool/README.md) | 单一持续追加记录文件；记录不等于批准或排期。 |
 | AI 开发体系（提案） | [AI 开发体系](07-ai-development-system/README.md) | 无人值守与任务调度方案，尚未采用；不覆盖当前协作规则。 |
 | B 线派发执行边界 | [B 线 PREP 派发指南](00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md) | 只说明如何派发、执行和交付，不复制 PREP 状态表。 |
 
