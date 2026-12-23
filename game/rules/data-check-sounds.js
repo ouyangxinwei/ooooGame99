@@ -23,6 +23,8 @@ export function checkSoundData(data) {
       if (sound.tones !== undefined) problems.push(`${where}: has both a file and tones`);
       continue;
     }
+    const { recording } = sound;
+    if (recording !== undefined && !(typeof recording.file === "string" && recording.volume > 0 && recording.volume <= 1)) problems.push(`${where}: a recording needs a file path and a volume up to 1`);
     const ok = sound.tones?.length > 0 && sound.tones.every((t) => t.from > 0 && t.to > 0 && t.seconds > 0 && t.volume > 0 && t.volume <= 1 && (t.at === undefined || t.at >= 0) && WAVES.has(t.wave));
     if (!ok) problems.push(`${where}: needs a file, or tones with positive numbers and a known wave`);
   }

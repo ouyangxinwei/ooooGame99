@@ -9,8 +9,9 @@
  * What each picture must show, its prompt, source and licence: production/05-assets-and-tools/
  * art-asset-catalog-v0.1.md, which has one section per id. Pictures never decide movement or hits.
  *
- * Every entry: id, type, file (relative to game/), width and height in pixels, quality ("placeholder" until
- * the producer approves the art as final).
+ * Every entry: id, type, file (relative to game/), width and height in pixels, quality: "planned" (still to be
+ * made: loaded only with ?art=1, until then the program draws the place), "placeholder" (in the game until the
+ * producer approves the art) or "final".
  * - scene: covers its whole area, 16:9. Collision shapes and occluders in the area data follow the picture.
  * - sprite: a sheet of cells. cell: [width, height] in pixels. draw: size in logical units, standing
  *   feetBelow units below its position (a prop: below the centre of its gate).
@@ -28,6 +29,7 @@ export const ASSETS = [
   { id: "scene.village", type: "scene", file: "asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png", width: 1672, height: 941, quality: "placeholder" },
   { id: "scene.dry-creek", type: "scene", file: "asset/backgrounds/ch01-a02-dry-creek-trail.webp", width: 1920, height: 1080, quality: "placeholder" },
   { id: "scene.forest-deep", type: "scene", file: "asset/backgrounds/ch01-a03-dry-creek-forest.webp", width: 1920, height: 1080, quality: "placeholder" },
+  { id: "scene.regulating-station", type: "scene", file: "asset/backgrounds/ch02-a05-regulating-station.png", width: 1920, height: 1080, quality: "planned" },
   {
     id: "player.hero",
     type: "sprite",

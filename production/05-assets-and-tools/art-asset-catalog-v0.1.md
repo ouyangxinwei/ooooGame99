@@ -4,6 +4,8 @@
 - 目的：现在的图片都是临时素材。以后有更好的模型或画师时，按这里的规格和提示词重新制作，替换后不用改游戏规则和绘制代码。
 - 程序读取的清单是 [game/data/assets.js](../../game/data/assets.js)；本文件按同一个 ID 说明每张图该画什么。自动测试会检查：清单里的图片文件存在且尺寸一致、`game/asset/` 里没有未登记的图片、每张图在这里都有一节。
 
+新的素材放在哪里、怎样预览，见 [game/asset/README.md](../../game/asset/README.md)。新素材的提示词放在素材旁边，不写在本文件里。
+
 ## 1. 怎样换一张图
 
 1. 找到对应 ID 的一节，用“通用要求”加该节的提示词生成新图。
@@ -108,6 +110,15 @@ A DRY creek bed crosses the map at 75-82% down; a faint side path leads from the
 at 40% across, 78% down. Dense old trees and roots in the upper left, ferns and undergrowth on the right.
 ```
 
+### `scene.regulating-station`
+
+- **用途：** 第二章 A05 调节分站的背景
+- **文件：** `asset/backgrounds/ch02-a05-regulating-station.png`（1920×1080）
+- **现状：** 还没有图，由程序画。放进文件后，只在 `?art=1` 的预览里显示。
+- **来源：** 待制作
+- **许可：** 待确认
+- **提示词：** 在[素材旁边的说明](../../game/asset/backgrounds/ch02-a05-regulating-station.md)里，这里不重复。
+
 ### `player.hero`
 
 - **用途：** 主角岚，所有有背景图的区域
@@ -192,4 +203,4 @@ Match the attached forest map in scale, colors and light.
 
 ## 4. 还没有图片的内容
 
-A04、A05 的背景、闸门、源流核心、节点和水流由程序绘制（`game/render/ruins-layer.js`），制作时在清单和本文件各加一条。声音目前没有接口。
+A04、A05 的背景、闸门、源流核心、节点和水流由程序绘制（`game/render/ruins-layer.js`），制作时在清单和本文件各加一条。第二至四章也一样，清单见 [game/asset/README.md](../../game/asset/README.md)。声音见同一文件第 6 节。

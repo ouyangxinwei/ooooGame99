@@ -3,11 +3,11 @@
  * Responsibility: draw the area (background picture or greybox), markers, autopilot target, player and (0036) the encounter on a
  *   Canvas 2D context.
  * Owns state: canvas size and scale, and when a barrier was seen opening (presentation only, never saved).
- * Public API: createCanvasRenderer(canvas, data) -> { resize(cssWidth, cssHeight, pixelRatio), draw(snapshot),
+ * Public API: createCanvasRenderer(canvas, data, options) -> { resize(cssWidth, cssHeight, pixelRatio), draw(snapshot),
  *   handleEvents(events) }
  * Depends on: core/control-mode, core/run-status, rules/geometry, rules/queries, rules/movement, render/asset-store, render/backdrop-layer,
  *   render/combat-layer, render/combat-sprites, render/flow-effects, render/foe-figures, render/gatekeeper-figure, render/greybox-layer, render/guardian-figure, render/marker-layer,
- *   render/land-looks, render/npc-facing, render/overflow-figure, render/perception-layer, render/pickup-marks, render/puzzle-layer, render/ruins-layer, render/scene-marks, rules/perception
+ *   render/land-looks, render/npc-facing, render/overflow-figure, render/perception-layer, render/pickup-marks, render/picture-changes, render/puzzle-layer, render/ruins-layer, render/scene-marks, rules/perception
  *
  * Longer than 400 lines on purpose (standard 3.3): the order in which one frame is drawn is easier to follow in one place.
  */
@@ -28,6 +28,7 @@ import { GUARDIAN_HEIGHT, createGuardianFigure } from "./guardian-figure.js";
 import { drawCreekDetail, drawDecorBlock, drawGroundBlock, drawObstacleBlock } from "./greybox-layer.js";
 import { drawPerception } from "./perception-layer.js";
 import { createPickupMarks } from "./pickup-marks.js";
+import { drawPictureChanges, isChanging } from "./picture-changes.js";
 import { createPuzzleLayer } from "./puzzle-layer.js";
 import { drawLever, drawSocket, drawSourceMarker, drawTrace } from "./marker-layer.js";
 import { drawPerson } from "./land-looks.js";
@@ -66,8 +67,9 @@ const COLORS = Object.freeze({
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {object} data Frozen game data.
+ * @param {{ artPreview?: boolean }} [options] artPreview: also show the pictures that are still being made.
  */
-export function createCanvasRenderer(canvas, data) {
+export function createCanvasRenderer(canvas, data, { artPreview = false } = {}) {
   const context = canvas.getContext("2d");
   const { logicalWidth, logicalHeight, playerHalfSize } = data.config;
   let scale = 1;
@@ -78,7 +80,7 @@ export function createCanvasRenderer(canvas, data) {
   let inRuins = false;
   // Pictures are presentation-only (data/assets). If one cannot load, the greybox stays the complete
   // fallback; game rules and collision never depend on it.
-  const pictures = createAssetStore(canvas, data.assets);
+  const pictures = createAssetStore(canvas, data.assets, { preview: artPreview });
   const enemySprite = createEnemySprite();
   const npcFacing = createNpcFacing();
   const bosses = { guardian: createGuardianFigure(), gatekeeper: createGuardianFigure(GATEKEEPER), overflow: createGuardianFigure(OVERFLOW), coreGuardian: createGuardianFigure(CORE_GUARDIAN) };
@@ -139,14 +141,20 @@ export function createCanvasRenderer(canvas, data) {
     if (onBackdrop) {
       context.drawImage(background.image, 0, 0, area.width, area.height);
       // State changes on top of the picture follow the same flags as the greybox decor.
+      if (inRuins) {
+        drawPictureChanges(context, { picture: background, area, drawItem: (item) => drawIfThere(item, state.flags, now, area), drawObstacle: (obstacle) => drawObstacleNow(obstacle, state.flags, now, area) });
+        drawRefusedFlows(area, now);
+      }
       for (const item of area.backdropDecor ?? []) {
         if (isDecorShown(item, state.flags)) drawBackdropDecor(context, item, now);
       }
       for (const item of [...area.decor, ...(area.backdropDecor ?? [])]) {
         if (item.kind === "label" && isDecorShown(item, state.flags)) drawLabel(item.label, item.x, item.y + 14, COLORS.labelLight);
+        // What the picture shows still has its name.
+        else if (inRuins && item.label && !isChanging(item)) drawLabel(item.label, item.x + item.w / 2, item.y + 14, COLORS.labelLight);
       }
       for (const obstacle of area.obstacles) {
-        if (obstacle.kind !== "gate") continue;
+        if (obstacle.kind !== "gate" || inRuins) continue;
         const barrier = pictures.get(obstacle.sprite);
         if (barrier) drawBarrier(context, barrier, obstacle, getOpening(obstacle, state.flags, barrier.asset.openingMs, now), now);
         else drawObstacle(obstacle, isObstacleOpen(obstacle, state.flags));
@@ -163,23 +171,17 @@ export function createCanvasRenderer(canvas, data) {
       const drawnLate = (item) => item.kind === "cable" || (item.kind === "water" && solidCanal);
       // Decor with showWhenFlag/hideWhenFlag follows the real flags, through the same query as tests.
       for (const item of area.decor) {
-        if (isDecorShown(item, state.flags) && !drawnLate(item)) drawDecor(flows.getAppearing(item, now), now, area);
-        else if (item.leaveMs) {
-          const rest = flows.getLeaving(item, now);
-          if (rest) drawDecor(rest, now, area);
-        }
+        if (!drawnLate(item)) drawIfThere(item, state.flags, now, area);
+        else if (item.leaveMs && !isDecorShown(item, state.flags)) drawLeaving(item, now, area);
       }
       // Whether a gate blocks comes from the same rule the movement uses, never from the picture.
-      for (const obstacle of area.obstacles) drawObstacle(obstacle, isObstacleOpen(obstacle, state.flags), flows.getSince(obstacle.openWhenFlag, now) / GATE_SLIDE_MS, area);
+      for (const obstacle of area.obstacles) drawObstacleNow(obstacle, state.flags, now, area);
       // What a picture lacks is missing here too, and the player reads about it.
       for (const item of area.backdropDecor ?? []) if (item.inGreybox && isDecorShown(item, state.flags)) drawBackdropDecor(context, item, now);
       for (const item of area.decor) {
         if (drawnLate(item) && isDecorShown(item, state.flags)) drawDecor(item, now, area);
       }
-      for (const flow of area.refusalFlows ?? []) {
-        const water = flows.getRefused(flow, now);
-        if (water) drawDecor(water, now, area);
-      }
+      drawRefusedFlows(area, now);
     }
     if (area.formPools) drawFormPools(context, area.formPools, getPoolState(area.formPools, getEncounterView(state, data), state.flags), now);
     drawFightDevices(context, settleDevices(getFightDevices(state, data), now), now);
@@ -274,6 +276,30 @@ export function createCanvasRenderer(canvas, data) {
     if (!gatesSeen.has(gate.id)) return 1;
     if (gatesSeen.get(gate.id) === null) gatesSeen.set(gate.id, now);
     return Math.min(1, (now - gatesSeen.get(gate.id)) / openingMs);
+  }
+
+  /** @returns {boolean} Whether anything of it is to be seen: it is there, or still going. */
+  function drawIfThere(item, flags, now, area) {
+    if (!isDecorShown(item, flags)) return Boolean(item.leaveMs) && drawLeaving(item, now, area);
+    drawDecor(flows.getAppearing(item, now), now, area);
+    return true;
+  }
+
+  function drawLeaving(item, now, area) {
+    const rest = flows.getLeaving(item, now);
+    if (rest) drawDecor(rest, now, area);
+    return Boolean(rest);
+  }
+
+  function drawObstacleNow(obstacle, flags, now, area) {
+    drawObstacle(obstacle, isObstacleOpen(obstacle, flags), flows.getSince(obstacle.openWhenFlag, now) / GATE_SLIDE_MS, area);
+  }
+
+  function drawRefusedFlows(area, now) {
+    for (const flow of area.refusalFlows ?? []) {
+      const water = flows.getRefused(flow, now);
+      if (water) drawDecor(water, now, area);
+    }
   }
 
   function drawDecor(item, now, area) {

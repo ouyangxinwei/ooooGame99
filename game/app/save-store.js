@@ -2,7 +2,7 @@
  * @module app/save-store
  * Responsibility: the single local save slot (standard 7.3), behind an injected storage object.
  * Owns state: none (the storage object holds the text).
- * Public API: SAVE_STORAGE_KEY, getTrialStorageKey(trial), createSaveStore(storage, key?) -> { read(): string|null, write(text), setAside(text) }
+ * Public API: SAVE_STORAGE_KEY, ART_STORAGE_KEY, getTrialStorageKey(trial), createSaveStore(storage, key?) -> { read(): string|null, write(text), setAside(text) }
  * Depends on: core/errors
  *
  * The browser passes localStorage; Node tests pass a fake with the same getItem/setItem methods.
@@ -12,6 +12,8 @@
 import { RecoverableError } from "../core/errors.js";
 
 export const SAVE_STORAGE_KEY = "silent-realm.save";
+/** 0211: ?art=1 has a save of its own, so that looking at new pictures never touches the real one. */
+export const ART_STORAGE_KEY = "silent-realm.art-save";
 const TRIAL_STORAGE_KEY = "silent-realm.trial-save";
 
 /** Each ?trial= keeps its own save (0143), so that nothing of it reaches the real one or another trial. */

@@ -8,7 +8,7 @@
  */
 /** Bodies drawn by the program (render/canvas-renderer) while there is no picture. */
 const FIGURES = new Set(["guardian", "gatekeeper", "overflow", "coreGuardian", "thrower", "charger", "warden"]);
-const QUALITIES = new Set(["placeholder", "final"]);
+const QUALITIES = new Set(["planned", "placeholder", "final"]);
 const FACINGS = new Set(["south", "north", "east", "west"]);
 const ACTIONS = new Set([
   "idle", "walk", "attackWindup", "attackRecovery", "hit",

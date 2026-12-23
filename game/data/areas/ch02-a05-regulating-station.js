@@ -24,6 +24,7 @@ export const AREA_CH02_A05 = {
   width: 960,
   height: 540,
   ground: "land",
+  backdrop: "scene.regulating-station",
   mapRoad: [[620, 540], [620, 400], [480, 360]],
   decor: [
     look("road", 596, 470, 48, 20),

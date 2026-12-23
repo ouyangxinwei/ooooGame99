@@ -80,6 +80,7 @@ test("wrong sound data is reported at startup", () => {
     [(c) => { c.soundLoops["sound.drips"].chirps[0].fade = 1; }, "a fade is below 1"],
     [(c) => { c.soundLoops["sound.station-run"].whenFlag = "none"; }, "a known flag"],
     [(c) => { c.soundLoops["sound.water-near"].whenFlag = "ch02_station_running"; }, "whenFlag needs areas"],
+    [(c) => { c.sounds["sound.station-start"].recording.volume = 2; }, "a recording needs a file path"],
     [(c) => { c.sounds["sound.gain"].tones[0].wave = "none"; }, "a known wave"],
   ]) assert.throws(() => validateGameData(withChanges(change)), (e) => e.context.problems.some((p) => p.includes(message)), message);
 });
@@ -183,6 +184,27 @@ test("each echo of a drop is fainter than the one before", () => {
     const peaks = Array.from({ length: count }, (_, n) => Math.max(...drawn[i].subarray(Math.ceil(n * note), Math.floor((n + 1) * note))));
     for (let n = 0; n < count; n += 1) assert.ok(Math.abs(peaks[n] - fade ** n) < 0.05, `${i} ${n} ${peaks[n]}`);
   }
+});
+
+test("a recording still to be made is heard only in the preview; until it is there, and only then, the tones stand in", async () => {
+  const started = [{ type: "event.completed", context: { eventId: "CH02-E009" } }];
+  const { recording, tones } = data.sounds["sound.station-start"];
+  const play = async (options) => {
+    const set = make(options);
+    set.player.unlock();
+    set.player.handleEvents(started);
+    set.player.handleEvents(started);
+    await new Promise((done) => setTimeout(done, 5));
+    return set;
+  };
+  const pitched = tones.filter(({ wave }) => wave !== "noise").length;
+  const normal = await play();
+  assert.deepEqual([normal.audio.tones, normal.audio.files.includes(`decoded ${recording.file}`)], [2 * pitched, false]);
+  const shown = await play({ preview: true });
+  assert.deepEqual([shown.audio.tones, shown.audio.files], [0, [`decoded ${recording.file}`, `decoded ${recording.file}`]]);
+  const without = await play({ preview: true, loadFile: async () => { throw new Error("404"); } });
+  assert.equal(without.audio.tones, 2 * pitched);
+  assert.deepEqual(without.logger.entries.map(({ event }) => event), ["sound.recording.missing"], "said once, and the other sounds go on");
 });
 
 test("nothing piles up while the browser holds the sound back", () => {

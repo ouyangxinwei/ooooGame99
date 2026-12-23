@@ -26,7 +26,7 @@ import { consoleSink, createPadReader, localStorageOrNull } from "./browser.js";
 import { TRIAL_NAMES, buildGameData } from "./game-data.js";
 import { startPage } from "./page.js";
 import { createSaveSlots } from "./save-slots.js";
-import { SAVE_STORAGE_KEY, createSaveStore, getTrialStorageKey } from "./save-store.js";
+import { ART_STORAGE_KEY, SAVE_STORAGE_KEY, createSaveStore, getTrialStorageKey } from "./save-store.js";
 import { createGameSession } from "./session.js";
 import { createSettings } from "./settings.js";
 
@@ -61,6 +61,9 @@ export function bootstrap(win, { reload = () => win.location.reload() } = {}) {
     // 0093: ?route=full runs the full-content demo (main line plus optional content); anything else the main line.
     const autopilotRoute = params.get("route") === AUTOPILOT_ROUTE.FULL ? AUTOPILOT_ROUTE.FULL : AUTOPILOT_ROUTE.MAIN;
     log.info("app.autopilot.route", { route: autopilotRoute });
+    // 0211: ?art=1 shows the pictures and plays the recordings that are still being made (game/asset/README.md).
+    const artPreview = params.get("art") === "1";
+    if (artPreview) log.info("app.art.preview");
     let controller = null;
     let page = null;
     const isActive = () => {
@@ -88,7 +91,7 @@ export function bootstrap(win, { reload = () => win.location.reload() } = {}) {
     });
     const storage = localStorageOrNull(win, log);
     const settings = createSettings(storage, createLogger("app/settings"));
-    const saveKey = trial !== null ? getTrialStorageKey(trial) : SAVE_STORAGE_KEY;
+    const saveKey = trial !== null ? getTrialStorageKey(trial) : artPreview ? ART_STORAGE_KEY : SAVE_STORAGE_KEY;
     const session = createGameSession({
       autopilotRoute,
       // The full-content demo link starts in autopilot mode; the start screen can change it.
@@ -111,6 +114,7 @@ export function bootstrap(win, { reload = () => win.location.reload() } = {}) {
       inputs: { keyboard, touch, menu, gamepad },
       slots: createSaveSlots({ storage, keyPrefix: saveKey, data, logger: createLogger("app/save-slots") }),
       settings,
+      artPreview,
     }, log);
     keyboard.attach(win);
     win.addEventListener("blur", touch.clear);

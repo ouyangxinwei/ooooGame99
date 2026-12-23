@@ -26,13 +26,16 @@ export function findSounds(events, cues) {
 
 /**
  * @param {{ data: object, createContext: () => AudioContext, loadFile: (file: string) => Promise<ArrayBuffer>,
- *   logger: object, muted?: boolean, volumes?: object }} options volumes: master and one per SOUND_GROUP, 0 to 1.
+ *   logger: object, muted?: boolean, volumes?: object, preview?: boolean }} options volumes: master and one per SOUND_GROUP,
+ *   0 to 1; preview: play the recordings that are still being made, where there is one.
  */
-export function createSoundPlayer({ data, createContext, loadFile, logger, muted = false, volumes = {} }) {
+export function createSoundPlayer({ data, createContext, loadFile, logger, muted = false, volumes = {}, preview = false }) {
   let audio = null;
   let broken = false;
   let refused = false;
   const buffers = new Map();
+  // Recordings still to be made, already named in the log.
+  const missing = new Set();
   // Every sound runs through the gain of its group and then the master, for the volume settings.
   let master = null;
   const groups = {};
@@ -93,7 +96,8 @@ export function createSoundPlayer({ data, createContext, loadFile, logger, muted
   }
 
   function play(sound) {
-    if (sound.file) playFile(sound);
+    if (preview && sound.recording) playRecording(sound);
+    else if (sound.file) playFile(sound);
     else playTones(sound.tones);
   }
 
@@ -219,16 +223,29 @@ export function createSoundPlayer({ data, createContext, loadFile, logger, muted
     source.start();
   }
 
+  /** While there is no recording yet, the tones go on standing in for it. */
+  function playRecording({ id, recording, tones }) {
+    startFile(recording).catch((error) => {
+      if (!missing.has(id)) logger.warn("sound.recording.missing", { soundId: id, file: recording.file, message: String(error?.message ?? error) });
+      missing.add(id);
+      guard(() => playTones(tones));
+    });
+  }
+
+  function playFile(sound) {
+    startFile(sound).catch(giveUp);
+  }
+
   /** Loaded at its first use, so the first time may be silent for a moment. */
-  function playFile({ file, volume }) {
-    load(file).then((buffer) => {
+  function startFile({ file, volume }) {
+    return load(file).then((buffer) => {
       const source = audio.createBufferSource();
       const gain = audio.createGain();
       source.buffer = buffer;
       gain.gain.value = volume;
       source.connect(gain).connect(groups[SOUND_GROUP.EFFECTS]);
       source.start();
-    }).catch(giveUp);
+    });
   }
 
   /** @param {object} value master and one per SOUND_GROUP, 0 to 1. */

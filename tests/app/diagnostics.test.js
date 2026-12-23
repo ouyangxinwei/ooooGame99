@@ -153,3 +153,11 @@ test("the start menu explains the touch controls after a tap", () => {
   win.emit("click", {});
   assert.doesNotMatch(allElements(win.root).find((element) => element.classList.contains("menu")).textContent, /WASD/);
 });
+
+test("the preview of new pictures has a save of its own", () => {
+  const real = createFakeStorage({ [KEY]: SAVE });
+  const { win } = open({ search: "?art=1", storage: real });
+  assert.equal(findButton(win.root, "继续游戏").disabled, true);
+  assert.equal(real.getItem(KEY), SAVE);
+  assert.ok(events().includes("app.art.preview"));
+});

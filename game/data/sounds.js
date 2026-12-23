@@ -10,6 +10,7 @@
  * air or water around that pitch; at: when it starts, instead of after the one before. They stand in until there
  * are recordings; to replace one, give the entry a file (path from game/) instead of tones and list its
  * source and licence in production/05-assets-and-tools. Nothing else changes.
+ * recording: { file, volume } next to tones: still to be made; heard only with ?art=1 and once the file is there.
  * SOUND_LOOPS: { id, volume } with where it is heard and what it is made of. They belong to the ambience,
  * everything else to the effects.
  *   where: range (within that distance of running water, louder closer by) or areas (area id -> 0 to 1).
@@ -66,6 +67,7 @@ export const SOUNDS = [
   // A machine set going by people, not a node: teeth that catch faster and faster, then a low even run and the water after it.
   {
     id: "sound.station-start",
+    recording: { file: "asset/audio/effects/station-start.mp3", volume: 0.7 },
     tones: [
       { from: 140, to: 95, seconds: 0.09, wave: "square", volume: 0.12, at: 0 },
       { from: 140, to: 95, seconds: 0.09, wave: "square", volume: 0.12, at: 0.5 },

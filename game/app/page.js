@@ -43,10 +43,10 @@ import { fitViewport } from "./viewport.js";
  *   handleEvents: (events: object[]) => void }} The commands of the pause and bag keys (false when there was
  *   nothing to do), and what the page does with rule events.
  */
-export function startPage(win, root, data, controller, { inputs: { keyboard, touch, menu, gamepad }, slots, settings, reload = () => win.location.reload() }, log) {
+export function startPage(win, root, data, controller, { inputs: { keyboard, touch, menu, gamepad }, slots, settings, artPreview = false, reload = () => win.location.reload() }, log) {
   const doc = win.document;
   const shell = createGameShell(root);
-  const renderer = createCanvasRenderer(shell.canvas, data);
+  const renderer = createCanvasRenderer(shell.canvas, data, { artPreview });
   let panel = null;
   let controls = null;
   const notices = createNoticeBanner(shell.noticeHost, data.text);
@@ -57,7 +57,7 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
   const hints = createControlHints(shell.hintHost, data);
   const touchControls = createTouchControls(shell.touchHost, shell.storyHost, touch, data);
   const menus = createPageMenus({ shell, data, controller, menu, releaseInputs: () => { for (const input of [keyboard, touch, gamepad]) input.clear(); } });
-  const sound = createPageSound(win, data, settings);
+  const sound = createPageSound(win, data, settings, { artPreview });
   let stopped = false;
   // The menus still explain the controls of the device used before.
   let helpOutdated = false;

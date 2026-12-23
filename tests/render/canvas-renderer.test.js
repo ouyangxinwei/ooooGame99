@@ -6,7 +6,7 @@ import { withChanges } from "../fixtures/game-data.js";
 import { LOOKS } from "../../game/render/ruins-layer.js";
 import { createCanvasRenderer } from "../../game/render/canvas-renderer.js";
 
-function createHarness({ imagesLoaded = true, data = buildGameData(), cached = false } = {}) {
+function createHarness({ imagesLoaded = true, data = buildGameData(), cached = false, artPreview = false } = {}) {
   const calls = { drawImage: [], fillRect: [], fills: [], fillText: [], ellipse: [], arc: [], strokes: [] };
   const context = new Proxy({}, {
     get(target, key) {
@@ -31,7 +31,7 @@ function createHarness({ imagesLoaded = true, data = buildGameData(), cached = f
       assert.equal(tag, "img");
       // Real picture sizes: the renderer refuses files smaller than their entry in data/assets.
       const size = () => {
-        const asset = Object.values(data.assets).find(({ file }) => image.src.endsWith(file));
+        const asset = Object.values(data.assets).find(({ file }) => image.src.split("?")[0].endsWith(file));
         return imagesLoaded && asset ? [asset.width, asset.height] : [0, 0];
       };
       const image = { complete: imagesLoaded, get naturalWidth() { return size()[0]; }, get naturalHeight() { return size()[1]; }, addEventListener() {} };
@@ -40,10 +40,10 @@ function createHarness({ imagesLoaded = true, data = buildGameData(), cached = f
     },
   };
   const canvas = { style: {}, ownerDocument: document, getContext: () => context, width: 960, height: 540 };
-  const renderer = createCanvasRenderer(canvas, data);
+  const renderer = createCanvasRenderer(canvas, data, { artPreview });
   renderer.resize(960, 540, 1);
   const find = (part) => images.find((image) => image.src.includes(part));
-  return { renderer, calls, images: { village: find("isometric"), creek: find("ch01-a02"), player: find("player-sprite"), forest: find("ch01-a03-dry"), barrier: find("ch01-a03-barrier"), enemy: find("forest-raider"), eve: find("eve-sprite") } };
+  return { renderer, calls, images: { village: find("isometric"), creek: find("ch01-a02"), player: find("player-sprite"), forest: find("ch01-a03-dry"), barrier: find("ch01-a03-barrier"), enemy: find("forest-raider"), station: find("ch02-a05"), eve: find("eve-sprite") } };
 }
 
 function snapshot(areaId, facing = "south", moving = false, flags = {}) {
@@ -446,4 +446,68 @@ test("Eve's picture looks at the player beside her, in A01 and A06", () => {
     });
     assert.deepEqual(cells, [[0, 1], [1, 1], [0, 3], [3, 0], [3, 0]], areaId);
   }
+});
+
+test("a picture still to be made is loaded only in the preview; the water, the levels and the gates are drawn on top", () => {
+  assert.equal(createHarness().images.station, undefined);
+  const { renderer, calls, images } = createHarness({ artPreview: true });
+  const area = buildGameData().areas["CH02-A05"];
+  const draw = (flags) => {
+    calls.drawImage.length = 0;
+    calls.fillRect.length = 0;
+    renderer.draw(snapshot("CH02-A05", "south", false, flags));
+    return calls.drawImage.filter(([image]) => image === images.station).map((args) => args.slice(1));
+  };
+  const drawnAt = ({ x, y, w, h }) => calls.fillRect.some(([left, top, width, height]) => left === x && top === y && width === w && height === h);
+  const standing = area.decor.find((item) => item.kind === "gaugeWater" && !item.showWhenFlag && !item.hideWhenFlag);
+  const frame = area.decor.find((item) => item.kind === "gaugeFrame");
+  const far = area.decor.find((item) => item.kind === "gaugeWater" && item.hideWhenFlag);
+  assert.deepEqual(draw({})[0], [0, 0, 960, 540], "the whole picture first");
+  assert.ok(drawnAt(standing) && drawnAt(far), "levels");
+  assert.ok(!drawnAt(frame), "what stays is in the picture");
+  const before = calls.fillRect.length;
+  draw({ ch02_station_running: true });
+  assert.ok(calls.fillRect.length > before, "the water runs");
+  assert.ok(!drawnAt(far));
+});
+
+test("on a picture a bridge still lies over the water, copied from the picture itself, and a gate opens", () => {
+  const data = withChanges((c) => { c.areas["CH03-A01"].backdrop = "scene.regulating-station"; });
+  const { renderer, calls, images } = createHarness({ data, artPreview: true });
+  renderer.draw(snapshot("CH03-A01"));
+  const parts = calls.drawImage.filter(([image]) => image === images.station).slice(1).map((args) => args.slice(1));
+  assert.ok(parts.length > 0);
+  for (const [sx, sy, sw, sh, x, y, w, h] of parts) assert.deepEqual([sx, sy, sw, sh], [2 * x, 2 * y, 2 * w, 2 * h], "the same place of the picture");
+  const bridge = buildGameData().areas["CH04-A01"].decor.find(({ kind, x }) => kind === "walkway" && x === 0);
+  const other = createHarness({ data: withChanges((c) => { c.areas["CH04-A01"].backdrop = "scene.regulating-station"; }), artPreview: true });
+  other.renderer.draw(snapshot("CH04-A01"));
+  assert.ok(other.calls.drawImage.some((args) => args.length === 9 && args[5] === bridge.x && args[6] === bridge.y && args[7] === bridge.w && args[8] === bridge.h), "the bridge");
+  const area = data.areas["CH03-A01"];
+  const gate = area.obstacles.find(({ kind, openWhenFlag }) => kind === "gate" && openWhenFlag);
+  // Seen for the first time, so nothing is still sliding.
+  const shapes = (flags) => {
+    const fresh = createHarness({ data, artPreview: true });
+    fresh.renderer.draw(snapshot("CH03-A01", "south", false, flags));
+    return JSON.stringify(fresh.calls.fillRect);
+  };
+  assert.notEqual(shapes({}), shapes({ [gate.openWhenFlag]: true }));
+});
+
+test("on a picture round steps leave the water beside them alone, single leaves are not copied, and a room keeps its name", () => {
+  const on = (areaId) => {
+    const harness = createHarness({ data: withChanges((c) => { c.areas[areaId].backdrop = "scene.regulating-station"; }), artPreview: true });
+    const shown = snapshot(areaId);
+    harness.renderer.draw({ ...shown, state: { ...shown.state, puzzles: {} } });
+    const copied = ({ x, y, w, h }) => harness.calls.drawImage.some((args) => args.length === 9 && args[5] === x && args[6] === y && args[7] === w && args[8] === h);
+    const find = (kind) => buildGameData().areas[areaId].decor.find((item) => item.kind === kind);
+    return { ...harness, copied, find };
+  };
+  const pool = on("CH04-A06");
+  const steps = pool.find("wornSteps");
+  assert.ok(pool.copied(steps));
+  assert.ok(pool.calls.ellipse.some(([cx, cy, rx, ry]) => cx === steps.x + steps.w / 2 && cy === steps.y + steps.h / 2 && rx === steps.w / 2 && ry === steps.h / 2), "only the ellipse");
+  assert.ok(!pool.copied(pool.find("meetingPool")));
+  const outskirts = on("CH02-A03");
+  assert.ok(!outskirts.copied(outskirts.find("sprouts")));
+  assert.ok(shownTexts(on("CH01-A04").calls).includes("入口维护室"));
 });

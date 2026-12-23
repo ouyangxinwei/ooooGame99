@@ -32,6 +32,8 @@ function sizeOf(bytes) {
 
 test("every listed picture exists in exactly the listed size", () => {
   for (const asset of assets) {
+    // A planned picture may be missing, and of any size: only the preview shows it.
+    if (asset.quality === "planned") continue;
     assert.deepEqual(sizeOf(readFileSync(new URL(asset.file, GAME))), [asset.width, asset.height], asset.id);
   }
 });
@@ -50,6 +52,21 @@ test("every picture has a catalog section with its file, prompt, source and lice
     const section = sections.get(asset.id);
     assert.ok(section, `${asset.id} has no section`);
     for (const part of [asset.file, "**提示词", "**来源", "**许可"]) assert.ok(section.includes(part), `${asset.id}: ${part}`);
+  }
+});
+
+test("whatever is still to be made has its prompt beside it, with the name of its file, and a line in the list", () => {
+  const planned = [
+    ...assets.filter(({ quality }) => quality === "planned").map(({ file }) => file),
+    ...Object.values(loadGameData().sounds).filter(({ recording }) => recording).map(({ recording }) => recording.file),
+  ];
+  assert.ok(planned.length >= 2);
+  const list = readFileSync(new URL("asset/README.md", GAME), "utf8");
+  for (const file of planned) {
+    const prompt = file.replace(/\.\w+$/, ".md");
+    const text = readFileSync(new URL(prompt, GAME), "utf8");
+    assert.ok(text.includes(`game/${file}`) && text.includes("```text"), prompt);
+    assert.ok(list.includes(`${prompt.split("/").at(-1)})`), `${file} in the list`);
   }
 });
 

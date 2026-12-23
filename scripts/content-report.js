@@ -21,7 +21,7 @@ export function findProblems(data, hasFile) {
   } catch (error) {
     problems.push(...(error.context?.problems ?? [error.message]));
   }
-  const files = [data.assets, data.sounds, data.soundLoops].flatMap((part) => Object.values(part ?? {})).filter(({ file }) => file !== undefined);
+  const files = [data.assets, data.sounds, data.soundLoops].flatMap((part) => Object.values(part ?? {})).filter(({ file, quality }) => file !== undefined && quality !== "planned");
   for (const { id, file } of files) if (!hasFile(file)) problems.push(`${id}: file ${file} is missing`);
   return problems;
 }

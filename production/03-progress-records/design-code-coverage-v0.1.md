@@ -213,6 +213,7 @@
 | [render/greybox-layer.js](../../game/render/greybox-layer.js) | 已对齐 | |
 | [core/sound-event.js](../../game/core/sound-event.js) | 已对齐 | |
 | [app/sound-watcher.js](../../game/app/sound-watcher.js) | 已对齐 | |
+| [render/picture-changes.js](../../game/render/picture-changes.js) | 已对齐 | 有背景图时，会变的水和闸门画在图上（0211） |
 | [render/ruins-layer.js](../../game/render/ruins-layer.js) | 有缺口 | 临时画面，正式画面见 M05 |
 | [render/marker-layer.js](../../game/render/marker-layer.js) | 已对齐 |  |
 | [render/npc-facing.js](../../game/render/npc-facing.js) | 已对齐 | 伊芙转身，见 A01（0175） |

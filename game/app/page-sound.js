@@ -3,7 +3,7 @@
  * Responsibility: the sound of the page: the player and the watcher with the browser's audio and the settings
  *   (0174, taken out of app/bootstrap without a change).
  * Owns state: none beyond the references of its parts.
- * Public API: createPageSound(win, data, settings) -> { handleEvents(events), update(snapshot, windowDepth),
+ * Public API: createPageSound(win, data, settings, options) -> { handleEvents(events), update(snapshot, windowDepth),
  *   saved(ok), applySettings(), quiet() }
  * Depends on: core/logger, core/sound-event, app/sound-player, app/sound-watcher
  */
@@ -16,13 +16,20 @@ import { createSoundWatcher } from "./sound-watcher.js";
  * @param {Window} win
  * @param {object} data Frozen game data.
  * @param {{ get: () => object }} settings app/settings.
+ * @param {{ artPreview?: boolean }} [options] artPreview: also play the recordings that are still being made.
  * @returns {{ handleEvents: Function, update: Function, saved: Function, applySettings: Function, quiet: Function }}
  */
-export function createPageSound(win, data, settings) {
+export function createPageSound(win, data, settings, { artPreview = false } = {}) {
   const player = createSoundPlayer({
     data,
     createContext: () => new (win.AudioContext ?? win.webkitAudioContext)(),
-    loadFile: async (file) => (await win.fetch(new URL(`../${file}`, import.meta.url))).arrayBuffer(),
+    loadFile: async (file) => {
+      // A recording just replaced must be heard at the next reload.
+      const response = await win.fetch(new URL(`../${file}`, import.meta.url), artPreview ? { cache: "no-store" } : {});
+      if (!response.ok) throw new Error(`${file}: ${response.status}`);
+      return response.arrayBuffer();
+    },
+    preview: artPreview,
     logger: createLogger("app/sound-player"),
     muted: !settings.get().sound,
     volumes: getVolumes(settings.get()),

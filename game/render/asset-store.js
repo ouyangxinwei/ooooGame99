@@ -2,7 +2,7 @@
  * @module render/asset-store
  * Responsibility: load the pictures listed in data/assets and choose and draw their frames (0128).
  * Owns state: the image elements (presentation only).
- * Public API: createAssetStore(canvas, assets) -> { get(id) }, pickClip(asset, actions, facing),
+ * Public API: createAssetStore(canvas, assets, options) -> { get(id) }, pickClip(asset, actions, facing),
  *   pickFrame(clip, now, progress), drawFrame(context, picture, frame, x, y)
  * Depends on: core/logger
  *
@@ -12,13 +12,16 @@
 import { createLogger } from "../core/logger.js";
 
 const log = createLogger("render/asset-store");
+/** Not made yet, or not accepted: seen only in the preview, in whatever size it was made. */
+const PLANNED = "planned";
 
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {Record<string, object>} assets Entries of data/assets by id.
+ * @param {{ preview?: boolean }} [options] preview: also load the planned pictures, which may not be there yet.
  */
-export function createAssetStore(canvas, assets) {
-  const pictures = new Map(Object.values(assets).map((asset) => [asset.id, { asset, image: loadImage(canvas, asset) }]));
+export function createAssetStore(canvas, assets, { preview = false } = {}) {
+  const pictures = new Map(Object.values(assets).filter(({ quality }) => preview || quality !== PLANNED).map((asset) => [asset.id, { asset, image: loadImage(canvas, asset) }]));
   return Object.freeze({
     /** The picture, or null while it is not usable: the caller then draws the greybox. */
     get(id) {
@@ -65,6 +68,7 @@ export function drawFrame(context, { asset, image }, [column, row], x, y) {
 
 /** A smaller file than listed would lose cells. */
 function isLargeEnough(image, asset) {
+  if (asset.quality === PLANNED && asset.type === "scene") return image.naturalWidth > 0;
   return image.naturalWidth >= asset.width && image.naturalHeight >= asset.height;
 }
 
@@ -79,7 +83,9 @@ function loadImage(canvas, asset) {
     image.addEventListener("load", () => {
       if (!isLargeEnough(image, asset)) log.warn("asset.size.wrong", { assetId, file, width: image.naturalWidth, height: image.naturalHeight });
     });
-    image.src = new URL(`./${file}`, canvas.ownerDocument.baseURI).href;
+    // A picture just replaced must be seen at the next reload.
+    const fresh = asset.quality === PLANNED ? `?made=${Date.now()}` : "";
+    image.src = new URL(`./${file}${fresh}`, canvas.ownerDocument.baseURI).href;
     return image;
   } catch (error) {
     log.warn("asset.load.failed", { assetId, file }, error);
