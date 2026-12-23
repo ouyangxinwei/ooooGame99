@@ -114,7 +114,7 @@ export function createNumberTable(data) {
 }
 
 const STAT_NAMES = { maxHp: "生命", attackDamage: "伤害", attackReach: "距离", attackWidth: "宽度", attackWindupSteps: "出手步数", attackRecoverySteps: "收招步数", fightSpeedBonus: "战斗中走路 %", staminaRegenBonus: "气力恢复 %", healBonus: "草药恢复", staminaOnHit: "打中后气力", distance: "距离" };
-const ATTACK_NAMES = { slam: "砸地", chainSlam: "连续砸地的第一下", quake: "震地", sweep: "横扫", push: "直推" };
+const ATTACK_NAMES = { slam: "砸地", chainSlam: "连续砸地的第一下", quake: "震地", sweep: "横扫", push: "直推", rush: "冲涌", spout: "涌泉" };
 
 const EFFECTS = { heal: ({ amount }) => `恢复 ${amount} 点生命`, push: ({ distance }) => `推开 ${distance}`, dash: ({ distance, steps }) => `${seconds(steps)} 秒内前进 ${distance}`, brace: ({ steps }) => `${seconds(steps)} 秒内挡一次伤害` };
 

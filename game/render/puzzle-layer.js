@@ -84,13 +84,13 @@ export const PUZZLE_LOOKS = Object.freeze({
     ellipse(context, x + w / 2, y + h / 2, w / 2 - 3, h / 2 - 3);
     if (lit) fill(context, COLORS.joint, x + 5, y + h / 2 - 1, w - 10, 2);
   },
-  linkStone: (context, { x, y, w, h, lit }) => {
+  linkStone: (context, { x, y, w, h, lit, sides = [] }) => {
     fill(context, COLORS.joint, x, y, w, h);
     fill(context, COLORS.stone, x + 1, y + 1, w - 2, h - 2);
     fill(context, COLORS.joint, x + 10, y + h / 2 - 3, w - 20, 6);
-    // One line from side to side only when both are steady.
+    // One line from side to side only when both are joined; sides: those that are steady.
     if (lit) fill(context, COLORS.lit, x + 11, y + h / 2 - 2, w - 22, 4);
-    else for (const at of [x + 11, x + w - 25]) fill(context, COLORS.wet, at, y + h / 2 - 2, 14, 4);
+    else for (const [side, at] of [["west", x + 11], ["east", x + w - 25]]) fill(context, sides.includes(side) ? COLORS.lit : COLORS.wet, at, y + h / 2 - 2, 14, 4);
   },
   puddle: (context, { x, y, w, h }) => {
     context.fillStyle = COLORS.water;

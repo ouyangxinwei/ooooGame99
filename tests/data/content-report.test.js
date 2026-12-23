@@ -58,7 +58,7 @@ test("notes: worn from the start is owned, an absent enemy gives nothing, and a 
   const strip = (copy) => { for (const reward of Object.values(copy.rewards)) delete reward.items?.[charm]; delete copy.shops["shop.quarter"].stock[charm]; };
   assert.ok(findUnused(withChanges(strip)).some((note) => note.includes(charm)));
   assert.ok(!findUnused(withChanges((copy) => { strip(copy); copy.config.startBuild.equipment = { charm }; })).some((note) => note.includes(charm)));
-  const absent = findUnused(withChanges((copy) => { for (const id of ["CH01-ENC-FOREST", "CH02-ENC-ROAD", "CH02-ENC-CORRIDOR"]) delete copy.encounters[id]; delete copy.rewards["CH03-E034"]; }));
+  const absent = findUnused(withChanges((copy) => { for (const id of ["CH01-ENC-FOREST", "CH02-ENC-ROAD", "CH02-ENC-CORRIDOR", "CH03-ENC-PROVING"]) delete copy.encounters[id]; delete copy.rewards["CH03-E034"]; }));
   assert.ok(absent.some((note) => note.includes("item.raider-bark")));
   const covered = withChanges((copy) => { copy.soundCues.unshift({ event: copy.soundCues[0].event, sound: copy.soundCues[0].sound }); });
   assert.ok(findUnused(covered).some((note) => note.startsWith("声音条件轮不到")));

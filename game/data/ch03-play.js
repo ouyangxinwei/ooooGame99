@@ -32,6 +32,55 @@ export const CH03_PLAY = {
       enemies: [{ typeId: "ENEMY-HORNED-CHARGER", x: 430, y: 420, facing: "west" }],
       startHint: "它低下了头。往旁边躲，别往后退。",
     },
+    {
+      // One blocks the way, one closes in: where one stands decides.
+      id: "CH03-ENC-PROVING",
+      areaId: "CH03-A06",
+      eventId: "CH03-E019",
+      trigger: { x: 180, y: 250, w: 600, h: 214 },
+      enemies: [{ typeId: "ENEMY-SHIELD-WARDEN", x: 600, y: 390, facing: "west" }, { typeId: "CH01-ENEMY-MELEE", x: 500, y: 310, facing: "west" }],
+      startHint: "一个举盾，一个逼近。先看清楚站的位置。",
+    },
+    {
+      id: "CH03-ENC-OVERFLOW",
+      areaId: "CH03-A07",
+      eventId: "CH03-E021",
+      trigger: { x: 130, y: 60, w: 610, h: 390 },
+      enemies: [{ typeId: "CH03-BOSS-OVERFLOW", x: 560, y: 280, facing: "west" }],
+      bounds: { x: 38, y: 78, w: 886, h: 402 },
+      startHint: "泥石围着节点聚了起来。等它停下，再动手。",
+      doneHint: "泥石散开了。水还在忽涨忽落。",
+    },
+  ],
+  enemyTypes: [
+    {
+      // Combat design section 5.4: water that has dragged mud and stones together round the node. Nobody sent it.
+      id: "CH03-BOSS-OVERFLOW",
+      name: "失衡守护体",
+      figure: "overflow",
+      behaviour: "guardian",
+      speed: 45,
+      halfSize: 16,
+      cooldownSteps: 30,
+      damage: 1,
+      invulnSteps: 10,
+      hurtPhases: ["recovery"],
+      hitRecoverySteps: 16,
+      changeSteps: 60,
+      // The later forms open with what is new.
+      forms: [
+        { hp: 6, pattern: ["slam", "slam", "quake"] },
+        { hp: 6, pattern: ["rush", "slam", "quake"], hint: "水往一边涌。别站在它的正前方。" },
+        { hp: 6, pattern: ["spout", "rush", "quake"], hint: "脚下在冒水。别站着不动。" },
+      ],
+      attacks: {
+        slam: { attackStartDistance: 44, telegraphOffset: 26, telegraphRadius: 26, windupSteps: 50, strikeSteps: 8, recoverySteps: 35 },
+        quake: { attackStartDistance: 44, telegraphOffset: 0, telegraphRadius: 56, windupSteps: 70, strikeSteps: 8, recoverySteps: 80 },
+        rush: { attackStartDistance: 130, laneLength: 180, laneWidth: 36, windupSteps: 60, strikeSteps: 14, recoverySteps: 60 },
+        // The water comes up where the player stood when it began.
+        spout: { attackStartDistance: 190, aimsAtPlayer: true, telegraphRadius: 30, windupSteps: 55, strikeSteps: 8, recoverySteps: 45 },
+      },
+    },
   ],
   puzzles: [
     {

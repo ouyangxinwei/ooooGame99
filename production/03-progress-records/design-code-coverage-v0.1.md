@@ -129,6 +129,8 @@
 | [data/areas/ch03-a03-dry-edge.js](../../game/data/areas/ch03-a03-dry-edge.js) | 有缺口 | 画面 M25 |
 | [data/areas/ch03-a04-old-node-settlement.js](../../game/data/areas/ch03-a04-old-node-settlement.js) | 有缺口 | 画面 M25 |
 | [data/areas/ch03-a05-keepers-records.js](../../game/data/areas/ch03-a05-keepers-records.js) | 有缺口 | 画面 M25 |
+| [data/areas/ch03-a06-proving-ground.js](../../game/data/areas/ch03-a06-proving-ground.js) | 有缺口 | G47，画面 M25 |
+| [data/areas/ch03-a07-second-node.js](../../game/data/areas/ch03-a07-second-node.js) | 有缺口 | G47，画面 M25 |
 | [data/assets.js](../../game/data/assets.js) | 有缺口 | M01–M04 |
 | [data/autopilot-routes.js](../../game/data/autopilot-routes.js) | 已对齐 |  |
 | [data/ch01-encounters.js](../../game/data/ch01-encounters.js) | 已对齐 |  |
@@ -177,6 +179,7 @@
 | [render/foe-figures.js](../../game/render/foe-figures.js) | 已对齐 | 临时图形 |
 | [render/guardian-figure.js](../../game/render/guardian-figure.js) | 有缺口 | M14 |
 | [render/gatekeeper-figure.js](../../game/render/gatekeeper-figure.js) | 有缺口 | 临时画面，正式画面见 M23 |
+| [render/overflow-figure.js](../../game/render/overflow-figure.js) | 有缺口 | 临时画面，正式画面见 M25 |
 | [render/deep-looks.js](../../game/render/deep-looks.js) | 有缺口 | 临时画面，正式画面见 M25 |
 | [render/land-looks.js](../../game/render/land-looks.js) | 有缺口 | 临时画面，正式画面见 M23 |
 | [render/combat-sprites.js](../../game/render/combat-sprites.js) | 有缺口 | M04 |

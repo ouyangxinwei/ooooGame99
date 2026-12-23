@@ -9,6 +9,7 @@ import { withPuzzleFlags } from "../../game/rules/puzzles.js";
 import { getNextChapter } from "../../game/rules/queries.js";
 import { getShopInReach } from "../../game/rules/shops.js";
 import { isShown } from "../../game/rules/visibility.js";
+import { getPoolState } from "../../game/render/overflow-figure.js";
 import { createInteractIntent } from "../../game/rules/intents.js";
 import { createRecordingLogger, withChanges } from "../fixtures/game-data.js";
 import { createPlayerFrom, data, enterNextChapter, newController, runToEnd, standIn, storyLog } from "../fixtures/playthrough.js";
@@ -73,8 +74,18 @@ const ORDER = [
   "event.completed:CH03-E017",
   "event.completed:CH03-E018",
   "quest.completed:CH03-Q003",
+  "quest.started:CH03-Q004",
+  "area.entered:CH03-A06",
+  "encounter.completed:CH03-E019",
+  "event.completed:CH03-E019",
+  "event.completed:CH03-E020",
+  "area.entered:CH03-A07",
+  "encounter.completed:CH03-E021",
+  "event.completed:CH03-E021",
+  "event.completed:CH03-E022",
+  "area.entered:CH03-A06",
 ];
-const LAST = { areaId: "CH03-A05", stage: "ch03_records", objectiveId: "CH03-OBJ-PROVING", checkpoints: ["CH03-CP01", "CH03-CP02", "CH03-CP03", "CH03-CP04", "CH03-CP05"] };
+const LAST = { areaId: "CH03-A06", stage: "ch03_second", objectiveId: "CH03-OBJ-BALANCE", checkpoints: [1, 2, 3, 4, 5, 6, 7, 7, 8].map((number) => `CH03-CP0${number}`) };
 
 test("the demo goes through chapter 3, and every save on its way plays on to the same end", () => {
   const logger = createRecordingLogger();
@@ -436,11 +447,9 @@ test("the keepers' records in every order: the door opens only after all three a
     };
     /** Tries the door; true: it is open. */
     const tryDoor = () => {
-      player.walk([800, 320], [800, 412]);
-      player.interact();
-      player.walk([800, 470]);
-      const through = player.state.player.y > 440;
-      player.walk([800, 320]);
+      player.walk([800, 320], [800, 530]);
+      const through = player.state.progress.areaId === "CH03-A06";
+      if (!through) player.walk([800, 320]);
       return through;
     };
     for (const name of order) {
@@ -456,7 +465,10 @@ test("the keepers' records in every order: the door opens only after all three a
     assert.equal(use("VAYNE"), LINES.VAYNE);
     assert.deepEqual([player.state.progress.quests["CH03-Q003"], player.state.progress.objectiveId], ["completed", "CH03-OBJ-PROVING"]);
     assert.equal(tryDoor(), true);
-    assert.match(last(), /第三章做到这里/);
+    assert.deepEqual([player.state.progress.stage, player.state.progress.objectiveId, player.state.progress.quests["CH03-Q004"]], ["ch03_proving", "CH03-OBJ-STONE", "active"]);
+    player.walk([90, 4]);
+    assert.equal(player.state.progress.areaId, "CH03-A05", "and back again");
+    assert.ok(player.state.player.y < 494);
     assert.equal(player.state.flags.ch03_side_room_found, undefined, "the room is no part of it");
   }
 });
@@ -496,4 +508,114 @@ test("the room beside the fallen gate: closed until its bricks are pushed, and i
   assert.ok(reached.some(([x, y]) => x > 780 && y < 100), "the room itself");
   assert.deepEqual(reached.filter(([x, y]) => x > 880 || (y < 150 && x > 134 && (x < 700 || x > 860))), []);
   assert.equal(data.worldMaps.CH03.nodes.find(({ id }) => id === "records").marks[0].flag, "ch03_side_room_found");
+});
+
+const PROVED = { "CH03-E019": { status: "completed" }, "CH03-E020": { status: "completed" } };
+const OVER = { ...PROVED, "CH03-E021": { status: "completed" } };
+/** In the proving ground or at the second node, with what has happened there. */
+const createPlayerBeyond = (areaId, position, flags = {}, events = {}) =>
+  createPlayer((state) => ({
+    ...standIn(areaId, position, { stage: areaId === "CH03-A06" ? "ch03_proving" : "ch03_second", objectiveId: areaId === "CH03-A06" ? "CH03-OBJ-STONE" : "CH03-OBJ-SECOND", quests: { ...state.progress.quests, "CH03-Q004": "active" } })(state),
+    flags: { ...state.flags, ch03_node_one_stable: true, ch03_thern_argued: true, ch03_silent_day_known: true, ...flags },
+    events: { ...state.events, ...events },
+  }));
+const FOUGHT = { ch03_proving_fight_done: true };
+const TOUCHED = { ...FOUGHT, ch03_link_touched: true };
+const QUIET = { ...TOUCHED, ch03_guardian_stopped: true };
+
+test("the proving ground: the stone waits for the fight, the way on for the stone, and the valve for the second node", () => {
+  // Along the works one can come to the stone past the fight; it does not help.
+  const early = createPlayerBeyond("CH03-A06", { x: 160, y: 236 });
+  early.walk([480, 236]);
+  assert.equal(early.state.world.encounter ?? null, null);
+  early.interact();
+  assert.equal(early.said.at(-1), "敌人还在附近，现在动手太危险。");
+  early.walk([660, 236]);
+  early.interact();
+  assert.equal(early.said.at(-1), "敌人还在附近，现在动手太危险。");
+  early.walk([860, 236], [860, 300], [950, 300]);
+  assert.equal(early.said.at(-1), "先看看中间的石头。");
+  assert.equal(early.state.progress.areaId, "CH03-A06");
+
+  const player = createPlayerBeyond("CH03-A06", { x: 480, y: 300 }, FOUGHT, { "CH03-E019": PROVED["CH03-E019"] });
+  player.walk([660, 300], [660, 236]);
+  player.interact();
+  assert.equal(player.said.at(-1), "有一边还没有水。先找到第二处节点。");
+  player.walk([660, 300], [950, 300]);
+  assert.equal(player.said.at(-1), "先看看中间的石头。", "winning is not enough");
+  player.walk([480, 300], [480, 250]);
+  player.interact();
+  assert.equal(player.state.progress.objectiveId, "CH03-OBJ-SECOND");
+  player.walk([480, 300], [950, 300]);
+  assert.deepEqual([player.state.progress.areaId, player.state.progress.stage, player.state.progress.objectiveId], ["CH03-A07", "ch03_second", "CH03-OBJ-SECOND"]);
+  player.walk([4, 300]);
+  assert.deepEqual([player.state.progress.areaId, player.state.progress.objectiveId], ["CH03-A06", "CH03-OBJ-SECOND"]);
+});
+
+test("nobody gets past what guards the second node, whichever way one walks", () => {
+  const area = data.areas["CH03-A07"];
+  const { trigger } = data.encounters["CH03-ENC-OVERFLOW"];
+  const free = (x, y) => x >= 8 && y >= 8 && x <= 952 && y <= 532 && !area.obstacles.some((o) => x > o.x - 8 && x < o.x + o.w + 8 && y > o.y - 8 && y < o.y + o.h + 8);
+  const inFight = (x, y) => x >= trigger.x && x <= trigger.x + trigger.w && y >= trigger.y && y <= trigger.y + trigger.h;
+  const reach = (from, open) => {
+    const seen = new Set([from]);
+    for (const place of seen) {
+      const [x, y] = place.split(",").map(Number);
+      for (const [nx, ny] of [[x + 2, y], [x - 2, y], [x, y + 2], [x, y - 2]]) if (free(nx, ny) && (open || !inFight(nx, ny))) seen.add(`${nx},${ny}`);
+    }
+    return [...seen].map((place) => place.split(",").map(Number));
+  };
+  assert.ok(Math.max(...reach("36,300", false).map(([x]) => x)) < 131);
+  // Afterwards the node, the latch and the heap can be reached, but nothing outside the banks.
+  const all = reach("36,300", true);
+  for (const id of ["NODE", "LATCH", "PILE"]) {
+    const marker = area.markers.find((one) => one.id === `CH03-A07-${id}`);
+    assert.ok(all.some(([x, y]) => Math.hypot(x - marker.x, y - marker.y) < 36), id);
+  }
+  assert.deepEqual(all.filter(([x, y]) => y < 60 || y > 496 || x > 940), []);
+});
+
+test("the second node: only once it lies still, then little water that stays the same, and a short way home", () => {
+  const seen = (player) => {
+    const area = data.areas["CH03-A07"];
+    const kinds = new Set(area.decor.filter((item) => isShown(item, player.state.flags)).map(({ kind }) => kind));
+    return [kinds.has("surgeWater"), kinds.has("water"), getPoolState(area.formPools, null, player.state.flags), ...area.waterways.paths.filter((path) => isShown(path, player.state.flags)).map(({ end, strength }) => `${end} ${strength}`)];
+  };
+  const early = createPlayerBeyond("CH03-A07", { x: 770, y: 266 }, TOUCHED, PROVED);
+  early.interact();
+  assert.equal(early.said.at(-1), "泥石还围着节点，过不去。");
+  assert.deepEqual(seen(early), [true, false, "dry", "swirls uneven"]);
+
+  const player = createPlayerBeyond("CH03-A07", { x: 908, y: 114 }, QUIET, OVER);
+  assert.deepEqual(seen(player), [true, false, "swelling", "swirls uneven"]);
+  player.interact();
+  assert.equal(player.said.at(-1), "水忽涨忽落，门外的田埂还不能走。先恢复节点。");
+  player.walk([864, 100], [864, 30]);
+  assert.ok(player.state.player.y > 60);
+  player.walk([900, 190], [770, 190], [768, 270]);
+  player.send(createInteractIntent());
+  assert.equal(player.state.events["CH03-E022"].dialogueId, "CH03-CLUE-007");
+  assert.equal(player.state.flags.ch03_node_two_open, true, "the lines tell of what has changed");
+  player.interact();
+  assert.equal(player.state.progress.objectiveId, "CH03-OBJ-BALANCE");
+  assert.deepEqual(seen(player), [false, true, "low", "flows weak"]);
+  player.walk([770, 190], [900, 190], [908, 114]);
+  player.interact();
+  player.walk([864, 100], [864, 10]);
+  assert.equal(player.state.progress.areaId, "CH03-A04", "straight to the settlement");
+  player.walk([870, 300], [954, 300]);
+  assert.equal(player.state.progress.areaId, "CH03-A07", "and back");
+  assert.equal(player.state.progress.objectiveId, "CH03-OBJ-BALANCE");
+  // By the records as well: nothing of the story is passed over by the short way.
+  player.walk([770, 190], [740, 300], [4, 300]);
+  player.walk([660, 300], [660, 236]);
+  player.interact();
+  assert.match(player.said.at(-1), /第三章做到这里/);
+});
+
+test("the gate among the fields is shut from the settlement's side until it was opened from the other", () => {
+  const player = createPlayerAtSettlement({ ch03_node_one_stable: true, ch03_thern_argued: true });
+  player.walk([870, 306], [954, 300]);
+  assert.equal(player.state.progress.areaId, "CH03-A04");
+  assert.ok(player.state.player.x < 930);
 });

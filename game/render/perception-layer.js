@@ -30,13 +30,15 @@ export function drawPerception(context, view) {
   if (fade <= 0) return;
   context.save();
   context.lineCap = "round";
-  for (const { points, end } of view.paths) {
+  for (const { points, end, strength: force } of view.paths) {
+    // Weak water leaves faint ripples; water that rises and falls, now strong and now faint ones.
+    const might = force === "weak" ? 0.4 : force === "uneven" ? 0.55 + 0.45 * Math.sin(view.step * 0.12) : 1;
     const length = measure(points);
     const still = end === PATH_END.STILL;
     for (let at = still ? GAP[end] / 2 : (view.step * SPEED) % GAP[end]; at < length; at += GAP[end]) {
       const left = length - at;
       const strength = still ? 0.3 : end === PATH_END.BROKEN ? 0.5 + 0.4 * Math.min(1, left / BREAK_LENGTH) : 1;
-      drawRipple(context, placeAt(points, at), fade * strength, end === PATH_END.BROKEN && left < BREAK_LENGTH);
+      drawRipple(context, placeAt(points, at), fade * strength * might, end === PATH_END.BROKEN && left < BREAK_LENGTH);
     }
     if (end === PATH_END.SWIRLS) drawEddies(context, points.at(-1), view.step, fade);
   }

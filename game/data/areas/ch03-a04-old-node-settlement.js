@@ -12,6 +12,7 @@
 const STONES = "ch03_stones_cleared";
 const SILT = "ch03_silt_cleared";
 const STABLE = "ch03_node_one_stable";
+const SHORTCUT = "ch03_shortcut_open";
 const look = (name, x, y, w, h, more = {}) => ({ kind: name, x, y, w, h, label: "", ...more });
 /** The way round the houses, filled one stretch after another. */
 const round = (x, y, w, h, flow, appearFrom, appearDelayMs) => look("water", x, y, w, h, { flow, showWhenFlag: STABLE, appearFrom, appearMs: 700, appearDelayMs });
@@ -46,6 +47,9 @@ export const AREA_CH03_A04 = {
     look("damp", 640, 440, 180, 10, { showWhenFlag: STABLE, appearMs: 1200, appearDelayMs: 2600 }),
     look("smallNode", 490, 108, 60, 60, { hideWhenFlag: STABLE }),
     look("smallNode", 490, 108, 60, 60, { showWhenFlag: STABLE, turning: true }),
+    look("road", 480, 288, 480, 24),
+    look("walkway", 832, 286, 32, 28),
+    { kind: "label", look: "none", x: 900, y: 252, w: 0, h: 0, label: "田埂小门", hideWhenFlag: SHORTCUT },
     // The merchant's cloth.
     look("landing", 296, 262, 60, 14, { showWhenFlag: STABLE }),
   ],
@@ -66,6 +70,10 @@ export const AREA_CH03_A04 = {
     { id: "house-south-west", kind: "house", x: 60, y: 392, w: 130, h: 88 },
     { id: "tool-rack", kind: "ruin", look: "toolRack", x: 590, y: 244, w: 50, h: 24 },
     { id: "tree-01", kind: "tree", x: 890, y: 40, w: 40, h: 40 },
+    // The hedge along the fields, and the gate that opens from the other side.
+    { id: "hedge-north", kind: "thicket", x: 914, y: 80, w: 46, h: 190 },
+    { id: "hedge-south", kind: "thicket", x: 914, y: 330, w: 46, h: 210 },
+    { id: "field-gate", kind: "gate", x: 930, y: 270, w: 14, h: 60, openWhenFlag: SHORTCUT },
     { id: "tree-02", kind: "tree", x: 690, y: 470, w: 40, h: 40 },
   ],
   markers: [
@@ -82,10 +90,12 @@ export const AREA_CH03_A04 = {
     { id: "CH03-A04-LETTER", kind: "clue", x: 326, y: 280, label: "伊芙的信", labelBelow: true, showWhenFlag: STABLE },
     { id: "CH03-A04-TOOLS", kind: "clue", x: 615, y: 280, label: "维护工具架", labelBelow: true },
     { id: "CH03-A04-EXIT-WEST", kind: "exit", facing: "west", x: 16, y: 300, label: "失衡边缘" },
+    { id: "CH03-A04-EXIT-EAST", kind: "exit", x: 944, y: 300, label: "第二处节点", showWhenFlag: SHORTCUT },
     { id: "CH03-A04-EXIT-SOUTH", kind: "exit", facing: "south", x: 430, y: 524, label: "维护者记录区" },
   ],
   exits: [
     { id: "CH03-A04-EXIT-WEST", markerId: "CH03-A04-EXIT-WEST", trigger: { x: 0, y: 270, w: 16, h: 60 }, onReach: { transition: { areaId: "CH03-A03", position: { x: 928, y: 420 }, facing: "west" } } },
+    { id: "CH03-A04-EXIT-EAST", markerId: "CH03-A04-EXIT-EAST", trigger: { x: 944, y: 270, w: 16, h: 60 }, requiresFlags: [SHORTCUT], onReach: { transition: { areaId: "CH03-A07", position: { x: 864, y: 84 }, facing: "south" } } },
     {
       id: "CH03-A04-EXIT-SOUTH",
       markerId: "CH03-A04-EXIT-SOUTH",

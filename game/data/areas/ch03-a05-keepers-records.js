@@ -11,6 +11,7 @@
  * hidden behind loose bricks. The door in the south opens once the three things have been put together.
  */
 const KNOWN = "ch03_silent_day_known";
+const TRACES = ["ch03_orders_seen", "ch03_effects_seen", "ch03_gate_seen"];
 const FOUND = "ch03_side_room_found";
 const look = (name, x, y, w, h, more = {}) => ({ kind: name, x, y, w, h, label: "", ...more });
 const wall = (id, x, y, w, h, more = {}) => ({ id, kind: "ruin", x, y, w, h, ...more });
@@ -55,7 +56,7 @@ export const AREA_CH03_A05 = {
     wall("wall-south-east", 840, 376, 120, 14),
     wall("doorway-west", 746, 390, 14, 150),
     wall("doorway-east", 840, 390, 14, 150),
-    { id: "south-gate", kind: "gate", x: 760, y: 430, w: 80, h: 14, openWhenFlag: KNOWN },
+    { id: "south-gate", kind: "gate", x: 760, y: 518, w: 80, h: 14, openWhenFlag: KNOWN },
     wall("orders", 190, 146, 190, 40, { look: "orderSlabs" }),
     wall("model", 440, 214, 140, 84, { look: "waterModel" }),
     wall("isolation-gate", 880, 164, 30, 212, { look: "isolationGate" }),
@@ -75,7 +76,17 @@ export const AREA_CH03_A05 = {
     { id: "CH03-A05-NOTES", kind: "clue", x: 782, y: 74, label: "个人记录", labelBelow: true, showWhenFlag: FOUND },
     { id: "CH03-A05-VAYNE", kind: "npc", x: 660, y: 240, label: "维恩", clothes: "scholar" },
     { id: "CH03-A05-EXIT-NORTH", kind: "exit", facing: "north", x: 90, y: 16, label: "旧节点聚落", labelBelow: true },
-    { id: "CH03-A05-EXIT-SOUTH", kind: "exit", facing: "south", x: 800, y: 448, label: "双节点试验场", labelBelow: true },
+    { id: "CH03-A05-EXIT-SOUTH", kind: "exit", facing: "south", x: 800, y: 486, label: "双节点试验场" },
   ],
-  exits: [{ id: "CH03-A05-EXIT-NORTH", markerId: "CH03-A05-EXIT-NORTH", trigger: { x: 60, y: 0, w: 60, h: 16 }, onReach: { transition: { areaId: "CH03-A04", position: { x: 430, y: 508 }, facing: "north" } } }],
+  exits: [
+    { id: "CH03-A05-EXIT-NORTH", markerId: "CH03-A05-EXIT-NORTH", trigger: { x: 60, y: 0, w: 60, h: 16 }, onReach: { transition: { areaId: "CH03-A04", position: { x: 430, y: 508 }, facing: "north" } } },
+    {
+      id: "CH03-A05-EXIT-SOUTH",
+      markerId: "CH03-A05-EXIT-SOUTH",
+      trigger: { x: 760, y: 494, w: 80, h: 46 },
+      requiresFlags: [...TRACES, KNOWN],
+      refusalHints: [...TRACES.map((flag) => ({ flag, text: "走廊里还有没看过的地方。" })), { flag: KNOWN, text: "先和维恩谈谈看到的东西。" }],
+      onReach: { stage: "ch03_proving", objectiveId: "CH03-OBJ-STONE", startQuests: ["CH03-Q004"], transition: { areaId: "CH03-A06", position: { x: 90, y: 30 }, facing: "south" } },
+    },
+  ],
 };

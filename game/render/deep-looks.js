@@ -28,7 +28,7 @@ const COLORS = Object.freeze({
   lit: "#ffd98a",
 });
 
-export const DEEP_LOOKS = Object.freeze({ pipeMouth: drawPipeMouth, sealedStones: drawSealedStones, waterWheel: drawWaterWheel, zoneMap: drawZoneMap, intake: drawIntake, smallNode: drawSmallNode, fallenStones: drawFallenStones, silt: drawSilt, toolRack: drawToolRack, orderSlabs: drawOrderSlabs, waterModel: drawWaterModel, isolationGate: drawIsolationGate, litBricks: drawLitBricks });
+export const DEEP_LOOKS = Object.freeze({ pipeMouth: drawPipeMouth, sealedStones: drawSealedStones, waterWheel: drawWaterWheel, zoneMap: drawZoneMap, intake: drawIntake, smallNode: drawSmallNode, surgeWater: drawSurgeWater, fallenStones: drawFallenStones, silt: drawSilt, toolRack: drawToolRack, orderSlabs: drawOrderSlabs, waterModel: drawWaterModel, isolationGate: drawIsolationGate, litBricks: drawLitBricks });
 
 /** One turn of the wheel. */
 const WHEEL_MS = 9000;
@@ -137,7 +137,7 @@ function drawSmallNode(context, { x, y, w, h, turning }, area, now) {
   disc(context, turning ? COLORS.water : COLORS.stoneDark, cx, cy, r - 7);
   context.save();
   context.translate(cx, cy);
-  if (turning) context.rotate(now / 2600);
+  if (turning) context.rotate(turning === "halting" ? haltingTurn(now) : now / 2600);
   for (let i = 0; i < 6; i += 1) {
     context.rotate(Math.PI / 3);
     fill(context, COLORS.joint, -5, -r + 10, 10, 7);
@@ -146,6 +146,20 @@ function drawSmallNode(context, { x, y, w, h, turning }, area, now) {
   context.restore();
   disc(context, COLORS.joint, cx, cy, 7);
   disc(context, turning ? COLORS.line : COLORS.stone, cx, cy, 5);
+}
+
+/** A bit on, then still: too little water to keep it going. */
+function haltingTurn(now) {
+  const beat = now / 1800;
+  return (Math.floor(beat) + Math.min(1, (beat % 1) * 2.5)) * (Math.PI / 12);
+}
+
+/** Water that comes now too strong, now hardly at all, in a channel of this width. */
+function drawSurgeWater(context, { x, y, w, h }, area, now) {
+  const level = 0.15 + 0.85 * (0.5 + 0.5 * Math.sin(now / 420)) ** 2;
+  const across = Math.min(w, h) * level;
+  if (w > h) fill(context, COLORS.water, x, y + (h - across) / 2, w, across);
+  else fill(context, COLORS.water, x + (w - across) / 2, y, across, h);
 }
 
 /** Stones that came down into a channel. */

@@ -72,9 +72,11 @@ export const WORLD_MAPS = [
       { id: "gallery", name: "输水主廊", areaIds: ["CH03-A01"], x: 12, y: 40, w: 112, h: 63 },
       { id: "station", name: "分流维护站", areaIds: ["CH03-A02"], x: 140, y: 40, w: 112, h: 63 },
       { id: "edge", name: "失衡边缘", areaIds: ["CH03-A03"], x: 268, y: 40, w: 112, h: 63 },
-      { id: "settlement", name: "旧节点聚落", areaIds: ["CH03-A04"], x: 396, y: 40, w: 112, h: 63 },
+      { id: "settlement", name: "旧节点聚落", areaIds: ["CH03-A04"], x: 396, y: 40, w: 112, h: 63, marks: [{ x: 870, y: 300, flag: "ch03_shortcut_open", after: "捷径" }] },
       { id: "records", name: "维护者记录区", areaIds: ["CH03-A05"], x: 396, y: 136, w: 112, h: 63, marks: [{ x: 780, y: 95, flag: "ch03_side_room_found", after: "记录区侧室" }] },
+      { id: "proving", name: "双节点试验场", areaIds: ["CH03-A06"], x: 396, y: 232, w: 112, h: 63 },
+      { id: "second", name: "第二处节点", areaIds: ["CH03-A07"], x: 524, y: 232, w: 112, h: 63, marks: [{ x: 850, y: 100, flag: "ch03_shortcut_open", after: "捷径" }] },
     ],
-    ways: [{ from: "gallery", to: "station" }, { from: "station", to: "edge" }, { from: "edge", to: "settlement" }, { from: "settlement", to: "records" }],
+    ways: [{ from: "gallery", to: "station" }, { from: "station", to: "edge" }, { from: "edge", to: "settlement" }, { from: "settlement", to: "records" }, { from: "records", to: "proving" }, { from: "proving", to: "second" }],
   },
 ];

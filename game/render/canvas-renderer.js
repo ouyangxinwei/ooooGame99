@@ -7,7 +7,7 @@
  *   handleEvents(events) }
  * Depends on: core/control-mode, core/run-status, rules/geometry, rules/queries, rules/movement, render/asset-store, render/backdrop-layer,
  *   render/combat-layer, render/combat-sprites, render/flow-effects, render/foe-figures, render/gatekeeper-figure, render/greybox-layer, render/guardian-figure, render/marker-layer,
- *   render/land-looks, render/npc-facing, render/perception-layer, render/pickup-marks, render/puzzle-layer, render/ruins-layer, render/scene-marks, rules/perception
+ *   render/land-looks, render/npc-facing, render/overflow-figure, render/perception-layer, render/pickup-marks, render/puzzle-layer, render/ruins-layer, render/scene-marks, rules/perception
  *
  * Longer than 400 lines on purpose (standard 3.3): the order in which one frame is drawn is easier to follow in one place.
  */
@@ -31,6 +31,7 @@ import { createPuzzleLayer } from "./puzzle-layer.js";
 import { drawLever, drawSocket, drawSourceMarker, drawTrace } from "./marker-layer.js";
 import { drawPerson } from "./land-looks.js";
 import { createNpcFacing } from "./npc-facing.js";
+import { OVERFLOW, drawFormPools, getPoolState } from "./overflow-figure.js";
 import { createRuinsLayer, drawSource } from "./ruins-layer.js";
 import { drawExitHint, drawFlowingWater, drawReachRing, drawTraceMark } from "./scene-marks.js";
 import { createEnemySprite, drawSwing, getPlayerActions, getPlayerPose } from "./combat-sprites.js";
@@ -79,7 +80,7 @@ export function createCanvasRenderer(canvas, data) {
   const pictures = createAssetStore(canvas, data.assets);
   const enemySprite = createEnemySprite();
   const npcFacing = createNpcFacing();
-  const bosses = { guardian: createGuardianFigure(), gatekeeper: createGuardianFigure(GATEKEEPER) };
+  const bosses = { guardian: createGuardianFigure(), gatekeeper: createGuardianFigure(GATEKEEPER), overflow: createGuardianFigure(OVERFLOW) };
   const pickups = createPickupMarks();
   const ruins = createRuinsLayer(canvas);
   const flows = createFlowEffects(() => readClock());
@@ -179,6 +180,7 @@ export function createCanvasRenderer(canvas, data) {
         if (water) drawDecor(water, now, area);
       }
     }
+    if (area.formPools) drawFormPools(context, area.formPools, getPoolState(area.formPools, getEncounterView(state, data), state.flags), now);
     drawFightDevices(context, settleDevices(getFightDevices(state, data), now), now);
     drawPerception(context, getPerceivedPaths(state, data));
     const observed = getObservedMarkerIds(state, data);

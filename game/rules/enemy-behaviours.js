@@ -193,7 +193,7 @@ function approach(enemy, type, { player, playerHalfSize, area, flags, bounds, ho
   const next = getNextPoint(enemy, player, { near: holdDistance ?? (wayBlocked ? 2 * type.halfSize : type.attackStartDistance), halfSize: type.halfSize, area, flags, bounds });
   const reach = Math.max(Math.hypot(next.x - enemy.x, next.y - enemy.y), type.speed * STEP_SECONDS);
   // The same collision rule as the player (SYS-MOVEMENT), including obstacles opened by flags.
-  const moved = moveBody(enemy, { dx: (next.x - enemy.x) / reach, dy: (next.y - enemy.y) / reach }, { speed: type.speed, stepSeconds: STEP_SECONDS, halfSize: type.halfSize, area, flags });
+  const moved = keepInBounds(moveBody(enemy, { dx: (next.x - enemy.x) / reach, dy: (next.y - enemy.y) / reach }, { speed: type.speed, stepSeconds: STEP_SECONDS, halfSize: type.halfSize, area, flags }), bounds);
   // It cannot come any closer either: then it charges as far as it can.
   if (wayBlocked && cooldownSteps === 0 && Math.hypot(moved.x - enemy.x, moved.y - enemy.y) < 0.1) return startWindup(enemy, cooldownSteps, facing, lane.telegraph);
   return { ...enemy, cooldownSteps, x: moved.x, y: moved.y, facing: facingFor(dx, dy, enemy.facing) };

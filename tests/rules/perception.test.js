@@ -183,3 +183,15 @@ test("every kind of path is drawn with finite numbers, and nothing without a vie
     }
   }
 });
+
+test("weak water leaves faint ripples, water that rises and falls now strong and now faint ones (0199)", () => {
+  const strongest = (strength, step) => {
+    const seen = [];
+    const context = new Proxy({}, { get: () => () => {}, set: (_target, key, value) => { if (key === "globalAlpha") seen.push(value); return true; } });
+    drawPerception(context, { step, steps: 1000, paths: [{ points: [[0, 0], [400, 0]], end: "flows", ...(strength && { strength }) }] });
+    return Math.max(...seen);
+  };
+  assert.equal(strongest("weak", 100), 0.4 * strongest(undefined, 100));
+  const uneven = Array.from({ length: 60 }, (_, index) => strongest("uneven", 100 + index));
+  assert.ok(Math.min(...uneven) < 0.2 && Math.max(...uneven) > 0.9);
+});

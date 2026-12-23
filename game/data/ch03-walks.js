@@ -24,6 +24,10 @@ export const CH03_WALKS = {
     checkpoint("03", "失衡边缘", "CH03-A03", [50, 420], "east", "CH03-A03-PLAN", { trigger: { x: 44, y: 0, w: 12, h: 540 } }),
     checkpoint("04", "旧节点聚落", "CH03-A04", [50, 300], "east", "CH03-A04-PLAN", { trigger: { x: 44, y: 0, w: 12, h: 540 } }),
     checkpoint("05", "维护者记录区", "CH03-A05", [90, 50], "south", "CH03-A05-PLAN", { trigger: { x: 60, y: 44, w: 60, h: 12 } }),
+    checkpoint("06", "双节点试验场", "CH03-A06", [90, 50], "south", "CH03-A06-PLAN", { trigger: { x: 60, y: 44, w: 60, h: 12 } }),
+    checkpoint("07", "第二处节点前", "CH03-A07", [50, 300], "east", "CH03-A07-PLAN", { trigger: { x: 44, y: 60, w: 12, h: 436 } }),
+    // Coming back once the second node turns.
+    checkpoint("08", "回到试验场", "CH03-A06", [910, 300], "west", "CH03-A06-BALANCE-PLAN", { requiresFlags: ["ch03_node_two_open"], trigger: { x: 904, y: 64, w: 12, h: 406 } }),
   ],
   routes: [
     route("CH03-A01-R01", "CH03-A01", "CH03-A01-BRANCH", "封死的支路", [[60, 280], [312, 280], [312, 110]]),
@@ -58,7 +62,16 @@ export const CH03_WALKS = {
     route("CH03-A05-X03", "CH03-A05", "CH03-A05-GATE", "隔离闸门", [[790, 200]]),
     route("CH03-A05-R03", "CH03-A05", "CH03-A05-GATE", "隔离闸门", [[720, 300], [840, 270]]),
     route("CH03-A05-R04", "CH03-A05", "CH03-A05-VAYNE", "维恩", [[686, 256]]),
-    route("CH03-A05-R05", "CH03-A05", "CH03-A05-EXIT-SOUTH", "双节点试验场", [[800, 340], [800, 412]]),
+    route("CH03-A05-R05", "CH03-A05", "CH03-A05-EXIT-SOUTH", "双节点试验场", [[800, 340], [800, 506]]),
+    route("CH03-A06-R01", "CH03-A06", "CH03-A06-LINK", "连接石", [[90, 50], [90, 300], [170, 300]]),
+    route("CH03-A06-R02", "CH03-A06", "CH03-A06-LINK", "连接石", [[480, 300], [480, 252]]),
+    route("CH03-A06-R03", "CH03-A06", "CH03-A06-EXIT-EAST", "第二处节点", [[480, 300], [946, 300]]),
+    route("CH03-A06-R04", "CH03-A06", "CH03-A06-VALVE-EAST", "农地一侧的阀门", [[910, 300], [660, 300], [660, 236]]),
+    route("CH03-A07-R01", "CH03-A07", "CH03-A07-NODE", "第二处节点", [[50, 300], [122, 300]]),
+    route("CH03-A07-R02", "CH03-A07", "CH03-A07-NODE", "第二处节点", [[700, 300], [760, 282]]),
+    route("CH03-A07-X01", "CH03-A07", "CH03-A07-LATCH", "田埂小门的门闩", [[770, 190], [900, 190], [908, 114]]),
+    route("CH03-A07-X02", "CH03-A07", "CH03-A07-EXIT-WEST", "双节点试验场", [[900, 190], [770, 190]]),
+    route("CH03-A07-R03", "CH03-A07", "CH03-A07-EXIT-WEST", "双节点试验场", [[740, 300], [10, 300]]),
   ],
   plans: [
     {
@@ -112,14 +125,33 @@ export const CH03_WALKS = {
     {
       id: "CH03-A05-PLAN",
       areaId: "CH03-A05",
+      next: "CH03-A06-PLAN",
       steps: [
         walk("CH03-A05-R01"), act("CH03-A05-ORDERS", "CH03-E015"),
         walk("CH03-A05-R02"), act("CH03-A05-MODEL", "CH03-E016"),
         ...detour("CH03-A05-X01", "CH03-A05-LIGHT", "CH03-E035"), ...detour("CH03-A05-X02", "CH03-A05-NOTES", "CH03-E036"), walk("CH03-A05-X03", { detour: true }),
         walk("CH03-A05-R03"), act("CH03-A05-GATE", "CH03-E017"),
         walk("CH03-A05-R04"), act("CH03-A05-VAYNE", "CH03-E018"),
-        walk("CH03-A05-R05"),
+        walk("CH03-A05-R05", { untilExit: "CH03-A05-EXIT-SOUTH" }),
       ],
     },
+    {
+      id: "CH03-A06-PLAN",
+      areaId: "CH03-A06",
+      next: "CH03-A07-PLAN",
+      steps: [walk("CH03-A06-R01"), { kind: "combat", encounterId: "CH03-ENC-PROVING", eventId: "CH03-E019" }, walk("CH03-A06-R02"), act("CH03-A06-LINK", "CH03-E020"), walk("CH03-A06-R03", { untilExit: "CH03-A06-EXIT-EAST" })],
+    },
+    {
+      id: "CH03-A07-PLAN",
+      areaId: "CH03-A07",
+      next: "CH03-A06-BALANCE-PLAN",
+      steps: [
+        walk("CH03-A07-R01"), { kind: "combat", encounterId: "CH03-ENC-OVERFLOW", eventId: "CH03-E021" },
+        walk("CH03-A07-R02"), act("CH03-A07-NODE", "CH03-E022"),
+        ...detour("CH03-A07-X01", "CH03-A07-LATCH", "CH03-E037"), walk("CH03-A07-X02", { detour: true }),
+        walk("CH03-A07-R03", { untilExit: "CH03-A07-EXIT-WEST" }),
+      ],
+    },
+    { id: "CH03-A06-BALANCE-PLAN", areaId: "CH03-A06", startsWithFlags: ["ch03_node_two_open"], steps: [walk("CH03-A06-R04")] },
   ],
 };

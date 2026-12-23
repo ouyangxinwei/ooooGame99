@@ -2,7 +2,7 @@
  * @module render/guardian-figure
  * Responsibility: draw the old waterway guardian by the program (0167), until there is a picture: a stone
  *   body wrapped in roots around a core, its poses in the fight, and where it stands after it has stopped. A boss with
- *   another body (render/gatekeeper-figure) gives its own style: { getPose, stopped, drawBody }.
+ *   another body (render/gatekeeper-figure, render/overflow-figure) gives its own style: { getPose, stopped, drawBody }.
  * Owns state: the guardian last seen and when it stopped or changed, for its walk aside and the falling
  *   stones (presentation only, never saved).
  * Public API: GUARDIAN_HEIGHT, createGuardianFigure(style?) -> { handleEvents(events), draw(context, enemy, status, now), drawStopped(context, place, now) }
@@ -79,7 +79,7 @@ export function createGuardianFigure(style = GUARDIAN) {
     const x = from.x + (place.x - from.x) * p;
     const y = from.y + (place.y - from.y) * p;
     if (p === 1) stoppedAt = null;
-    style.drawBody(context, x, y, { ...style.stopped, glow: 0.35 * (1 - p) });
+    style.drawBody(context, x, y, { ...style.stopped, glow: 0.35 * (1 - p), settled: p });
   }
 
   return Object.freeze({ handleEvents, draw, drawStopped });
