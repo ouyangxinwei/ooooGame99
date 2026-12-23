@@ -12,6 +12,7 @@
  */
 const FOUGHT = "ch04_outskirts_fight_done";
 const SEEN = "ch04_wall_seen";
+const CARVED = "ch04_name_carved";
 const look = (name, x, y, w, h, more = {}) => ({ kind: name, x, y, w, h, label: "", ...more });
 const water = (x, y, w, h, flow) => look("water", x, y, w, h, { flow });
 const wall = (id, x, y, w, h, more = {}) => ({ id, kind: "ruin", x, y, w, h, ...more });
@@ -67,6 +68,9 @@ export const AREA_CH04_A01 = {
   obstacles: [
     wall("wall-north", 0, 40, 960, 90),
     wall("mark-wall", 120, 20, 500, 110, { look: "markWall" }),
+    // The sign of the place that was struck out; the one cut anew comes to light beside it.
+    wall("name-carved", 145, 73, 45, 32, { look: "struckMark", carved: true }),
+    wall("name-struck", 145, 73, 45, 32, { look: "struckMark", cover: true, openWhenFlag: CARVED }),
     mouth("mouth-01", 698),
     mouth("mouth-02", 818),
     wall("wall-south", 0, 480, 960, 14),
@@ -81,6 +85,8 @@ export const AREA_CH04_A01 = {
   markers: [
     { id: "CH04-A01-WALL", kind: "clue", x: 250, y: 146, label: "刻满记号的石壁", labelBelow: true },
     { id: "CH04-A01-VAYNE", kind: "npc", x: 316, y: 158, label: "维恩", clothes: "scholar" },
+    { id: "CH04-A01-NAME", kind: "clue", x: 162, y: 146, label: "划掉的记号", labelBelow: true, showWhenFlag: "ch04_chisel_taken", hideWhenFlag: CARVED },
+    { id: "CH04-A01-READER", kind: "npc", x: 198, y: 164, label: "", clothes: "worn", showWhenFlag: "ch04_commission_thanked" },
     { id: "CH04-A01-EXIT-EAST", kind: "exit", x: 944, y: 300, label: "修复团体营地" },
   ],
   closedWays: [{ id: "CH04-A01-DOOR", trigger: { x: 874, y: 256, w: 36, h: 88 }, flag: SEEN, text: "先和维恩看看石壁。", first: [{ flag: FOUGHT, text: "路还被挡着。" }] }],

@@ -1,7 +1,7 @@
 /**
  * @module render/core-looks
  * Responsibility: the temporary picture of what chapter 4 adds round the central core (0203): the wall with a mark for
- *   every place, the camp and those who wait in it, drawn by the program on the shapes of the area data.
+ *   every place, the camp and those who wait in it, the bench, lock and coat of the works, drawn by the program on the shapes of the area data.
  * Owns state: none.
  * Public API: CORE_LOOKS
  * Depends on: none
@@ -21,10 +21,12 @@ const COLORS = Object.freeze({
   timber: "#6b5136",
   skin: "#c79d78",
   hair: "#3f342a",
+  mechanism: "#d07a2c",
+  coat: "#4d6672",
   shadow: "rgba(12, 12, 10, 0.35)",
 });
 
-export const CORE_LOOKS = Object.freeze({ markWall: drawMarkWall, tent: drawTent, waterBucket: drawWaterBucket, sittingPeople: drawSittingPeople });
+export const CORE_LOOKS = Object.freeze({ markWall: drawMarkWall, tent: drawTent, waterBucket: drawWaterBucket, sittingPeople: drawSittingPeople, struckMark: drawStruckMark, workbench: drawWorkbench, safetyLock: drawSafetyLock, hangingCoat: drawHangingCoat });
 
 /** A wall from end to end full of marks, no two rows alike; below each a groove. Few of them are still wet. */
 function drawMarkWall(context, { x, y, w, h }) {
@@ -110,6 +112,54 @@ function drawSittingPeople(context, { x, y, w, h }) {
     disc(context, COLORS.skin, cx, y + 8, 5);
     fill(context, COLORS.hair, cx - 5, y + 2, 10, 4);
   });
+}
+
+/** One sign of the wall with a stroke through it; carved: and the same sign cut anew beside it. */
+function drawStruckMark(context, { x, y, w, h, carved = false }) {
+  fill(context, COLORS.stone, x, y, w, h);
+  const [left, right, cy] = [x + w * 0.27, x + w * 0.73, y + h * 0.38];
+  drawMark(context, left, cy, 1, COLORS.groove);
+  fill(context, COLORS.groove, left - 1, cy + 7, 2, 7);
+  context.beginPath();
+  strokeLine(context, left - 7, cy + 6, left + 7, cy - 6);
+  strokeLine(context, left - 7, cy + 9, left + 7, cy - 3);
+  context.stroke();
+  if (!carved) return;
+  drawMark(context, right, cy + 1, 1, COLORS.stoneLight);
+  fill(context, COLORS.stoneLight, right - 1, cy + 8, 2, 7);
+}
+
+/** A long bench, its tools in a row from small to great. */
+function drawWorkbench(context, { x, y, w, h }) {
+  fill(context, COLORS.shadow, x, y + h - 4, w, 4);
+  fill(context, COLORS.joint, x, y, w, h - 4);
+  fill(context, COLORS.timber, x + 1.5, y + 1.5, w - 3, h - 13);
+  fill(context, COLORS.patch, x + 1.5, y + h - 11, w - 3, 5.5);
+  for (let i = 0; i < 9; i += 1) {
+    const [at, length] = [x + 8 + (i * (w - 16)) / 9, 5 + i * 1.2];
+    fill(context, COLORS.clothDark, at, y + 4, 3, length * 0.6);
+    fill(context, COLORS.stoneLight, at, y + 4 + length * 0.6, 3, length * 0.4);
+  }
+}
+
+/** A lock as high as a man beside the door: its bolt lies across it, or has been drawn back. */
+function drawSafetyLock(context, { x, y, w, h, open = false }) {
+  fill(context, COLORS.joint, x, y, w, h);
+  fill(context, COLORS.stoneDark, x + 1.5, y + 1.5, w - 3, h - 3);
+  disc(context, COLORS.groove, x + w / 2, y + h / 2, w * 0.36);
+  if (open) fill(context, COLORS.mechanism, x + w / 2 - 2, y + 4, 4, h - 8);
+  else fill(context, COLORS.mechanism, x + 2, y + h / 2 - 2.5, w - 4, 5);
+  disc(context, open ? COLORS.water : COLORS.joint, x + w / 2, y + h / 2, 3);
+}
+
+/** A coat on its peg, patched at the shoulders. */
+function drawHangingCoat(context, { x, y, w, h }) {
+  fill(context, COLORS.timber, x + w / 2 - 2, y, 4, 5);
+  shape(context, COLORS.joint, [[x + w * 0.3, y + 3], [x + w * 0.7, y + 3], [x + w, y + h * 0.5], [x + w * 0.84, y + h], [x + w * 0.16, y + h], [x, y + h * 0.5]]);
+  shape(context, COLORS.coat, [[x + w * 0.33, y + 4.5], [x + w * 0.67, y + 4.5], [x + w - 2, y + h * 0.5], [x + w * 0.8, y + h - 1.5], [x + w * 0.2, y + h - 1.5], [x + 2, y + h * 0.5]]);
+  fill(context, COLORS.patch, x + w * 0.24, y + h * 0.2, 5, 5);
+  fill(context, COLORS.patch, x + w * 0.6, y + h * 0.22, 4, 6);
+  fill(context, COLORS.joint, x + w / 2 - 0.5, y + 6, 1, h - 8);
 }
 
 function disc(context, color, x, y, r) {

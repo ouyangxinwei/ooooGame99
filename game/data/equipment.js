@@ -18,4 +18,6 @@ export const EQUIPMENT = [
   { id: "equipment.keeper-vest", name: "旧维护背心", slot: "body", modifiers: { maxHp: 1 } },
   // Chapter 3 (0198).
   { id: "equipment.notched-tablet", name: "刻痕石牌", slot: "charm", modifiers: { maxHp: 2 } },
+  // Chapter 4 (0205).
+  { id: "equipment.water-warden-coat", name: "巡水人的外套", slot: "body", modifiers: { maxHp: 2 } },
 ];

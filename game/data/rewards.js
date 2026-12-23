@@ -42,4 +42,8 @@ export const REWARDS = [
   { id: "CH02-E015", exp: 10, items: { "item.coin": 10 } },
   // The hidden room of the keepers (0191).
   { id: "CH02-E025", exp: 5, items: { "equipment.keeper-vest": 1 } },
+  // Chapter 4 (0205): the name on the wall, the bench and the room behind the wall.
+  { id: "CH04-E021", exp: 5, items: { "item.coin": 5 } },
+  { id: "CH04-E022", items: { "item.herb-pouch": 1 } },
+  { id: "CH04-E024", items: { "equipment.water-warden-coat": 1 } },
 ];

@@ -168,9 +168,9 @@ export const SOUND_LOOPS = [
   // The low run of the station, only from the moment it works.
   { id: "sound.station-run", pitch: 95, volume: 0.16, swell: { seconds: 3, depth: 0.25 }, whenFlag: "ch02_station_running", areas: { "CH02-A05": 1 } },
   // Below the ground: the still air of large halls.
-  { id: "sound.deep-air", pitch: 130, volume: 0.07, swell: { seconds: 19, depth: 0.4 }, areas: { "CH02-A06": 0.7, "CH02-A07": 0.8, "CH02-A08": 1, "CH03-A01": 1, "CH03-A02": 0.7, "CH03-A05": 1, "CH03-A06": 0.8, "CH04-A01": 1, "CH04-A02": 0.6 } },
+  { id: "sound.deep-air", pitch: 130, volume: 0.07, swell: { seconds: 19, depth: 0.4 }, areas: { "CH02-A06": 0.7, "CH02-A07": 0.8, "CH02-A08": 1, "CH03-A01": 1, "CH03-A02": 0.7, "CH03-A05": 1, "CH03-A06": 0.8, "CH04-A01": 1, "CH04-A02": 0.6, "CH04-A03": 0.8 } },
   // Water somewhere else in the network. Not in the records: behind the gate nothing moves.
-  { id: "sound.far-water", pitch: 340, volume: 0.03, swell: { seconds: 8, depth: 0.5 }, areas: { "CH02-A06": 0.6, "CH02-A08": 0.6, "CH03-A01": 1, "CH03-A02": 0.7, "CH03-A06": 0.8, "CH04-A01": 1, "CH04-A02": 0.5 } },
+  { id: "sound.far-water", pitch: 340, volume: 0.03, swell: { seconds: 8, depth: 0.5 }, areas: { "CH02-A06": 0.6, "CH02-A08": 0.6, "CH03-A01": 1, "CH03-A02": 0.7, "CH03-A06": 0.8, "CH04-A01": 1, "CH04-A02": 0.5, "CH04-A03": 1 } },
   // Drops, each with its echo growing fainter.
   {
     id: "sound.drips",
@@ -222,6 +222,8 @@ export const SOUND_CUES = [
   // As one knocks, not when the text about it is closed; looking again is a "review".
   { event: "event.started", when: { eventId: "CH03-E029", cause: "interact" }, sound: "sound.pipe-knock" },
   { event: "event.completed", when: { eventId: "CH03-E027" }, sound: "sound.heavy-gate" },
+  // Chapter 4: the lock of the works.
+  { event: "flag.set", when: { flagId: "ch04_safety_lock_open" }, sound: "sound.heavy-gate" },
   { event: "flag.set", when: { flagId: "ch03_pipe_open" }, sound: "sound.water-turned" },
   { event: "event.completed", when: { cause: "puzzle_solved" }, sound: "sound.water-turned" },
   { event: "device.used", sound: "sound.mechanism" },

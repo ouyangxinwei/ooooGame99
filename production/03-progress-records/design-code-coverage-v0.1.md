@@ -136,6 +136,7 @@
 | [data/areas/ch03-a07-second-node.js](../../game/data/areas/ch03-a07-second-node.js) | 有缺口 | 画面 M25 |
 | [data/areas/ch04-a01-core-outskirts.js](../../game/data/areas/ch04-a01-core-outskirts.js) | 有缺口 | 画面 M27 |
 | [data/areas/ch04-a02-repairers-camp.js](../../game/data/areas/ch04-a02-repairers-camp.js) | 有缺口 | 画面 M27 |
+| [data/areas/ch04-a03-outer-works.js](../../game/data/areas/ch04-a03-outer-works.js) | 有缺口 | 画面 M27 |
 | [data/assets.js](../../game/data/assets.js) | 有缺口 | M01–M04 |
 | [data/autopilot-routes.js](../../game/data/autopilot-routes.js) | 已对齐 |  |
 | [data/ch01-encounters.js](../../game/data/ch01-encounters.js) | 已对齐 |  |

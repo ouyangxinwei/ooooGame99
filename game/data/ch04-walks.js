@@ -10,6 +10,7 @@
  */
 const route = (id, areaId, targetMarkerId, targetLabel, points) => ({ id, areaId, targetMarkerId, targetLabel, waypoints: points.map(([x, y]) => ({ x, y, tolerance: 4 })) });
 const walk = (routeId, more = {}) => ({ kind: "walk", routeId, ...more });
+const turn = (targetId, to) => ({ kind: "operate", targetId, to });
 const act = (targetId, eventId) => ({ kind: "interact", targetId, eventId });
 /** Only on the full route: a walk to something optional, and looking at it. */
 const detour = (routeId, targetId, eventId) => [walk(routeId, { detour: true }), { ...act(targetId, eventId), detour: true }];
@@ -20,6 +21,7 @@ export const CH04_WALKS = {
     // Reached by going on from chapter 3, never by walking.
     checkpoint("01", "中央核心外围", "CH04-A01", [60, 300], "east", "CH04-A01-PLAN"),
     checkpoint("02", "修复团体营地", "CH04-A02", [50, 300], "east", "CH04-A02-PLAN", { trigger: { x: 44, y: 60, w: 12, h: 420 } }),
+    checkpoint("03", "外围维护区", "CH04-A03", [50, 300], "east", "CH04-A03-PLAN", { trigger: { x: 44, y: 60, w: 12, h: 420 } }),
   ],
   routes: [
     route("CH04-A01-R01", "CH04-A01", "CH04-A01-WALL", "刻满记号的石壁", [[60, 300], [350, 300]]),
@@ -29,7 +31,17 @@ export const CH04_WALKS = {
     route("CH04-A02-X01", "CH04-A02", "CH04-A02-REPAIRER", "修复团体的人", [[680, 280]]),
     route("CH04-A02-X02", "CH04-A02", "CH04-A02-MERCHANT", "换货的人", [[516, 300], [330, 366]]),
     route("CH04-A02-X03", "CH04-A02", "CH04-A02-LETTER", "伊芙的信", [[396, 382]]),
-    route("CH04-A02-R02", "CH04-A02", "CH04-A02-EXIT-EAST", "外围维护区", [[600, 300], [894, 300]]),
+    route("CH04-A02-R02", "CH04-A02", "CH04-A02-EXIT-EAST", "外围维护区", [[600, 300], [946, 300]]),
+    route("CH04-A03-R01", "CH04-A03", "CH04-A03-VALVE", "阀门", [[50, 300], [110, 330]]),
+    route("CH04-A03-R02", "CH04-A03", "CH04-A03-PRESSURE", "压力调节器", [[560, 300], [574, 108]]),
+    route("CH04-A03-R03", "CH04-A03", "CH04-A03-BYPASS", "旁路石槽", [[620, 166], [676, 172]]),
+    route("CH04-A03-R04", "CH04-A03", "CH04-A03-GATE", "分水闸", [[632, 196]]),
+    route("CH04-A03-R05", "CH04-A03", "CH04-A03-LOCK", "安全锁", [[840, 262], [848, 256]]),
+    route("CH04-A03-X01", "CH04-A03", "CH04-A03-VAYNE", "维恩", [[780, 262]]),
+    route("CH04-A03-X02", "CH04-A03", "CH04-A03-SOUND", "有水声的墙", [[840, 262], [840, 200], [870, 190]]),
+    route("CH04-A03-X03", "CH04-A03", "CH04-A03-GAUGE", "水位管", [[870, 128]]),
+    route("CH04-A03-X04", "CH04-A03", "CH04-A03-BENCH", "维护者工作台", [[870, 210], [620, 230], [360, 230], [346, 126]]),
+    route("CH04-A03-R06", "CH04-A03", "CH04-A03-EXIT-EAST", "核心控制室", [[848, 300], [894, 300]]),
   ],
   plans: [
     {
@@ -41,13 +53,30 @@ export const CH04_WALKS = {
     {
       id: "CH04-A02-PLAN",
       areaId: "CH04-A02",
+      next: "CH04-A03-PLAN",
       steps: [
         walk("CH04-A02-R01"), act("CH04-A02-WAITING", "CH04-E004"),
         ...detour("CH04-A02-X01", "CH04-A02-REPAIRER", "CH04-E028"),
         ...detour("CH04-A02-X02", "CH04-A02-MERCHANT", "CH04-E027"),
         ...detour("CH04-A02-X03", "CH04-A02-LETTER", "CH04-E026"),
+        walk("CH04-A02-R02", { untilExit: "CH04-A02-EXIT-EAST" }),
+      ],
+    },
+    {
+      id: "CH04-A03-PLAN",
+      areaId: "CH04-A03",
+      steps: [
+        walk("CH04-A03-R01"), { kind: "combat", encounterId: "CH04-ENC-UPKEEP", eventId: "CH04-E005", deviceStand: { x: 224, y: 350 } },
+        walk("CH04-A03-R02"), turn("CH04-A03-PRESSURE", 1),
+        walk("CH04-A03-R03"), turn("CH04-A03-BYPASS", 0),
+        walk("CH04-A03-R04"), turn("CH04-A03-GATE", 1),
+        ...detour("CH04-A03-X01", "CH04-A03-VAYNE", "CH04-E029"),
+        ...detour("CH04-A03-X02", "CH04-A03-SOUND", "CH04-E023"),
+        ...detour("CH04-A03-X03", "CH04-A03-GAUGE", "CH04-E024"),
+        ...detour("CH04-A03-X04", "CH04-A03-BENCH", "CH04-E022"),
+        walk("CH04-A03-R05"), act("CH04-A03-LOCK", "CH04-E007"),
         // The next area is still to come: the demo ends at the open door.
-        walk("CH04-A02-R02"),
+        walk("CH04-A03-R06"),
       ],
     },
   ],

@@ -30,6 +30,7 @@ export function checkPuzzleData(data) {
   for (const event of Object.values(data.events ?? {})) {
     if (event.kind !== "puzzle") continue;
     if (!puzzles.some(({ id, eventId }) => id === event.puzzleId && eventId === event.id)) problems.push(`event ${event.id}: puzzle ${event.puzzleId} is missing or not linked to it`);
+    if (event.dialogueId !== undefined && !(data.dialogues?.[event.dialogueId]?.lines?.length > 0)) problems.push(`event ${event.id}: dialogue ${event.dialogueId} is missing or empty`);
     problems.push(...checkOpening(event, data));
   }
   const setByEvents = new Set(Object.values(data.events ?? {}).flatMap((event) => event.onComplete?.setFlags ?? []));

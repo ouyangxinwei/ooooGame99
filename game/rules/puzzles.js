@@ -20,6 +20,7 @@
  * in chapter 2. It is solved when its event is completed: by the flag solvedWhen, or without it by an ordinary interaction at the
  * place to be reached. Solved parts no longer move, except where keepsMoving lets the player walk back. One that is only
  * switched to and fro, with nothing to find out, is marked isSwitch and needs no hints (0200).
+ * The lines of its event's dialogueId, if it has one, are shown as a notice when it is solved (0205).
  * A thing to operate is an interactable of kind "puzzle": { puzzleId, partId, cycle? } moves the part to the next
  * position, or the next of cycle; without partId it puts the whole puzzle back to its start. actions names what operating it
  * does from each position (shown to the player), says what the player is told when it comes to one: { position: text }.
@@ -105,6 +106,9 @@ export function operatePuzzle({ story, player, puzzles }, target, data) {
     const done = completeEvent(next, data.events[puzzle.eventId], data, "puzzle_solved");
     next = done.story;
     events.push(...done.events);
+    // What is seen now, said without stopping the player.
+    const seen = data.dialogues[data.events[puzzle.eventId].dialogueId]?.lines;
+    if (seen) events[0].context.hint = seen.map(({ text }) => text).join("");
   }
   return { story: next, puzzles: nextPuzzles, events };
 }
