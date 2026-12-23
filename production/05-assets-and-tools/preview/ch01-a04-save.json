@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 4,
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "gameVersion": "0.1.88",
+  "checkpointId": "CH01-CP06",
+  "state": {
+    "progress": {
+      "chapterId": "CH01",
+      "areaId": "CH01-A04",
+      "enteredAreaId": "CH01-A04",
+      "checkpointId": "CH01-CP06",
+      "quests": {
+        "CH01-Q001": "completed",
+        "CH01-Q002": "completed",
+        "CH01-Q003": "completed"
+      },
+      "objectiveId": "CH01-OBJ-SEARCH-RUINS",
+      "stage": "waterway_ruins"
+    },
+    "player": {
+      "x": 100.5,
+      "y": 270,
+      "facing": "east",
+      "moving": true,
+      "build": {
+        "weaponId": "weapon.basic",
+        "equipment": {},
+        "level": 2,
+        "exp": 10,
+        "weaponLevels": {},
+        "learnedSkills": [],
+        "carriedSkillId": null
+      },
+      "items": {
+        "item.herb-pouch": 1,
+        "item.raider-bark": 1,
+        "item.coin": 5
+      }
+    },
+    "flags": {
+      "ch01_intro_talk_done": true,
+      "ch01_investigation_started": true,
+      "ch01_creek_trace_observed": true,
+      "ch01_forest_encounter_done": true,
+      "ch01_forest_barrier_found": true,
+      "ch01_forest_gate_open": true
+    },
+    "events": {
+      "CH01-E001": {
+        "status": "completed"
+      },
+      "CH01-E002": {
+        "status": "completed"
+      },
+      "CH01-E011": {
+        "status": "completed"
+      },
+      "CH01-E004": {
+        "status": "completed"
+      },
+      "CH01-E012": {
+        "status": "completed"
+      },
+      "CH01-E005": {
+        "status": "completed"
+      }
+    },
+    "world": {},
+    "puzzles": {},
+    "autopilot": {
+      "planId": "CH01-A04-PLAN",
+      "stepIndex": 0,
+      "phase": "running",
+      "routeId": "CH01-A04-R01",
+      "waypointIndex": 1,
+      "bestDistance": 141,
+      "stallSteps": 0,
+      "stuckReason": null,
+      "actionSent": false,
+      "waitSteps": 0,
+      "seenLineIndex": null
+    },
+    "rng": {
+      "seed": 1,
+      "state": 1
+    }
+  }
+}

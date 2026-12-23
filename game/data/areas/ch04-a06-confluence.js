@@ -26,6 +26,7 @@ export const AREA_CH04_A06 = {
   width: 960,
   height: 540,
   ground: "land",
+  backdrop: "scene.confluence",
   mapRoad: [[0, 360], [760, 360], [760, 300]],
   decor: [
     look("road", 0, 346, 800, 28),

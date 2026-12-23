@@ -29,6 +29,7 @@ export const AREA_CH01_A04 = {
   height: 540,
   // Ground tone of the ruins (render only).
   ground: "ruins",
+  backdrop: "scene.old-waterway-ruins",
   // Not solid; purely visual, drawn in this order.
   decor: [
     { kind: "ruinfloor", x: 16, y: 150, w: 400, h: 240, label: "入口维护室" },

@@ -22,6 +22,7 @@ export const AREA_CH02_A02 = {
   width: 960,
   height: 540,
   ground: "land",
+  backdrop: "scene.post-canyon",
   mapRoad: [[0, 402], [960, 402]],
   decor: [
     look("road", 0, 390, 960, 24),

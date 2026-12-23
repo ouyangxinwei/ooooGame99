@@ -23,6 +23,7 @@ export const AREA_CH03_A05 = {
   width: 960,
   height: 540,
   ground: "ruins",
+  backdrop: "scene.keepers-records",
   mapRoad: [[90, 0], [90, 322], [800, 322], [800, 540]],
   decor: [
     look("ruinfloor", 60, 0, 60, 164),

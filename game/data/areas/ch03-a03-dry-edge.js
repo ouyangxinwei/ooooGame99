@@ -25,6 +25,7 @@ export const AREA_CH03_A03 = {
   width: 960,
   height: 540,
   ground: "land",
+  backdrop: "scene.dry-edge",
   mapRoad: [[0, 420], [960, 420]],
   decor: [
     look("road", 0, 408, 960, 24),

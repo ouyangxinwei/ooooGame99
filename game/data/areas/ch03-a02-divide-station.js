@@ -25,6 +25,7 @@ export const AREA_CH03_A02 = {
   width: 960,
   height: 540,
   ground: "ruins",
+  backdrop: "scene.divide-station",
   mapRoad: [[0, 438], [960, 438]],
   decor: [
     look("ruinfloor", 0, 60, 910, 420),

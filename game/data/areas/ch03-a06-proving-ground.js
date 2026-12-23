@@ -45,6 +45,7 @@ export const AREA_CH03_A06 = {
   width: 960,
   height: 540,
   ground: "ruins",
+  backdrop: "scene.proving-ground",
   mapRoad: [[90, 0], [90, 300], [960, 300]],
   decor: [
     look("ruinfloor", 60, 0, 60, 64),

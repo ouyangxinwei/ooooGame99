@@ -509,5 +509,10 @@ test("on a picture round steps leave the water beside them alone, single leaves 
   assert.ok(!pool.copied(pool.find("meetingPool")));
   const outskirts = on("CH02-A03");
   assert.ok(!outskirts.copied(outskirts.find("sprouts")));
+  // People are never part of a picture.
+  const camp = on("CH04-A02");
+  const row = buildGameData().areas["CH04-A02"].obstacles.find(({ look }) => look === "sittingPeople");
+  assert.ok(!camp.copied(row));
+  assert.ok(camp.calls.fillRect.concat(camp.calls.ellipse, camp.calls.arc).some(([x, y]) => x >= row.x && x <= row.x + row.w && y >= row.y && y <= row.y + row.h), "drawn by the game");
   assert.ok(shownTexts(on("CH01-A04").calls).includes("入口维护室"));
 });

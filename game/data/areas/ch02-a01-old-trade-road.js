@@ -17,6 +17,7 @@ export const AREA_CH02_A01 = {
   height: 540,
   mapRoad: [[0, 300], [316, 300], [316, 440], [508, 440], [508, 300], [960, 300]],
   ground: "land",
+  backdrop: "scene.old-trade-road",
   decor: [
     { kind: "road", x: 0, y: 288, w: 384, h: 24, label: "" },
     { kind: "road", x: 440, y: 288, w: 520, h: 24, label: "" },

@@ -22,6 +22,7 @@ export const AREA_CH01_A05 = {
   width: 960,
   height: 540,
   ground: "ruins",
+  backdrop: "scene.sourceflow-node",
   // Not solid; purely visual, drawn in this order. Water and lamps follow real flags (0037 item 4).
   decor: [
     { kind: "ruinfloor", x: 300, y: 120, w: 360, h: 300, label: "" },

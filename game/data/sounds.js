@@ -23,38 +23,39 @@
  * must match. The first matching cue is used, so special cases come before general ones.
  */
 export const SOUNDS = [
-  { id: "sound.hit-enemy", tones: [{ from: 260, to: 90, seconds: 0.1, wave: "square", volume: 0.12 }] },
-  { id: "sound.hit-player", tones: [{ from: 150, to: 55, seconds: 0.18, wave: "sawtooth", volume: 0.16 }] },
+  { id: "sound.hit-enemy", recording: { file: "asset/audio/effects/hit-enemy.mp3", volume: 0.6 }, tones: [{ from: 260, to: 90, seconds: 0.1, wave: "square", volume: 0.12 }] },
+  { id: "sound.hit-player", recording: { file: "asset/audio/effects/hit-player.mp3", volume: 0.7 }, tones: [{ from: 150, to: 55, seconds: 0.18, wave: "sawtooth", volume: 0.16 }] },
   // Stone and roots taking a blow: high and dry, unlike a hit.
-  { id: "sound.blocked", tones: [{ from: 900, to: 620, seconds: 0.05, wave: "triangle", volume: 0.14 }, { from: 320, to: 300, seconds: 0.06, wave: "square", volume: 0.05 }] },
-  { id: "sound.rumble", tones: [{ from: 70, to: 45, seconds: 0.6, wave: "sawtooth", volume: 0.16 }] },
-  { id: "sound.skill", tones: [{ from: 180, to: 420, seconds: 0.14, wave: "triangle", volume: 0.2 }] },
-  { id: "sound.heal", tones: [{ from: 440, to: 440, seconds: 0.08, wave: "sine", volume: 0.18 }, { from: 660, to: 660, seconds: 0.12, wave: "sine", volume: 0.18 }] },
-  { id: "sound.gain", tones: [{ from: 520, to: 520, seconds: 0.07, wave: "triangle", volume: 0.16 }, { from: 780, to: 780, seconds: 0.12, wave: "triangle", volume: 0.16 }] },
-  { id: "sound.level-up", tones: [{ from: 440, to: 440, seconds: 0.1, wave: "triangle", volume: 0.18 }, { from: 554, to: 554, seconds: 0.1, wave: "triangle", volume: 0.18 }, { from: 660, to: 660, seconds: 0.2, wave: "triangle", volume: 0.18 }] },
-  { id: "sound.fail", tones: [{ from: 220, to: 110, seconds: 0.5, wave: "triangle", volume: 0.2 }] },
-  { id: "sound.mechanism", tones: [{ from: 90, to: 60, seconds: 0.35, wave: "square", volume: 0.12 }] },
+  { id: "sound.blocked", recording: { file: "asset/audio/effects/blocked.mp3", volume: 0.6 }, tones: [{ from: 900, to: 620, seconds: 0.05, wave: "triangle", volume: 0.14 }, { from: 320, to: 300, seconds: 0.06, wave: "square", volume: 0.05 }] },
+  { id: "sound.rumble", recording: { file: "asset/audio/effects/rumble.mp3", volume: 0.7 }, tones: [{ from: 70, to: 45, seconds: 0.6, wave: "sawtooth", volume: 0.16 }] },
+  { id: "sound.skill", recording: { file: "asset/audio/effects/skill.mp3", volume: 0.6 }, tones: [{ from: 180, to: 420, seconds: 0.14, wave: "triangle", volume: 0.2 }] },
+  { id: "sound.heal", recording: { file: "asset/audio/effects/heal.mp3", volume: 0.5 }, tones: [{ from: 440, to: 440, seconds: 0.08, wave: "sine", volume: 0.18 }, { from: 660, to: 660, seconds: 0.12, wave: "sine", volume: 0.18 }] },
+  { id: "sound.gain", recording: { file: "asset/audio/effects/gain.mp3", volume: 0.5 }, tones: [{ from: 520, to: 520, seconds: 0.07, wave: "triangle", volume: 0.16 }, { from: 780, to: 780, seconds: 0.12, wave: "triangle", volume: 0.16 }] },
+  { id: "sound.level-up", recording: { file: "asset/audio/effects/level-up.mp3", volume: 0.5 }, tones: [{ from: 440, to: 440, seconds: 0.1, wave: "triangle", volume: 0.18 }, { from: 554, to: 554, seconds: 0.1, wave: "triangle", volume: 0.18 }, { from: 660, to: 660, seconds: 0.2, wave: "triangle", volume: 0.18 }] },
+  { id: "sound.fail", recording: { file: "asset/audio/effects/fail.mp3", volume: 0.6 }, tones: [{ from: 220, to: 110, seconds: 0.5, wave: "triangle", volume: 0.2 }] },
+  { id: "sound.mechanism", recording: { file: "asset/audio/effects/mechanism.mp3", volume: 0.6 }, tones: [{ from: 90, to: 60, seconds: 0.35, wave: "square", volume: 0.12 }] },
   // Soft and rising, unlike any answer to an operation.
-  { id: "sound.perceive", tones: [{ from: 392, to: 523, seconds: 0.35, wave: "sine", volume: 0.1 }, { from: 523, to: 494, seconds: 0.5, wave: "sine", volume: 0.07 }] },
-  { id: "sound.equip", tones: [{ from: 330, to: 300, seconds: 0.05, wave: "square", volume: 0.08 }] },
+  { id: "sound.perceive", recording: { file: "asset/audio/effects/perceive.mp3", volume: 0.4 }, tones: [{ from: 392, to: 523, seconds: 0.35, wave: "sine", volume: 0.1 }, { from: 523, to: 494, seconds: 0.5, wave: "sine", volume: 0.07 }] },
+  { id: "sound.equip", recording: { file: "asset/audio/effects/equip.mp3", volume: 0.5 }, tones: [{ from: 330, to: 300, seconds: 0.05, wave: "square", volume: 0.08 }] },
   // 0173. The rush of the arm before it lands; short, so quick blows do not pile up.
-  { id: "sound.swing", tones: [{ from: 700, to: 1900, seconds: 0.09, wave: "noise", volume: 0.34 }] },
+  { id: "sound.swing", recording: { file: "asset/audio/effects/swing.mp3", volume: 0.5 }, tones: [{ from: 700, to: 1900, seconds: 0.09, wave: "noise", volume: 0.34 }] },
   // An enemy draws back: rising, unlike every blow. The red circle always tells the same.
-  { id: "sound.warning", tones: [{ from: 130, to: 210, seconds: 0.16, wave: "sawtooth", volume: 0.11 }, { from: 210, to: 260, seconds: 0.12, wave: "sawtooth", volume: 0.1 }] },
-  { id: "sound.step-earth", tones: [{ from: 420, to: 240, seconds: 0.06, wave: "noise", volume: 0.2 }] },
-  { id: "sound.step-stone", tones: [{ from: 1500, to: 900, seconds: 0.045, wave: "noise", volume: 0.15 }] },
-  { id: "sound.window-open", tones: [{ from: 420, to: 480, seconds: 0.05, wave: "sine", volume: 0.09 }] },
-  { id: "sound.window-close", tones: [{ from: 400, to: 320, seconds: 0.06, wave: "sine", volume: 0.09 }] },
-  { id: "sound.saved", tones: [{ from: 587, to: 587, seconds: 0.07, wave: "sine", volume: 0.07 }, { from: 698, to: 698, seconds: 0.12, wave: "sine", volume: 0.07 }] },
-  { id: "sound.refused", tones: [{ from: 200, to: 170, seconds: 0.16, wave: "triangle", volume: 0.14 }] },
-  { id: "sound.objective", tones: [{ from: 494, to: 494, seconds: 0.1, wave: "sine", volume: 0.1 }, { from: 740, to: 740, seconds: 0.2, wave: "sine", volume: 0.09 }] },
+  { id: "sound.warning", recording: { file: "asset/audio/effects/warning.mp3", volume: 0.6 }, tones: [{ from: 130, to: 210, seconds: 0.16, wave: "sawtooth", volume: 0.11 }, { from: 210, to: 260, seconds: 0.12, wave: "sawtooth", volume: 0.1 }] },
+  { id: "sound.step-earth", recording: { file: "asset/audio/effects/step-earth.mp3", volume: 0.3 }, tones: [{ from: 420, to: 240, seconds: 0.06, wave: "noise", volume: 0.2 }] },
+  { id: "sound.step-stone", recording: { file: "asset/audio/effects/step-stone.mp3", volume: 0.3 }, tones: [{ from: 1500, to: 900, seconds: 0.045, wave: "noise", volume: 0.15 }] },
+  { id: "sound.window-open", recording: { file: "asset/audio/effects/window-open.mp3", volume: 0.3 }, tones: [{ from: 420, to: 480, seconds: 0.05, wave: "sine", volume: 0.09 }] },
+  { id: "sound.window-close", recording: { file: "asset/audio/effects/window-close.mp3", volume: 0.3 }, tones: [{ from: 400, to: 320, seconds: 0.06, wave: "sine", volume: 0.09 }] },
+  { id: "sound.saved", recording: { file: "asset/audio/effects/saved.mp3", volume: 0.35 }, tones: [{ from: 587, to: 587, seconds: 0.07, wave: "sine", volume: 0.07 }, { from: 698, to: 698, seconds: 0.12, wave: "sine", volume: 0.07 }] },
+  { id: "sound.refused", recording: { file: "asset/audio/effects/refused.mp3", volume: 0.5 }, tones: [{ from: 200, to: 170, seconds: 0.16, wave: "triangle", volume: 0.14 }] },
+  { id: "sound.objective", recording: { file: "asset/audio/effects/objective.mp3", volume: 0.4 }, tones: [{ from: 494, to: 494, seconds: 0.1, wave: "sine", volume: 0.1 }, { from: 740, to: 740, seconds: 0.2, wave: "sine", volume: 0.09 }] },
   // The guide work of the player: the device moves, then the water takes its new way.
-  { id: "sound.water-turned", tones: [{ from: 90, to: 60, seconds: 0.35, wave: "square", volume: 0.12 }, { from: 380, to: 900, seconds: 1.5, wave: "noise", volume: 0.16, at: 0.3 }] },
+  { id: "sound.water-turned", recording: { file: "asset/audio/effects/water-turned.mp3", volume: 0.6 }, tones: [{ from: 90, to: 60, seconds: 0.35, wave: "square", volume: 0.12 }, { from: 380, to: 900, seconds: 1.5, wave: "noise", volume: 0.16, at: 0.3 }] },
   // 0182: water let loose in a fight, short and strong.
-  { id: "sound.flood", tones: [{ from: 900, to: 320, seconds: 0.8, wave: "noise", volume: 0.24 }] },
+  { id: "sound.flood", recording: { file: "asset/audio/effects/flood.mp3", volume: 0.7 }, tones: [{ from: 900, to: 320, seconds: 0.8, wave: "noise", volume: 0.24 }] },
   // The ring of the node turns, water runs again, and the place answers. Calm: no charge, no burst.
   {
     id: "sound.node-restored",
+    recording: { file: "asset/audio/effects/node-restored.mp3", volume: 0.7 },
     tones: [
       { from: 80, to: 64, seconds: 0.8, wave: "triangle", volume: 0.2 },
       { from: 300, to: 800, seconds: 2.4, wave: "noise", volume: 0.18, at: 0.6 },
@@ -83,6 +84,7 @@ export const SOUNDS = [
   // Something heavy of stone and iron: three teeth of a winch, the slab drags, and sets down.
   {
     id: "sound.heavy-gate",
+    recording: { file: "asset/audio/effects/heavy-gate.mp3", volume: 0.7 },
     tones: [
       { from: 420, to: 260, seconds: 0.06, wave: "square", volume: 0.07, at: 0 },
       { from: 420, to: 260, seconds: 0.06, wave: "square", volume: 0.07, at: 0.22 },
@@ -94,6 +96,7 @@ export const SOUNDS = [
   // Three knocks on a pipe without water: dull, no ring.
   {
     id: "sound.pipe-knock",
+    recording: { file: "asset/audio/effects/pipe-knock.mp3", volume: 0.7 },
     tones: [
       { from: 190, to: 120, seconds: 0.16, wave: "triangle", volume: 0.26, at: 0 },
       { from: 700, to: 300, seconds: 0.05, wave: "noise", volume: 0.2, at: 0 },
@@ -106,6 +109,7 @@ export const SOUNDS = [
   // A small node turns again: like the first node, but lighter and shorter.
   {
     id: "sound.small-node",
+    recording: { file: "asset/audio/effects/small-node.mp3", volume: 0.6 },
     tones: [
       { from: 120, to: 96, seconds: 0.5, wave: "triangle", volume: 0.18, at: 0 },
       { from: 420, to: 900, seconds: 1.6, wave: "noise", volume: 0.13, at: 0.4 },
@@ -116,6 +120,7 @@ export const SOUNDS = [
   // The second node can turn, but too little water comes: it starts, stops, starts once more. No answering notes.
   {
     id: "sound.weak-node",
+    recording: { file: "asset/audio/effects/weak-node.mp3", volume: 0.6 },
     tones: [
       { from: 110, to: 88, seconds: 0.45, wave: "triangle", volume: 0.18, at: 0 },
       { from: 380, to: 560, seconds: 0.5, wave: "noise", volume: 0.13, at: 0.35 },
@@ -126,6 +131,7 @@ export const SOUNDS = [
   // One side moves, then the other, and both come to rest together. Never a charge or a burst.
   {
     id: "sound.link-joined",
+    recording: { file: "asset/audio/effects/link-joined.mp3", volume: 0.6 },
     tones: [
       { from: 340, to: 620, seconds: 1.1, wave: "noise", volume: 0.13, at: 0 },
       { from: 294, to: 294, seconds: 1.6, wave: "sine", volume: 0.08, at: 0.3 },
@@ -138,6 +144,7 @@ export const SOUNDS = [
   // The stone turned, the water between the two sides dies down.
   {
     id: "sound.link-paused",
+    recording: { file: "asset/audio/effects/link-paused.mp3", volume: 0.55 },
     tones: [
       { from: 110, to: 84, seconds: 0.3, wave: "triangle", volume: 0.16, at: 0 },
       { from: 620, to: 240, seconds: 0.9, wave: "noise", volume: 0.12, at: 0.2 },
@@ -146,6 +153,7 @@ export const SOUNDS = [
   // And moves again.
   {
     id: "sound.link-resumed",
+    recording: { file: "asset/audio/effects/link-resumed.mp3", volume: 0.55 },
     tones: [
       { from: 84, to: 110, seconds: 0.3, wave: "triangle", volume: 0.16, at: 0 },
       { from: 300, to: 680, seconds: 0.9, wave: "noise", volume: 0.12, at: 0.2 },

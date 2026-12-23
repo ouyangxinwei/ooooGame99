@@ -23,6 +23,7 @@ export const AREA_CH02_A03 = {
   width: 960,
   height: 540,
   ground: "land",
+  backdrop: "scene.city-outskirts",
   mapRoad: [[0, 402], [960, 402]],
   decor: [
     look("road", 0, 390, 470, 24),

@@ -24,6 +24,7 @@ export const AREA_CH02_A07 = {
   width: 960,
   height: 540,
   ground: "ruins",
+  backdrop: "scene.water-chamber",
   mapRoad: [[0, 280], [960, 280]],
   decor: [
     look("ruinfloor", 0, 60, 300, 420),

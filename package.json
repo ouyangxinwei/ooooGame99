@@ -10,6 +10,8 @@
     "check": "node scripts/check-content.js",
     "links": "node scripts/check-links.js",
     "save": "node scripts/make-save.js",
-    "preview": "node scripts/preview-art.js"
+    "preview": "node scripts/preview-art.js",
+    "previews": "node scripts/make-previews.js",
+    "assets": "node scripts/check-assets.js"
   }
 }

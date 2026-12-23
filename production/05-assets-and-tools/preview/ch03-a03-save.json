@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 4,
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "gameVersion": "0.1.88",
+  "checkpointId": "CH03-CP03",
+  "state": {
+    "progress": {
+      "chapterId": "CH03",
+      "areaId": "CH03-A03",
+      "enteredAreaId": "CH03-A03",
+      "checkpointId": "CH03-CP03",
+      "quests": {
+        "CH01-Q001": "completed",
+        "CH01-Q002": "completed",
+        "CH01-Q003": "completed",
+        "CH01-Q004": "completed",
+        "CH01-Q005": "completed",
+        "CH02-Q001": "completed",
+        "CH02-Q002": "completed",
+        "CH02-Q003": "completed",
+        "CH03-Q001": "active"
+      },
+      "objectiveId": "CH03-OBJ-EDGE",
+      "stage": "ch03_edge"
+    },
+    "player": {
+      "x": 45,
+      "y": 420,
+      "facing": "east",
+      "moving": true,
+      "build": {
+        "weaponId": "weapon.basic",
+        "equipment": {},
+        "level": 4,
+        "exp": 75,
+        "weaponLevels": {},
+        "learnedSkills": [],
+        "carriedSkillId": null
+      },
+      "items": {
+        "item.herb-pouch": 1,
+        "item.raider-bark": 4,
+        "item.coin": 55
+      }
+    },
+    "flags": {
+      "ch01_intro_talk_done": true,
+      "ch01_investigation_started": true,
+      "ch01_creek_trace_observed": true,
+      "ch01_forest_encounter_done": true,
+      "ch01_forest_barrier_found": true,
+      "ch01_forest_gate_open": true,
+      "ch01_perception_tutorial_done": true,
+      "ch01_a04_guardian_stopped": true,
+      "ch01_a04_branch_board_raised": true,
+      "ch01_diversion_aligned": true,
+      "ch01_node_stabilized": true,
+      "ch01_returned_to_village": true,
+      "ch01_epilogue_talk_done": true,
+      "ch01_completed": true,
+      "ch02_split_deep_enough": true,
+      "ch02_road_fight_done": true,
+      "ch02_met_vayne": true,
+      "ch02_core_touched": true,
+      "ch02_canyon_a_wet": true,
+      "ch02_canyon_a_down": true,
+      "ch02_canyon_c_wet": true,
+      "ch02_canyon_c_on": true,
+      "ch02_canyon_solved": true,
+      "ch02_facility_open": true,
+      "ch02_vayne_joined": true,
+      "ch02_city_gate_open": true,
+      "ch02_well_talked": true,
+      "ch02_station_running": true,
+      "ch02_gauge_seen": true,
+      "ch02_shaft_open": true,
+      "ch02_corridor_fight_done": true,
+      "ch02_split_well_2": true,
+      "ch02_split_deep_2": true,
+      "ch02_split_deep_net_2": true,
+      "ch02_split_well_enough": true,
+      "ch02_split_solved": true,
+      "ch02_corridor_open": true,
+      "ch02_level_high": true,
+      "ch02_chamber_crossed": true,
+      "ch02_guard_stopped": true,
+      "ch02_record_read": true,
+      "ch02_completed": true,
+      "ch03_balance_west_right": true,
+      "ch03_balance_east_empty": true,
+      "ch03_edge_full": true,
+      "ch03_edge_intake_2": true,
+      "ch03_sealed_branch_seen": true,
+      "ch03_gallery_fight_done": true,
+      "ch03_station_fed": true,
+      "ch03_station_down": true,
+      "ch03_station_up": true,
+      "ch03_station_turn_wet": true,
+      "ch03_station_turn_on": true,
+      "ch03_station_upper": true,
+      "ch03_station_lower": true,
+      "ch03_station_solved": true,
+      "ch03_wheel_turning": true,
+      "ch03_map_seen": true
+    },
+    "events": {
+      "CH01-E001": {
+        "status": "completed"
+      },
+      "CH01-E002": {
+        "status": "completed"
+      },
+      "CH01-E011": {
+        "status": "completed"
+      },
+      "CH01-E004": {
+        "status": "completed"
+      },
+      "CH01-E012": {
+        "status": "completed"
+      },
+      "CH01-E005": {
+        "status": "completed"
+      },
+      "CH01-E003": {
+        "status": "completed"
+      },
+      "CH01-E018": {
+        "status": "completed"
+      },
+      "CH01-E020": {
+        "status": "completed"
+      },
+      "CH01-E006": {
+        "status": "completed"
+      },
+      "CH01-E007": {
+        "status": "completed"
+      },
+      "CH01-E008": {
+        "status": "completed"
+      },
+      "CH01-E009": {
+        "status": "completed"
+      },
+      "CH01-E010": {
+        "status": "completed"
+      },
+      "CH02-E001": {
+        "status": "completed"
+      },
+      "CH02-E002": {
+        "status": "completed"
+      },
+      "CH02-E003": {
+        "status": "completed"
+      },
+      "CH02-E004": {
+        "status": "completed"
+      },
+      "CH02-E005": {
+        "status": "completed"
+      },
+      "CH02-E006": {
+        "status": "completed"
+      },
+      "CH02-E007": {
+        "status": "completed"
+      },
+      "CH02-E008": {
+        "status": "completed"
+      },
+      "CH02-E009": {
+        "status": "completed"
+      },
+      "CH02-E010": {
+        "status": "completed"
+      },
+      "CH02-E011": {
+        "status": "completed"
+      },
+      "CH02-E012": {
+        "status": "completed"
+      },
+      "CH02-E013": {
+        "status": "completed"
+      },
+      "CH02-E014": {
+        "status": "completed"
+      },
+      "CH02-E015": {
+        "status": "completed"
+      },
+      "CH02-E016": {
+        "status": "completed"
+      },
+      "CH02-E017": {
+        "status": "completed"
+      },
+      "CH03-E001": {
+        "status": "completed"
+      },
+      "CH03-E002": {
+        "status": "completed"
+      },
+      "CH03-E003": {
+        "status": "completed"
+      },
+      "CH03-E004": {
+        "status": "completed"
+      },
+      "CH03-E005": {
+        "status": "completed"
+      }
+    },
+    "world": {},
+    "puzzles": {
+      "puzzle.ch02-canyon": {
+        "a": 2,
+        "b": 1,
+        "c": 0,
+        "d": 1
+      },
+      "puzzle.ch02-split": {
+        "gate": 1,
+        "side": 1
+      },
+      "puzzle.ch02-level": {
+        "level": 2
+      },
+      "puzzle.ch03-station": {
+        "a": 2,
+        "b": 1,
+        "c": 1,
+        "d": 1
+      }
+    },
+    "autopilot": {
+      "planId": "CH03-A03-PLAN",
+      "stepIndex": 0,
+      "phase": "running",
+      "routeId": "CH03-A03-R01",
+      "waypointIndex": 0,
+      "bestDistance": 6.5,
+      "stallSteps": 0,
+      "stuckReason": null,
+      "actionSent": false,
+      "waitSteps": 0,
+      "seenLineIndex": null
+    },
+    "rng": {
+      "seed": 1,
+      "state": 1
+    }
+  }
+}

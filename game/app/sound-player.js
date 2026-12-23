@@ -226,7 +226,7 @@ export function createSoundPlayer({ data, createContext, loadFile, logger, muted
   /** While there is no recording yet, the tones go on standing in for it. */
   function playRecording({ id, recording, tones }) {
     startFile(recording).catch((error) => {
-      if (!missing.has(id)) logger.warn("sound.recording.missing", { soundId: id, file: recording.file, message: String(error?.message ?? error) });
+      if (!missing.has(id)) logger.info("sound.recording.missing", { soundId: id, file: recording.file, message: String(error?.message ?? error) });
       missing.add(id);
       guard(() => playTones(tones));
     });

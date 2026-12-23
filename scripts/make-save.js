@@ -7,17 +7,24 @@ import { data, enterNextChapter, newController } from "../tests/fixtures/playthr
 
 /** @returns {string} The text of the save the game itself writes at the checkpoint. */
 export function makeSave(checkpointId) {
-  if (!Object.hasOwn(data.checkpoints, checkpointId)) throw new Error(`没有这个存档点：${checkpointId}`);
+  return makeSaves([checkpointId]).get(checkpointId);
+}
+
+/** @returns {Map<string, string>} The saves of several checkpoints, from playing once. */
+export function makeSaves(checkpointIds) {
+  for (const id of checkpointIds) if (!Object.hasOwn(data.checkpoints, id)) throw new Error(`没有这个存档点：${id}`);
+  const saves = new Map();
   let controller = newController();
   controller.start();
   for (;;) {
     const { save, state } = controller.getSnapshot();
-    if (save?.checkpointId === checkpointId) return controller.exportSave().text;
+    if (checkpointIds.includes(save?.checkpointId) && !saves.has(save.checkpointId)) saves.set(save.checkpointId, controller.exportSave().text);
+    if (saves.size === new Set(checkpointIds).size) return saves;
     if (state.autopilot.phase === AUTOPILOT_PHASE.STUCK) throw new Error(`自动演示停在 ${state.progress.areaId}`);
     if (state.autopilot.phase === AUTOPILOT_PHASE.COMPLETED) {
       const chapter = state.progress.areaId.slice(0, 4);
       controller = enterNextChapter(controller.exportSave().text);
-      if (controller.getSnapshot().state.progress.areaId.slice(0, 4) === chapter) throw new Error(`自动演示不经过 ${checkpointId}`);
+      if (controller.getSnapshot().state.progress.areaId.slice(0, 4) === chapter) throw new Error(`自动演示不经过 ${checkpointIds.filter((id) => !saves.has(id)).join("、")}`);
     } else controller.advance(STEP_MS);
   }
 }

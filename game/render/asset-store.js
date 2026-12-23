@@ -79,7 +79,11 @@ function loadImage(canvas, asset) {
     const image = canvas.ownerDocument?.createElement?.("img");
     if (!image) return null;
     image.decoding = "async";
-    image.addEventListener("error", () => log.warn("asset.load.failed", { assetId, file }));
+    image.addEventListener("error", () => {
+      // Most planned pictures are not made yet; that is no failure.
+      if (asset.quality === PLANNED) log.info("asset.planned.missing", { assetId, file });
+      else log.warn("asset.load.failed", { assetId, file });
+    });
     image.addEventListener("load", () => {
       if (!isLargeEnough(image, asset)) log.warn("asset.size.wrong", { assetId, file, width: image.naturalWidth, height: image.naturalHeight });
     });

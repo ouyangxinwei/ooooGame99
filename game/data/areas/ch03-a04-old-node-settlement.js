@@ -24,6 +24,7 @@ export const AREA_CH03_A04 = {
   width: 960,
   height: 540,
   ground: "land",
+  backdrop: "scene.old-node-settlement",
   mapRoad: [[0, 300], [430, 300], [430, 540]],
   decor: [
     look("road", 0, 288, 480, 24),

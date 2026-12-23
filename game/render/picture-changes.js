@@ -7,13 +7,13 @@
  * Depends on: none
  */
 
-/** Always there, but moving, or too open (single leaves) to be copied from the picture as a rectangle. */
-const MOVING = new Set(["water", "basinWater", "poolWater", "gaugeWater", "puddle", "intake", "meetingPool", "sprouts"]);
+/** Always there, but people, moving, or too open (single leaves) to be copied from the picture as a rectangle. */
+const MOVING = new Set(["water", "basinWater", "poolWater", "gaugeWater", "puddle", "intake", "meetingPool", "sprouts", "sittingPeople"]);
 /** Round things: only the ellipse inside their rectangle is theirs. */
 const ROUND = new Set(["wornSteps"]);
 
-/** Whether the program draws this item itself on top of the picture. */
-export const isChanging = (item) => MOVING.has(item.kind) || item.showWhenFlag !== undefined || item.hideWhenFlag !== undefined;
+/** Whether the program draws this decor item or obstacle itself on top of the picture. */
+export const isChanging = ({ kind, look, showWhenFlag, hideWhenFlag, openWhenFlag }) => MOVING.has(look ?? kind) || (showWhenFlag ?? hideWhenFlag ?? openWhenFlag) !== undefined;
 const meets = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /**
@@ -45,7 +45,7 @@ export function drawPictureChanges(context, { picture: { image }, area, drawItem
     else if (drawItem(item)) drawn.push(item);
   }
   for (const obstacle of area.obstacles) {
-    if (obstacle.openWhenFlag === undefined) restore(obstacle);
+    if (!isChanging(obstacle)) restore(obstacle);
     else drawObstacle(obstacle);
   }
 }

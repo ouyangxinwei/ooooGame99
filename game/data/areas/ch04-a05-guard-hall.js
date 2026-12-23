@@ -24,6 +24,7 @@ export const AREA_CH04_A05 = {
   width: 960,
   height: 540,
   ground: "ruins",
+  backdrop: "scene.core-guard-hall",
   mapRoad: [[480, 0], [480, 310], [0, 310]],
   decor: [
     look("ruinfloor", 440, 0, 80, 120),

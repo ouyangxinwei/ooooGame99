@@ -21,44 +21,59 @@
 
 图片要 PNG；声音要 MP3。
 
+不确定文件放得对不对时，运行下面的命令。它会列出哪些已经放好、哪些还缺，以及文件名、格式或尺寸哪里要改：
+
+```powershell
+npm run assets
+```
+
+场景改过以后，参考图和存档要重新生成：`npm run previews`（需要 Edge 或 Chrome）。
+
 ## 2. 状态
 
 | 状态 | 意思 |
 |---|---|
 | **可以做** | 提示词写好了，游戏也接好了，放进去就能看 |
+| 只差提示词 | 游戏已经接好，参考图和存档也有了。画风要先看样板，定了再批量写提示词；现在自己写提示词试做，放进去也能看 |
 | 等提示词 | 位置定了，提示词和游戏里的连接还没有做。先放文件也不会显示；图片还会让测试报“没有登记” |
 | 临时图 | 游戏里已经有图，以后重做。提示词在[图片素材目录](../../production/05-assets-and-tools/art-asset-catalog-v0.1.md) |
 
 ## 3. 场景 `game/asset/backgrounds/`
+
+每张场景图都一样：
+
+- 位置照着参考图。参考图里没有的东西（水、水位、闸门、人物、敌人、谜题的机关）由游戏画在图上，**图里不要画**。
+- 参考图里水道是干的、门口是空的，这是对的。
+- 画风照着[村庄图](a_detailed_top_down_isometric_ish_pixel_art_rpg.png)。
 
 | 区域 | 文件名 | 状态 |
 |---|---|---|
 | 第一章 A01、A06，第四章 A07 边境村庄 | `../a_detailed_top_down_isometric_ish_pixel_art_rpg.png` | 临时图 |
 | 第一章 A02 枯溪小径 | `ch01-a02-dry-creek-trail.webp` | 临时图 |
 | 第一章 A03 枯溪森林 | `ch01-a03-dry-creek-forest.webp` | 临时图 |
-| 第一章 A04 旧水道遗迹 | `ch01-a04-old-waterway-ruins.png` | 等提示词 |
-| 第一章 A05 源流节点 | `ch01-a05-sourceflow-node.png` | 等提示词 |
-| 第二章 A01 旧商路 | `ch02-a01-old-trade-road.png` | 等提示词 |
-| 第二章 A02 驿站峡谷 | `ch02-a02-post-canyon.png` | 等提示词 |
-| 第二章 A03 城市外围 | `ch02-a03-city-outskirts.png` | 等提示词 |
-| 第二章 A04 生活区 | `ch02-a04-living-quarter.png` | 等提示词 |
+| 第一章 A04 旧水道遗迹 | `ch01-a04-old-waterway-ruins.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch01-a04-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch01-a04-save.json)） |
+| 第一章 A05 源流节点 | `ch01-a05-sourceflow-node.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch01-a05-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch01-a05-save.json)） |
+| 第二章 A01 旧商路 | `ch02-a01-old-trade-road.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch02-a01-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch02-a01-save.json)） |
+| 第二章 A02 驿站峡谷 | `ch02-a02-post-canyon.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch02-a02-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch02-a02-save.json)） |
+| 第二章 A03 城市外围 | `ch02-a03-city-outskirts.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch02-a03-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch02-a03-save.json)） |
+| 第二章 A04 生活区 | `ch02-a04-living-quarter.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch02-a04-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch02-a04-save.json)） |
 | 第二章 A05 调节分站 | [`ch02-a05-regulating-station.png`](backgrounds/ch02-a05-regulating-station.md) | **可以做** |
-| 第二章 A06 输水廊道 | `ch02-a06-water-corridor.png` | 等提示词 |
-| 第二章 A07 蓄水室 | `ch02-a07-water-chamber.png` | 等提示词 |
-| 第二章 A08 守卫大厅 | `ch02-a08-guard-hall.png` | 等提示词 |
-| 第三章 A01 输水主廊 | `ch03-a01-main-gallery.png` | 等提示词 |
-| 第三章 A02 分流维护站 | `ch03-a02-divide-station.png` | 等提示词 |
-| 第三章 A03 失衡边缘 | `ch03-a03-dry-edge.png` | 等提示词 |
-| 第三章 A04 旧节点聚落 | `ch03-a04-old-node-settlement.png` | 等提示词 |
-| 第三章 A05 维护者记录区 | `ch03-a05-keepers-records.png` | 等提示词 |
-| 第三章 A06 双节点试验场 | `ch03-a06-proving-ground.png` | 等提示词 |
-| 第三章 A07 第二处节点 | `ch03-a07-second-node.png` | 等提示词 |
-| 第四章 A01 中央核心外围 | `ch04-a01-core-outskirts.png` | 等提示词 |
-| 第四章 A02 修复团体营地 | `ch04-a02-repairers-camp.png` | 等提示词 |
-| 第四章 A03 外围维护区 | `ch04-a03-outer-works.png` | 等提示词 |
-| 第四章 A04 核心控制室 | `ch04-a04-control-room.png` | 等提示词 |
-| 第四章 A05 守护室 | `ch04-a05-guard-hall.png` | 等提示词 |
-| 第四章 A06 源流汇合之地 | `ch04-a06-confluence.png` | 等提示词 |
+| 第二章 A06 输水廊道 | `ch02-a06-water-corridor.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch02-a06-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch02-a06-save.json)） |
+| 第二章 A07 蓄水室 | `ch02-a07-water-chamber.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch02-a07-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch02-a07-save.json)） |
+| 第二章 A08 守卫大厅 | `ch02-a08-guard-hall.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch02-a08-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch02-a08-save.json)） |
+| 第三章 A01 输水主廊 | `ch03-a01-main-gallery.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch03-a01-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch03-a01-save.json)） |
+| 第三章 A02 分流维护站 | `ch03-a02-divide-station.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch03-a02-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch03-a02-save.json)） |
+| 第三章 A03 失衡边缘 | `ch03-a03-dry-edge.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch03-a03-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch03-a03-save.json)） |
+| 第三章 A04 旧节点聚落 | `ch03-a04-old-node-settlement.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch03-a04-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch03-a04-save.json)） |
+| 第三章 A05 维护者记录区 | `ch03-a05-keepers-records.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch03-a05-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch03-a05-save.json)） |
+| 第三章 A06 双节点试验场 | `ch03-a06-proving-ground.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch03-a06-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch03-a06-save.json)） |
+| 第三章 A07 第二处节点 | `ch03-a07-second-node.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch03-a07-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch03-a07-save.json)） |
+| 第四章 A01 中央核心外围 | `ch04-a01-core-outskirts.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch04-a01-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch04-a01-save.json)） |
+| 第四章 A02 修复团体营地 | `ch04-a02-repairers-camp.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch04-a02-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch04-a02-save.json)） |
+| 第四章 A03 外围维护区 | `ch04-a03-outer-works.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch04-a03-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch04-a03-save.json)） |
+| 第四章 A04 核心控制室 | `ch04-a04-control-room.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch04-a04-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch04-a04-save.json)） |
+| 第四章 A05 守护室 | `ch04-a05-guard-hall.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch04-a05-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch04-a05-save.json)） |
+| 第四章 A06 源流汇合之地 | `ch04-a06-confluence.png` | 只差提示词（[位置参考图](../../production/05-assets-and-tools/preview/ch04-a06-layout.png)、[存档](../../production/05-assets-and-tools/preview/ch04-a06-save.json)） |
 
 ## 4. 人物 `game/asset/characters/`
 
@@ -94,9 +109,48 @@
 
 现在的声音都由程序合成，没有声音文件。完整清单和触发时机见[声音设计](../../design/05-ui-audio/music-and-sound-design-v0.1.md)第 5.7 节。
 
+### 6.1 音效 `effects/`
+
+下面 32 个都**可以做**：点文件名打开提示词，生成后放进 `effects/`，就能在预览里听到。
+
+| 种类 | 声音 | 文件名 |
+|---|---|---|
+| 战斗 | 挥动武器 | [`swing.mp3`](audio/effects/swing.md) |
+| 战斗 | 打中敌人 | [`hit-enemy.mp3`](audio/effects/hit-enemy.md) |
+| 战斗 | 主角受击 | [`hit-player.mp3`](audio/effects/hit-player.md) |
+| 战斗 | 攻击被挡住 | [`blocked.mp3`](audio/effects/blocked.md) |
+| 战斗 | 敌人准备攻击 | [`warning.mp3`](audio/effects/warning.md) |
+| 战斗 | 使用武器技能 | [`skill.mp3`](audio/effects/skill.md) |
+| 战斗 | Boss 改变招式 | [`rumble.mp3`](audio/effects/rumble.md) |
+| 战斗 | 放水冲敌人 | [`flood.mp3`](audio/effects/flood.md) |
+| 战斗 | 战斗失败 | [`fail.mp3`](audio/effects/fail.md) |
+| 行动和物品 | 泥土上的脚步 | [`step-earth.mp3`](audio/effects/step-earth.md) |
+| 行动和物品 | 石地上的脚步 | [`step-stone.mp3`](audio/effects/step-stone.md) |
+| 行动和物品 | 使用草药 | [`heal.mp3`](audio/effects/heal.md) |
+| 行动和物品 | 获得物品 | [`gain.mp3`](audio/effects/gain.md) |
+| 行动和物品 | 更换装备 | [`equip.mp3`](audio/effects/equip.md) |
+| 行动和物品 | 升级 | [`level-up.mp3`](audio/effects/level-up.md) |
+| 行动和物品 | 使用感知 | [`perceive.mp3`](audio/effects/perceive.md) |
+| 界面和提示 | 打开窗口 | [`window-open.mp3`](audio/effects/window-open.md) |
+| 界面和提示 | 关闭窗口 | [`window-close.mp3`](audio/effects/window-close.md) |
+| 界面和提示 | 目标更新 | [`objective.mp3`](audio/effects/objective.md) |
+| 界面和提示 | 存档成功 | [`saved.mp3`](audio/effects/saved.md) |
+| 界面和提示 | 操作不成功 | [`refused.mp3`](audio/effects/refused.md) |
+| 机关和水 | 操作机关 | [`mechanism.mp3`](audio/effects/mechanism.md) |
+| 机关和水 | 水流改道 | [`water-turned.mp3`](audio/effects/water-turned.md) |
+| 机关和水 | 沉重的闸门 | [`heavy-gate.mp3`](audio/effects/heavy-gate.md) |
+| 机关和水 | 敲三下管子 | [`pipe-knock.mp3`](audio/effects/pipe-knock.md) |
+| 机关和水 | 分站启动 | [`station-start.mp3`](audio/effects/station-start.md) |
+| 节点 | 第一处节点恢复 | [`node-restored.mp3`](audio/effects/node-restored.md) |
+| 节点 | 旧节点恢复 | [`small-node.mp3`](audio/effects/small-node.md) |
+| 节点 | 第二处节点能转了 | [`weak-node.mp3`](audio/effects/weak-node.md) |
+| 节点 | 两处节点连接 | [`link-joined.mp3`](audio/effects/link-joined.md) |
+| 节点 | 暂停连接 | [`link-paused.mp3`](audio/effects/link-paused.md) |
+| 节点 | 恢复连接 | [`link-resumed.mp3`](audio/effects/link-resumed.md) |
+
+### 6.2 其他
+
 | 种类 | 文件夹和文件名 | 状态 |
 |---|---|---|
-| 音效：分站启动 | [`effects/station-start.mp3`](audio/effects/station-start.md) | **可以做** |
-| 其他音效（31 种） | `effects/`，用 [sounds.js](../data/sounds.js) 里的名称，去掉 `sound.` | 等提示词 |
-| 环境声（8 种） | `ambience/`，命名方法相同 | 等提示词 |
+| 环境声（8 种） | `ambience/`，用 [sounds.js](../data/sounds.js) 里的名称，去掉 `sound.` | 等提示词 |
 | 音乐 | `music/` | 游戏还不能播放场景音乐，要先开发 |

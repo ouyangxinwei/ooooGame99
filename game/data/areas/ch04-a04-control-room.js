@@ -33,6 +33,7 @@ export const AREA_CH04_A04 = {
   width: 960,
   height: 540,
   ground: "ruins",
+  backdrop: "scene.control-room",
   mapRoad: [[0, 330], [960, 330]],
   decor: [
     look("ruinfloor", 0, 60, 910, 420),
