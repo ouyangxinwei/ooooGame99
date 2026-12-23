@@ -1,7 +1,9 @@
 # 许愿池（Wish Pool）
 
+> **这里是拓展，不是设计书。** 最新的设计只看 [design/](../design/README.md)。这里的内容做不做由制作人决定；要做时先融合进设计书，再开发，做完后回来标注完成。流程见[项目 README](../README.md)《拓展的内容怎样变成游戏》。
+
 - 用途：集中管理《沉寂之境》中尚未实现的玩法、剧情、游戏系统、关卡扩展与玩家体验事项。
-- 维护规则：[许愿池收集、整理与转化流程 V0.1](workflow-v0.1.md)。
+- 维护规则：[许愿池收集、整理与转化流程 V0.2](workflow-v0.1.md)。
 - 当前记录：3 条。
 - 下一个可用编号：**WP-0004**。
 
@@ -96,16 +98,18 @@
 
 以下主题专门记录本游戏未来可能扩展的玩法、系统与体验。它们均未因此次目录调整而获得开发批准。
 
-- [05｜大型地图、摄像机与场景加载体系](01-large-world-camera/README.md)：从当前固定单屏区域扩展到大型地图、摄像机和场景分区加载。
-- [06｜游戏无障碍与个性化体验体系](02-accessibility-personalization/README.md)：在已有音量和文字设置基础上，研究更完整的视觉、听觉与操作辅助。
-- [07｜在线账号与云端数据同步体系](03-online-account-cloud-sync/README.md)：在现有本地存档之外，研究账号、云存档和多设备同步。
-- [08｜游戏成就、统计与挑战体系](04-achievements-player-statistics/README.md)：建立跨玩法的成就条件、玩家统计和挑战目标。
-- [09｜游戏过程记录、回放与幽灵系统](05-gameplay-recording-replay/README.md)：利用现有确定性运行基础，研究操作录制、过程回放和路线复现。
-- [10｜游戏 Mod 与第三方内容扩展体系](06-mod-content-extension/README.md)：研究外部内容包、Mod 接口、版本兼容和安全边界。
-- [11｜程序化地图与随机内容生成体系](07-procedural-generation/README.md)：从现有随机数基础扩展到受约束的地图、关卡和内容生成。
-- [12｜动态环境与世界模拟体系](08-dynamic-world-simulation/README.md)：研究昼夜、天气及环境状态对游戏规则和世界的持续影响。
-- [13｜NPC 日常行为与关系模拟体系](09-npc-behavior-relationship/README.md)：在现有对话和任务基础上研究 NPC 日程、自主行为和关系变化。
-- [14｜游戏拍照、录像与分享体系](10-photo-video-sharing/README.md)：研究玩家拍照、过程录像、导出和分享能力。
-- [15｜章节传送点与跨章节回访](11-teleport-points/README.md)：研究在固定传送点之间往返已完成章节、回访新增剧情，以及主线进度与当前所在区域分离等问题（原 `todo/teleport-points/` 整体迁入；尚未批准开发）。
+| 编号 | 主题 | 内容 | 状态 |
+|---|---|---|---|
+| 01 | [大型地图、摄像机与场景加载体系](01-large-world-camera/README.md) | 从当前固定单屏区域扩展到大型地图、摄像机和场景分区加载 | 待制作人决定 |
+| 02 | [游戏无障碍与个性化体验体系](02-accessibility-personalization/README.md) | 在已有音量和文字设置基础上，研究更完整的视觉、听觉与操作辅助 | 待制作人决定 |
+| 03 | [在线账号与云端数据同步体系](03-online-account-cloud-sync/README.md) | 在现有本地存档之外，研究账号、云存档和多设备同步 | 待制作人决定 |
+| 04 | [游戏成就、统计与挑战体系](04-achievements-player-statistics/README.md) | 建立跨玩法的成就条件、玩家统计和挑战目标 | 待制作人决定 |
+| 05 | [游戏过程记录、回放与幽灵系统](05-gameplay-recording-replay/README.md) | 利用现有确定性运行基础，研究操作录制、过程回放和路线复现 | 待制作人决定 |
+| 06 | [游戏 Mod 与第三方内容扩展体系](06-mod-content-extension/README.md) | 研究外部内容包、Mod 接口、版本兼容和安全边界 | 待制作人决定 |
+| 07 | [程序化地图与随机内容生成体系](07-procedural-generation/README.md) | 从现有随机数基础扩展到受约束的地图、关卡和内容生成 | 待制作人决定 |
+| 08 | [动态环境与世界模拟体系](08-dynamic-world-simulation/README.md) | 研究昼夜、天气及环境状态对游戏规则和世界的持续影响 | 待制作人决定 |
+| 09 | [NPC 日常行为与关系模拟体系](09-npc-behavior-relationship/README.md) | 在现有对话和任务基础上研究 NPC 日程、自主行为和关系变化 | 待制作人决定 |
+| 10 | [游戏拍照、录像与分享体系](10-photo-video-sharing/README.md) | 研究玩家拍照、过程录像、导出和分享能力 | 待制作人决定 |
+| 11 | [章节传送点与跨章节回访](11-teleport-points/README.md) | 研究在固定传送点之间往返已完成章节、回访新增剧情，以及主线进度与当前所在区域分离等问题（原 `todo/teleport-points/` 整体迁入；尚未批准开发） | 待制作人决定 |
 
 以上均为游戏专属长期规划主题，不代表已经批准具体技术选型或启动开发。现有 WP 编号记录仍统一维护在本文件中；许愿池收集与转化规则继续见 [workflow-v0.1.md](workflow-v0.1.md)。
