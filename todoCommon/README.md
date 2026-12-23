@@ -8,8 +8,8 @@
 
 | 内容 | 放在哪里 |
 |---|---|
-| 本游戏尚未实现的玩法、剧情、游戏系统和体验 | [游戏许愿池](../wishPoolGame/README.md) `wishPoolGame/` |
-| 可能跨项目复用的技术、架构、工程方法、工具与能力 | `todoCommon/` |
+| 本游戏尚未实现的玩法、剧情、游戏系统和体验 | [游戏许愿池](../wishPoolGame/README.md) wishPoolGame/ |
+| 可能跨项目复用的技术、架构、工程方法、工具与能力 | todoCommon/ |
 | 本游戏尚未批准、需要集中讨论的具体设计提案 | [设计提案区](../proposals/README.md) |
 | 制作人批准后的本游戏正式设计 | [Design](../design/README.md) |
 | 已明确同意实施的具体工作 | [Work Orders](../production/work-orders/README.md) |
@@ -23,11 +23,21 @@
 | [数据库与数据模型](03-database-architecture/README.md) | 数据建模、持久化、迁移、存档与数据库适配 | 待整理 |
 | [AI-First 游戏开发与提示词体系](04-ai-first-development/README.md) | AI 全生命周期协作、提示词资产与工作流程复用 | 待决策 |
 | [调试日志：记录参数和结果](05-debug-log/README.md) | 诊断日志、错误现场、导出与重放 | 暂缓 |
+| [安全与隐私保护](06-security-privacy/README.md) | 威胁建模、权限边界、敏感数据与安全基线 | 候选待研究 |
+| [性能分析与优化](07-performance-profiling/README.md) | 性能指标、基准测量、瓶颈定位与回归 | 候选待研究 |
+| [配置与环境管理](08-configuration-environment/README.md) | 环境差异、配置分层、密钥注入与变更追踪 | 候选待研究 |
+| [资源与内容生产流水线](09-asset-content-pipeline/README.md) | 内容导入、校验、转换、版本管理与构建发布 | 候选待研究 |
+| [备份与灾难恢复](10-backup-disaster-recovery/README.md) | 备份策略、恢复目标、恢复演练与故障恢复 | 候选待研究 |
+| [第三方依赖与供应链管理](11-dependency-supply-chain/README.md) | 依赖清单、版本、许可证、漏洞与来源可信度 | 候选待研究 |
+| [产品数据分析与使用统计](12-product-analytics/README.md) | 使用事件、产品指标、数据质量与隐私边界 | 候选待研究 |
+| [跨平台与设备兼容性](13-cross-platform-compatibility/README.md) | 平台/设备矩阵、兼容性验证与回归 | 候选待研究 |
+| [功能开关与动态配置](14-feature-flags-remote-config/README.md) | 灰度启用、运行时参数、回滚与配置审计 | 候选待研究 |
+| [后台任务与事件处理](15-background-jobs-events/README.md) | 异步任务、队列、重试、幂等与失败恢复 | 候选待研究 |
 
 ## 目录编号规则
 
-- 本目录下的主题文件夹统一采用 `两位数字-主题名称/` 格式，从 `01` 开始。
-- 新增主题时，使用当前已存在的最大编号加 1；现有主题为 `01`–`05`，下一个编号为 `06`。
+- 本目录下的主题文件夹统一采用两位数字-主题名称/格式，从 01 开始。
+- 新增主题时，使用当前已存在的最大编号加 1；当前主题编号为 01–15，下一个编号为 16。
 - 编号只在本目录内独立管理；删除或归档主题后不重新编号，也不复用已经使用过的编号。
 - 主题改名时保留原编号，只修改主题名称；同一目录内不得出现重复编号。
 
@@ -35,7 +45,7 @@
 
 统一流程见 [通用待办事项收集、整理与转化流程](workflow-v0.1.md)。
 
-每个主题目录至少维护一份 `README.md`，明确：
+每个主题目录至少维护一份 README.md，明确：
 - 目标与适用范围（跨项目通用，或仅在当前项目验证）。
 - 当前状态，以及状态变更依据。
 - 当前已有能力、尚缺能力和待验证事项。
