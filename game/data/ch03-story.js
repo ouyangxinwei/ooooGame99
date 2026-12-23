@@ -14,6 +14,9 @@ const thing = (area, name, kind, label, eventId, more = {}) => ({ id: `CH03-${ar
 /** lines: ["speaker", "text"]. Lines without a person speaking are seen, not said. */
 const talk = (id, ...lines) => ({ id: `CH03-${id}`, style: lines.every(([speaker]) => speaker === "观察") ? "observation" : "dialogue", lines: lines.map(([speaker, text]) => ({ speaker, text })) });
 const flag = (id, label) => ({ id, label });
+/** The three things in the keepers' records, in any order. */
+const EVIDENCE = ["ch03_orders_seen", "ch03_effects_seen", "ch03_gate_seen"];
+const LOOK_ON = EVIDENCE.map((id) => ({ flag: id, text: "走廊里还有没看过的地方。" }));
 
 export const CH03_STORY = {
   stages: [
@@ -21,6 +24,7 @@ export const CH03_STORY = {
     { id: "ch03_station", areaId: "CH03-A02", alsoAreaIds: ["CH03-A01"] },
     { id: "ch03_edge", areaId: "CH03-A03", alsoAreaIds: ["CH03-A01", "CH03-A02"] },
     { id: "ch03_settlement", areaId: "CH03-A04", alsoAreaIds: ["CH03-A01", "CH03-A02", "CH03-A03"] },
+    { id: "ch03_records", areaId: "CH03-A05", alsoAreaIds: ["CH03-A01", "CH03-A02", "CH03-A03", "CH03-A04"] },
   ],
   flags: [
     // Set by nothing: what asks for it says that the story goes on in a later version.
@@ -48,6 +52,12 @@ export const CH03_STORY = {
     flag("ch03_silt_cleared", "淤泥挖开"),
     flag("ch03_node_one_stable", "第一处节点稳定"),
     flag("ch03_thern_argued", "和瑟恩第一次争论过"),
+    flag("ch03_orders_seen", "看过调节指令"),
+    flag("ch03_effects_seen", "看过各地的后果"),
+    flag("ch03_gate_seen", "看过隔离闸门"),
+    flag("ch03_silent_day_known", "明白静默之日的原因"),
+    flag("ch03_side_room_found", "发现记录区侧室"),
+    flag("ch03_side_notes_read", "看过侧室的个人记录"),
     flag("ch03_edge_full", "边缘分水：分水闸关着"),
     flag("ch03_edge_shared", "边缘分水：分水闸开着"),
     flag("ch03_edge_intake_2", "边缘分水：抽水口拿走 2 份"),
@@ -62,6 +72,7 @@ export const CH03_STORY = {
   quests: [
     { id: "CH03-Q001", name: "查明水往哪里去", initialStatus: "inactive" },
     { id: "CH03-Q002", name: "恢复旧节点", initialStatus: "inactive" },
+    { id: "CH03-Q003", name: "静默之日", initialStatus: "inactive" },
   ],
   objectives: [
     { id: "CH03-OBJ-GALLERY", label: "沿输水主廊往里走" },
@@ -74,6 +85,7 @@ export const CH03_STORY = {
     { id: "CH03-OBJ-NODE", label: "清开水路，恢复旧节点" },
     { id: "CH03-OBJ-THERN", label: "和瑟恩谈谈" },
     { id: "CH03-OBJ-RECORDS", label: "在记录区查明静默之日" },
+    { id: "CH03-OBJ-PROVING", label: "进入双节点试验场" },
   ],
   interactables: [
     thing("A01", "BRANCH", "observable", "封死的支路", "E002"),
@@ -94,7 +106,13 @@ export const CH03_STORY = {
     thing("A04", "MERCHANT", "npc", "换货的人", "E039", { shopId: "shop.quarter" }),
     thing("A04", "RESIDENT", "npc", "居民", "E040", { repeats: true }),
     thing("A04", "VAYNE", "npc", "维恩", "E042", { repeats: true }),
-    thing("A04", "EXIT-SOUTH", "mechanism", "维护者记录区", "E-NEXT"),
+    thing("A05", "ORDERS", "observable", "指令石板", "E015"),
+    thing("A05", "MODEL", "observable", "水路模型", "E016"),
+    thing("A05", "GATE", "observable", "隔离闸门", "E017"),
+    thing("A05", "VAYNE", "npc", "维恩", "E018"),
+    thing("A05", "LIGHT", "observable", "透光的砖缝", "E035"),
+    thing("A05", "NOTES", "observable", "个人记录", "E036"),
+    thing("A05", "EXIT-SOUTH", "mechanism", "双节点试验场", "E-NEXT"),
   ],
   events: [
     { id: "CH03-E001", name: "进入第三章", kind: "area_enter", areaId: "CH03-A01" },
@@ -204,13 +222,28 @@ export const CH03_STORY = {
     { id: "CH03-E039", name: "和换货的人说话", kind: "npc_dialogue", targetId: "CH03-A04-MERCHANT", dialogueId: "CH03-DLG-016", requires: { flags: ["ch03_node_one_stable"] } },
     { id: "CH03-E040", name: "和居民说话", kind: "npc_dialogue", targetId: "CH03-A04-RESIDENT", dialogueId: "CH03-DLG-017", dialogueVariants: [{ flag: "ch03_node_one_stable", dialogueId: "CH03-DLG-018" }] },
     { id: "CH03-E042", name: "和维恩说话：聚落", kind: "npc_dialogue", targetId: "CH03-A04-VAYNE", dialogueId: "CH03-DLG-020", requires: { flags: ["ch03_node_one_stable"] } },
+    { id: "CH03-E015", name: "第一处证据：调节指令", kind: "observe", targetId: "CH03-A05-ORDERS", dialogueId: "CH03-CLUE-001", onComplete: { setFlags: ["ch03_orders_seen"] } },
+    { id: "CH03-E016", name: "第二处证据：各地的后果", kind: "observe", targetId: "CH03-A05-MODEL", dialogueId: "CH03-CLUE-002", onComplete: { setFlags: ["ch03_effects_seen"] } },
+    { id: "CH03-E017", name: "第三处证据：隔离闸门", kind: "observe", targetId: "CH03-A05-GATE", dialogueId: "CH03-CLUE-003", onComplete: { setFlags: ["ch03_gate_seen"] } },
+    {
+      id: "CH03-E018",
+      name: "和维恩把三处连起来",
+      kind: "npc_dialogue",
+      targetId: "CH03-A05-VAYNE",
+      dialogueId: "CH03-DLG-008",
+      requires: { flags: EVIDENCE },
+      refusalHints: LOOK_ON,
+      onComplete: { setFlags: ["ch03_silent_day_known"], completeQuests: ["CH03-Q003"], objectiveId: "CH03-OBJ-PROVING" },
+    },
+    { id: "CH03-E035", name: "发现记录区侧室", kind: "observe", targetId: "CH03-A05-LIGHT", dialogueId: "CH03-CLUE-016", onComplete: { setFlags: ["ch03_side_room_found"] } },
+    { id: "CH03-E036", name: "看侧室里的个人记录", kind: "observe", targetId: "CH03-A05-NOTES", dialogueId: "CH03-CLUE-017", dialogueVariants: [{ flag: "ch03_side_notes_read", dialogueId: "CH03-CLUE-018" }], requires: { flags: ["ch03_side_room_found"] }, onComplete: { setFlags: ["ch03_side_notes_read"] } },
     {
       id: "CH03-E-NEXT",
       name: "后面的内容还没有做好",
       kind: "operate",
-      targetId: "CH03-A04-EXIT-SOUTH",
-      requires: { flags: ["ch03_node_one_stable", "ch03_thern_argued", "ch03_next_part"] },
-      refusalHints: [{ flag: "ch03_node_one_stable", text: "先恢复旧节点。" }, { flag: "ch03_thern_argued", text: "先和瑟恩谈谈。" }, { flag: "ch03_next_part", text: "第三章做到这里。前面的路会在以后的版本里打开。" }],
+      targetId: "CH03-A05-EXIT-SOUTH",
+      requires: { flags: [...EVIDENCE, "ch03_silent_day_known", "ch03_next_part"] },
+      refusalHints: [...LOOK_ON, { flag: "ch03_silent_day_known", text: "先和维恩谈谈看到的东西。" }, { flag: "ch03_next_part", text: "第三章做到这里。前面的路会在以后的版本里打开。" }],
     },
   ],
   dialogues: [
@@ -278,5 +311,25 @@ export const CH03_STORY = {
       ["居民", "水不大，可是一直没有断。这样就够安心了。"]),
     talk("DLG-020",
       ["维恩", "我的笔记要重写一页。上面还写着，离开中央，它们就不能用。"]),
+    talk("CLUE-001",
+      ["观察", "石板一块接一块。最早的写着“各地自行调节，中央只在缺水时帮忙”。最后一块只剩一个数字，所有地方都一样。"]),
+    talk("CLUE-002",
+      ["观察", "地面的水路模型裂了好几处。有的地方淹过，有的地方干透，痕迹是同一年的。"]),
+    talk("CLUE-003",
+      ["观察", "闸门从里面放下，绞盘上的绳子是割断的。旁边刻着：关掉它，还能剩下一些地方。"]),
+    talk("DLG-008",
+      ["维恩", "不是谁毁了它。所有地方被调成一个样子，一处撑不住，别处也跟着撑不住。"],
+      ["岚", "所以他们把中间关掉了。"],
+      ["维恩", "城市一夜没了水，记录就只写了那一夜。他们把这叫作“静默之日”。"],
+      ["岚", "看井的人说过，水是一年比一年少的。她没有说错。"]),
+    talk("CLUE-016",
+      ["观察", "墙上刻着维护标记，旁边的砖缝里透出一点光。砖是活的，可以推开。"]),
+    talk("CLUE-017",
+      ["观察", "今晚要关掉它。城里的人明天会没有水。我知道他们的名字，写了一页，又划掉了。"],
+      ["观察", "如果不关，后天没有水的就是所有地方。但愿以后的人不用再做这样的选择。"],
+      ["观察", "记录旁放着一块刻痕石牌，边角磨得很圆，像是一直带在身上。"]),
+    talk("CLUE-018",
+      ["观察", "今晚要关掉它。城里的人明天会没有水。我知道他们的名字，写了一页，又划掉了。"],
+      ["观察", "如果不关，后天没有水的就是所有地方。但愿以后的人不用再做这样的选择。"]),
   ],
 };

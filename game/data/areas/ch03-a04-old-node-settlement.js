@@ -84,5 +84,15 @@ export const AREA_CH03_A04 = {
     { id: "CH03-A04-EXIT-WEST", kind: "exit", facing: "west", x: 16, y: 300, label: "失衡边缘" },
     { id: "CH03-A04-EXIT-SOUTH", kind: "exit", facing: "south", x: 430, y: 524, label: "维护者记录区" },
   ],
-  exits: [{ id: "CH03-A04-EXIT-WEST", markerId: "CH03-A04-EXIT-WEST", trigger: { x: 0, y: 270, w: 16, h: 60 }, onReach: { transition: { areaId: "CH03-A03", position: { x: 928, y: 420 }, facing: "west" } } }],
+  exits: [
+    { id: "CH03-A04-EXIT-WEST", markerId: "CH03-A04-EXIT-WEST", trigger: { x: 0, y: 270, w: 16, h: 60 }, onReach: { transition: { areaId: "CH03-A03", position: { x: 928, y: 420 }, facing: "west" } } },
+    {
+      id: "CH03-A04-EXIT-SOUTH",
+      markerId: "CH03-A04-EXIT-SOUTH",
+      trigger: { x: 400, y: 524, w: 60, h: 16 },
+      requiresFlags: [STABLE, "ch03_thern_argued"],
+      refusalHints: [{ flag: STABLE, text: "先恢复旧节点。" }, { flag: "ch03_thern_argued", text: "先和瑟恩谈谈。" }],
+      onReach: { stage: "ch03_records", objectiveId: "CH03-OBJ-RECORDS", startQuests: ["CH03-Q003"], transition: { areaId: "CH03-A05", position: { x: 90, y: 30 }, facing: "south" } },
+    },
+  ],
 };

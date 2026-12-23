@@ -29,6 +29,8 @@ export const REWARDS = [
   { id: "CH03-E032", items: { "item.herb-pouch": 1 } },
   { id: "CH03-E033", items: { "item.herb-pouch": 1 } },
   { id: "CH03-E034", items: { "item.raider-bark": 1 } },
+  // The hidden room beside the keepers' records (0198).
+  { id: "CH03-E036", items: { "equipment.notched-tablet": 1 } },
   // The commission at the well, and two things to look at (0190).
   { id: "CH02-E021", exp: 10, items: { "item.coin": 5 } },
   { id: "CH02-E022", exp: 5 },

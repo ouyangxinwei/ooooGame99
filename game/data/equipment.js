@@ -16,4 +16,6 @@ export const EQUIPMENT = [
   { id: "equipment.tooth-charm", name: "兽牙挂坠", slot: "charm", modifiers: { maxHp: 1 } },
   // Chapter 2 (0191): the first piece for the body.
   { id: "equipment.keeper-vest", name: "旧维护背心", slot: "body", modifiers: { maxHp: 1 } },
+  // Chapter 3 (0198).
+  { id: "equipment.notched-tablet", name: "刻痕石牌", slot: "charm", modifiers: { maxHp: 2 } },
 ];

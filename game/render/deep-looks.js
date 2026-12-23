@@ -2,7 +2,7 @@
  * @module render/deep-looks
  * Responsibility: the temporary picture of what chapter 3 adds below and above ground (0194): the mouths of great
  *   pipes and a walled up branch, a water wheel, the map of the network, an intake and
- *   the small node with what blocks its water, drawn by the program on the shapes of the area data.
+ *   the small node with what blocks its water, and what the keepers left in their gallery, drawn by the program on the shapes of the area data.
  * Owns state: none.
  * Public API: DEEP_LOOKS
  * Depends on: none
@@ -25,9 +25,10 @@ const COLORS = Object.freeze({
   silt: "#6d5a41",
   siltDark: "#554531",
   bark: "#8a5f3a",
+  lit: "#ffd98a",
 });
 
-export const DEEP_LOOKS = Object.freeze({ pipeMouth: drawPipeMouth, sealedStones: drawSealedStones, waterWheel: drawWaterWheel, zoneMap: drawZoneMap, intake: drawIntake, smallNode: drawSmallNode, fallenStones: drawFallenStones, silt: drawSilt, toolRack: drawToolRack });
+export const DEEP_LOOKS = Object.freeze({ pipeMouth: drawPipeMouth, sealedStones: drawSealedStones, waterWheel: drawWaterWheel, zoneMap: drawZoneMap, intake: drawIntake, smallNode: drawSmallNode, fallenStones: drawFallenStones, silt: drawSilt, toolRack: drawToolRack, orderSlabs: drawOrderSlabs, waterModel: drawWaterModel, isolationGate: drawIsolationGate, litBricks: drawLitBricks });
 
 /** One turn of the wheel. */
 const WHEEL_MS = 9000;
@@ -172,6 +173,76 @@ function drawToolRack(context, { x, y, w, h }) {
     const at = x + 8 + i * ((w - 16) / 3);
     fill(context, COLORS.stoneLight, at - (i % 2 ? 1 : 3), y + 2, i % 2 ? 5 : 6, 5);
     fill(context, COLORS.bark, at - 1, y + 7, 3, h - 10);
+  }
+}
+
+/** One slab after another: the first full of writing, each later one with less, the last with a single number. */
+function drawOrderSlabs(context, { x, y, w, h }) {
+  const COUNT = 6;
+  const width = w / COUNT;
+  fill(context, COLORS.joint, x, y, w, h);
+  for (let i = 0; i < COUNT; i += 1) {
+    const left = x + i * width;
+    fill(context, i === COUNT - 1 ? COLORS.stoneLight : COLORS.stone, left + 1, y + 1, width - 2, h - 2);
+    if (i === COUNT - 1) {
+      fill(context, COLORS.thick, left + width / 2 - 2, y + 9, 4, h - 18);
+      continue;
+    }
+    for (let line = 0; line < 6 - i; line += 1) fill(context, COLORS.thick, left + 5, y + 7 + line * 5, width - 10 - ((line * 7 + i * 3) % 9), 1.5);
+  }
+}
+
+/** The network as a model of stone in the floor: cracked, one part under dried mud, another bleached. */
+function drawWaterModel(context, { x, y, w, h }) {
+  fill(context, COLORS.joint, x, y, w, h);
+  fill(context, COLORS.stoneDark, x + 2, y + 2, w - 4, h - 4);
+  fill(context, COLORS.silt, x + 8, y + h * 0.52, w * 0.36, h * 0.38);
+  fill(context, COLORS.stoneLight, x + w * 0.6, y + 8, w * 0.34, h * 0.36);
+  const [cx, cy] = [x + w / 2, y + h / 2];
+  const places = [[0.12, 0.2], [0.34, 0.16], [0.66, 0.2], [0.88, 0.3], [0.86, 0.74], [0.62, 0.84], [0.3, 0.8], [0.12, 0.66]].map(([px, py]) => [x + px * w, y + py * h]);
+  context.strokeStyle = COLORS.thick;
+  context.lineWidth = 3;
+  context.beginPath();
+  for (const [px, py] of places) {
+    context.moveTo(px, py);
+    context.lineTo(cx, cy);
+  }
+  context.stroke();
+  for (const [px, py] of places) disc(context, COLORS.line, px, py, 4);
+  disc(context, COLORS.thick, cx, cy, 7);
+  context.strokeStyle = COLORS.depth;
+  context.lineWidth = 1.5;
+  context.beginPath();
+  for (const [fromX, fromY, midX, midY, toX, toY] of [[0.22, 0.03, 0.3, 0.4, 0.2, 0.95], [0.56, 0.05, 0.7, 0.45, 0.6, 0.97], [0.03, 0.44, 0.24, 0.5, 0.46, 0.38], [0.74, 0.6, 0.86, 0.5, 0.97, 0.56]]) {
+    context.moveTo(x + fromX * w, y + fromY * h);
+    context.lineTo(x + midX * w, y + midY * h);
+    context.lineTo(x + toX * w, y + toY * h);
+  }
+  context.stroke();
+}
+
+/** A gate as high as the gallery, let fall for good; on its near side the winch with the end of a cut rope. */
+function drawIsolationGate(context, { x, y, w, h }) {
+  fill(context, COLORS.joint, x, y, w, h);
+  fill(context, COLORS.stoneDark, x + 2, y + 2, w - 4, h - 4);
+  for (let at = y + 14; at < y + h - 10; at += 34) fill(context, COLORS.thick, x + 2, at, w - 4, 5);
+  const cy = y + h / 2 - 8;
+  disc(context, COLORS.joint, x + 11, cy, 10);
+  disc(context, COLORS.timber, x + 11, cy, 8);
+  disc(context, COLORS.mechanism, x + 11, cy, 3);
+  // The rope ends in the air, cut straight.
+  fill(context, COLORS.line, x + 17, cy + 2, 2.5, 22);
+}
+
+/** Bricks nobody mortared; a light shows between them. */
+function drawLitBricks(context, { x, y, w, h }) {
+  fill(context, COLORS.lit, x, y, w, h);
+  for (let row = 0; row < 2; row += 1) {
+    const height = h / 2;
+    for (let at = x - row * 6; at < x + w; at += 13) {
+      const from = Math.max(x, at);
+      fill(context, COLORS.stone, from + 1, y + row * height + 1, Math.min(at + 12, x + w) - from - 1, height - 1.5);
+    }
   }
 }
 

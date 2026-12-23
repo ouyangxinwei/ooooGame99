@@ -73,7 +73,8 @@ export const WORLD_MAPS = [
       { id: "station", name: "分流维护站", areaIds: ["CH03-A02"], x: 140, y: 40, w: 112, h: 63 },
       { id: "edge", name: "失衡边缘", areaIds: ["CH03-A03"], x: 268, y: 40, w: 112, h: 63 },
       { id: "settlement", name: "旧节点聚落", areaIds: ["CH03-A04"], x: 396, y: 40, w: 112, h: 63 },
+      { id: "records", name: "维护者记录区", areaIds: ["CH03-A05"], x: 396, y: 136, w: 112, h: 63, marks: [{ x: 780, y: 95, flag: "ch03_side_room_found", after: "记录区侧室" }] },
     ],
-    ways: [{ from: "gallery", to: "station" }, { from: "station", to: "edge" }, { from: "edge", to: "settlement" }],
+    ways: [{ from: "gallery", to: "station" }, { from: "station", to: "edge" }, { from: "edge", to: "settlement" }, { from: "settlement", to: "records" }],
   },
 ];

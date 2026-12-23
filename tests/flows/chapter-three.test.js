@@ -66,8 +66,15 @@ const ORDER = [
   "event.completed:CH03-E013",
   "event.completed:CH03-E014",
   "quest.completed:CH03-Q002",
+  "quest.started:CH03-Q003",
+  "area.entered:CH03-A05",
+  "event.completed:CH03-E015",
+  "event.completed:CH03-E016",
+  "event.completed:CH03-E017",
+  "event.completed:CH03-E018",
+  "quest.completed:CH03-Q003",
 ];
-const LAST = { areaId: "CH03-A04", stage: "ch03_settlement", objectiveId: "CH03-OBJ-RECORDS", checkpoints: ["CH03-CP01", "CH03-CP02", "CH03-CP03", "CH03-CP04"] };
+const LAST = { areaId: "CH03-A05", stage: "ch03_records", objectiveId: "CH03-OBJ-PROVING", checkpoints: ["CH03-CP01", "CH03-CP02", "CH03-CP03", "CH03-CP04", "CH03-CP05"] };
 
 test("the demo goes through chapter 3, and every save on its way plays on to the same end", () => {
   const logger = createRecordingLogger();
@@ -336,8 +343,7 @@ test("the settlement by hand, stones or silt first: every step says what comes f
     const people = () => data.areas["CH03-A04"].markers.filter((marker) => marker.kind === "npc" && isShown(marker, player.state.flags)).map(({ label }) => label).join("、");
     assert.equal(people(), "照看节点的人、维恩、居民");
     assert.equal(use("MERCHANT"), undefined, "nobody has come yet");
-    player.walk([430, 306], [430, 526]);
-    player.interact();
+    player.walk([430, 306], [430, 530]);
     assert.equal(last(), "先恢复旧节点。");
     player.walk([430, 306]);
     assert.equal(use("NODE"), "CH03-DLG-006");
@@ -345,8 +351,7 @@ test("the settlement by hand, stones or silt first: every step says what comes f
     assert.deepEqual(felt(), ["612,536 flows"]);
     assert.equal(people(), "照看节点的人、瑟恩、维恩、居民、换货的人");
     assert.equal(player.state.progress.objectiveId, "CH03-OBJ-THERN");
-    player.walk([430, 526]);
-    player.interact();
+    player.walk([430, 530]);
     assert.equal(last(), "先和瑟恩谈谈。");
     player.walk([430, 306]);
     assert.deepEqual(["RESIDENT", "VAYNE", "LETTER", "MERCHANT"].map(use), ["CH03-DLG-018", "CH03-DLG-020", "CH03-DLG-015", "CH03-DLG-016"]);
@@ -360,9 +365,11 @@ test("the settlement by hand, stones or silt first: every step says what comes f
     const before = bark();
     assert.equal(use("TOOLS"), "CH03-CLUE-015");
     assert.equal(bark(), before + 1);
-    player.walk([540, 330], [430, 330], [430, 526]);
-    player.interact();
-    assert.match(last(), /第三章做到这里/);
+    player.walk([540, 330], [430, 330], [430, 536]);
+    assert.deepEqual([player.state.progress.areaId, player.state.progress.stage, player.state.progress.quests["CH03-Q003"]], ["CH03-A05", "ch03_records", "active"]);
+    player.walk([90, 6]);
+    assert.equal(player.state.progress.areaId, "CH03-A04");
+    assert.ok(Math.hypot(player.state.player.x - 430, player.state.player.y - 508) < 12, "where one left it");
   }
 });
 
@@ -406,4 +413,87 @@ test("the check finds a closed way that nothing opens, or that says nothing", ()
   assert.throws(broken((way) => { way.flag = "ch03_gallery_fight_dnoe"; }), /nothing opens with flag/);
   assert.throws(broken((way) => { way.text = " "; }), /has no text/);
   assert.throws(broken((way) => { way.trigger.w = 0; }), /trigger must be a non-empty rect/);
+});
+
+/** Where one stands to reach each thing in the keepers' gallery. */
+const IN_RECORDS = { ORDERS: [285, 226], MODEL: [510, 334], GATE: [840, 270], VAYNE: [660, 270], LIGHT: [790, 200] };
+const createPlayerInRecords = () =>
+  createPlayer((state) => ({ ...standIn("CH03-A05", { x: 90, y: 320 }, { stage: "ch03_records", objectiveId: "CH03-OBJ-RECORDS", quests: { ...state.progress.quests, "CH03-Q003": "active" } })(state), flags: { ...state.flags, ch03_node_one_stable: true, ch03_thern_argued: true } }));
+
+test("the keepers' records in every order: the door opens only after all three and the talk, and each refusal says what is missing", () => {
+  const THREE = ["ORDERS", "MODEL", "GATE"];
+  const LINES = { ORDERS: "CH03-CLUE-001", MODEL: "CH03-CLUE-002", GATE: "CH03-CLUE-003", VAYNE: "CH03-DLG-008" };
+  for (const order of THREE.flatMap((first) => THREE.filter((x) => x !== first).map((second) => [first, second, THREE.find((x) => x !== first && x !== second)]))) {
+    const player = createPlayerInRecords();
+    const last = () => player.said.at(-1);
+    const use = (name) => {
+      player.walk([IN_RECORDS[name][0], 320], IN_RECORDS[name]);
+      player.send(createInteractIntent());
+      const lines = Object.values(player.state.events).find(({ status }) => status === "in_progress")?.dialogueId;
+      player.interact();
+      player.walk([IN_RECORDS[name][0], 320]);
+      return lines;
+    };
+    /** Tries the door; true: it is open. */
+    const tryDoor = () => {
+      player.walk([800, 320], [800, 412]);
+      player.interact();
+      player.walk([800, 470]);
+      const through = player.state.player.y > 440;
+      player.walk([800, 320]);
+      return through;
+    };
+    for (const name of order) {
+      assert.equal(tryDoor(), false);
+      assert.equal(last(), "走廊里还有没看过的地方。");
+      assert.equal(use("VAYNE"), undefined, "nothing to put together yet");
+      assert.equal(last(), "走廊里还有没看过的地方。");
+      assert.equal(use(name), LINES[name]);
+    }
+    assert.equal(tryDoor(), false);
+    assert.equal(last(), "先和维恩谈谈看到的东西。");
+    assert.equal(player.state.progress.quests["CH03-Q003"], "active");
+    assert.equal(use("VAYNE"), LINES.VAYNE);
+    assert.deepEqual([player.state.progress.quests["CH03-Q003"], player.state.progress.objectiveId], ["completed", "CH03-OBJ-PROVING"]);
+    assert.equal(tryDoor(), true);
+    assert.match(last(), /第三章做到这里/);
+    assert.equal(player.state.flags.ch03_side_room_found, undefined, "the room is no part of it");
+  }
+});
+
+test("the room beside the fallen gate: closed until its bricks are pushed, and its tablet is given once", () => {
+  const player = createPlayerInRecords();
+  const covered = () => data.areas["CH03-A05"].obstacles.filter(({ cover, openWhenFlag }) => cover && !player.state.flags[openWhenFlag]).length;
+  player.walk([790, 320], [790, 110]);
+  assert.ok(player.state.player.y > 164, "a wall like the others");
+  assert.equal(covered(), 2);
+  player.interact();
+  assert.equal(covered(), 0);
+  const read = () => {
+    player.walk([786, 102]);
+    player.send(createInteractIntent());
+    const { dialogueId } = player.state.events["CH03-E036"];
+    player.interact();
+    return dialogueId;
+  };
+  assert.equal(read(), "CH03-CLUE-017");
+  assert.equal(player.state.player.items["equipment.notched-tablet"], 1);
+  assert.equal(read(), "CH03-CLUE-018", "the tablet is no longer there");
+  assert.equal(player.state.player.items["equipment.notched-tablet"], 1);
+  player.walk([790, 320]);
+  assert.ok(player.state.player.y > 300, "and out again");
+  // On either side of the fallen gate nothing moves, whatever was seen.
+  const { obstacles, waterways: { paths } } = data.areas["CH03-A05"];
+  assert.deepEqual(paths.map(({ end, points }) => [end, ...points.map(([x]) => x > 895)]), [["still", false, false], ["still", true, true]]);
+  // Nothing behind the gate, nor outside the walls of the opened room, can be walked to.
+  const free = (x, y) => x >= 8 && y >= 8 && x <= 952 && y <= 532 && !obstacles.some((o) => !(o.cover || o.kind === "gate") && x > o.x - 8 && x < o.x + o.w + 8 && y > o.y - 8 && y < o.y + o.h + 8);
+  const seen = new Set(["90,48"]);
+  for (const place of seen) {
+    const [x, y] = place.split(",").map(Number);
+    for (const [nx, ny] of [[x + 2, y], [x - 2, y], [x, y + 2], [x, y - 2]]) if (free(nx, ny)) seen.add(`${nx},${ny}`);
+  }
+  const reached = [...seen].map((place) => place.split(",").map(Number));
+  assert.ok(reached.some(([x, y]) => x > 780 && y < 100), "the room itself");
+  assert.deepEqual(reached.filter(([x, y]) => x > 880 || (y < 150 && x > 134 && (x < 700 || x > 860))), []);
+  assert.equal(data.worldMaps.CH03.nodes.find(({ id }) => id === "records").marks[0].flag, "ch03_side_room_found");
 });
