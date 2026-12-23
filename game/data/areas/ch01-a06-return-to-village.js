@@ -48,6 +48,8 @@ export const AREA_CH01_A06 = {
     },
     { kind: "label", x: 812, y: 366, label: "农田暂时缓解", showWhenFlag: "ch01_node_stabilized" },
   ],
+  // The crops of the shared village once the node is restored: the same places, looking different.
+  changedDecor: { field: { flag: "ch01_node_stabilized", kind: "recoveredfield", label: "农田暂时缓解" } },
   decor: [
     { kind: "water", x: 0, y: 418, w: 370, h: 16, label: "", showWhenFlag: "ch01_node_stabilized" },
     { kind: "water", x: 456, y: 426, w: 202, h: 16, label: "", showWhenFlag: "ch01_node_stabilized" },

@@ -5,10 +5,13 @@
  * Owns state: canvas size and scale, and when a barrier was seen opening (presentation only, never saved).
  * Public API: createCanvasRenderer(canvas, data) -> { resize(cssWidth, cssHeight, pixelRatio), draw(snapshot),
  *   handleEvents(events) }
- * Depends on: core/control-mode, core/run-status, rules/queries, rules/movement, render/asset-store, render/backdrop-layer,
+ * Depends on: core/control-mode, core/run-status, rules/geometry, rules/queries, rules/movement, render/asset-store, render/backdrop-layer,
  *   render/combat-layer, render/combat-sprites, render/flow-effects, render/foe-figures, render/gatekeeper-figure, render/greybox-layer, render/guardian-figure, render/marker-layer,
  *   render/land-looks, render/npc-facing, render/perception-layer, render/pickup-marks, render/puzzle-layer, render/ruins-layer, render/scene-marks, rules/perception
+ *
+ * Longer than 400 lines on purpose (standard 3.3): the order in which one frame is drawn is easier to follow in one place.
  */
+import { FACING_VECTOR } from "../rules/geometry.js";
 import { isObstacleOpen } from "../rules/movement.js";
 import { getPerceivedPaths } from "../rules/perception.js";
 import { getArea, getCurrentTarget, getEncounterView, getFightDevices, getInteractionPrompt, getObservedMarkerIds, getPlayer, getPuzzleParts, isDecorShown } from "../rules/queries.js";
@@ -302,7 +305,7 @@ export function createCanvasRenderer(canvas, data) {
       return;
     }
     if (marker.kind === "trace") {
-      drawTrace(context, marker, observed, drawLabel);
+      drawTrace(context, marker, observed, drawLabel, data.text.markerStates);
       return;
     }
     if (marker.kind === "guardian") {
@@ -310,16 +313,16 @@ export function createCanvasRenderer(canvas, data) {
       return;
     }
     if (marker.kind === "lever") {
-      drawLever(context, marker, observed, drawLabel);
+      drawLever(context, marker, observed, drawLabel, data.text.markerStates);
       return;
     }
     if (marker.kind === "socket") {
-      drawSocket(context, marker, observed, drawLabel);
+      drawSocket(context, marker, observed, drawLabel, data.text.markerStates);
       return;
     }
     if (marker.kind === "core" || marker.kind === "node") {
       if (inRuins) drawSource(context, marker, observed, marker.turnsWith && observed ? Math.min(1, flows.getSince(marker.turnsWith, now) / SOURCE_TURN_MS) : Number(observed));
-      drawSourceMarker(context, marker, observed, drawLabel, inRuins);
+      drawSourceMarker(context, marker, observed, drawLabel, data.text.markerStates, inRuins);
       return;
     }
     const picture = marker.sprite === undefined ? null : pictures.get(marker.sprite);
@@ -347,7 +350,7 @@ export function createCanvasRenderer(canvas, data) {
     context.beginPath();
     if (marker.kind === "exit") {
       // The arrow points where the exit leads: marker.facing, east when the data names none.
-      const [dx, dy] = { north: [0, -1], south: [0, 1], west: [-1, 0] }[marker.facing] ?? [1, 0];
+      const [dx, dy] = FACING_VECTOR[marker.facing] ?? FACING_VECTOR.east;
       context.moveTo(marker.x + 12 * dx, marker.y + 12 * dy);
       context.lineTo(marker.x - 6 * dx + 10 * dy, marker.y - 6 * dy - 10 * dx);
       context.lineTo(marker.x - 6 * dx - 10 * dy, marker.y - 6 * dy + 10 * dx);
@@ -424,5 +427,3 @@ export function createCanvasRenderer(canvas, data) {
 
   return Object.freeze({ resize, draw, handleEvents });
 }
-
-const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });

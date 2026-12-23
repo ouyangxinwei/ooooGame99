@@ -3,11 +3,12 @@
  * Responsibility: draw the gatekeeper of chapter 2 by the program (0192) until there is a picture: a machine of metal
  *   and stone with two gate plates for arms. In its second form the shell stands open and shows the turning wheel.
  * Owns state: none (render/guardian-figure keeps where it was last seen).
- * Public API: GATEKEEPER, getGatekeeperPose(enemy, now)
- * Depends on: none
+ * Public API: GATEKEEPER
+ * Depends on: rules/geometry
  *
  * Everything shown follows the encounter view; it never decides a hit.
  */
+import { FACING_VECTOR } from "../rules/geometry.js";
 const COLORS = Object.freeze({
   shadow: "rgba(18, 20, 16, 0.42)",
   edge: "#1f2327",
@@ -24,7 +25,6 @@ const COLORS = Object.freeze({
   flash: "#ffffff",
   spark: "#dff4ff",
 });
-const FACING = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });
 const FEET_BELOW = 14;
 
 // lift: how high a plate is held, from 0 (at its side) to 1 (over the head); -1 rammed down in front.
@@ -32,9 +32,9 @@ const FEET_BELOW = 14;
 const REST = Object.freeze({ dx: 0, sink: 0, liftLeft: 0, liftRight: 0, back: 0, close: 0, reach: 0, front: [0, 1], open: 0, turn: 0, form: 0, flash: false, guarding: false });
 
 /** The pose for one moment of the fight. @param {{ dx: number, dy: number }} [aimed] Where its last push went. */
-export function getGatekeeperPose(enemy, now, aimed) {
+function getGatekeeperPose(enemy, now, aimed) {
   const { phase, phaseProgress: p, attackId, form = 0 } = enemy;
-  const pose = { ...REST, form, flash: enemy.flashing, guarding: enemy.guarding, front: aimed && attackId === "push" ? [aimed.dx, aimed.dy] : FACING[enemy.facing] ?? FACING.south };
+  const pose = { ...REST, form, flash: enemy.flashing, guarding: enemy.guarding, front: aimed && attackId === "push" ? [aimed.dx, aimed.dy] : FACING_VECTOR[enemy.facing] ?? FACING_VECTOR.south };
   // The wheel turns as long as it works, faster once the shell is open.
   pose.turn = now / (form > 0 ? 260 : 700);
   if (phase === "approach") pose.sink = 0.02 + 0.02 * Math.sin(now / 160);

@@ -4,10 +4,11 @@
  *   stone thrower, a horned beast and a stone warden with a shield.
  * Owns state: none.
  * Public API: FOE_HEIGHT, isFoeFigure(figure), drawFoe(context, enemy, now), drawFoeFall(context, enemy, progress)
- * Depends on: none
+ * Depends on: rules/geometry
  *
  * Everything shown follows the encounter view; it never decides a hit.
  */
+import { FACING_VECTOR } from "../rules/geometry.js";
 export const FOE_HEIGHT = 36;
 
 const COLORS = Object.freeze({
@@ -26,13 +27,16 @@ const COLORS = Object.freeze({
   guard: "#dff4ff",
   dust: "#cbbf9f",
 });
-const FACING = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });
 const FEET_BELOW = 10;
 // From here on in the windup the stone is in the air; it lands in the step the throw is judged.
 const LET_GO = 0.7;
 
 const FIGURES = Object.freeze({ thrower: drawThrower, charger: drawCharger, warden: drawWarden });
 
+/**
+ * @param {string} [figure] An enemy type's figure.
+ * @returns {boolean} Whether this module draws it.
+ */
 export function isFoeFigure(figure) {
   return Object.hasOwn(FIGURES, String(figure));
 }
@@ -63,7 +67,7 @@ function drawBody(context, enemy, now, height) {
   context.lineJoin = "round";
   context.strokeStyle = COLORS.edge;
   const paint = (colour) => (enemy.flashing ? COLORS.flash : colour);
-  FIGURES[enemy.figure](context, enemy, { now, paint, p: enemy.phaseProgress, facing: FACING[enemy.facing] ?? FACING.west });
+  FIGURES[enemy.figure](context, enemy, { now, paint, p: enemy.phaseProgress, facing: FACING_VECTOR[enemy.facing] ?? FACING_VECTOR.west });
   context.restore();
 }
 

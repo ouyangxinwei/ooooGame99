@@ -16,6 +16,14 @@
 
 此工作流负责正式站点部署。其详细触发条件、测试门禁与部署规则以工作流文件本身为准。
 
+### test-game-node26.yml
+
+**用途：运行全部正式测试，不部署。** 推送到 `main` 且 `game/`、`tests/`、`design/`、`production/`、`scripts/` 或 `package.json` 有变化时运行；也可以手动启动。只改设计文件时也会检查。
+
+### 只能手动启动的旧流程
+
+`0097-generate-scene-overlay.yml`、`0120-a01-background-review.yml` 和 `prepare-character-sprites.yml` 是已经用完的图片生成流程。它们会直接提交到 `main`，所以从 0202 起只能手动启动。
+
 ### c01-reference-model-node26.yml
 
 **用途：只验证 C01 引擎无关参考模型在项目 Node.js 26 基线下的自动化测试。**
@@ -47,12 +55,11 @@
 **用途：把正式 A01 背景 PNG 转成可复核的原图审查图、逻辑坐标叠加图和映射参数 JSON。**
 
 触发方式：
-- main 中该工作流、A01 背景审查脚本或源背景 PNG 发生变化时。
-- 在 GitHub Actions 页面手动启动。
+- 只能在 GitHub Actions 页面手动启动（0202 起）。
 
 边界：
 - 只生成审查证据，不改游戏运行时代码、碰撞、剧情或存档。
-- 生成结果提交到 `production/work-orders/assets/`，该输出目录不在触发路径中，避免循环运行。
+- 生成结果提交到 `production/work-orders/assets/`；流程只能手动启动，所以不会循环运行。
 - 宽高比接近只代表可建立初始坐标投影，不代表真实美术地标映射已经人工确认。
 
 - **0120 A01 背景审查工作流补充：**除原图和逻辑叠加图外，还生成 obstacle / 地标局部放大 contact sheet，以及源图像素↔逻辑坐标裁剪索引。局部图只用于人工边界审查，不会自动更改碰撞配置。

@@ -22,13 +22,16 @@ import { createTouchInput } from "../input/touch.js";
 import { AUTOPILOT_ROUTE } from "../rules/constants.js";
 import { getActiveDialogue, getEncounterView } from "../rules/queries.js";
 import { showErrorScreen } from "../ui/error-screen.js";
-import { consoleSink, localStorageOrNull, readGamepads } from "./browser.js";
-import { buildGameData } from "./game-data.js";
+import { consoleSink, createPadReader, localStorageOrNull } from "./browser.js";
+import { TRIAL_NAMES, buildGameData } from "./game-data.js";
 import { startPage } from "./page.js";
 import { createSaveSlots } from "./save-slots.js";
 import { SAVE_STORAGE_KEY, createSaveStore, getTrialStorageKey } from "./save-store.js";
 import { createGameSession } from "./session.js";
 import { createSettings } from "./settings.js";
+
+/** Text from the address may be of any length; logs stay small (standard 8.5). */
+const MAX_LOGGED_NAME = 64;
 
 /**
  * Start the game in the given window. Never throws: failures are logged and shown on screen.
@@ -50,7 +53,11 @@ export function bootstrap(win, { reload = () => win.location.reload() } = {}) {
 
   try {
     // 0139: ?trial=<name> tries things that are not placed in the real game yet (data/trial).
-    const data = buildGameData({ trial: params.get("trial") });
+    const asked = params.get("trial");
+    const trial = TRIAL_NAMES.includes(asked) ? asked : null;
+    // A mistyped name plays the normal game, with its saves.
+    if (asked !== null && trial === null) log.warn("app.trial.unknown", { trial: asked.slice(0, MAX_LOGGED_NAME) });
+    const data = buildGameData({ trial });
     // 0093: ?route=full runs the full-content demo (main line plus optional content); anything else the main line.
     const autopilotRoute = params.get("route") === AUTOPILOT_ROUTE.FULL ? AUTOPILOT_ROUTE.FULL : AUTOPILOT_ROUTE.MAIN;
     log.info("app.autopilot.route", { route: autopilotRoute });
@@ -64,7 +71,7 @@ export function bootstrap(win, { reload = () => win.location.reload() } = {}) {
     const touch = createTouchInput({ isActive });
     const menu = createMenuInput();
     const gamepad = createGamepadInput({
-      getPads: () => readGamepads(win),
+      getPads: createPadReader(win, log),
       isActive,
       isTalking: () => getActiveDialogue(controller.getSnapshot().state, data) !== null,
       isFighting: () => getEncounterView(controller.getSnapshot().state, data)?.status === "active",
@@ -80,8 +87,8 @@ export function bootstrap(win, { reload = () => win.location.reload() } = {}) {
       onUsed: () => page.useDevice(DEVICE.GAMEPAD),
     });
     const storage = localStorageOrNull(win, log);
-    const settings = createSettings(storage);
-    const saveKey = params.has("trial") ? getTrialStorageKey(params.get("trial")) : SAVE_STORAGE_KEY;
+    const settings = createSettings(storage, createLogger("app/settings"));
+    const saveKey = trial !== null ? getTrialStorageKey(trial) : SAVE_STORAGE_KEY;
     const session = createGameSession({
       autopilotRoute,
       // The full-content demo link starts in autopilot mode; the start screen can change it.

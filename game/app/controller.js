@@ -40,6 +40,9 @@ import { createPuzzleReminder } from "./puzzle-reminder.js";
 import { createSessionSaves } from "./session-saves.js";
 import { createStepScheduler } from "./step-scheduler.js";
 
+/** Frames without dropped steps after which dropping counts as over (about a second). */
+const CALM_FRAMES = 60;
+
 const MAX_STEPS_PER_FRAME = 5;
 
 export { NOTICE };
@@ -78,6 +81,7 @@ export function createController({
   let versionStatus = Object.freeze({ status: "unknown", serverVersion: null });
   let failure = null;
   let dropping = false;
+  let calmFrames = 0;
   let restartPending = false;
   // Asked for by a button, in either control mode; taken with the next logic step.
   let nextChapterAsked = false;
@@ -248,18 +252,21 @@ export function createController({
   function advance(elapsedMs) {
     if (runStatus !== RUN_STATUS.RUNNING) return 0;
     const { steps, dropped } = scheduler.advance(elapsedMs);
-    if (dropped && !dropping) {
-      logger.warn("loop.steps.dropped.started", { maxStepsPerFrame: MAX_STEPS_PER_FRAME });
-    } else if (!dropped && dropping) {
-      logger.warn("loop.steps.dropped.ended", {});
-    }
-    dropping = dropped;
+    noteDropped(dropped);
     for (let i = 0; i < steps; i += 1) {
       // A failure in an earlier step (of this or a previous frame) restarts before this step runs.
       if (restartPending) restartAfterFailure();
       if (!stepOnce()) return i;
     }
     return steps;
+  }
+
+  /** One warning when steps begin to be dropped and one when that is over: a slow device drops them every other frame. */
+  function noteDropped(dropped) {
+    calmFrames = dropped ? 0 : calmFrames + 1;
+    if (dropped && !dropping) logger.warn("loop.steps.dropped.started", { maxStepsPerFrame: MAX_STEPS_PER_FRAME });
+    else if (dropping && calmFrames >= CALM_FRAMES) logger.warn("loop.steps.dropped.ended", {});
+    dropping = dropped || (dropping && calmFrames < CALM_FRAMES);
   }
 
   function stepOnce() {
@@ -283,7 +290,8 @@ export function createController({
       notices.showStep(result.events, () => controlMode === CONTROL_MODE.MANUAL && canPerceive({ story: state, world: state.world, player: state.player }, data));
       if (controlMode === CONTROL_MODE.MANUAL && canRemind()) reminder.step(state, result.events);
       // Save the state of exactly this step, before the next step of the same frame runs.
-      if (saveDue && !saves.saveCheckpoint(state, controlMode === CONTROL_MODE.MANUAL)) notices.set(NOTICE.WRITE_FAILED);
+      const saveProblem = saveDue ? saves.saveCheckpoint(state, controlMode === CONTROL_MODE.MANUAL) : null;
+      if (saveProblem) notices.set(saveProblem);
       if (result.events.length > 0) onEvents(result.events);
       return true;
     } catch (error) {
@@ -329,6 +337,7 @@ export function createController({
     restoreFromSave,
     importSave,
     exportSave: saves.exportText,
+    getSaveText: saves.getText,
     advance,
     getSnapshot,
     setVersionStatus,

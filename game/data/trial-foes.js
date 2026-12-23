@@ -4,10 +4,8 @@
  *   kind alone, then two of them beside a raider.
  * Owns state: none (static content).
  * Public API: TRIAL_FOES
- * Depends on: data/enemy-kinds
+ * Depends on: none (its enemies are in data/enemy-kinds, which every place has)
  */
-import { ENEMY_KINDS } from "./enemy-kinds.js";
-
 const THROWER = "ENEMY-STONE-THROWER";
 const CHARGER = "ENEMY-HORNED-CHARGER";
 const WARDEN = "ENEMY-SHIELD-WARDEN";
@@ -27,7 +25,6 @@ const nextOf = ({ index }) => ROOMS[index + 1];
 
 export const TRIAL_FOES = {
   config: { startCheckpointId: "TRIAL-FOES-CP1", startObjectiveId: "TRIAL-FOES-OBJ-1" },
-  enemyTypes: ENEMY_KINDS,
   areas: ROOMS.map((room) => ({
     id: room.areaId,
     order: "试玩",

@@ -4,13 +4,14 @@
  *   when it is over, and the question before a chapter is left with one unfinished.
  * Owns state: none (pure functions).
  * Public API: getOpenCommissions(story, data), isCommissionOver(event, story, data), asksBeforeLeaving(story, exit, data)
- * Depends on: rules/constants
+ * Depends on: rules/constants, rules/event-status
  *
  * A commission is a quest with commission: { from, steps: [{ eventId, label }] }; its first event (offers: true) starts
  * it once the player agrees, the last step's event completes it. It ends with its chapter: that follows from the stage,
  * so a save needs nothing new.
  */
-import { EVENT_STATUS, QUEST_STATUS } from "./constants.js";
+import { QUEST_STATUS } from "./constants.js";
+import { isEventDone } from "./event-status.js";
 
 const isResult = (stage, data) => data.stageInfo[stage]?.result === true;
 
@@ -23,7 +24,7 @@ export function getOpenCommissions({ progress, events }, data) {
       id,
       name,
       from,
-      step: (steps.find(({ eventId }) => events[eventId]?.status !== EVENT_STATUS.COMPLETED) ?? steps.at(-1)).label,
+      step: (steps.find(({ eventId }) => !isEventDone(events[eventId])) ?? steps.at(-1)).label,
     }));
 }
 

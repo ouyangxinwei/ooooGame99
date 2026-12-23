@@ -141,7 +141,7 @@ function validatePuzzles(puzzles, data) {
 
 function validateAutopilot(autopilot, data, areaId, checkpoint) {
   if (!PHASES.has(autopilot.phase)) {
-    rejectSave(SAVE_ERROR.AUTOPILOT_INVALID, `Unknown autopilot phase ${autopilot.phase}`, {});
+    rejectSave(SAVE_ERROR.AUTOPILOT_INVALID, "Unknown autopilot phase", { phase: autopilot.phase });
   }
   // A save is taken only at a checkpoint, on the walk step it is bound to (0031 section 4.1).
   if (autopilot.planId !== checkpoint.planId || autopilot.stepIndex !== checkpoint.planStepIndex) {
@@ -164,13 +164,13 @@ function validateAutopilot(autopilot, data, areaId, checkpoint) {
   }
   const route = ownValue(data.autopilotRoutes, autopilot.routeId);
   if (!route || route.areaId !== areaId) {
-    rejectSave(SAVE_ERROR.ROUTE_INVALID, `Route ${autopilot.routeId} is not valid in ${areaId}`, {
+    rejectSave(SAVE_ERROR.ROUTE_INVALID, "Saved route is not valid in the saved area", {
       routeId: autopilot.routeId,
     });
   }
   const index = autopilot.waypointIndex;
   if (!Number.isInteger(index) || index < 0 || index >= route.waypoints.length) {
-    rejectSave(SAVE_ERROR.ROUTE_INVALID, `Waypoint index ${index} is out of range`, { routeId: route.id });
+    rejectSave(SAVE_ERROR.ROUTE_INVALID, "Waypoint index is out of range", { routeId: route.id, waypointIndex: index });
   }
   const best = autopilot.bestDistance;
   const stall = autopilot.stallSteps;

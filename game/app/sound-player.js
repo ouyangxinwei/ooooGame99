@@ -31,6 +31,7 @@ export function findSounds(events, cues) {
 export function createSoundPlayer({ data, createContext, loadFile, logger, muted = false, volumes = {} }) {
   let audio = null;
   let broken = false;
+  let refused = false;
   const buffers = new Map();
   // Every sound runs through the gain of its group and then the master, for the volume settings.
   let master = null;
@@ -54,9 +55,16 @@ export function createSoundPlayer({ data, createContext, loadFile, logger, muted
     // Whatever still runs, such as the water, must not play on without control.
     try {
       master?.disconnect();
-    } catch {
+    } catch (failure) {
       // Then nothing was connected.
+      logger.debug("sound.disconnect.failed", { message: String(failure?.message ?? failure) });
     }
+  }
+
+  /** Tried again at every press, so it is logged only once. */
+  function noteRefused(error) {
+    if (!refused) logger.warn("sound.resume.refused", { message: String(error?.message ?? error) });
+    refused = true;
   }
 
   /** Browsers allow sound only after the player clicked or pressed something: call it from such a handler. */
@@ -72,7 +80,7 @@ export function createSoundPlayer({ data, createContext, loadFile, logger, muted
         }
         applyVolumes();
       }
-      if (audio.state === "suspended") audio.resume()?.catch?.(() => {});
+      if (audio.state === "suspended") audio.resume()?.catch?.(noteRefused);
     });
   }
 

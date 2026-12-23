@@ -13,6 +13,9 @@ const TURN_BACK_DISTANCE = 70;
 const CLEARLY = 1.25;
 const AWAY = "south";
 
+/**
+ * @returns {{ get: Function }} Remembers which way each person looks, so that they do not turn to and fro.
+ */
 export function createNpcFacing() {
   const facings = new Map();
 

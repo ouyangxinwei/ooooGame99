@@ -1,3 +1,4 @@
+// Longer than 400 lines on purpose (standard 3.3): the rules and the checks of puzzles use the same examples.
 // 0149: the rules all puzzles share, on the rooms of ?trial=puzzles.
 import assert from "node:assert/strict";
 import { test } from "node:test";

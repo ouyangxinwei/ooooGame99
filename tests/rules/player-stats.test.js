@@ -38,9 +38,9 @@ function attackOnce(data, build) {
   return { hp: 3, step: null };
 }
 
-test("without a build the player has the starting weapon's numbers of 0036", () => {
+test("a new player has the starting weapon's numbers of 0036", () => {
   const data = loadGameData();
-  assert.deepEqual(getPlayerStats({}, data), { maxHp: 3, attackDamage: 1, attackReach: 28, attackWidth: 24, attackWindupSteps: 6, attackRecoverySteps: 14, fightSpeedBonus: 0, staminaRegenBonus: 0, healBonus: 0 });
+  assert.deepEqual(getPlayerStats({ build: data.config.startBuild }, data), { maxHp: 3, attackDamage: 1, attackReach: 28, attackWidth: 24, attackWindupSteps: 6, attackRecoverySteps: 14, fightSpeedBonus: 0, staminaRegenBonus: 0, healBonus: 0 });
 });
 
 test("a new weapon is only data: its damage, speed and reach decide the fight", () => {
@@ -50,7 +50,7 @@ test("a new weapon is only data: its damage, speed and reach decide the fight", 
   assert.deepEqual(attackOnce(data), { hp: 2, step: 6 });
   assert.deepEqual(attackOnce(data, { ...data.config.startBuild, weaponId: "weapon.heavy" }), { hp: 1, step: 12 });
   const enemy = { typeId: TYPE_ID, x: 445, y: 300 };
-  const player = { x: 380, y: 300, facing: "east" };
+  const player = { x: 380, y: 300, facing: "east", build: data.config.startBuild };
   assert.equal(isEnemyInAttackRange(player, enemy, data), false);
   assert.equal(isEnemyInAttackRange({ ...player, build: { ...data.config.startBuild, weaponId: "weapon.heavy" } }, enemy, data), true, "the autopilot uses the same reach");
   const state = fight(data, { ...data.config.startBuild, weaponId: "weapon.heavy" });
@@ -64,7 +64,7 @@ test("level and equipment add to the weapon's numbers, in any order, down to the
     c.equipment["equipment.coat"] = { id: "equipment.coat", name: "测试外衣", slot: "body", modifiers: { maxHp: 2, attackRecoverySteps: 3 } };
     c.equipment["equipment.charm"] = { id: "equipment.charm", name: "测试护符", slot: "charm", modifiers: { attackWindupSteps: -99, attackReach: 5 } };
   });
-  const build = { weaponId: "weapon.basic", level: 2, equipment: { body: "equipment.coat", charm: "equipment.charm" } };
+  const build = { weaponId: "weapon.basic", level: 2, equipment: { body: "equipment.coat", charm: "equipment.charm" }, weaponLevels: {}, learnedSkills: [], carriedSkillId: null };
   const expected = { maxHp: 6, attackDamage: 2, attackReach: 33, attackWidth: 24, attackWindupSteps: 1, attackRecoverySteps: 17, fightSpeedBonus: 0, staminaRegenBonus: 0, healBonus: 0 };
   assert.deepEqual(getPlayerStats({ build }, data), expected);
   assert.deepEqual(getPlayerStats({ build: { ...build, equipment: { charm: "equipment.charm", body: "equipment.coat" } } }, data), expected);
@@ -81,6 +81,7 @@ test("the start of an encounter gives the player their full health", () => {
 
 test("an unknown weapon, piece or level is a FatalError, not a silent default", () => {
   const data = loadGameData();
+  assert.throws(() => getPlayerStats({}, data), TypeError, "a player who lost their build does not go on as a beginner");
   const start = data.config.startBuild;
   assert.throws(() => getPlayerStats({ build: { ...start, weaponId: "__proto__" } }, data), { code: "data.weapon.missing" });
   assert.throws(() => getPlayerStats({ build: { ...start, equipment: { body: "none" } } }, data), { code: "data.equipment.missing" });

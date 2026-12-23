@@ -93,12 +93,12 @@ test("bodies do not overlap and never stand in a wall while the player walks", (
 });
 
 test("one that cannot get to the player gives its turn to the next", () => {
-  const near = (x) => ({ hp: 3, phase: "approach", x, y: 0 });
+  const near = (x) => ({ typeId: "CH01-ENEMY-MELEE", hp: 3, phase: "approach", x, y: 0 });
   const enemies = [near(60), near(65)];
   let turn = { holder: null, gapSteps: 0, steps: 0, waited: [0, 0] };
   const holders = [];
   for (let i = 0; i < 3 * COMBAT.turnTimeoutSteps; i += 1) {
-    turn = updateTurns(turn, enemies, enemies, { x: 0, y: 0 }, COMBAT);
+    turn = updateTurns(turn, enemies, enemies, { x: 0, y: 0 }, COMBAT, data.enemyTypes);
     if (turn.holder !== null && turn.holder !== holders.at(-1)) holders.push(turn.holder);
   }
   assert.deepEqual(holders, [0, 1, 0]);

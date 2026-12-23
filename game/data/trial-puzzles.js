@@ -7,6 +7,8 @@
  *
  * The puzzles are used in the game from chapter 2 on (puzzle design section 5); these rooms are not the design of any
  * place there. Every way out is open, so a room can also be left unsolved, except where the water itself is the way.
+ *
+ * Longer than 400 lines on purpose (standard 3.3): one list of rooms, read one by one.
  */
 const SPLIT = "TRIAL-PUZZLE-SPLIT";
 const JOIN = "TRIAL-PUZZLE-JOIN";

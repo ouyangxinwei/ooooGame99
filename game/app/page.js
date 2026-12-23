@@ -58,6 +58,9 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
   const touchControls = createTouchControls(shell.touchHost, shell.storyHost, touch, data);
   const menus = createPageMenus({ shell, data, controller, menu, releaseInputs: () => { for (const input of [keyboard, touch, gamepad]) input.clear(); } });
   const sound = createPageSound(win, data, settings);
+  let stopped = false;
+  // The menus still explain the controls of the device used before.
+  let helpOutdated = false;
   // The device used last decides which controls are shown, for machines with both.
   let device = isTouchDevice(win) ? DEVICE.TOUCH : DEVICE.KEYBOARD;
   const useDevice = (value) => {
@@ -65,14 +68,22 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
     shell.stage.classList.toggle("stage-touch", value === DEVICE.TOUCH);
   };
   useDevice(device);
-  win.addEventListener("pointerdown", (event) => { if (event.pointerType === "touch") useDevice(DEVICE.TOUCH); }, true);
+  win.addEventListener("pointerdown", (event) => {
+    if (stopped || event.pointerType !== "touch" || device === DEVICE.TOUCH) return;
+    useDevice(DEVICE.TOUCH);
+    helpOutdated = true;
+  }, true);
+  // Only after the tap has pressed its button: the refresh makes the buttons of the menus anew.
+  win.addEventListener("click", () => {
+    if (stopped || !helpOutdated) return;
+    refreshControls();
+  });
   win.addEventListener("keydown", () => {
-    if (device === DEVICE.KEYBOARD) return;
+    if (stopped || device === DEVICE.KEYBOARD) return;
     useDevice(DEVICE.KEYBOARD);
     refreshControls();
   }, true);
   shell.stage.classList.toggle("text-large", settings.get().largeText);
-  let stopped = false;
   let slotNotes = 0;
 
   // Any error escaping a frame, layout or panel refresh is unrecoverable: log ERROR, stop, show the
@@ -89,6 +100,7 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
   };
 
   const refreshControls = () => {
+    helpOutdated = false;
     const snapshot = controller.getSnapshot();
     controls.update({ runStatus: snapshot.runStatus, panelVisible: panel.isVisible() });
     screens.render();
@@ -118,7 +130,7 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
   };
   const pickFile = createFilePicker(shell.stage, {
     onText: (content) => commands.importSaveText(content),
-    onFailed: () => commands.importReadFailed(),
+    onFailed: (error) => commands.importReadFailed(error),
   });
   const commands = {
     start: guard("start", () => askFirst("start", hasSave(), () => controller.start())),
@@ -139,14 +151,15 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
       refreshControls();
     }),
     importSaveText: guard("import", (content) => { holdStill(); askFirst("import", inRun() || hasSave(), () => controller.importSave(content)); }),
-    importReadFailed: guard("import", () => {
+    importReadFailed: guard("import", (error) => {
+      log.warn("save.file.read_failed", {}, error);
       controller.importSave(null);
       refreshControls();
     }),
     chooseImport: guard("import", pickFile.open),
     loadSlot: guard("load", (index) => askFirst("load", inRun() || hasSave(), () => controller.importSave(slots.read(index), { fromSlot: true }))),
     writeSlot: guard("write", (index) => askFirst("overwrite", slots.list()[index] !== null, () => {
-      const written = slots.write(index, controller.exportSave().text);
+      const written = slots.write(index, controller.getSaveText());
       saveNote.show({ id: `slot-${(slotNotes += 1)}`, kind: written ? "slot_saved" : "slot_failed", code: null });
       sound.saved(written);
     })),
@@ -233,7 +246,7 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
       }
       if (snapshot.notice !== lastNotice || (snapshot.save !== null) !== hadSave) {
         // A checkpoint save happened during this frame: refresh buttons and show its notice.
-        if (snapshot.notice !== lastNotice && snapshot.notice?.kind === "write_failed") sound.saved(false);
+        if (snapshot.notice !== lastNotice && ["write_failed", "save_skipped"].includes(snapshot.notice?.kind)) sound.saved(false);
         lastNotice = snapshot.notice;
         hadSave = snapshot.save !== null;
         refreshControls();

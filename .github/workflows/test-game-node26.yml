@@ -6,6 +6,10 @@ on:
     paths:
       - "game/**"
       - "tests/**"
+      # The tests also read these.
+      - "design/**"
+      - "production/**"
+      - "scripts/**"
       - "package.json"
       - ".github/workflows/test-game-node26.yml"
   workflow_dispatch:

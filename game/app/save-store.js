@@ -2,7 +2,7 @@
  * @module app/save-store
  * Responsibility: the single local save slot (standard 7.3), behind an injected storage object.
  * Owns state: none (the storage object holds the text).
- * Public API: SAVE_STORAGE_KEY, getTrialStorageKey(trial), createSaveStore(storage, key?) -> { read(): string|null, write(text) }
+ * Public API: SAVE_STORAGE_KEY, getTrialStorageKey(trial), createSaveStore(storage, key?) -> { read(): string|null, write(text), setAside(text) }
  * Depends on: core/errors
  *
  * The browser passes localStorage; Node tests pass a fake with the same getItem/setItem methods.
@@ -45,11 +45,20 @@ export function createSaveStore(storage, key = SAVE_STORAGE_KEY) {
    * @throws {RecoverableError} save.storage_unavailable / save.storage_write_failed.
    */
   function write(text) {
+    put(key, text);
+  }
+
+  /** Keep a text beside the slot, where no save is ever read from or written to. @throws {RecoverableError} As write. */
+  function setAside(text) {
+    put(`${key}.unreadable`, text);
+  }
+
+  function put(place, text) {
     if (!storage) {
       throw new RecoverableError("Local storage is not available", { code: "save.storage_unavailable" });
     }
     try {
-      storage.setItem(key, text);
+      storage.setItem(place, text);
     } catch (error) {
       throw new RecoverableError(`Writing local save failed: ${error?.message ?? error}`, {
         code: "save.storage_write_failed",
@@ -57,5 +66,5 @@ export function createSaveStore(storage, key = SAVE_STORAGE_KEY) {
     }
   }
 
-  return Object.freeze({ read, write });
+  return Object.freeze({ read, write, setAside });
 }

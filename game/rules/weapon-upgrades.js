@@ -14,8 +14,7 @@ import { changeItemCount, getItemInfo, isWeaponOwned } from "./player-items.js";
 
 /** 0 for a weapon as it was found. */
 export function getWeaponLevel(build, weaponId) {
-  const levels = build.weaponLevels ?? {};
-  return Object.hasOwn(levels, weaponId) ? levels[weaponId] : 0;
+  return Object.hasOwn(build.weaponLevels, weaponId) ? build.weaponLevels[weaponId] : 0;
 }
 
 /** The modifiers of every level the weapon has reached. */

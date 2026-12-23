@@ -4,7 +4,7 @@
  * Owns state: none.
  * Public API: validateGameData(data) -> void
  * Depends on: core/errors, rules/checkpoints, rules/data-check-assets, rules/data-check-build,
- *   rules/data-check-combat, rules/data-check-puzzles, rules/data-check-sounds, rules/data-check-story, rules/geometry, rules/movement,
+ *   rules/data-check-combat, rules/data-check-puzzles, rules/data-check-references, rules/data-check-sounds, rules/data-check-story, rules/geometry, rules/movement,
  *   rules/puzzle-hints
  *
  * Called once at startup by app/ and by tests/data; never per frame (standard 6.6).
@@ -16,9 +16,10 @@ import { checkBuildData } from "./data-check-build.js";
 import { checkCombatData } from "./data-check-combat.js";
 import { checkPuzzleHints } from "./puzzle-hints.js";
 import { checkPuzzleData, createPlanFlags } from "./data-check-puzzles.js";
+import { checkReferences } from "./data-check-references.js";
 import { checkSoundData } from "./data-check-sounds.js";
 import { checkStoryData } from "./data-check-story.js";
-import { segmentIntersectsRect } from "./geometry.js";
+import { growRect, segmentIntersectsRect } from "./geometry.js";
 import { isBodyBlocked, isObstacleOpen } from "./movement.js";
 
 /**
@@ -99,7 +100,7 @@ export function validateGameData(data) {
       const previous = route.waypoints[index - 1];
       // Obstacles that open on a flag are checked per plan step in data-check-story (0035).
       const solid = area.obstacles.filter((o) => o.openWhenFlag === undefined);
-      if (previous && solid.some((o) => segmentIntersectsRect(previous, waypoint, grow(o, half)))) {
+      if (previous && solid.some((o) => segmentIntersectsRect(previous, waypoint, growRect(o, half)))) {
         problems.push(`route ${route.id} waypoints ${index - 1}-${index}: path crosses an obstacle`);
       }
     });
@@ -110,11 +111,12 @@ export function validateGameData(data) {
   // The plans are followed through the puzzles, which must be sound for that.
   const followed = puzzleProblems.length === 0 ? data : { ...data, puzzles: {} };
   problems.push(...checkRouteJoins(followed, half));
-  problems.push(...checkStoryData(followed, (route, rect) => routeCrosses(route, rect), (rect) => grow(rect, half)));
+  problems.push(...checkStoryData(followed, (route, rect) => routeCrosses(route, rect), (rect) => growRect(rect, half)));
   problems.push(...checkCombatData(data));
   problems.push(...checkAssetData(data));
   problems.push(...checkBuildData(data));
   problems.push(...checkSoundData(data));
+  problems.push(...checkReferences(data));
 
   if (problems.length > 0) {
     throw new FatalError(`Invalid game data: ${problems.join("; ")}`, {
@@ -149,7 +151,7 @@ function checkRouteJoins(data, half) {
   const problems = [];
   // Without flags (checkpoints, spawns) an obstacle that opens on a flag counts as closed.
   const crosses = (from, to, areaId, flags = {}) =>
-    from && to && (data.areas?.[areaId]?.obstacles ?? []).some((o) => !isObstacleOpen(o, flags) && segmentIntersectsRect(from, to, grow(o, half)));
+    from && to && (data.areas?.[areaId]?.obstacles ?? []).some((o) => !isObstacleOpen(o, flags) && segmentIntersectsRect(from, to, growRect(o, half)));
   const firstWalk = (plan, fromIndex) => (plan?.steps ?? []).slice(fromIndex).find((step) => step.kind === "walk");
   const routeOf = (step) => data.autopilotRoutes?.[step?.routeId];
   for (const checkpoint of Object.values(data.checkpoints ?? {})) {
@@ -188,8 +190,4 @@ function checkRouteJoins(data, half) {
 function routeCrosses(route, rect) {
   const w = route.waypoints ?? [];
   return w.slice(1).some((to, i) => segmentIntersectsRect(w[i], to, rect));
-}
-
-function grow(rect, by) {
-  return { x: rect.x - by, y: rect.y - by, w: rect.w + 2 * by, h: rect.h + 2 * by };
 }

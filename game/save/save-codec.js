@@ -4,11 +4,12 @@
  * Owns state: none.
  * Public API: serializeSave(state, { createdAt, gameVersion }), saveToText(saveObject),
  *   parseSaveText(text), deserializeSave(saveObject, data), readSaveText(text, data), summarizeSave(saveObject)
- * Depends on: rules/puzzles, rules/rewards, save/save-errors, save/save-migrations, save/save-validation
+ * Depends on: core/errors, rules/puzzles, rules/rewards, save/save-errors, save/save-migrations, save/save-validation
  *
  * Save object (schemaVersion 4): { schemaVersion, createdAt, gameVersion, checkpointId, state }, where
  * state is the complete GameState (all eight partitions, including autopilot and rng).
  */
+import { RecoverableError } from "../core/errors.js";
 import { withPuzzleFlags } from "../rules/puzzles.js";
 import { raiseLevel } from "../rules/rewards.js";
 import { SAVE_ERROR, rejectSave } from "./save-errors.js";
@@ -83,7 +84,18 @@ export function readSaveText(text, data) {
   return readSave(parseSaveText(text), data);
 }
 
+/** A save comes from outside: whatever goes wrong while it is checked refuses the save, never the game (standard 9.2). */
 function readSave(saveObject, data) {
+  try {
+    return checkSave(saveObject, data);
+  } catch (error) {
+    if (error instanceof RecoverableError) throw error;
+    // The cause is a mistake of the game itself, so whoever logs this needs it.
+    throw Object.assign(new RecoverableError(`Checking the save failed: ${error?.message ?? error}`, { code: SAVE_ERROR.UNEXPECTED }), { cause: error });
+  }
+}
+
+function checkSave(saveObject, data) {
   const { save: migrated, migratedFrom } = migrateSave(saveObject);
   validateSave(migrated, data);
   // Levels added to the game later (0152): what the player has gained already counts for them.

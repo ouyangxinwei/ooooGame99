@@ -36,6 +36,10 @@ const STEP_ASIDE_MS = 1600;
 const STONES_MS = 900;
 const FEET_BELOW = 14;
 
+/**
+ * @param {object} [style] What the figure of one boss looks like; the guardian of chapter 1 by default.
+ * @returns {object} Draws the boss, also when it steps aside or falls apart after the fight.
+ */
 export function createGuardianFigure(style = GUARDIAN) {
   let last = null;
   let stoppedAt = null;

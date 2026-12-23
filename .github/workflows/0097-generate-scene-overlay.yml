@@ -1,18 +1,8 @@
 name: 0097 Generate Scene Coordinate Overlay
 
+# Finished work: only by hand, since it writes to main.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/0097-generate-scene-overlay.yml"
-      - "asset/create-a-high-quality-pixel-art-game-background-fo.webp"
-      - "experiments/0096-visual-combat-slice/tools/generate-scene-coordinate-overlay.py"
-      - "experiments/0096-visual-combat-slice/tools/generate-scene-coordinate-review-panels.py"
-      - "experiments/0096-visual-combat-slice/tools/generate-north-south-exit-review-crops.py"
-      - "experiments/0096-visual-combat-slice/tools/generate-exit-pixel-evidence.py"
-      - "experiments/0096-visual-combat-slice/tools/generate-exit-measurement-panels.py"
-      - "experiments/0096-visual-combat-slice/tools/export-exit-all-native-pixels.py"
 
 permissions:
   contents: write

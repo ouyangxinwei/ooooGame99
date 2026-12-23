@@ -19,7 +19,6 @@ const COLORS = Object.freeze({
   clothLight: "#d9b071",
   herb: "#4f8f3e",
   wood: "#8a5a2e",
-  woodLight: "#c08a4c",
   mark: "#e9dfc4",
   cord: "#6b3f2a",
   tooth: "#efe6cf",
@@ -32,6 +31,9 @@ export const PICKUP_SHAPES = Object.freeze({
   "equipment.tooth-charm": drawCharm,
 });
 
+/**
+ * @returns {{ handleEvents: Function, draw: Function }} Draws what lies there to be taken, and how it is picked up.
+ */
 export function createPickupMarks() {
   const takenAt = new Map();
 

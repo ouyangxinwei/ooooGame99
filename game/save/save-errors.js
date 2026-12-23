@@ -29,6 +29,8 @@ export const SAVE_ERROR = Object.freeze({
   STORY_INVALID: "save.story_invalid",
   STORY_INCONSISTENT: "save.story_inconsistent",
   EVENT_IN_PROGRESS: "save.event_in_progress",
+  // Not a known kind of damage: checking the save itself went wrong.
+  UNEXPECTED: "save.unexpected",
 });
 
 /**

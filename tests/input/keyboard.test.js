@@ -36,6 +36,19 @@ test("two keys give a diagonal, opposite keys cancel out", () => {
   assert.deepEqual(keyboard.takeIntents(), [move(0, -1)]);
 });
 
+test("letters released while Cmd is held do not stay pressed, though macOS never reports it", () => {
+  for (const code of ["MetaLeft", "MetaRight"]) {
+    const { keyboard } = make();
+    keyboard.handleKeyDown(key("KeyW"));
+    keyboard.handleKeyDown(key(code, { metaKey: true }));
+    assert.deepEqual(keyboard.takeIntents(), []);
+    keyboard.handleKeyUp(key(code));
+    assert.deepEqual(keyboard.takeIntents(), []);
+    keyboard.handleKeyDown(key("KeyW"));
+    assert.equal(keyboard.takeIntents().length, 1, "and the key works again");
+  }
+});
+
 test("a tap shorter than one step moves exactly one step", () => {
   const { keyboard } = make();
   keyboard.handleKeyDown(key("KeyD"));

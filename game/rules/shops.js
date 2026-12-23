@@ -4,7 +4,7 @@
  * Owns state: none (pure functions; writes player.items).
  * Public API: getShopInReach({ story, world, player }, data) -> shop|null,
  *   trade({ story, world, player }, { side, shopId, itemId }, data) -> { player, events },
- *   getPrice(shop, side, itemId) -> number|null, getShopView(state, shopId, data)
+ *   getShopView(state, shopId, data)
  * Depends on: rules/constants, rules/player-items, rules/story, rules/weapon-upgrades
  *
  * One trade moves one piece and its price together, or nothing.
@@ -22,7 +22,7 @@ export function getShopInReach({ story, world, player }, data) {
 }
 
 /** What one piece costs (buy) or brings (sell); null when the shop does not trade it. */
-export function getPrice(shop, side, itemId) {
+function getPrice(shop, side, itemId) {
   const list = side === "buy" ? shop.stock : shop.buys;
   return Object.hasOwn(list, itemId) ? list[itemId] : null;
 }

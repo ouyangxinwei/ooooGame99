@@ -26,10 +26,10 @@
  */
 import { isInsideRect } from "./checkpoints.js";
 import { EVENT_STATUS, RULE_EVENT } from "./constants.js";
-import { ENEMY_BEHAVIOURS, ENEMY_PHASE, changeForm, endAttack, getForm, isExposed, keepInBounds } from "./enemy-behaviours.js";
+import { ENEMY_BEHAVIOURS, ENEMY_PHASE, changeForm, countDown, endAttack, getForm, isExposed, keepInBounds } from "./enemy-behaviours.js";
 import { getHoldDistance, isStanding, keepApart, startTurns, updateTurns } from "./enemy-turns.js";
 import { DEVICE_PHASE, advanceDevices, findDeviceInReach, getFlood, isDeviceReady, moveSwept, startDevices, useDevice } from "./fight-devices.js";
-import { isBodyInTelegraph } from "./geometry.js";
+import { FACING_VECTOR, isBodyInTelegraph, rectsOverlap } from "./geometry.js";
 import { facingFor, moveBody } from "./movement.js";
 import { getPlayerStats } from "./player-stats.js";
 import { SKILL_ACTIONS, SKILL_EFFECTS, getSkillStats } from "./skill-effects.js";
@@ -183,7 +183,7 @@ export function updateEncounter({ story, world, player, direction = null }, acti
     const flood = fighter.sweep ? null : getFlood(player, data.config.playerHalfSize, { devices }, encounter, data.config.fightDevices);
     if (flood) {
       // Whatever the player was doing ends here.
-      const { dash: _dash, use: _use, skillId: _skill, braceSteps: _brace, ...rest } = fighter;
+      const { dash: _dash, use: _use, skillId: _skill, braceSteps: _brace, braceTotal: _total, ...rest } = fighter;
       fighter = { ...rest, attackPhase: PLAYER_ATTACK_PHASE.NONE, attackSteps: 0, sweep: flood };
       events.push(ruleEvent(RULE_EVENT.COMBAT_SWEPT, "INFO", { areaId, encounterId: running.id, target: "player" }));
     }
@@ -220,7 +220,7 @@ export function updateEncounter({ story, world, player, direction = null }, acti
       const context = { areaId, encounterId: running.id, skillId: skill.id };
       if (getStamina(fighter, data) < skill.staminaCost) events.push(ruleEvent(RULE_EVENT.SKILL_REJECTED, "INFO", { ...context, reason: "no_stamina" }));
       else {
-        fighter = { ...useStamina(fighter, skill.staminaCost, data), skillCooldown: combat.skillGapSteps, ...SKILL_ACTIONS[skill.action](skill, direction ?? FACING_VECTOR[player.facing]) };
+        fighter = { ...useStamina(fighter, skill.staminaCost, data), skillCooldown: combat.skillGapSteps, ...SKILL_ACTIONS[skill.action](skill, direction ?? facingDirection(player.facing)) };
         events.push(ruleEvent(RULE_EVENT.SKILL_STARTED, "INFO", context));
       }
     }
@@ -333,7 +333,10 @@ function beSwept(before, flood, type, { area, flags, bounds, config }) {
   return { ...keepInBounds(moved, bounds), sweep, sweptSteps, sweptFrom };
 }
 
-const FACING_VECTOR = Object.freeze({ east: { dx: 1, dy: 0 }, west: { dx: -1, dy: 0 }, north: { dx: 0, dy: -1 }, south: { dx: 0, dy: 1 } });
+function facingDirection(facing) {
+  const [dx, dy] = FACING_VECTOR[facing];
+  return { dx, dy };
+}
 
 /** One step of a dash. It ends after its steps, or where something is in the way. */
 function dashOn(player, { dash, ...fighter }, { area, flags, halfSize }) {
@@ -350,17 +353,9 @@ function bodyRect(x, y, halfSize) {
   return { x: x - halfSize, y: y - halfSize, w: halfSize * 2, h: halfSize * 2 };
 }
 
-function rectsOverlap(a, b) {
-  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-}
-
 /** A line for the player, shown by app/ with the event that carries it. */
 function hintOf(hint) {
   return hint ? { hint } : {};
-}
-
-function countDown(value) {
-  return value > 0 ? value - 1 : 0;
 }
 
 function ruleEvent(type, level, context) {

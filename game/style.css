@@ -1,4 +1,5 @@
 /* Layout: control bar row, 16:9 stage, debug panel below (MPG plan 2 and 3.3; 0092: the bar has its own row). */
+/* Longer than 400 lines on purpose (standard 3.3): one list of looks, part by part. */
 * {
   box-sizing: border-box;
 }

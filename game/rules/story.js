@@ -6,14 +6,18 @@
  * Public API: findNearestInteractable, explainInteraction, canReview, getRefusalHint, getTargetEvent, startInteraction, advanceDialogue, answerOffer, isOfferWaiting,
  *   completeAreaEnterEvents, completeEvent, hasEventInProgress, hasDialogueInProgress,
  *   getDialogueInProgress, checkExit, explainExit, getNextChapterExit
- * Depends on: rules/checkpoints, rules/commissions, rules/constants
+ * Depends on: rules/checkpoints, rules/commissions, rules/constants, rules/event-status, rules/visibility
  *
  * Every function takes a "story" object { progress, flags, events } and returns a new one plus the
  * rule events produced; rules/step threads it through one logic step.
+ *
+ * Longer than 400 lines on purpose (standard 3.3): how an event starts, is read and ends belongs together.
  */
 import { isInsideRect } from "./checkpoints.js";
 import { asksBeforeLeaving, isCommissionOver } from "./commissions.js";
 import { EVENT_STATUS, QUEST_STATUS, RULE_EVENT } from "./constants.js";
+import { isEventDone } from "./event-status.js";
+import { isShown } from "./visibility.js";
 
 /**
  * Nearest interactable object (NPC or observable thing) of the area; ties keep data order. One whose marker the
@@ -26,15 +30,11 @@ export function findNearestInteractable(areaId, player, data, flags = {}) {
   for (const target of Object.values(data.interactables)) {
     if (target.areaId !== areaId) continue;
     const marker = area.markers.find((m) => m.id === target.markerId);
-    if (isHidden(marker, flags)) continue;
+    if (!isShown(marker, flags)) continue;
     const distance = Math.hypot(marker.x - player.x, marker.y - player.y);
     if (!best || distance < best.distance) best = { target, marker, distance };
   }
   return best;
-}
-
-function isHidden({ showWhenFlag, hideWhenFlag }, flags) {
-  return (showWhenFlag !== undefined && flags[showWhenFlag] !== true) || flags[hideWhenFlag] === true;
 }
 
 /**
@@ -67,7 +67,7 @@ export function explainInteraction(story, player, targetId, data) {
   const target = Object.hasOwn(data.interactables, targetId) ? data.interactables[targetId] : null;
   if (!target || target.areaId !== story.progress.areaId) return { code: "no_target", detail: String(targetId) };
   const marker = data.areas[target.areaId].markers.find((m) => m.id === target.markerId);
-  if (isHidden(marker, story.flags)) return { code: "no_target", detail: `${targetId} is hidden` };
+  if (!isShown(marker, story.flags)) return { code: "no_target", detail: `${targetId} is hidden` };
   const distance = Math.hypot(marker.x - player.x, marker.y - player.y);
   if (distance > target.interactRadius) {
     return { code: "too_far", detail: `${round(distance)} > ${target.interactRadius}` };
@@ -389,7 +389,7 @@ function toEdge({ x, y }, { width, height }) {
  * Chosen once, when the talk starts; without any the entry stays as it always was.
  */
 function chooseReplies(story, event) {
-  const seen = ({ eventId }) => story.events[eventId]?.status === EVENT_STATUS.COMPLETED;
+  const seen = ({ eventId }) => isEventDone(story.events[eventId]);
   const replies = (event.replies?.groups ?? []).map((group) => group.find(seen)?.dialogueId).filter(Boolean);
   return replies.length > 0 ? { replies } : {};
 }

@@ -12,6 +12,10 @@ import { getActiveDialogue } from "../rules/queries.js";
 
 const SHOWN_STEPS = Math.round(5000 / STEP_MS);
 
+/**
+ * @param {object} data Frozen game data.
+ * @returns {{ step: Function, startRun: Function, isShown: () => boolean }} Counts steps and tries at the puzzle nearby.
+ */
 export function createPuzzleReminder(data) {
   const { remindSteps, remindResets } = data.config.puzzleHints;
   let tries = new Map();

@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createController } from "../../game/app/controller.js";
+import { createSaveSlots } from "../../game/app/save-slots.js";
 import { createSaveStore } from "../../game/app/save-store.js";
 import { RUN_STATUS } from "../../game/core/run-status.js";
 import { AUTOPILOT_PHASE, STEP_MS } from "../../game/rules/constants.js";
+import { createInteractIntent } from "../../game/rules/intents.js";
 import { currentSave, createRecordingLogger, createFakeStorage, loadGameData } from "../fixtures/game-data.js";
 
 const data = loadGameData();
@@ -13,7 +15,7 @@ const FIXTURE_V1 = readFileSync(new URL("../fixtures/saves/v1-ch01-cp02.json", i
 const FIXTURE_V2 = readFileSync(new URL("../fixtures/saves/v2-ch01-cp02.json", import.meta.url), "utf8");
 const MAX_STEPS = 60 * 240; // the full run now ends in A05 (0037)
 
-function newController({ storage = createFakeStorage(), logger = createRecordingLogger() } = {}) {
+function newController({ storage = createFakeStorage(), logger = createRecordingLogger(), ...more } = {}) {
   let clock = 0;
   const controller = createController({
     data,
@@ -22,6 +24,7 @@ function newController({ storage = createFakeStorage(), logger = createRecording
     logger,
     saveStore: createSaveStore(storage),
     now: () => new Date(Date.UTC(2026, 11, 20, 0, 0, clock++)).toISOString(),
+    ...more,
   });
   return { controller, storage, logger };
 }
@@ -235,6 +238,88 @@ test("unreadable storage at start-up is reported and the game still starts from 
   assert.equal(controller.getSnapshot().notice.kind, "local_read_failed");
   assert.ok(logger.entries.some((e) => e.event === "save.local.read_failed" && e.level === "WARN"));
   assert.ok(controller.start());
+});
+
+test("a state that could not be loaded again is not saved: the player is told and the save before it stays", () => {
+  const rich = JSON.parse(readFileSync(new URL("../fixtures/saves/v4-ch02-0.1.66.json", import.meta.url), "utf8"));
+  const save = rich.state ? rich : Object.values(rich)[0];
+  save.state.player.items["item.coin"] = 1_000_000_000;
+  const { controller, storage, logger } = newController();
+  assert.equal(controller.importSave(JSON.stringify(save)).ok, true, "the most a save may hold");
+  controller.resume();
+  runUntil(controller, () => logger.entries.some((e) => e.event === "save.skipped"));
+  assert.equal(controller.getSnapshot().notice.kind, "save_skipped");
+  const kept = JSON.parse(storage.items.get(KEY));
+  assert.equal(kept.state.player.items["item.coin"], 1_000_000_000);
+  assert.equal(newController({ storage }).controller.getSnapshot().save.checkpointId, kept.checkpointId, "and it can be loaded");
+});
+
+test("a damaged value of any kind refuses a save, also at start-up, and never stops the game", () => {
+  const odd = { toString: 1, valueOf: 1 };
+  const changes = [
+    (s) => { s.state.player.build.weaponId = odd; },
+    (s) => { s.state.player.build.weaponId = ["weapon.basic"]; },
+    (s) => { s.state.player.build.equipment = { body: odd }; },
+    (s) => { s.state.player.build.carriedSkillId = odd; },
+    (s) => { s.state.autopilot.phase = odd; },
+    (s) => { s.state.autopilot.waypointIndex = odd; },
+    (s) => { s.checkpointId = odd; },
+    (s) => { s.state.player.items["item.coin"] = 1_000_000_001; },
+  ];
+  for (const change of changes) {
+    const save = currentSave(FIXTURE_V1);
+    change(save);
+    const { controller, logger } = newController({ storage: createFakeStorage({ [KEY]: JSON.stringify(save) }) });
+    assert.equal(controller.getSnapshot().notice.kind, "local_invalid", String(change));
+    assert.ok(controller.start());
+    assert.equal(controller.importSave(JSON.stringify(save)).ok, false);
+    assert.ok(logger.entries.every(({ level }) => level !== "ERROR"), `known damage: ${change}`);
+  }
+});
+
+test("when checking itself goes wrong, the cause is logged and a copy of the save stays", () => {
+  const { skillTree, ...broken } = data;
+  assert.ok(skillTree);
+  const storage = createFakeStorage({ [KEY]: FIXTURE_V2 });
+  const { controller, logger } = newController({ storage, data: broken });
+  assert.equal(controller.getSnapshot().notice.kind, "local_invalid");
+  const failed = logger.entries.find(({ event }) => event === "save.local.failed");
+  assert.equal(failed.level, "ERROR");
+  assert.ok(failed.error instanceof TypeError, "the real cause");
+  assert.equal(storage.items.get(`${KEY}.unreadable`), FIXTURE_V2);
+  assert.equal(storage.items.get(KEY), FIXTURE_V2);
+  const slotLogger = createRecordingLogger();
+  const slots = createSaveSlots({ storage: createFakeStorage({ [`${KEY}.slot-1`]: FIXTURE_V2 }), keyPrefix: KEY, data: broken, logger: slotLogger });
+  assert.deepEqual(slots.list(), [{ code: "save.unexpected" }, null, null]);
+  assert.deepEqual(slotLogger.entries.map(({ level, event, error }) => [level, event, error instanceof TypeError]), [["ERROR", "save.slot.failed", true]]);
+});
+
+test("every way of a save has its entry in the log", () => {
+  const { controller, logger } = newController();
+  const said = () => logger.entries.splice(0).filter(({ event }) => event.startsWith("save.")).map(({ level, event }) => `${level} ${event}`);
+  controller.start();
+  runUntil(controller, hasSave);
+  assert.deepEqual(said(), ["INFO save.created", "INFO save.write.succeeded"]);
+  assert.equal(controller.getSaveText(), controller.exportSave().text);
+  assert.deepEqual(said(), ["INFO save.exported"]);
+  controller.importSave(FIXTURE_V1);
+  assert.deepEqual(said(), ["INFO save.import.started", "INFO save.migrated", "INFO save.write.succeeded", "INFO save.restored"]);
+  controller.restoreFromSave();
+  assert.deepEqual(said(), ["INFO save.restored"]);
+});
+
+test("a step that fails stops the run with an ERROR; a refused action is logged with its reason", () => {
+  const broken = newController({ planInput: () => { throw new Error("no plan"); } });
+  broken.controller.start();
+  broken.controller.advance(STEP_MS);
+  assert.equal(broken.controller.getSnapshot().runStatus, RUN_STATUS.FAILED);
+  assert.deepEqual(broken.logger.entries.filter(({ level }) => level === "ERROR").map(({ event, error }) => [event, error.message]), [["loop.step.failed", "no plan"]]);
+
+  const { controller, logger } = newController({ planInput: ({ autopilot }) => ({ intents: [createInteractIntent()], autopilot }) });
+  controller.start();
+  controller.advance(STEP_MS);
+  const refused = logger.entries.find(({ event }) => event === "interaction.rejected");
+  assert.equal(refused?.context.reason, "too_far");
 });
 
 test("save logs carry identifiers only, never the save or the game state", () => {

@@ -6,10 +6,11 @@
  * Owns state: none.
  * Public API: drawTraceMark(context, marker), drawExitHint(context, marker), drawReachRing(context, marker, now),
  *   drawFlowingWater(context, item, now)
- * Depends on: none
+ * Depends on: rules/geometry
  *
  * Traces are drawn by the program until the pictures contain them; marker.trace names one of TRACES.
  */
+import { FACING_VECTOR } from "../rules/geometry.js";
 const COLORS = Object.freeze({
   print: "rgba(58, 38, 22, 0.55)",
   stain: "rgba(222, 232, 226, 0.6)",
@@ -23,13 +24,16 @@ const COLORS = Object.freeze({
   water: "#4f9fc4",
   crest: "rgba(214, 240, 246, 0.75)",
 });
-const DIRECTIONS = Object.freeze({ north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] });
 const CREST_GAP = 22;
 const CREST_UNITS_PER_MS = 0.03;
 
 /** How each trace is drawn around the marker's position. */
-export const TRACES = Object.freeze({ prints: drawPrints, waterline: drawWaterline, sign: drawSign });
+const TRACES = Object.freeze({ prints: drawPrints, waterline: drawWaterline, sign: drawSign });
 
+/**
+ * @param {CanvasRenderingContext2D} context
+ * @param {{ trace?: string, x: number, y: number }} marker Without a known trace nothing is drawn.
+ */
 export function drawTraceMark(context, marker) {
   TRACES[marker.trace]?.(context, marker);
 }
@@ -80,7 +84,7 @@ function drawSign(context, { x, y }) {
 
 /** A faint arrow at the end of the road. */
 export function drawExitHint(context, marker) {
-  const [dx, dy] = DIRECTIONS[marker.facing] ?? DIRECTIONS.east;
+  const [dx, dy] = FACING_VECTOR[marker.facing] ?? FACING_VECTOR.east;
   for (const [color, width] of [[COLORS.exitEdge, 5], [COLORS.exit, 2.5]]) {
     context.strokeStyle = color;
     context.lineWidth = width;

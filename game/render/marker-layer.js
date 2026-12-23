@@ -3,7 +3,8 @@
  * Responsibility: draw the markers whose shape follows their event's real state: water trace, lever,
  *   source core and node (split from render/canvas-renderer to keep files small).
  * Owns state: none.
- * Public API: drawTrace, drawLever, drawSocket, drawSourceMarker (context, marker, done, drawLabel)
+ * Public API: drawTrace, drawLever, drawSocket, drawSourceMarker (context, marker, done, drawLabel, states)
+ *   states: data.text.markerStates, said after the name
  * Depends on: none
  */
 const COLORS = Object.freeze({
@@ -20,8 +21,8 @@ const COLORS = Object.freeze({
   traceObserved: "#d8f1f7",
 });
 
-// The water trace: a faint mark before it is observed, a clear streak pointing upstream afterwards.
-export function drawTrace(context, marker, observed, drawLabel) {
+/** The water trace: a faint mark before it is observed, a clear streak pointing upstream afterwards. */
+export function drawTrace(context, marker, observed, drawLabel, states) {
   context.strokeStyle = observed ? COLORS.traceObserved : COLORS.trace;
   context.lineWidth = observed ? 3 : 2;
   context.beginPath();
@@ -34,12 +35,11 @@ export function drawTrace(context, marker, observed, drawLabel) {
     context.lineTo(marker.x + 8, marker.y + 1);
   }
   context.stroke();
-  drawLabel(observed ? `${marker.label}（已观察）` : marker.label, marker.x, marker.y - 16, COLORS.labelLight);
+  drawLabel(observed ? `${marker.label}${states.observed}` : marker.label, marker.x, marker.y - 16, COLORS.labelLight);
 }
 
-// The lever: upright before it is operated, thrown to the side afterwards.
-// A device that is not a lever: a notch that is empty before it is operated and holds its pin afterwards.
-export function drawSocket(context, marker, operated, drawLabel) {
+/** A device that is not a lever: a notch that is empty before it is operated and holds its pin afterwards. */
+export function drawSocket(context, marker, operated, drawLabel, states) {
   context.strokeStyle = COLORS.lever;
   context.fillStyle = COLORS.lever;
   context.lineWidth = 2;
@@ -49,10 +49,11 @@ export function drawSocket(context, marker, operated, drawLabel) {
   context.stroke();
   context.setLineDash([]);
   if (operated) context.fillRect(marker.x - 2, marker.y - 5, 4, 10);
-  drawLabel(operated ? `${marker.label}（已操作）` : marker.label, marker.x, marker.y - 16, COLORS.labelLight);
+  drawLabel(operated ? `${marker.label}${states.operated}` : marker.label, marker.x, marker.y - 16, COLORS.labelLight);
 }
 
-export function drawLever(context, marker, operated, drawLabel) {
+/** The lever: upright before it is operated, thrown to the side afterwards. */
+export function drawLever(context, marker, operated, drawLabel, states) {
   context.fillStyle = COLORS.gate;
   context.fillRect(marker.x - 7, marker.y + 2, 14, 6);
   context.strokeStyle = COLORS.lever;
@@ -61,16 +62,18 @@ export function drawLever(context, marker, operated, drawLabel) {
   context.moveTo(marker.x, marker.y + 4);
   context.lineTo(operated ? marker.x + 10 : marker.x, operated ? marker.y - 4 : marker.y - 10);
   context.stroke();
-  drawLabel(operated ? `${marker.label}（已操作）` : marker.label, marker.x, marker.labelBelow ? marker.y + 20 : marker.y - 16, COLORS.labelLight);
+  drawLabel(operated ? `${marker.label}${states.operated}` : marker.label, marker.x, marker.labelBelow ? marker.y + 20 : marker.y - 16, COLORS.labelLight);
 }
 
-// The source core (CH01-E003) and the node (CH01-E007), from their event's real state: dim before;
-// after it, a bright centre and a ring (the node: "局部稳定").
-// named: the thing itself is already drawn, only its name is wanted.
-export function drawSourceMarker(context, marker, done, drawLabel, named = false) {
+/**
+ * The source core (CH01-E003) and the node (CH01-E007), from their event's real state: dim before; after it, a bright
+ * centre and a ring.
+ * @param {boolean} [named] The thing itself is already drawn, only its name is wanted.
+ */
+export function drawSourceMarker(context, marker, done, drawLabel, states, named = false) {
   const isNode = marker.kind === "node";
   const radius = isNode ? 10 : 7;
-  const suffix = done ? (isNode ? "（局部稳定）" : "（已感知）") : isNode ? "（未恢复）" : "";
+  const suffix = done ? (isNode ? states.stable : states.perceived) : isNode ? states.unrestored : "";
   if (named) {
     drawLabel(`${marker.label}${suffix}`, marker.x, marker.y + (isNode ? -4 : 6), COLORS.labelLight);
     return;

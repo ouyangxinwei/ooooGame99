@@ -12,6 +12,12 @@ import { SOUND_EVENT } from "../core/sound-event.js";
 import { createSoundPlayer } from "./sound-player.js";
 import { createSoundWatcher } from "./sound-watcher.js";
 
+/**
+ * @param {Window} win
+ * @param {object} data Frozen game data.
+ * @param {{ get: () => object }} settings app/settings.
+ * @returns {{ handleEvents: Function, update: Function, saved: Function, applySettings: Function, quiet: Function }}
+ */
 export function createPageSound(win, data, settings) {
   const player = createSoundPlayer({
     data,

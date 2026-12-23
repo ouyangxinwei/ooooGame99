@@ -92,7 +92,7 @@ export function stepGame(state, input, data) {
   for (const intent of intents) {
     if (intent.type === INTENT_TYPE.MOVE) {
       // Also of a step in which the player cannot walk: a dash goes where they are pushing.
-      direction = intent;
+      if (intent.dx !== 0 || intent.dy !== 0) direction = intent;
       // The player stands still while a dialogue is read, during an attack, and after a failed encounter.
       if (hasDialogueInProgress(story.events) || isMovementLocked(world)) continue;
       player = applyMove(player, intent, area, story.flags, getWalkSpeed(player, world, data), data);

@@ -156,6 +156,9 @@ test("bracing stops the next damage once, within one and a half seconds", () => 
   assert.equal(kept.fighter.braceSteps, 0, "used up");
   assert.deepEqual(of(kept.events, RULE_EVENT.COMBAT_BLOCKED).map(({ context }) => context.target), ["player"]);
   assert.equal(getEncounterView(kept.state, real).player.blocking, true);
+  const { state } = run(fight(ANSWER.slice(0, 2), { carriedSkillId: "skill.brace" }), 46, first(createCarriedSkillIntent()));
+  const { braced } = getEncounterView(state, real).player;
+  assert.ok(braced > 0.45 && braced < 0.55, `about half is left after 46 of 90 steps: ${braced}`);
   assert.equal(struckAfter(86).fighter.hp, 3);
   assert.equal(struckAfter(100).fighter.hp, 2, "too early");
 });

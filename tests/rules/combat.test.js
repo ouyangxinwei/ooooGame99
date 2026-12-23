@@ -119,10 +119,10 @@ test("the attack hits once, on the first step after its windup, and the player c
 
 test("the attack area follows the facing; an enemy out of reach or behind is not hit", () => {
   const enemy = { typeId: TYPE.id, x: 400, y: 300 };
-  assert.equal(isEnemyInAttackRange({ x: 380, y: 300, facing: "east" }, enemy, data), true);
-  assert.equal(isEnemyInAttackRange({ x: 380, y: 300, facing: "west" }, enemy, data), false);
-  assert.equal(isEnemyInAttackRange({ x: 375, y: 300, facing: "north" }, enemy, data), false);
-  assert.equal(isEnemyInAttackRange({ x: 400 - COMBAT.attackReach - TYPE.halfSize - 1, y: 300, facing: "east" }, enemy, data), false);
+  assert.equal(isEnemyInAttackRange({ x: 380, y: 300, facing: "east", build: data.config.startBuild }, enemy, data), true);
+  assert.equal(isEnemyInAttackRange({ x: 380, y: 300, facing: "west", build: data.config.startBuild }, enemy, data), false);
+  assert.equal(isEnemyInAttackRange({ x: 375, y: 300, facing: "north", build: data.config.startBuild }, enemy, data), false);
+  assert.equal(isEnemyInAttackRange({ x: 400 - COMBAT.attackReach - TYPE.halfSize - 1, y: 300, facing: "east", build: data.config.startBuild }, enemy, data), false);
   const missed = run(fighting({ x: 380, y: 300, facing: "west" }, { cooldownSteps: 200 }), COMBAT.attackWindupSteps + 1, (i) => (i === 0 ? [createAttackIntent()] : []));
   assert.equal(hits(missed.events).length, 0);
   assert.equal(missed.state.world.encounter.enemies[0].hp, TYPE.hp);

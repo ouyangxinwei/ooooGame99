@@ -15,6 +15,8 @@ export const NOTICE = Object.freeze({
   LOCAL_INVALID: "local_invalid",
   LOCAL_READ_FAILED: "local_read_failed",
   WRITE_FAILED: "write_failed",
+  // The state could not have been loaded again, so the save before it was kept.
+  SAVE_SKIPPED: "save_skipped",
   IMPORT_OK: "import_ok",
   // 0170: a manual slot was read; it goes the same way as an import.
   SLOT_LOADED: "slot_loaded",
@@ -36,6 +38,10 @@ export const NOTICE = Object.freeze({
 /** The same hint is not shown again while the last one is still on screen (about 5 s of steps). */
 const HINT_REPEAT_STEPS = Math.round(5000 / STEP_MS);
 
+/**
+ * @param {object} data Frozen game data.
+ * @returns {{ set: Function, showStep: Function, startRun: Function, get: () => object|null }}
+ */
 export function createPlayerNotices(data) {
   let notice = null;
   let noticeId = 0;

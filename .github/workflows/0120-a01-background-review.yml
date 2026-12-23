@@ -1,12 +1,7 @@
 name: 0120 Generate A01 Background Coordinate Review
 
+# Finished work: only by hand, since it writes to main.
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/0120-a01-background-review.yml"
-      - "scripts/generate_a01_background_review.py"
-      - "game/asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png"
   workflow_dispatch:
 
 permissions:

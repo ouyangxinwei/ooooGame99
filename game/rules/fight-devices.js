@@ -34,6 +34,10 @@ export function findDeviceInReach({ running, player }, data) {
   });
 }
 
+/**
+ * @param {{ phase: string }} device A device of the running encounter.
+ * @returns {boolean} Whether its water can be let out now.
+ */
 export function isDeviceReady(device) {
   return device.phase === DEVICE_PHASE.READY;
 }

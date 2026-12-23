@@ -1,3 +1,4 @@
+// Longer than 400 lines on purpose (standard 3.3): its tests share one stand-in canvas.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildGameData } from "../../game/app/game-data.js";
@@ -33,7 +34,7 @@ function createHarness({ imagesLoaded = true, data = buildGameData(), cached = f
         const asset = Object.values(data.assets).find(({ file }) => image.src.endsWith(file));
         return imagesLoaded && asset ? [asset.width, asset.height] : [0, 0];
       };
-      const image = { complete: imagesLoaded, get naturalWidth() { return size()[0]; }, get naturalHeight() { return size()[1]; } };
+      const image = { complete: imagesLoaded, get naturalWidth() { return size()[0]; }, get naturalHeight() { return size()[1]; }, addEventListener() {} };
       images.push(image);
       return image;
     },
@@ -50,7 +51,7 @@ function snapshot(areaId, facing = "south", moving = false, flags = {}) {
     progress: { areaId, quests: {} },
     flags,
     events: {},
-    player: { x: 540, y: 370, facing, moving },
+    player: { x: 540, y: 370, facing, moving, items: {}, build: buildGameData().config.startBuild },
     autopilot: { planId: null, stepIndex: 0, waypointIndex: 0, phase: "completed" },
     world: { encounter: null },
   } };

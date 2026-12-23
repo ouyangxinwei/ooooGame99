@@ -5,13 +5,16 @@
  *   intents, rules decide what they do.
  * Owns state: which pointer holds the stick and what the action button does now (interface state only).
  * Public API: createTouchControls(host, storyHost, touch, data) -> { update(snapshot, visible) }
- * Depends on: core/control-mode, core/run-status, input/touch, rules/perception, rules/queries
+ * Depends on: core/control-mode, core/logger, core/run-status, input/touch, rules/perception, rules/queries
  */
 import { CONTROL_MODE } from "../core/control-mode.js";
+import { createLogger } from "../core/logger.js";
 import { RUN_STATUS } from "../core/run-status.js";
 import { TOUCH_ACTION } from "../input/touch.js";
 import { canPerceive } from "../rules/perception.js";
 import { getActiveDialogue, getEncounterView, getFightActions, getInteractionPrompt } from "../rules/queries.js";
+
+const log = createLogger("ui/touch-controls");
 
 /**
  * @param {HTMLElement} host Layer over the stage.
@@ -57,8 +60,9 @@ export function createTouchControls(host, storyHost, touch, data) {
     // Keeps the stick while the thumb slides outside the zone; a pointer already gone cannot be captured.
     try {
       zone.setPointerCapture(event.pointerId);
-    } catch {
+    } catch (error) {
       // The stick still works inside the zone.
+      log.debug("touch.capture.failed", { message: String(error?.message ?? error) });
     }
     centre = { x: event.clientX, y: event.clientY };
     const area = zone.getBoundingClientRect();

@@ -9,7 +9,7 @@
  * Obstacles are grown by half the body, so that the body can be treated as a point. Ways are searched only
  * while the straight line is blocked; the same input always gives the same way.
  */
-import { segmentIntersectsRect } from "./geometry.js";
+import { growRect, segmentIntersectsRect } from "./geometry.js";
 import { isBodyBlocked, isObstacleOpen } from "./movement.js";
 
 // A body touching an obstacle is not inside it. Ways keep a little further out, so that rounding never makes
@@ -28,7 +28,7 @@ const CLEARANCE = 1.5;
  */
 export function getNextPoint(from, target, { near, halfSize, area, flags = {}, bounds }) {
   const solid = area.obstacles.filter((o) => !isObstacleOpen(o, flags));
-  const walls = solid.map((o) => grow(o, halfSize - TOUCH));
+  const walls = solid.map((o) => growRect(o, halfSize - TOUCH));
   const isClear = (a, b) => !walls.some((wall) => segmentIntersectsRect(a, b, wall));
   const isFree = (p) => (!bounds || (p.x >= bounds.x && p.x <= bounds.x + bounds.w && p.y >= bounds.y && p.y <= bounds.y + bounds.h))
     && !isBodyBlocked(p.x, p.y, halfSize, area, flags);
@@ -36,11 +36,11 @@ export function getNextPoint(from, target, { near, halfSize, area, flags = {}, b
   const distance = Math.hypot(target.x - from.x, target.y - from.y);
   const part = Math.max(0, 1 - (near - 1) / distance);
   const stop = { x: from.x + (target.x - from.x) * part, y: from.y + (target.y - from.y) * part };
-  if (isFree(stop) && !solid.some((o) => segmentIntersectsRect(from, stop, grow(o, halfSize + GRAZE)))) return { x: target.x, y: target.y };
+  if (isFree(stop) && !solid.some((o) => segmentIntersectsRect(from, stop, growRect(o, halfSize + GRAZE)))) return { x: target.x, y: target.y };
   // Its centre can be neither outside its bounds nor closer to the edge of the map than half its size.
   const inside = { x: halfSize, y: halfSize, w: area.width - 2 * halfSize, h: area.height - 2 * halfSize };
   const wanted = clampInto(clampInto(target, inside), bounds);
-  const outer = solid.map((o) => grow(o, halfSize + CLEARANCE));
+  const outer = solid.map((o) => growRect(o, halfSize + CLEARANCE));
   const close = outer.filter((o) => wanted.x > o.x && wanted.x < o.x + o.w && wanted.y > o.y && wanted.y < o.y + o.h);
   if (close.length === 0 && isClear(from, wanted)) return wanted;
 
@@ -81,8 +81,4 @@ function cornersOf({ x, y, w, h }) {
 function clampInto({ x, y }, bounds) {
   if (!bounds) return { x, y };
   return { x: Math.min(bounds.x + bounds.w, Math.max(bounds.x, x)), y: Math.min(bounds.y + bounds.h, Math.max(bounds.y, y)) };
-}
-
-function grow({ x, y, w, h }, by) {
-  return { x: x - by, y: y - by, w: w + 2 * by, h: h + 2 * by };
 }

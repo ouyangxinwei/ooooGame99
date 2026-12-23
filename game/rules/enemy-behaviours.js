@@ -2,7 +2,7 @@
  * @module rules/enemy-behaviours
  * Responsibility: how enemies act in a running encounter (0036; split from rules/combat by 0131).
  * Owns state: none (pure functions).
- * Public API: ENEMY_PHASE, ENEMY_BEHAVIOURS, getForm, changeForm, getAttack, getPhaseSteps, isExposed, endAttack,
+ * Public API: ENEMY_PHASE, ENEMY_BEHAVIOURS, getForm, changeForm, getPhaseSteps, isExposed, endAttack,
  *   keepInBounds
  * Depends on: rules/constants, rules/geometry, rules/movement, rules/pursuit
  *
@@ -16,14 +16,13 @@
  * uses no random numbers and no time but its step counts, so that fights stay repeatable.
  */
 import { STEP_SECONDS } from "./constants.js";
-import { isBodyInTelegraph } from "./geometry.js";
+import { FACING_VECTOR, isBodyInTelegraph } from "./geometry.js";
 import { facingFor, isBodyBlocked, moveBody } from "./movement.js";
 import { getNextPoint } from "./pursuit.js";
 
 const LANE_STEP = 2;
 // How far a charge turns from the straight way to the player, in radians, the smallest first.
 const LANE_TURNS = [0, 0.05, -0.05, 0.1, -0.1, 0.15, -0.15, 0.2, -0.2];
-const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });
 
 /** Enemy behaviour phases. "idle" is shown before the encounter starts and is never stored. */
 export const ENEMY_PHASE = Object.freeze({
@@ -59,7 +58,7 @@ export function changeForm(enemy, type) {
 }
 
 /** The numbers of the attack in use: an enemy with several attacks names it in attackId (type.attacks). */
-export function getAttack(enemy, type) {
+function getAttack(enemy, type) {
   return type.attacks?.[enemy.attackId] ?? type;
 }
 
@@ -248,6 +247,7 @@ function charge(enemy, { strikeSteps, halfSize }, { area, flags, bounds }) {
   return { x: moved.x, y: moved.y };
 }
 
-function countDown(value) {
+/** @returns {number} One step less, never below 0. */
+export function countDown(value) {
   return value > 0 ? value - 1 : 0;
 }

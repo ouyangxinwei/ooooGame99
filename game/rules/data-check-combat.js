@@ -4,13 +4,14 @@
  *   encounters and their events, combat plan steps and the numbers the autopilot's win depends on.
  * Owns state: none.
  * Public API: checkCombatData(data) -> string[] problems
- * Depends on: rules/checkpoints, rules/constants, rules/enemy-behaviours, rules/fight-devices, rules/movement,
+ * Depends on: rules/checkpoints, rules/constants, rules/enemy-behaviours, rules/fight-devices, rules/geometry, rules/movement,
  *   rules/skill-effects
  */
 import { isInsideRect } from "./checkpoints.js";
 import { STEP_SECONDS } from "./constants.js";
 import { ENEMY_BEHAVIOURS, getForm } from "./enemy-behaviours.js";
 import { checkFightDevices } from "./fight-devices.js";
+import { rectsOverlap } from "./geometry.js";
 import { isBodyBlocked } from "./movement.js";
 import { SKILL_ACTIONS, SKILL_EFFECTS } from "./skill-effects.js";
 
@@ -233,7 +234,7 @@ function checkEncounter(encounter, data) {
   problems.push(...checkFightDevices(encounter, data));
   for (const checkpoint of Object.values(data.checkpoints ?? {})) {
     if (checkpoint.areaId !== area.id || !t) continue;
-    if ((checkpoint.trigger && overlaps(checkpoint.trigger, t)) || isInsideRect(checkpoint.position.x, checkpoint.position.y, t)) {
+    if ((checkpoint.trigger && rectsOverlap(checkpoint.trigger, t)) || isInsideRect(checkpoint.position.x, checkpoint.position.y, t)) {
       problems.push(`${where}: checkpoint ${checkpoint.id} lies in the trigger`);
     }
   }
@@ -246,8 +247,4 @@ function isApart(enemy, type, others, data) {
 
 function contains(outer, inner) {
   return inner.x >= outer.x && inner.y >= outer.y && inner.x + inner.w <= outer.x + outer.w && inner.y + inner.h <= outer.y + outer.h;
-}
-
-function overlaps(a, b) {
-  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }

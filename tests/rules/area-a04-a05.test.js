@@ -1,3 +1,4 @@
+// Longer than 400 lines on purpose (standard 3.3): two areas that are played as one.
 // 0037: A04 old waterway ruins (CH01-E003 first perception, CH01-E006 diversion) and A05 source node
 // (CH01-E007), their checkpoints, saves, autopilot and the flag-driven decor.
 import test from "node:test";

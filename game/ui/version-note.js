@@ -8,6 +8,11 @@
  */
 import { createPanelElements } from "./panel-elements.js";
 
+/**
+ * @param {HTMLElement} host Hidden until the page is known to be outdated.
+ * @param {{ message: string, reload: string, close: string, working: string }} text
+ * @param {{ onReload: () => void }} commands
+ */
 export function createVersionNote(host, text, { onReload }) {
   const { element, button, replace } = createPanelElements(host);
   let shown = false;

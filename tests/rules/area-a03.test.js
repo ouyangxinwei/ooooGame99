@@ -1,3 +1,4 @@
+// Longer than 400 lines on purpose (standard 3.3): one area from start to end.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

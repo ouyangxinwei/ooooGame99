@@ -47,11 +47,19 @@ const COLORS = Object.freeze({
   damp: "#4a4438",
 });
 
+/**
+ * @param {CanvasRenderingContext2D} context
+ * @param {{ ground?: string, width: number, height: number }} area
+ */
 export function drawGroundBlock(context, area) {
-  context.fillStyle = area.ground === "village" || area.id === "CH01-A01" ? COLORS.ground : COLORS.forestGround;
+  context.fillStyle = area.ground === "village" ? COLORS.ground : COLORS.forestGround;
   context.fillRect(0, 0, area.width, area.height);
 }
 
+/**
+ * @param {CanvasRenderingContext2D} context
+ * @param {{ kind: string, x: number, y: number, w: number, h: number }} item
+ */
 export function drawDecorBlock(context, item) {
   context.fillStyle = COLORS[item.kind] ?? COLORS.yard;
   context.fillRect(item.x, item.y, item.w, item.h);
@@ -110,7 +118,7 @@ function drawGate(context, gate, open, opening) {
   context.setLineDash([]);
 }
 
-// A dry creek reads as a former waterway (graybox FOR-02): dark banks and cracks, never a plain road.
+/** A dry creek reads as a former waterway (graybox FOR-02): dark banks and cracks, never a plain road. */
 export function drawCreekDetail(context, item) {
   context.fillStyle = COLORS.creekBank;
   context.fillRect(item.x, item.y, item.w, 3);

@@ -31,7 +31,7 @@ export function startTurns(enemies) {
 }
 
 /** How far from the player this enemy stops and waits; undefined when it may walk up and attack. */
-export function getHoldDistance(turn, enemies, index, combat, types = {}) {
+export function getHoldDistance(turn, enemies, index, combat, types) {
   if (!turn || turn.holder === index) return undefined;
   // The last one is free to attack, but not before the pause after the attack it saw is over.
   if (enemies.filter(isStanding).length < 2 && turn.gapSteps === 0) return undefined;
@@ -40,7 +40,7 @@ export function getHoldDistance(turn, enemies, index, combat, types = {}) {
 
 /** One that attacks from afar also waits there (0183). */
 function getWaitDistance({ typeId }, { waitDistance }, types) {
-  return types[typeId]?.waitsFar ? types[typeId].attackStartDistance : waitDistance;
+  return types[typeId].waitsFar ? types[typeId].attackStartDistance : waitDistance;
 }
 
 /**
@@ -50,9 +50,9 @@ function getWaitDistance({ typeId }, { waitDistance }, types) {
  * @param {object[]} after The enemies after moving and after the player's blows.
  * @param {{ x: number, y: number }} player
  * @param {{ waitDistance: number, turnGapSteps: number, turnTimeoutSteps: number }} combat
- * @param {object} [types] Enemy types by id.
+ * @param {object} types Enemy types by id.
  */
-export function updateTurns(turn, before, after, player, combat, types = {}) {
+export function updateTurns(turn, before, after, player, combat, types) {
   if (!turn) return null;
   const waited = after.map((enemy, i) => (!isStanding(enemy) || i === turn.holder ? 0 : turn.waited[i] + (isWaiting(enemy, player, combat, types) ? 1 : 0)));
   if (turn.holder !== null) {

@@ -4,24 +4,27 @@
  * Owns state: the image elements (presentation only).
  * Public API: createAssetStore(canvas, assets) -> { get(id) }, pickClip(asset, actions, facing),
  *   pickFrame(clip, now, progress), drawFrame(context, picture, frame, x, y)
- * Depends on: none
+ * Depends on: core/logger
  *
  * A "picture" is { asset, image }: an entry of data/assets with its loaded image.
  */
+
+import { createLogger } from "../core/logger.js";
+
+const log = createLogger("render/asset-store");
 
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {Record<string, object>} assets Entries of data/assets by id.
  */
 export function createAssetStore(canvas, assets) {
-  const pictures = new Map(Object.values(assets).map((asset) => [asset.id, { asset, image: loadImage(canvas, asset.file) }]));
+  const pictures = new Map(Object.values(assets).map((asset) => [asset.id, { asset, image: loadImage(canvas, asset) }]));
   return Object.freeze({
     /** The picture, or null while it is not usable: the caller then draws the greybox. */
     get(id) {
       const picture = pictures.get(id);
       const { asset, image } = picture ?? {};
-      // A smaller file than listed would lose cells.
-      const ready = image?.complete === true && image.naturalWidth >= asset.width && image.naturalHeight >= asset.height;
+      const ready = image?.complete === true && isLargeEnough(image, asset);
       return ready ? picture : null;
     },
   });
@@ -60,14 +63,26 @@ export function drawFrame(context, { asset, image }, [column, row], x, y) {
   context.drawImage(image, column * width, row * height, width, height, x, y, asset.draw.width, asset.draw.height);
 }
 
-function loadImage(canvas, file) {
+/** A smaller file than listed would lose cells. */
+function isLargeEnough(image, asset) {
+  return image.naturalWidth >= asset.width && image.naturalHeight >= asset.height;
+}
+
+/** The game goes on without the picture, so the log is the only place that tells why it is missing. */
+function loadImage(canvas, asset) {
+  const { id: assetId, file } = asset;
   try {
     const image = canvas.ownerDocument?.createElement?.("img");
     if (!image) return null;
     image.decoding = "async";
+    image.addEventListener("error", () => log.warn("asset.load.failed", { assetId, file }));
+    image.addEventListener("load", () => {
+      if (!isLargeEnough(image, asset)) log.warn("asset.size.wrong", { assetId, file, width: image.naturalWidth, height: image.naturalHeight });
+    });
     image.src = new URL(`./${file}`, canvas.ownerDocument.baseURI).href;
     return image;
-  } catch {
+  } catch (error) {
+    log.warn("asset.load.failed", { assetId, file }, error);
     return null;
   }
 }

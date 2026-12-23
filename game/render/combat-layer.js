@@ -6,12 +6,13 @@
  * Owns state: none (draws the view rules/queries.getEncounterView gives for one snapshot).
  * Public API: drawFightDevices(context, devices, now), drawEncounterGround(context, view), drawTelegraphOver(context, view), drawEncounterBodies(context, view, player, options),
  *   drawForms(context, view, x, y)
- * Depends on: none
+ * Depends on: rules/geometry
  *
  * Everything drawn here comes from the encounter view, which comes from the state: the picture never
  * decides a hit. Ground marks (telegraph, attack area) are drawn under the bodies; bodies and bars
  * over the player.
  */
+import { FACING_VECTOR } from "../rules/geometry.js";
 
 const COLORS = Object.freeze({
   enemy: "#7a2f3a",
@@ -27,7 +28,6 @@ const COLORS = Object.freeze({
   foam: "214, 240, 246",
 });
 
-const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });
 
 /**
  * The water a valve lets loose (0182): the channel marked before it comes, the water itself, and how much stands ready.

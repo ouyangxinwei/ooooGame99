@@ -5,7 +5,7 @@
  * Owns state: none (pure functions over world.perception { stepsLeft }).
  * Public API: canPerceive({ story, world, player }, data) -> boolean, perceive({ story, world, player }, data) -> { world, events },
  *   revealWaterways(world, areaId, data) -> world, updatePerception(world) -> world, getPerceivedPaths(state, data)
- * Depends on: rules/checkpoints, rules/constants, rules/story
+ * Depends on: rules/checkpoints, rules/constants, rules/story, rules/visibility
  *
  * It only shows something: flags, quests and the player stay as they are, and a save never holds it
  * (save/save-codec). Whether the player has learned it follows from config.perception.learnedFlag.
@@ -15,6 +15,7 @@
 import { isInsideRect } from "./checkpoints.js";
 import { RULE_EVENT } from "./constants.js";
 import { hasDialogueInProgress } from "./story.js";
+import { isShown } from "./visibility.js";
 
 /** How a perceived line ends: it flows on, breaks off, turns round and round, or hardly moves at all. */
 export const PATH_END = Object.freeze({ FLOWS: "flows", BROKEN: "broken", SWIRLS: "swirls", STILL: "still" });
@@ -63,7 +64,7 @@ export function getPerceivedPaths(state, data) {
   const { waterways } = data.areas[state.progress.areaId];
   if (!perception || !waterways) return null;
   const { flags } = state;
-  const paths = waterways.paths.filter(({ showWhenFlag, hideWhenFlag }) => (showWhenFlag === undefined || flags[showWhenFlag] === true) && flags[hideWhenFlag] !== true);
+  const paths = waterways.paths.filter((path) => isShown(path, flags));
   const steps = data.config.perception.showSteps;
   return { paths, step: steps - perception.stepsLeft, steps };
 }

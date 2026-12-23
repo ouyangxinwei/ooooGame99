@@ -145,16 +145,14 @@ function moveToTrialPlace(data, place) {
 
 // A06 shares the physical village, with its own markers, exits and story.
 function assembleReturnVillage() {
+  const { changedDecor, ...village } = AREA_CH01_A06;
   const decor = AREA_CH01_A01.decor.flatMap((item) => {
-    if (item.kind === "field") {
-      return [
-        { ...item, hideWhenFlag: "ch01_node_stabilized" },
-        { ...item, kind: "recoveredfield", label: item.label ? "农田暂时缓解" : "", showWhenFlag: "ch01_node_stabilized" },
-      ];
-    }
-    return [item];
+    const change = changedDecor[item.kind];
+    if (!change) return [item];
+    // Only the one that had a name is named again.
+    return [{ ...item, hideWhenFlag: change.flag }, { ...item, kind: change.kind, label: item.label ? change.label : "", showWhenFlag: change.flag }];
   });
-  return { ...AREA_CH01_A06, obstacles: AREA_CH01_A01.obstacles, occluders: AREA_CH01_A01.occluders, decor: [...decor, ...AREA_CH01_A06.decor] };
+  return { ...village, obstacles: AREA_CH01_A01.obstacles, occluders: AREA_CH01_A01.occluders, decor: [...decor, ...AREA_CH01_A06.decor] };
 }
 
 function indexById(items) {

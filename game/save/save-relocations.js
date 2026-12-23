@@ -65,7 +65,7 @@ function passDiversionSteps(save) {
 }
 
 function moveOutOfTree(save) {
-  const spot = Object.hasOwn(VILLAGE_SPOTS, save.checkpointId) ? VILLAGE_SPOTS[save.checkpointId] : null;
+  const spot = typeof save.checkpointId === "string" && Object.hasOwn(VILLAGE_SPOTS, save.checkpointId) ? VILLAGE_SPOTS[save.checkpointId] : null;
   const { player, autopilot } = save.state ?? {};
   // Anything malformed is left for validation to reject.
   if (!spot || !Number.isFinite(player?.x) || !Number.isFinite(player?.y) || !Number.isInteger(autopilot?.waypointIndex)) return save;

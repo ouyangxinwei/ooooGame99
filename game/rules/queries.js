@@ -3,23 +3,25 @@
  * Responsibility: read-only accessors over GameState for input/, render/ and ui/ (standard 4.2.3).
  * Owns state: none.
  * Public API: getArea, getPlayer, getAutopilot, getCurrentTarget, getAutopilotStep, getQuestList,
- *   getObjective, getActiveDialogue, getStage, isResultStage, getObservedMarkerIds, isPickupThere, getEncounterView,
+ *   getObjective, getActiveDialogue, isResultStage, getObservedMarkerIds, isPickupThere, getEncounterView,
  *   isDecorShown, getPuzzleParts, getInteractionPrompt, getFightActions,
  *   getFightDevices, getNextChapter
- * Depends on: rules/combat, rules/constants, rules/enemy-behaviours, rules/fight-devices, rules/item-effects, rules/player-stats, rules/puzzles, rules/shops,
- *   rules/skill-tree, rules/stamina, rules/story
+ * Depends on: rules/combat, rules/constants, rules/enemy-behaviours, rules/enemy-turns, rules/event-status, rules/fight-devices, rules/item-effects, rules/player-stats, rules/puzzles, rules/shops,
+ *   rules/skill-tree, rules/stamina, rules/story, rules/visibility
  */
 import { ENEMY_PHASE, PLAYER_ATTACK_PHASE, getActionStats, playerAttackRect } from "./combat.js";
 import { getForm, getPhaseSteps, isExposed } from "./enemy-behaviours.js";
 import { DEVICE_PHASE, findDeviceInReach, isDeviceReady } from "./fight-devices.js";
 import { isStanding } from "./enemy-turns.js";
-import { AUTOPILOT_PHASE, EVENT_STATUS } from "./constants.js";
+import { isEventDone } from "./event-status.js";
+import { AUTOPILOT_PHASE } from "./constants.js";
 import { findUsableItem } from "./item-effects.js";
 import { getPuzzlePlaces } from "./puzzles.js";
 import { getShopInReach } from "./shops.js";
 import { getFightSkills } from "./skill-tree.js";
 import { getStamina } from "./stamina.js";
 import { canReview, explainInteraction, findNearestInteractable, getDialogueInProgress, getNextChapterExit, getRefusalHint, getTargetEvent } from "./story.js";
+import { isShown } from "./visibility.js";
 
 /** @returns {object|null} Static data of the current area. */
 export function getArea(state, data) {
@@ -152,11 +154,6 @@ export function getFightActions(state, data) {
   };
 }
 
-/** @returns {string} progress.stage. */
-export function getStage(state) {
-  return state.progress.stage;
-}
-
 /** @returns {string|null} The chapter the player could go on to now (0186). */
 export function getNextChapter(state, data) {
   const exit = state.world.encounter ? null : getNextChapterExit(state, data);
@@ -181,18 +178,18 @@ export function getObservedMarkerIds(state, data) {
   for (const target of Object.values(data.interactables)) {
     if (target.kind === "npc") continue;
     const entry = state.events[target.eventId];
-    if (entry?.status === EVENT_STATUS.COMPLETED || entry?.review) ids.add(target.markerId);
+    if (isEventDone(entry)) ids.add(target.markerId);
   }
   return ids;
 }
 
 /**
- * Whether a thing of an area's pickups still lies there (0148): until its event, which gives it, is completed.
+ * Whether a thing of an area's pickups still lies there (0148): until its event, which gives it, is done.
  * So a save never needs to say it.
  * @param {{ eventId: string }} thing
  */
 export function isPickupThere({ eventId }, state) {
-  return state.events[eventId]?.status !== EVENT_STATUS.COMPLETED;
+  return !isEventDone(state.events[eventId]);
 }
 
 /**
@@ -217,9 +214,7 @@ export function getPuzzleParts(state, data) {
  * @returns {boolean}
  */
 export function isDecorShown(item, flags) {
-  if (item.showWhenFlag !== undefined && flags[item.showWhenFlag] !== true) return false;
-  if (item.hideWhenFlag !== undefined && flags[item.hideWhenFlag] === true) return false;
-  return true;
+  return isShown(item, flags);
 }
 
 /**
@@ -260,7 +255,7 @@ export function getEncounterView(state, data) {
       // Only for a player with a skill that uses it (0152).
       stamina: Object.values(getFightSkills(state.player, data)).some(Boolean) ? { value: getStamina(fighter, data), max: combat.staminaMax } : null,
       // 1 when just braced, falling to 0; and whether damage was stopped just now.
-      braced: fighter.braceSteps > 0 ? fighter.braceSteps / data.skills["skill.brace"].steps : 0,
+      braced: fighter.braceSteps > 0 ? fighter.braceSteps / fighter.braceTotal : 0,
       blocking: fighter.blockSteps > 0,
     },
   };
@@ -288,7 +283,7 @@ export function getFightDevices(state, data) {
 function findEncounter(state, data) {
   const running = state.world.encounter ?? null;
   const here = Object.values(data.encounters).filter((e) => e.areaId === state.progress.areaId);
-  const isDone = (e) => state.events[e.eventId]?.status === EVENT_STATUS.COMPLETED;
+  const isDone = (e) => isEventDone(state.events[e.eventId]);
   return { running, isDone, encounter: running ? data.encounters[running.id] : here.find((e) => !isDone(e)) ?? here.at(-1) };
 }
 

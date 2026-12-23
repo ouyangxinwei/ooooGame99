@@ -1,13 +1,8 @@
 name: Prepare character sprite sheets
 
+# Finished work: only by hand, since it writes to main.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "asset/characters/player/player-sprite-sheet.png.jpg"
-      - "asset/characters/npc/eve-sprite-sheet.png.jpg"
-      - "scripts/prepare_character_sprites.py"
-      - ".github/workflows/prepare-character-sprites.yml"
 
 permissions:
   contents: write

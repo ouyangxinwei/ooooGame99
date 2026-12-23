@@ -196,11 +196,13 @@
 | [rules/data-check-build.js](../../game/rules/data-check-build.js) | 纯技术 |  |
 | [rules/data-check-combat.js](../../game/rules/data-check-combat.js) | 纯技术 |  |
 | [rules/data-check-puzzles.js](../../game/rules/data-check-puzzles.js) | 纯技术 |  |
+| [rules/data-check-references.js](../../game/rules/data-check-references.js) | 已对齐 | 工程内容 |
 | [rules/data-check-sounds.js](../../game/rules/data-check-sounds.js) | 纯技术 |  |
 | [rules/data-check-story.js](../../game/rules/data-check-story.js) | 纯技术 |  |
 | [rules/data-check.js](../../game/rules/data-check.js) | 纯技术 |  |
 | [rules/enemy-behaviours.js](../../game/rules/enemy-behaviours.js) | 已对齐 |  |
 | [rules/enemy-turns.js](../../game/rules/enemy-turns.js) | 已对齐 |  |
+| [rules/event-status.js](../../game/rules/event-status.js) | 已对齐 | 工程内容 |
 | [rules/fight-devices.js](../../game/rules/fight-devices.js) | 已对齐 |  |
 | [rules/pursuit.js](../../game/rules/pursuit.js) | 已对齐 |  |
 | [rules/puzzle-hints.js](../../game/rules/puzzle-hints.js) | 已对齐 |  |
@@ -224,6 +226,7 @@
 | [rules/weapon-upgrades.js](../../game/rules/weapon-upgrades.js) | 已对齐 |  |
 | [rules/world-map.js](../../game/rules/world-map.js) | 已对齐 | |
 | [rules/story.js](../../game/rules/story.js) | 已对齐 |  |
+| [rules/visibility.js](../../game/rules/visibility.js) | 已对齐 | 工程内容 |
 | [save/save-codec.js](../../game/save/save-codec.js) | 已对齐 |  |
 | [save/save-errors.js](../../game/save/save-errors.js) | 已对齐 |  |
 | [save/save-migrations.js](../../game/save/save-migrations.js) | 已对齐 |  |

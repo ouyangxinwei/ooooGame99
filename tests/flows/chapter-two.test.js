@@ -1,3 +1,4 @@
+// Longer than 400 lines on purpose (standard 3.3): one chapter from start to end.
 // 0186: from the end of chapter 1 into chapter 2, and chapter 2's demo from there.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -30,7 +31,10 @@ function runToEnd(controller, watch = () => {}) {
     controller.advance(STEP_MS);
     watch(controller.getSnapshot());
   }
-  return controller.getSnapshot().state;
+  const { state } = controller.getSnapshot();
+  const { areaId, objectiveId, stage } = state.progress;
+  assert.equal(state.autopilot.phase, AUTOPILOT_PHASE.COMPLETED, `not finished in time: ${areaId}, ${objectiveId}, ${stage}, ${JSON.stringify(state.autopilot)}`);
+  return state;
 }
 
 test("the chapter ends as before; going on keeps what the player has and saves at once", () => {
@@ -116,8 +120,8 @@ test("the way into the next chapter must arrive on a checkpoint that can be save
 });
 
 /** The state right after arriving in chapter 2. */
-function enterChapterTwo() {
-  const controller = newController();
+function enterChapterTwo(logger = createRecordingLogger()) {
+  const controller = newController({ logger });
   controller.importSave(OLD_END);
   controller.resume();
   controller.goToNextChapter();
@@ -126,7 +130,8 @@ function enterChapterTwo() {
 }
 
 test("the demo goes through chapter 2, and every save on its way plays on to the same end", () => {
-  const controller = enterChapterTwo();
+  const logger = createRecordingLogger();
+  const controller = enterChapterTwo(logger);
   const saves = new Map();
   let counted = 0;
   const keep = ({ autoSaveCount }) => {
@@ -136,6 +141,7 @@ test("the demo goes through chapter 2, and every save on its way plays on to the
   keep(controller.getSnapshot());
   const end = runToEnd(controller, keep);
   assert.deepEqual([...saves.values()], LAST.checkpoints);
+  assert.deepEqual(storyLog(logger), ORDER, "what happens, in this order");
   assert.deepEqual([end.progress.areaId, end.progress.stage, end.progress.objectiveId], [LAST.areaId, LAST.stage, LAST.objectiveId]);
   for (const [text, id] of saves) {
     const again = newController();
@@ -145,6 +151,47 @@ test("the demo goes through chapter 2, and every save on its way plays on to the
     assert.deepEqual([other.progress, other.flags, other.events], [end.progress, end.flags, end.events], id);
   }
 });
+const STORY = new Set(["area.entered", "event.completed", "encounter.completed", "quest.started", "quest.completed"]);
+const storyLog = ({ entries }) =>
+  entries.filter(({ event }) => STORY.has(event)).map(({ event, context }) => `${event}:${event === "area.entered" ? context.areaId : context.questId ?? context.eventId}`);
+const ORDER = [
+  "quest.started:CH02-Q001",
+  "area.entered:CH02-A01",
+  "event.completed:CH02-E001",
+  "encounter.completed:CH02-E002",
+  "event.completed:CH02-E002",
+  "area.entered:CH02-A02",
+  "event.completed:CH02-E003",
+  "event.completed:CH02-E004",
+  "event.completed:CH02-E005",
+  "event.completed:CH02-E006",
+  "area.entered:CH02-A03",
+  "encounter.completed:CH02-E007",
+  "event.completed:CH02-E007",
+  "quest.completed:CH02-Q001",
+  "quest.started:CH02-Q002",
+  "area.entered:CH02-A04",
+  "event.completed:CH02-E008",
+  "area.entered:CH02-A05",
+  "event.completed:CH02-E009",
+  "event.completed:CH02-E010",
+  "quest.completed:CH02-Q002",
+  "quest.started:CH02-Q003",
+  "area.entered:CH02-A04",
+  "event.completed:CH02-E011",
+  "area.entered:CH02-A06",
+  "encounter.completed:CH02-E012",
+  "event.completed:CH02-E012",
+  "event.completed:CH02-E013",
+  "area.entered:CH02-A07",
+  "event.completed:CH02-E014",
+  "area.entered:CH02-A08",
+  "encounter.completed:CH02-E015",
+  "event.completed:CH02-E015",
+  "event.completed:CH02-E016",
+  "event.completed:CH02-E017",
+  "quest.completed:CH02-Q003",
+];
 const LAST = { areaId: "CH02-A08", stage: "ch02_complete", objectiveId: "CH02-OBJ-CHAPTER-DONE", checkpoints: ["CH02-CP01", "CH02-CP02", "CH02-CP03", "CH02-CP04", "CH02-CP05", "CH02-CP05", "CH02-CP06", "CH02-CP07", "CH02-CP08", "CH02-CP09", "CH02-CP10"] };
 
 /** A player at the controls from the start of chapter 2. */

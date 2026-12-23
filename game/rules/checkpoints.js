@@ -5,9 +5,8 @@
  * Public API: findReachedCheckpoint(state, previousPlayer, player, data) -> checkpoint | null, isInsideRect(x, y, rect)
  * Depends on: none
  *
- * Save-safety constraint (standard 7.6): a checkpoint reached here is saveable only because 0030 has no
- * multi-step events. When events that span several logic steps are added, rules must report such a
- * checkpoint as not saveable while an event is in progress, so a save never captures half an event.
+ * Save safety (standard 7.6): this only says where the player is. rules/step reports a checkpoint reached during
+ * an event or a fight as not saveable, so a save never captures half an event.
  */
 
 /**

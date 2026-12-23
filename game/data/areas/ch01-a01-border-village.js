@@ -18,6 +18,7 @@ export const AREA_CH01_A01 = {
   name: "A01 边境村庄",
   width: 960,
   height: 540,
+  ground: "village",
   // The renderer draws the village picture instead of the greybox when it has loaded.
   backdrop: "scene.village",
   // Greybox ground, used by A06 and when the background cannot load; purely visual.

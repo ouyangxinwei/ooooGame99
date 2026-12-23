@@ -18,6 +18,10 @@ const JUMP = 24;
 // On a fast screen the player stands still for a frame or two between logic steps; this many are a real stop.
 const STILL_FRAMES = 20;
 
+/**
+ * @param {object} data Frozen game data.
+ * @returns {{ observe: (snapshot: object, windowDepth: number) => { events: object[], levels: Record<string, number> } }}
+ */
 export function createSoundWatcher(data) {
   let last = null;
   let walked = 0;

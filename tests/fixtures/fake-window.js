@@ -12,6 +12,7 @@ export function createFakeWindow({ storage = createFakeStorage(), search = "" } 
   const createElement = document.createElement;
   document.createElement = (tag) => Object.assign(createElement(tag), tag === "canvas" ? { getContext: createContext } : {});
   document.addEventListener = () => {};
+  document.baseURI = "http://localhost/game/";
   const root = document.createElement("main");
   document.getElementById = () => root;
   document.body = document.createElement("body");
@@ -30,6 +31,7 @@ export function createFakeWindow({ storage = createFakeStorage(), search = "" } 
     addEventListener: (type, run) => listeners.set(type, [...(listeners.get(type) ?? []), run]),
     key: (code) => { for (const run of listeners.get("keydown") ?? []) run({ code, target: document.activeElement, preventDefault() {} }); },
     keyUp: (code) => { for (const run of listeners.get("keyup") ?? []) run({ code }); },
+    emit: (type, event) => { for (const run of listeners.get(type) ?? []) run(event); },
     /** Run frames of 1/60 s. */
     frame(count = 1) {
       for (let i = 0; i < count; i += 1) {

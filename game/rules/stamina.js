@@ -19,10 +19,16 @@ export function getStamina(fighter, data) {
   return fighter.stamina === undefined ? data.config.combat.staminaMax : fighter.stamina / onePoint(data);
 }
 
+/**
+ * @returns {object} The fighter with so many points less.
+ */
 export function useStamina(fighter, points, data) {
   return withStamina(fighter, -points * onePoint(data), data);
 }
 
+/**
+ * @returns {object} The fighter with so many points more, at most all of them.
+ */
 export function addStamina(fighter, points, data) {
   return withStamina(fighter, points * onePoint(data), data);
 }

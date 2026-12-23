@@ -4,20 +4,20 @@
  *   outline, the next ones only as unknown, never more.
  * Owns state: none (pure functions).
  * Public API: getMapView(state, data) -> { width, height, places, ways } | null
- * Depends on: rules/constants
+ * Depends on: rules/event-status
  *
  * A place counts as explored when the player is in it, has passed its stage or something in one of its areas has
  * happened. That follows from the saved state, so old saves show their map too and the save format needs nothing new.
  * A mark without a name for "before" is shown only once its flag is set (0184: hidden places, shortcuts).
  */
-import { EVENT_STATUS } from "./constants.js";
+import { isEventDone } from "./event-status.js";
 
 /** @returns {Set<string>} Ids of the areas the player has been to. */
 function getExploredAreas(state, data) {
   const passed = data.stages.slice(0, data.stages.indexOf(state.progress.stage) + 1).map((stage) => data.stageInfo[stage].areaId);
   const explored = new Set([state.progress.areaId, ...passed]);
   for (const { eventId, areaId } of [...Object.values(data.interactables), ...Object.values(data.encounters)]) {
-    if (state.events[eventId]?.status === EVENT_STATUS.COMPLETED) explored.add(areaId);
+    if (isEventDone(state.events[eventId])) explored.add(areaId);
   }
   return explored;
 }

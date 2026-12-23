@@ -20,13 +20,12 @@ export const PLAYER_STATS = Object.freeze({ maxHp: 1, attackDamage: 1, attackRea
 /**
  * The weapon's numbers and the player's health, plus the modifiers of the weapon's own level, what was
  * learned (0152), the player's level and each worn piece.
- * @param {{ build?: { weaponId: string, equipment: Record<string, string>, level: number } }} player The player partition; without a build of its own the
- *   player has config.startBuild.
+ * @param {{ build: { weaponId: string, equipment: Record<string, string>, level: number } }} player The player partition.
  * @param {object} data Frozen game data.
  * @throws {FatalError} When the weapon, a piece of equipment or the level does not exist.
  */
 export function getPlayerStats(player, data) {
-  const build = player.build ?? data.config.startBuild;
+  const { build } = player;
   const weapon = pick("weapon", data.weapons, build.weaponId);
   const { attackDamage, attackReach, attackWidth, attackWindupSteps, attackRecoverySteps } = weapon;
   const stats = { maxHp: data.config.combat.playerHp, attackDamage, attackReach, attackWidth, attackWindupSteps, attackRecoverySteps, fightSpeedBonus: 0, staminaRegenBonus: 0, healBonus: 0 };

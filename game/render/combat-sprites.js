@@ -8,15 +8,15 @@
  * Public API: getEnemyPose(enemy, now, procedural), getPlayerPose(fighter, facing, now, procedural),
  *   getPlayerActions(player, fighter), drawSwing(context, fighter, player), createEnemySprite() ->
  *   { handleEvents(events), draw(context, picture, enemy, now), update(view, now), drawFalls(context, getPicture, now, drawOther?) }
- * Depends on: render/asset-store, rules/constants
+ * Depends on: render/asset-store, rules/constants, rules/geometry
  *
  * Which actions are moved here, and which only by the picture's own frames, is the "procedural" list of
  * the picture in data/assets.
  */
+import { FACING_VECTOR } from "../rules/geometry.js";
 import { RULE_EVENT } from "../rules/constants.js";
 import { drawFrame, pickClip, pickFrame } from "./asset-store.js";
 
-const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });
 const FACING_ANGLE = Object.freeze({ east: 0, south: Math.PI / 2, west: Math.PI, north: -Math.PI / 2 });
 const FALL_MS = 650;
 // From this length to width on, a blow is a thrust.
@@ -155,6 +155,10 @@ function drawThrust(context, { x, y, middle, reach, half }, p) {
   context.restore();
 }
 
+/**
+ * Draws the enemies with a picture and remembers what of them only the picture shows, such as a fall.
+ * @returns {object} The functions of the public API above.
+ */
 export function createEnemySprite() {
   // Of the running encounter, by their place in its list; falls: { enemy, start }.
   let last = new Map();

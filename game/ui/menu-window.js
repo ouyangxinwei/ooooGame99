@@ -11,6 +11,9 @@
  */
 import { createPanelElements } from "./panel-elements.js";
 
+/**
+ * @param {HTMLElement} host Hidden until something is shown.
+ */
 export function createMenuWindow(host) {
   const { element, button, replace } = createPanelElements(host);
   host.hidden = true;

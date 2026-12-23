@@ -4,11 +4,12 @@
  *   and the table of all numbers.
  * Owns state: none.
  * Public API: findProblems(data, hasFile) -> string[], findUnused(data) -> string[], createNumberTable(data) -> string
- * Depends on: game/rules/data-check
+ * Depends on: game/rules/data-check, game/rules/data-check-references
  *
  * The same check of the data runs when the game starts; this adds what only the files on disk can tell.
  */
 import { validateGameData } from "../game/rules/data-check.js";
+import { findUnfinished } from "../game/rules/data-check-references.js";
 
 const STEPS_PER_SECOND = 60;
 
@@ -27,7 +28,7 @@ export function findProblems(data, hasFile) {
 
 /** Content that is complete but never appears; often intended (a shop without a merchant), so only a note. */
 export function findUnused(data) {
-  const notes = [];
+  const notes = findUnfinished(data);
   const note = (kind, all, used) => {
     for (const id of Object.keys(all)) if (!used.has(id)) notes.push(`${kind} ${id}`);
   };

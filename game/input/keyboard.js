@@ -18,6 +18,7 @@ const MOVE_KEYS = Object.freeze({ KeyW: [0, -1], KeyA: [-1, 0], KeyS: [0, 1], Ke
 const ACTION_KEYS = Object.freeze({ KeyE: createInteractIntent, Space: createAdvanceDialogueIntent, KeyJ: createAttackIntent, KeyK: createSkillIntent, KeyL: createCarriedSkillIntent, KeyF: createPerceiveIntent, KeyQ: () => createUseItemIntent() });
 // In a window the arrows go from button to button.
 const FOCUS_KEYS = Object.freeze({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 });
+const META_KEYS = new Set(["MetaLeft", "MetaRight"]);
 const TEXT_FIELDS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 
 /**
@@ -31,6 +32,8 @@ export function createKeyboardInput({ isActive, onPauseToggle, onBagToggle = () 
   let actions = [];
 
   function handleKeyDown(event) {
+    // macOS tells nothing about letters released while Cmd is down: they would stay held.
+    if (META_KEYS.has(event.code)) clear();
     if (event.ctrlKey || event.metaKey || event.altKey || isTextField(event.target)) return;
     if (event.code === "Escape") {
       if (!event.repeat && onPauseToggle()) event.preventDefault();
@@ -66,6 +69,7 @@ export function createKeyboardInput({ isActive, onPauseToggle, onBagToggle = () 
 
   /** Always handled, so a key released while paused never stays held. */
   function handleKeyUp(event) {
+    if (META_KEYS.has(event.code)) clear();
     held.delete(event.code);
   }
 

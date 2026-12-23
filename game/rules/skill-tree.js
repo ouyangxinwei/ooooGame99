@@ -71,7 +71,7 @@ export function hasLearnedInOrder(learned, data) {
 
 /** The skill of the weapon in hand and the learned one taken along; null where there is none. */
 export function getFightSkills({ build }, data) {
-  return { weapon: getSkill(build, data.weapons[build?.weaponId]?.skillId, data), carried: getSkill(build, build?.carriedSkillId, data) };
+  return { weapon: getSkill(build, data.weapons[build.weaponId].skillId, data), carried: getSkill(build, build.carriedSkillId, data) };
 }
 
 /** A skill with everything learned that changes its numbers. */
@@ -86,7 +86,7 @@ export function getSkill(build, skillId, data) {
 
 /** @returns {object[]} The learned entries of data/skill-tree. */
 export function getLearnedEntries(build, data) {
-  const learned = build?.learnedSkills ?? [];
+  const learned = build.learnedSkills;
   return learned.length === 0 ? [] : data.skillTree.flatMap(({ entries }) => entries).filter(({ id }) => learned.includes(id));
 }
 

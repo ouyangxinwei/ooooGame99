@@ -114,9 +114,17 @@ test("a long frame logs one WARN when dropping starts and one when it ends", () 
   const controller = newController();
   controller.start();
   frames(controller, 3, 1000);
-  frames(controller, 3, STEP_MS);
+  frames(controller, 60, STEP_MS);
   const warnings = getRecentLogs(50).filter((e) => e.level === "WARN").map((e) => e.event);
   assert.deepEqual(warnings, ["loop.steps.dropped.started", "loop.steps.dropped.ended"]);
+});
+
+test("a device that is always a little too slow logs one WARN, not one every other frame", () => {
+  const controller = newController();
+  controller.start();
+  frames(controller, 120, 95);
+  const warnings = getRecentLogs(200).filter((e) => e.level === "WARN").map((e) => e.event);
+  assert.deepEqual(warnings.filter((event) => event.startsWith("loop.")), ["loop.steps.dropped.started"]);
 });
 
 test("missing scene data fails startup with an ERROR log instead of throwing", () => {

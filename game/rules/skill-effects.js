@@ -18,7 +18,7 @@ export const SKILL_ACTIONS = Object.freeze({
     const length = Math.hypot(dx, dy);
     return { dash: { dx: dx / length, dy: dy / length, speed: distance / steps, left: steps } };
   },
-  brace: ({ steps }) => ({ braceSteps: steps }),
+  brace: ({ steps }) => ({ braceSteps: steps, braceTotal: steps }),
 });
 
 export const SKILL_EFFECTS = Object.freeze({ push });

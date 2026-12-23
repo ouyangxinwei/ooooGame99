@@ -5,7 +5,7 @@
  * Owns state: the latest valid save object, whether it reached local storage, and how many checkpoint saves did.
  * Public API: createSessionSaves({ data, saveStore, now, logger }) -> { loadLocal(), saveCheckpoint(state, manual),
  *   importText(text), restore(), exportText(), logRestored(source), getSummary(), getAutoSaveCount() }
- * Depends on: core/errors, core/freeze, core/version, rules/state, save/save-codec, save/save-validation,
+ * Depends on: core/errors, core/freeze, core/version, rules/state, save/save-codec, save/save-errors, save/save-validation,
  *   app/player-notices
  *
  * Save priority (0030 section 4.4): "restart from save" and "export" always use the session save.
@@ -17,9 +17,15 @@ import { deepFreeze } from "../core/freeze.js";
 import { GAME_VERSION } from "../core/version.js";
 import { createCheckpointAutopilot } from "../rules/state.js";
 import { deserializeSave, readSaveText, saveToText, serializeSave, summarizeSave } from "../save/save-codec.js";
+import { SAVE_ERROR } from "../save/save-errors.js";
 import { validateSave } from "../save/save-validation.js";
 import { NOTICE } from "./player-notices.js";
 
+/**
+ * @param {{ data: object, saveStore: object|null, now: () => string, logger: object }} options saveStore: app/save-store, or null
+ *   without storage; now: the ISO time written into a save.
+ * @returns {object} The functions of the public API above; expected storage and save problems are returned, never thrown.
+ */
 export function createSessionSaves({ data, saveStore, now, logger }) {
   /** @type {{ save: object, persisted: boolean }|null} */
   let currentSave = null;
@@ -50,8 +56,21 @@ export function createSessionSaves({ data, saveStore, now, logger }) {
     } catch (error) {
       if (!(error instanceof RecoverableError)) throw error;
       // Left in place, not deleted; the next checkpoint save overwrites it (0030 section 4.4).
-      logger.warn("save.local.invalid", { code: error.code });
+      if (error.code === SAVE_ERROR.UNEXPECTED) keepAside(text, error);
+      else logger.warn("save.local.invalid", { code: error.code });
       return { notice: NOTICE.LOCAL_INVALID, code: error.code };
+    }
+  }
+
+  /** Perhaps the save is good and the game is wrong: a copy stays when the save is overwritten. */
+  function keepAside(text, error) {
+    logger.error("save.local.failed", { code: error.code }, error.cause);
+    try {
+      saveStore.setAside(text);
+      logger.info("save.local.set_aside", { length: text.length });
+    } catch (failure) {
+      if (!(failure instanceof RecoverableError)) throw failure;
+      logger.warn("save.local.set_aside_failed", { code: failure.code });
     }
   }
 
@@ -82,7 +101,7 @@ export function createSessionSaves({ data, saveStore, now, logger }) {
   /**
    * Save the state of the step that reached the checkpoint (0030 section 4.3).
    * @param {boolean} manual Whether the player is at the controls.
-   * @returns {boolean} False when the save did not reach local storage and the player should know.
+   * @returns {string|null} The NOTICE to show when the save was not made or did not reach local storage, else null.
    */
   function saveCheckpoint(state, manual) {
     // A save holds its checkpoint's own plan step. The autopilot may pass a checkpoint on another step, for
@@ -97,13 +116,13 @@ export function createSessionSaves({ data, saveStore, now, logger }) {
     } catch (error) {
       if (!(error instanceof RecoverableError)) throw error;
       logger.warn("save.skipped", { code: error.code, checkpointId: save.checkpointId });
-      return true;
+      return NOTICE.SAVE_SKIPPED;
     }
     logger.info("save.created", summarizeSave(save));
     const persisted = persist(save);
     currentSave = { save, persisted };
     if (persisted) autoSaveCount += 1;
-    return persisted;
+    return persisted ? null : NOTICE.WRITE_FAILED;
   }
 
   /**
@@ -123,12 +142,12 @@ export function createSessionSaves({ data, saveStore, now, logger }) {
     try {
       result = readSaveText(text, data);
     } catch (error) {
-      if (error instanceof RecoverableError) {
+      if (error instanceof RecoverableError && error.code !== SAVE_ERROR.UNEXPECTED) {
         logger.warn("save.import.rejected", { code: error.code, ...error.context });
         return { ok: false, code: error.code };
       }
       // Unexpected: still a rejection for the player, but logged as an ERROR for developers.
-      logger.error("save.import.failed", { code: "save.unexpected" }, error);
+      logger.error("save.import.failed", { code: "save.unexpected" }, error.cause ?? error);
       return { ok: false, code: "save.unexpected" };
     }
     const { save, migratedFrom } = result;
@@ -149,12 +168,17 @@ export function createSessionSaves({ data, saveStore, now, logger }) {
     logger.info("save.restored", { source, ...summarizeSave(currentSave.save) });
   }
 
-  /** @returns {{ text: string, fileName: string } | null} The session save as JSON, or null without one. */
+  /** @returns {string|null} The session save as JSON, or null without one. */
+  function getText() {
+    return currentSave ? saveToText(currentSave.save) : null;
+  }
+
+  /** @returns {{ text: string, fileName: string } | null} The session save for a file, or null without one. */
   function exportText() {
     if (!currentSave) return null;
     const { save } = currentSave;
     logger.info("save.exported", summarizeSave(save));
-    return { text: saveToText(save), fileName: `silent-realm-save-${save.checkpointId}.json` };
+    return { text: getText(), fileName: `silent-realm-save-${save.checkpointId}.json` };
   }
 
   /** @returns {{ checkpointId: string, createdAt: string, schemaVersion: number, persisted: boolean }|null} */
@@ -162,5 +186,5 @@ export function createSessionSaves({ data, saveStore, now, logger }) {
     return currentSave ? Object.freeze({ ...summarizeSave(currentSave.save), persisted: currentSave.persisted }) : null;
   }
 
-  return Object.freeze({ loadLocal, saveCheckpoint, importText, restore, exportText, logRestored, getSummary, getAutoSaveCount: () => autoSaveCount });
+  return Object.freeze({ loadLocal, saveCheckpoint, importText, restore, getText, exportText, logRestored, getSummary, getAutoSaveCount: () => autoSaveCount });
 }

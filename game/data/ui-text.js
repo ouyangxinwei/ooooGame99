@@ -41,6 +41,7 @@ export const UI_TEXT = {
     slotNote: "手动存档保存的是最近一次自动存档的进度，不是现在站的位置。",
     exportSave: "导出存档",
     importSave: "导入存档",
+    saveTime: { month: "月", day: "日" },
     chapters: { CH01: "第一章", CH02: "第二章" },
     sound: "声音",
     on: "开",
@@ -184,6 +185,8 @@ export const UI_TEXT = {
   },
   turnNote: { message: "请把手机横过来玩。如果画面没有跟着转，请关闭手机的方向锁定。", close: "关闭" },
   versionNote: { message: "游戏已更新，当前页面是旧的。请刷新页面。", reload: "刷新", close: "关闭", working: "正在取得新文件……" },
+  /** Said after the name of a thing on the map of an area. */
+  markerStates: { observed: "（已观察）", operated: "（已操作）", stable: "（局部稳定）", perceived: "（已感知）", unrestored: "（未恢复）" },
   notices: {
     auto_saved: "已自动存档",
     slot_saved: "已存到手动存档",
@@ -191,6 +194,7 @@ export const UI_TEXT = {
     slot_loaded: "存档已读取，从存档点继续。",
     local_invalid: "本地存档无法使用，下次经过检查点时会被覆盖。",
     local_read_failed: "无法读取本地存档，本次只能使用新的存档。",
+    save_skipped: "这次没能存档，之前的存档还在。",
     write_failed: "已存档，但未能保存到本地：仅本次会话有效，刷新后会丢失。",
     import_ok: "存档已导入，从存档点继续。",
     import_ok_session_only: "存档已导入，但未能保存到本地：仅本次会话有效。",

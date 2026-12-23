@@ -8,6 +8,11 @@
  */
 import { createPanelElements } from "./panel-elements.js";
 
+/**
+ * The advice to turn a phone; closed by its button.
+ * @param {HTMLElement} host
+ * @param {{ message: string, close: string }} text
+ */
 export function createTurnNote(host, text) {
   const { element, button, replace } = createPanelElements(host);
   replace([element("span", "", text.message), button(text.close, () => { host.hidden = true; })]);

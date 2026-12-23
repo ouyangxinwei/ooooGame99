@@ -2,9 +2,22 @@
  * @module rules/geometry
  * Responsibility: plain geometry shared by data checks, checkpoint binding and combat.
  * Owns state: none (pure functions).
- * Public API: segmentIntersectsRect(a, b, rect), isBodyInTelegraph(body, halfSize, telegraph, margin?)
+ * Public API: FACING_VECTOR, rectsOverlap(a, b), growRect(rect, by), segmentIntersectsRect(a, b, rect), isBodyInTelegraph(body, halfSize, telegraph, margin?)
  * Depends on: none
  */
+
+/** The way each facing points, as [dx, dy]. */
+export const FACING_VECTOR = Object.freeze({ east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] });
+
+/** @returns {boolean} Whether two rects share more than an edge. */
+export function rectsOverlap(a, b) {
+  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}
+
+/** @returns {{ x: number, y: number, w: number, h: number }} The rect with every side moved out by so much. */
+export function growRect({ x, y, w, h }, by) {
+  return { x: x - by, y: y - by, w: w + 2 * by, h: h + 2 * by };
+}
 
 /**
  * Whether a square body overlaps a telegraphed attack area (grown by margin): a circle, or with front only its

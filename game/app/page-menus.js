@@ -5,7 +5,7 @@
  * Owns state: whether the open question came from the bag (the panels know whether they are open).
  * Public API: createPageMenus({ shell, data, controller, menu, releaseInputs }) ->
  *   { isOpen(), askInRun(kind, onYes, onNo), toggleBag(), openShop(shopId), close(), update(snapshot) }
- * Depends on: core/control-mode, core/run-status, rules/intents, rules/queries, rules/shops, ui/bag-panel, ui/shop-panel
+ * Depends on: core/control-mode, core/run-status, rules/intents, rules/queries, rules/shops, ui/bag-panel, ui/confirm-dialog, ui/shop-panel
  *
  * The game goes on behind a menu: nothing can start a fight or a dialogue while the player stands still,
  * and choices are intents like any other, so they need running steps.

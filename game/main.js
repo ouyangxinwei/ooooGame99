@@ -38,6 +38,13 @@ function isOwnFile(name, origin) {
   return url.origin === origin && /\.(js|css)$/.test(url.pathname);
 }
 
+/**
+ * Load and start the game. Until its modules are there, neither the logger nor data/ can be used: this file has its own
+ * few words and writes to the console (standard 8.1, 11).
+ * @param {Window} win
+ * @param {() => Promise<object>} [loadBootstrap]
+ * @returns {Promise<{ status: "started"|"failed" }>} Never rejects.
+ */
 export async function startGame(win, loadBootstrap = () => import("./app/bootstrap.js")) {
   try {
     const app = await loadBootstrap();

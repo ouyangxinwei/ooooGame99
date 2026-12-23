@@ -5,10 +5,13 @@
  *   rules/data-check to keep files small).
  * Owns state: none.
  * Public API: checkStoryData(data, routeCrosses, growByBody) -> string[] problems
- * Depends on: rules/checkpoints, rules/data-check-puzzles, rules/movement, rules/perception, rules/puzzles, rules/story
+ * Depends on: rules/checkpoints, rules/data-check-puzzles, rules/geometry, rules/movement, rules/perception, rules/puzzles, rules/story
+ *
+ * Longer than 400 lines on purpose (standard 3.3): a list of separate checks, each in a function of its own.
  */
 import { isInsideRect } from "./checkpoints.js";
 import { createPlanFlags } from "./data-check-puzzles.js";
+import { rectsOverlap } from "./geometry.js";
 import { isBodyBlocked } from "./movement.js";
 import { PATH_END } from "./perception.js";
 import { isPuzzleFlag } from "./puzzles.js";
@@ -487,8 +490,4 @@ function checkReservedSpaces(area, data) {
     }
   }
   return problems;
-}
-
-function rectsOverlap(a, b) {
-  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }

@@ -203,7 +203,7 @@ export function createPageScreens({ host, data, controller, commands, slots, set
     const checkpoint = data.checkpoints[checkpointId];
     const time = new Date(createdAt);
     const pad = (value) => String(value).padStart(2, "0");
-    const when = Number.isNaN(time.getTime()) ? "" : ` · ${time.getMonth() + 1}月${time.getDate()}日 ${pad(time.getHours())}:${pad(time.getMinutes())}`;
+    const when = Number.isNaN(time.getTime()) ? "" : ` · ${time.getMonth() + 1}${text.saveTime.month}${time.getDate()}${text.saveTime.day} ${pad(time.getHours())}:${pad(time.getMinutes())}`;
     return `${text.chapters[checkpoint.chapterId] ?? checkpoint.chapterId} · ${checkpoint.name}${when}`;
   }
 

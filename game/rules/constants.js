@@ -32,8 +32,6 @@ export const AUTOPILOT_ROUTE = Object.freeze({
   FULL: "full",
 });
 
-/** Phases a schema 2 GameState may hold. */
-export const LIVE_AUTOPILOT_PHASES = Object.freeze(["idle", "running", "completed", "stuck"]);
 
 /** Status of an entry in GameState.events; events not yet started have no entry. */
 export const EVENT_STATUS = Object.freeze({ IN_PROGRESS: "in_progress", COMPLETED: "completed" });

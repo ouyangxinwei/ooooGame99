@@ -37,7 +37,7 @@ import { withPuzzleFlags } from "./puzzles.js";
  */
 export function createCheckpointAutopilot(checkpoint, data) {
   const { routeId = null } = data.autopilotPlans[checkpoint.planId].steps[checkpoint.planStepIndex];
-  const waypoints = data.autopilotRoutes[routeId]?.waypoints ?? [];
+  const waypoints = routeId === null ? [] : data.autopilotRoutes[routeId].waypoints;
   const crossed = checkpoint.trigger
     ? waypoints.findIndex((to, index) => index > 0 && segmentIntersectsRect(waypoints[index - 1], to, checkpoint.trigger))
     : -1;
