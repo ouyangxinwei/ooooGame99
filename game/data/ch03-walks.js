@@ -21,6 +21,7 @@ export const CH03_WALKS = {
     // Reached by going on from chapter 2, never by walking.
     checkpoint("01", "输水主廊", "CH03-A01", [60, 280], "east", "CH03-A01-PLAN"),
     checkpoint("02", "分流维护站", "CH03-A02", [50, 438], "east", "CH03-A02-PLAN", { trigger: { x: 44, y: 0, w: 12, h: 540 } }),
+    checkpoint("03", "失衡边缘", "CH03-A03", [50, 420], "east", "CH03-A03-PLAN", { trigger: { x: 44, y: 0, w: 12, h: 540 } }),
   ],
   routes: [
     route("CH03-A01-R01", "CH03-A01", "CH03-A01-BRANCH", "封死的支路", [[60, 280], [312, 280], [312, 110]]),
@@ -33,7 +34,14 @@ export const CH03_WALKS = {
     route("CH03-A02-R05", "CH03-A02", "CH03-A02-MAP", "分区图", [[500, 270], [500, 372], [791, 372], [791, 150]]),
     route("CH03-A02-X01", "CH03-A02", "CH03-A02-LOG", "封存的调节日志", [[791, 356], [706, 350]]),
     route("CH03-A02-X02", "CH03-A02", "CH03-A02-EXIT-EAST", "失衡边缘", [[791, 356]]),
-    route("CH03-A02-R06", "CH03-A02", "CH03-A02-EXIT-EAST", "失衡边缘", [[791, 438], [940, 438]]),
+    route("CH03-A02-R06", "CH03-A02", "CH03-A02-EXIT-EAST", "失衡边缘", [[791, 438], [946, 438]]),
+    route("CH03-A03-R01", "CH03-A03", "CH03-A03-DRAWER", "取水的人", [[50, 420], [146, 420]]),
+    route("CH03-A03-R02", "CH03-A03", "CH03-A03-DRAWER", "取水的人", [[300, 380], [245, 312]]),
+    route("CH03-A03-R03", "CH03-A03", "CH03-A03-BOARD", "抽水口的挡板", [[452, 312], [452, 150]]),
+    route("CH03-A03-R04", "CH03-A03", "CH03-A03-GATE", "分水闸", [[320, 150]]),
+    route("CH03-A03-R05", "CH03-A03", "CH03-A03-GAUGE", "抽水口的刻度", [[530, 200]]),
+    route("CH03-A03-X01", "CH03-A03", "CH03-A03-FIELD", "枯菜地的田垄", [[620, 345], [790, 345]]),
+    route("CH03-A03-R06", "CH03-A03", "CH03-A03-EXIT-EAST", "旧节点聚落", [[790, 420], [940, 420]]),
   ],
   plans: [
     {
@@ -45,6 +53,7 @@ export const CH03_WALKS = {
     {
       id: "CH03-A02-PLAN",
       areaId: "CH03-A02",
+      next: "CH03-A03-PLAN",
       steps: [
         walk("CH03-A02-R01"), turn("CH03-A02-STONE-A", 2),
         walk("CH03-A02-R02"), turn("CH03-A02-STONE-B", 1),
@@ -52,7 +61,20 @@ export const CH03_WALKS = {
         walk("CH03-A02-R04"), turn("CH03-A02-STONE-D", 1),
         walk("CH03-A02-R05"), act("CH03-A02-MAP", "CH03-E005"),
         ...detour("CH03-A02-X01", "CH03-A02-LOG", "CH03-E032"), walk("CH03-A02-X02", { detour: true }),
-        walk("CH03-A02-R06"),
+        walk("CH03-A02-R06", { untilExit: "CH03-A02-EXIT-EAST" }),
+      ],
+    },
+    {
+      id: "CH03-A03-PLAN",
+      areaId: "CH03-A03",
+      steps: [
+        walk("CH03-A03-R01"), { kind: "combat", encounterId: "CH03-ENC-EDGE", eventId: "CH03-E006" },
+        walk("CH03-A03-R02"), act("CH03-A03-DRAWER", "CH03-E007"),
+        walk("CH03-A03-R03"), turn("CH03-A03-BOARD", 1),
+        walk("CH03-A03-R04"), turn("CH03-A03-GATE", 1),
+        walk("CH03-A03-R05"), act("CH03-A03-GAUGE", "CH03-E009"),
+        ...detour("CH03-A03-X01", "CH03-A03-FIELD", "CH03-E033"),
+        walk("CH03-A03-R06"),
       ],
     },
   ],

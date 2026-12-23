@@ -126,6 +126,7 @@
 | [data/areas/ch02-a08-guard-hall.js](../../game/data/areas/ch02-a08-guard-hall.js) | 有缺口 | 画面 M23 |
 | [data/areas/ch03-a01-main-gallery.js](../../game/data/areas/ch03-a01-main-gallery.js) | 有缺口 | 画面 M25 |
 | [data/areas/ch03-a02-divide-station.js](../../game/data/areas/ch03-a02-divide-station.js) | 有缺口 | 画面 M25 |
+| [data/areas/ch03-a03-dry-edge.js](../../game/data/areas/ch03-a03-dry-edge.js) | 有缺口 | 画面 M25 |
 | [data/assets.js](../../game/data/assets.js) | 有缺口 | M01–M04 |
 | [data/autopilot-routes.js](../../game/data/autopilot-routes.js) | 已对齐 |  |
 | [data/ch01-encounters.js](../../game/data/ch01-encounters.js) | 已对齐 |  |

@@ -37,7 +37,7 @@ const COLORS = Object.freeze({
 
 /** How each part is drawn around its marker: (context, position, all positions,
  * { wet, falling }). falling: 0..1 while a part that does not hold comes up and falls back. position may lie between two. */
-export const PUZZLE_PARTS = Object.freeze({ splitter: drawSplitter, board: drawBoard, wheel: drawWheel, reset: drawReset, elbow: drawElbow, tee: drawTee, straight: drawStraight, sluice: drawSluiceGate, valve: drawValve });
+export const PUZZLE_PARTS = Object.freeze({ splitter: drawSplitter, board: drawBoard, wheel: drawWheel, reset: drawReset, divider: drawDivider, elbow: drawElbow, tee: drawTee, straight: drawStraight, sluice: drawSluiceGate, valve: drawValve });
 
 /** Parts that go on turning the same way after their last position. */
 const TURNING = new Set(["elbow", "tee", "straight", "valve"]);
@@ -144,6 +144,21 @@ function drawSplitter(context, position) {
   fill(context, COLORS.mechanismDark, -3.5, -14, 7, 24);
   fill(context, COLORS.mechanism, -2.5, -13, 5, 22);
   context.restore();
+  disc(context, 4, COLORS.mechanismDark);
+}
+
+/** A gate over a way that parts below it: shut at 0; at 1 its pointer shows west, at 2 east, to whom it serves first. */
+function drawDivider(context, position) {
+  disc(context, 17, COLORS.joint);
+  disc(context, 15.5, COLORS.stone);
+  disc(context, 11, COLORS.wet);
+  context.save();
+  context.rotate(position <= 1 ? (-position * Math.PI) / 2 : (position - 1.5) * Math.PI);
+  fill(context, COLORS.mechanismDark, -3.5, -15, 7, 19);
+  fill(context, COLORS.mechanism, -2.5, -14, 5, 17);
+  context.restore();
+  // The slab before the way down.
+  if (position < 1) fill(context, COLORS.joint, -13, 9 - 6 * position, 26, 7 * (1 - position));
   disc(context, 4, COLORS.mechanismDark);
 }
 

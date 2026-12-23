@@ -11,6 +11,7 @@
  * lifts the slabs from the map of the network and opens the door in the east.
  */
 const TURNING = "ch03_wheel_turning";
+const MAP = "ch03_map_seen";
 const look = (name, x, y, w, h, more = {}) => ({ kind: name, x, y, w, h, label: "", ...more });
 const water = (x, y, w, h, flow, showWhenFlag, more = {}) => look("water", x, y, w, h, { flow, ...(showWhenFlag ? { showWhenFlag } : {}), ...more });
 const wall = (id, x, y, w, h, more = {}) => ({ id, kind: "ruin", x, y, w, h, ...more });
@@ -103,5 +104,13 @@ export const AREA_CH03_A02 = {
   closedWays: [{ id: "CH03-A02-DOOR", trigger: { x: 866, y: 396, w: 44, h: 84 }, flag: TURNING, text: "门和水轮连在一起。先让水轮转起来。" }],
   exits: [
     { id: "CH03-A02-EXIT-WEST", markerId: "CH03-A02-EXIT-WEST", trigger: { x: 0, y: 396, w: 16, h: 84 }, onReach: { transition: { areaId: "CH03-A01", position: { x: 934, y: 280 }, facing: "west" } } },
+    {
+      id: "CH03-A02-EXIT-EAST",
+      markerId: "CH03-A02-EXIT-EAST",
+      trigger: { x: 936, y: 396, w: 24, h: 84 },
+      requiresFlags: [TURNING, MAP],
+      refusalHints: [{ flag: MAP, text: "先和维恩看看分区图。" }],
+      onReach: { stage: "ch03_edge", objectiveId: "CH03-OBJ-EDGE", transition: { areaId: "CH03-A03", position: { x: 30, y: 420 }, facing: "east" } },
+    },
   ],
 };

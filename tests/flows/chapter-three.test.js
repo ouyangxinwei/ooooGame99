@@ -8,6 +8,7 @@ import { getOpenCommissions } from "../../game/rules/commissions.js";
 import { withPuzzleFlags } from "../../game/rules/puzzles.js";
 import { getNextChapter } from "../../game/rules/queries.js";
 import { isShown } from "../../game/rules/visibility.js";
+import { createInteractIntent } from "../../game/rules/intents.js";
 import { createRecordingLogger, withChanges } from "../fixtures/game-data.js";
 import { createPlayerFrom, data, enterNextChapter, newController, runToEnd, standIn, storyLog } from "../fixtures/playthrough.js";
 
@@ -49,8 +50,15 @@ const ORDER = [
   "area.entered:CH03-A02",
   "event.completed:CH03-E004",
   "event.completed:CH03-E005",
+  "area.entered:CH03-A03",
+  "encounter.completed:CH03-E006",
+  "event.completed:CH03-E006",
+  "event.completed:CH03-E007",
+  "event.completed:CH03-E008",
+  "event.completed:CH03-E009",
+  "quest.completed:CH03-Q001",
 ];
-const LAST = { areaId: "CH03-A02", stage: "ch03_station", objectiveId: "CH03-OBJ-EDGE", checkpoints: ["CH03-CP01", "CH03-CP02"] };
+const LAST = { areaId: "CH03-A03", stage: "ch03_edge", objectiveId: "CH03-OBJ-KEEPER", checkpoints: ["CH03-CP01", "CH03-CP02", "CH03-CP03"] };
 
 test("the demo goes through chapter 3, and every save on its way plays on to the same end", () => {
   const logger = createRecordingLogger();
@@ -174,7 +182,7 @@ test("the station: water goes only where the openings lead, and one way of 64 br
   assert.deepEqual(solutions, [{ a: 2, b: 1, c: 1, d: 1 }]);
 });
 
-test("the station's door says why it stays shut, the wheel uncovers the map and the log, and then the end of what is made", () => {
+test("the station's door says why it stays shut, the wheel uncovers the map and the log, and one can walk to and fro", () => {
   const player = createPlayerAtStation({}, { x: 800, y: 438 });
   assert.ok(!isShown(data.areas["CH03-A02"].markers.find(({ id }) => id === "CH03-A02-MAP"), player.state.flags));
   player.walk([940, 438]);
@@ -186,19 +194,111 @@ test("the station's door says why it stays shut, the wheel uncovers the map and 
 
   const open = createPlayerAtStation({ ch03_wheel_turning: true }, { x: 800, y: 438 });
   open.walk([926, 438]);
-  open.interact();
+  open.walk([946, 438]);
   assert.equal(open.said.at(-1), "先和维恩看看分区图。");
   open.walk([791, 438], [791, 150]);
   open.interact();
   assert.equal(open.state.progress.objectiveId, "CH03-OBJ-EDGE");
-  open.walk([791, 438], [926, 438]);
-  open.interact();
-  assert.match(open.said.at(-1), /第三章做到这里/);
-  open.walk([30, 438], [4, 438]);
+  open.walk([791, 438], [30, 438], [4, 438]);
   assert.equal(open.state.progress.areaId, "CH03-A01", "and back again");
   assert.equal(open.state.progress.stage, "ch03_station");
   open.walk([950, 280]);
   assert.equal(open.state.progress.areaId, "CH03-A02");
+});
+
+/** On the dry edge, the animal gone. */
+const createPlayerAtEdge = (flags = {}, position = { x: 200, y: 330 }) =>
+  createPlayer((state) => ({ ...standIn("CH03-A03", position, { stage: "ch03_edge", objectiveId: "CH03-OBJ-EDGE" })(state), flags: { ...state.flags, ch03_wheel_turning: true, ch03_map_seen: true, ch03_edge_fight_done: true, ...flags }, events: { ...state.events, ...(flags.ch03_edge_fight_done === false ? {} : { "CH03-E006": { status: "completed" } }) } }));
+
+test("the edge: four shares of water, and one of 6 places gives both enough", () => {
+  const puzzle = data.puzzles["puzzle.ch03-edge"];
+  const area = data.areas["CH03-A03"];
+  const solutions = [];
+  for (let i = 0; i < 6; i += 1) {
+    const places = { gate: i % 3, board: i >= 3 ? 1 : 0 };
+    const flags = withPuzzleFlags({}, { [puzzle.id]: places }, data);
+    // The intake takes 2, or 1 past its board; the gate serves the cistern or the field first, with 2.
+    const left = 4 - (places.board ? 1 : 2);
+    const [cistern, field] = [[0, 0], [2, left - 2], [left - 2, 2]][places.gate];
+    const share = (name) => [2, 1].find((count) => flags[`ch03_edge_${name}_${count}`]) ?? 0;
+    assert.deepEqual([share("cistern"), share("field")], [cistern, field], JSON.stringify(places));
+    assert.equal(share("intake"), 4 - left);
+    assert.equal(flags[puzzle.solvedWhen] === true, cistern >= 2 && field >= 1);
+    if (flags[puzzle.solvedWhen]) solutions.push(places);
+    const wetAt = (x, y) => area.decor.some((item) => /^(water|basinWater)$/.test(item.kind) && isShown(item, flags) && x >= item.x && x <= item.x + item.w && y >= item.y && y <= item.y + item.h);
+    assert.deepEqual([wetAt(230, 230), wetAt(280, 228), wetAt(600, 228), wetAt(300, 180), wetAt(400, 120)], [cistern >= 2, cistern > 0, field > 0, places.gate > 0, true], `seen ${JSON.stringify(places)}`);
+    assert.equal(area.decor.some((item) => item.kind === "puddle" && isShown(item, flags)), cistern === 1, "one share only wets the bottom");
+    const felt = area.waterways.paths.filter((path) => isShown(path, flags)).map(({ points, end }) => `${points.at(-1)[0]}:${end}`);
+    assert.deepEqual(felt.sort(), ["530:flows", ...(cistern ? [`262:${cistern >= 2 ? "flows" : "still"}`] : []), ...(field ? ["684:flows"] : [])].sort());
+  }
+  assert.deepEqual(solutions, [{ gate: 1, board: 1 }]);
+});
+
+test("the edge by hand: every step says what comes first, and the place answers what was done", () => {
+  const player = createPlayerAtEdge();
+  const last = () => player.said.at(-1);
+  player.walk([320, 330], [320, 150]);
+  player.interact();
+  assert.equal(last(), "先问问水窖旁的人。");
+  player.walk([530, 200]);
+  player.interact();
+  assert.equal(last(), "先让水窖和菜地都有一点水。");
+  player.walk([620, 420], [926, 420]);
+  player.interact();
+  assert.equal(last(), "水窖和菜地还缺水。先想想办法。");
+  player.walk([300, 420], [245, 312]);
+  const talk = () => {
+    player.send(createInteractIntent());
+    const { dialogueId } = player.state.events["CH03-E007"];
+    player.interact();
+    return dialogueId;
+  };
+  assert.equal(talk(), "CH03-DLG-003");
+  assert.equal(player.state.progress.objectiveId, "CH03-OBJ-EASE");
+  assert.equal(talk(), "CH03-DLG-022");
+  player.walk([320, 312], [452, 312], [452, 150]);
+  player.interact();
+  player.walk([320, 150]);
+  player.interact();
+  assert.equal(player.state.flags.ch03_edge_eased, true);
+  player.walk([320, 312], [245, 312]);
+  assert.equal(talk(), "CH03-DLG-023");
+  assert.equal(player.state.progress.objectiveId, "CH03-OBJ-INTAKE", "talking again changes nothing");
+  player.walk([620, 420], [926, 420]);
+  player.interact();
+  assert.equal(last(), "抽水口的刻度上有新的湿痕。先看一看。");
+  player.walk([620, 420], [530, 200]);
+  player.interact();
+  assert.equal(player.state.progress.quests["CH03-Q001"], "completed");
+  player.walk([620, 420], [926, 420]);
+  player.interact();
+  assert.match(last(), /第三章做到这里/);
+  player.walk([4, 420]);
+  assert.equal(player.state.progress.areaId, "CH03-A02");
+  player.walk([950, 438]);
+  assert.equal(player.state.progress.areaId, "CH03-A03");
+});
+
+test("nobody gets past the animal, and nothing can be moved while it is there", () => {
+  for (const y of [308, 420, 512]) {
+    const player = createPlayerAtEdge({ ch03_edge_fight_done: false }, { x: 60, y: 420 });
+    player.walk([110, y], [175, y]);
+    assert.equal(player.state.world.encounter?.id, "CH03-ENC-EDGE", `at y ${y}`);
+  }
+  // All the floor that can be reached without stepping into the fight ends before the rocks do.
+  const area = data.areas["CH03-A03"];
+  const { trigger } = data.encounters["CH03-ENC-EDGE"];
+  const free = (x, y) => x >= 8 && y >= 8 && x <= 952 && y <= 532 && !area.obstacles.some((o) => x > o.x - 8 && x < o.x + o.w + 8 && y > o.y - 8 && y < o.y + o.h + 8);
+  const inFight = (x, y) => x >= trigger.x && x <= trigger.x + trigger.w && y >= trigger.y && y <= trigger.y + trigger.h;
+  const seen = new Set(["60,420"]);
+  for (const place of seen) {
+    const [x, y] = place.split(",").map(Number);
+    for (const [nx, ny] of [[x + 4, y], [x - 4, y], [x, y + 4], [x, y - 4]]) if (free(nx, ny) && !inFight(nx, ny)) seen.add(`${nx},${ny}`);
+  }
+  assert.ok(Math.max(...[...seen].map((place) => Number(place.split(",")[0]))) < 170, "no way round");
+  const player = createPlayerAtEdge({ ch03_edge_fight_done: false }, { x: 320, y: 150 });
+  player.interact();
+  assert.equal(player.said.at(-1), "那只动物还在附近，现在动手太危险。");
 });
 
 test("under the old log lies a herb pouch", () => {

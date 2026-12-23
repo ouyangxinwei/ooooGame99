@@ -217,7 +217,7 @@ export function createCanvasRenderer(canvas, data) {
       else if (spriteOf(enemy)) enemySprite.draw(context, spriteOf(enemy), enemy, now);
     };
     enemySprite.update(encounter, now);
-    enemySprite.drawFalls(context, spriteOf, now, (enemy, progress) => isFoeFigure(enemy.figure) && drawFoeFall(context, enemy, progress));
+    enemySprite.drawFalls(context, spriteOf, now, (enemy, progress) => isFoeFigure(enemy.figure) && drawFoeFall(context, enemy, progress, now, player.x));
     // Whoever stands further south is drawn over the others.
     const fromNorth = [...enemies].sort((a, b) => a.y - b.y);
     for (const enemy of fromNorth) if (enemy.y <= player.y) drawEnemy(enemy);

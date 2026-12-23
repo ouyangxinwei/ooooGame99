@@ -14,6 +14,7 @@ import { isBodyInTelegraph } from "../../game/rules/geometry.js";
 import { createAttackIntent, createMoveIntent } from "../../game/rules/intents.js";
 import { createInitialState } from "../../game/rules/state.js";
 import { stepGame } from "../../game/rules/step.js";
+import { drawFoeFall } from "../../game/render/foe-figures.js";
 import { createFakeStorage, createRecordingLogger, loadGameData } from "../fixtures/game-data.js";
 
 const data = buildGameData({ trial: "foes" });
@@ -212,4 +213,18 @@ test("the check finds numbers that could not work, and chapter 1 has none of the
   assert.match(check((c) => { c.enemyTypes[CHARGER.id].laneWidth = 200; }), /too short to leave/);
   assert.match(check((c) => { c.enemyTypes[THROWER.id].keepAway = 200; }), /keepAway must lie below/);
   assert.match(check((c) => { c.encounters["TRIAL-FOES-ENC-4"].enemies[1].typeId = THROWER.id; }), /only one enemy may attack from afar/);
+});
+
+test("the beaten charger runs away from the player, whichever way it faces; the others sink where they stood", () => {
+  const seenAt = (figure, facing, playerX, progress) => {
+    let x = null;
+    const context = new Proxy({}, { get: (_, name) => (...args) => { if (name === "translate" && x === null) [x] = args; }, set: () => true });
+    drawFoeFall(context, { x: 300, y: 300, figure, facing, phase: "recovery", phaseProgress: 0 }, progress, 0, playerX);
+    return x;
+  };
+  for (const facing of ["east", "west", "north"]) {
+    assert.ok(seenAt("charger", facing, 350, 0.5) < 260, facing);
+    assert.ok(seenAt("charger", facing, 250, 0.5) > 340, facing);
+  }
+  assert.equal(seenAt("warden", "west", 250, 0.5), 300);
 });

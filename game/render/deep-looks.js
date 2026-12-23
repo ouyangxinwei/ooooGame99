@@ -1,7 +1,7 @@
 /**
  * @module render/deep-looks
  * Responsibility: the temporary picture of what chapter 3 adds below and above ground (0194): the mouths of great
- *   pipes and a walled up branch, a water wheel and the map of the network, drawn by the program on the shapes of the area data.
+ *   pipes and a walled up branch, a water wheel, the map of the network and an intake, drawn by the program on the shapes of the area data.
  * Owns state: none.
  * Public API: DEEP_LOOKS
  * Depends on: none
@@ -23,7 +23,7 @@ const COLORS = Object.freeze({
   thick: "#3a352c",
 });
 
-export const DEEP_LOOKS = Object.freeze({ pipeMouth: drawPipeMouth, sealedStones: drawSealedStones, waterWheel: drawWaterWheel, zoneMap: drawZoneMap });
+export const DEEP_LOOKS = Object.freeze({ pipeMouth: drawPipeMouth, sealedStones: drawSealedStones, waterWheel: drawWaterWheel, zoneMap: drawZoneMap, intake: drawIntake });
 
 /** One turn of the wheel. */
 const WHEEL_MS = 9000;
@@ -100,6 +100,28 @@ function drawZoneMap(context, { x, y, w, h }) {
   disc(context, COLORS.thick, cx, cy, 9);
   // The one whose number the traveller knows from the station.
   disc(context, COLORS.mechanism, places[20][0], places[20][1], 4.5);
+}
+
+/** The mouth that takes water for the city: a ring of the same stone as the station there, with its gauge in front. */
+function drawIntake(context, { x, y, w, h }, area, now) {
+  const [cx, cy, r] = [x + w / 2, y + h / 2 - 6, Math.min(w, h) / 2 - 8];
+  fill(context, COLORS.joint, x, y, w, h);
+  fill(context, COLORS.stone, x + 2, y + 2, w - 4, h - 4);
+  for (let i = 1; i < 4; i += 1) fill(context, COLORS.stoneDark, x + 2, y + (i * h) / 4, w - 4, 1);
+  disc(context, COLORS.stoneDark, cx, cy, r);
+  disc(context, COLORS.water, cx, cy, r - 5);
+  disc(context, COLORS.depth, cx, cy, r - 18);
+  // It never stops drawing: the water turns in towards the middle.
+  context.strokeStyle = COLORS.stoneLight;
+  context.lineWidth = 2;
+  for (let i = 0; i < 3; i += 1) {
+    const turn = now / 700 + (i * Math.PI * 2) / 3;
+    context.beginPath();
+    context.arc(cx, cy, r - 10 - i * 2, turn, turn + 1.1);
+    context.stroke();
+  }
+  fill(context, COLORS.line, cx - 5, y + h - 20, 10, 18);
+  for (let i = 0; i < 4; i += 1) fill(context, COLORS.thick, cx - 5, y + h - 18 + i * 4, i % 2 ? 5 : 8, 1);
 }
 
 function disc(context, color, x, y, r) {

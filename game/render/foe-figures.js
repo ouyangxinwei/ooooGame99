@@ -3,7 +3,7 @@
  * Responsibility: draw the kinds of enemies from chapter 2 on by the program (0183) until there are pictures: a small
  *   stone thrower, a horned beast and a stone warden with a shield.
  * Owns state: none.
- * Public API: FOE_HEIGHT, isFoeFigure(figure), drawFoe(context, enemy, now), drawFoeFall(context, enemy, progress)
+ * Public API: FOE_HEIGHT, isFoeFigure(figure), drawFoe(context, enemy, now), drawFoeFall(context, enemy, progress, now?, playerX?)
  * Depends on: rules/geometry
  *
  * Everything shown follows the encounter view; it never decides a hit.
@@ -28,6 +28,8 @@ const COLORS = Object.freeze({
   dust: "#cbbf9f",
 });
 const FEET_BELOW = 10;
+// How far the charger gets before it is out of sight.
+const RUN_AWAY = 170;
 // From here on in the windup the stone is in the air; it lands in the step the throw is judged.
 const LET_GO = 0.7;
 
@@ -48,7 +50,15 @@ export function drawFoe(context, enemy, now) {
 }
 
 /** It sinks together where it fell. */
-export function drawFoeFall(context, enemy, progress) {
+export function drawFoeFall(context, enemy, progress, now = 0, playerX = enemy.x - 1) {
+  if (enemy.figure === "charger") {
+    // It is an animal and only runs away from the player.
+    const away = playerX > enemy.x ? -1 : 1;
+    context.globalAlpha = Math.min(1, (1 - progress) * 2);
+    drawBody(context, { ...enemy, x: enemy.x + away * RUN_AWAY * progress, facing: away > 0 ? "east" : "west", phase: "strike", flashing: false, guarding: false }, now, 1);
+    context.globalAlpha = 1;
+    return;
+  }
   context.globalAlpha = 1 - progress;
   drawBody(context, { ...enemy, phase: "recovery", flashing: progress < 0.2, guarding: false }, 0, 1 - 0.7 * progress);
   context.globalAlpha = 1;
