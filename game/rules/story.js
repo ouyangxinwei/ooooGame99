@@ -328,6 +328,7 @@ export function explainExit(story, exit) {
  * The exit into the next chapter (nextChapter: true, 0186) is no place to walk to: it is taken wherever the player stands
  * once nextChapter is true.
  * A way inside the area that is still closed (closedWays, 0194) says why when the player comes up to it.
+ * What has to happen before that (first: [{ flag, text }], 0203) is named instead while it is still to come.
  * Nobody leaves an area in the middle of a fight (fighting, 0188): it ends with one side beaten.
  * onReach sets the stage and objective and starts quests; with a transition it also returns where the
  * player now stands, so rules/step moves player and area in this same step (0032 section 4.1).
@@ -336,8 +337,9 @@ export function explainExit(story, exit) {
 export function checkExit(story, previousPlayer, player, data, { leaving = false, nextChapter = false, fighting = false } = {}) {
   const area = data.areas[story.progress.areaId];
   let result = { story, events: [], transition: null };
-  for (const { id, trigger, flag, text } of area.closedWays ?? []) {
-    if (story.flags[flag] === true || !isInsideRect(player.x, player.y, trigger) || isInsideRect(previousPlayer.x, previousPlayer.y, trigger)) continue;
+  for (const { id, trigger, first = [], ...way } of area.closedWays ?? []) {
+    const { flag, text } = first.find((one) => story.flags[one.flag] !== true) ?? way;
+    if (story.flags[way.flag] === true || !isInsideRect(player.x, player.y, trigger) || isInsideRect(previousPlayer.x, previousPlayer.y, trigger)) continue;
     result.events.push(ruleEvent(RULE_EVENT.EXIT_BLOCKED, "INFO", { areaId: area.id, exitId: id, reason: "flag_missing", detail: flag, hint: text }));
   }
   for (const exit of area.exits ?? []) {

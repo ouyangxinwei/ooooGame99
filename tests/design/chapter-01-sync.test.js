@@ -25,7 +25,7 @@ for (const [name, check] of Object.entries(CHECKS)) {
 }
 
 // 0186: the same for the later chapters, whose files mark what the game does not have yet.
-for (const number of ["02", "03"]) for (const [name, check] of Object.entries({ "dialogue and observation lines": sync.checkDialogues, objectives: sync.checkObjectives, "names and hints in the scenes": sync.checkSceneTexts, "quests, events and flags": sync.checkRegistry, "rewards, checkpoints and puzzle hints": sync.checkLaterChapter })) {
+for (const number of ["02", "03", "04"]) for (const [name, check] of Object.entries({ "dialogue and observation lines": sync.checkDialogues, objectives: sync.checkObjectives, "names and hints in the scenes": sync.checkSceneTexts, "quests, events and flags": sync.checkRegistry, "rewards, checkpoints and puzzle hints": sync.checkLaterChapter })) {
   test(`chapter ${Number(number)}: design and game agree on ${name}`, () => assert.deepEqual(check(sync.readDesign(number), sync.ofChapter(all, `CH${number}`)), []));
 }
 

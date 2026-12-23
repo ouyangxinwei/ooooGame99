@@ -124,6 +124,13 @@ export const AREA_CH03_A06 = {
   exits: [
     // The end of the chapter.
     { id: "CH03-A06-EXIT-SOUTH", markerId: "CH03-A06-EXIT-SOUTH", trigger: { x: 440, y: 512, w: 80, h: 28 }, requiresFlags: [DONE], onReach: { stage: "ch03_complete", objectiveId: "CH03-OBJ-CHAPTER-DONE" } },
+    {
+      // Taken with "继续第四章" from the pause menu or the result screen (0203), never by walking.
+      id: "CH03-A06-NEXT-CHAPTER",
+      nextChapter: true,
+      requiresFlags: [DONE],
+      onReach: { stage: "ch04_outskirts", objectiveId: "CH04-OBJ-OUTSKIRTS", startQuests: ["CH04-Q001"], transition: { areaId: "CH04-A01", position: { x: 60, y: 300 }, facing: "east", checkpointId: "CH04-CP01" } },
+    },
     { id: "CH03-A06-EXIT-NORTH", markerId: "CH03-A06-EXIT-NORTH", trigger: { x: 60, y: 0, w: 60, h: 16 }, onReach: { transition: { areaId: "CH03-A05", position: { x: 800, y: 478 }, facing: "north" } } },
     {
       id: "CH03-A06-EXIT-EAST",

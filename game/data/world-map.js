@@ -79,4 +79,12 @@ export const WORLD_MAPS = [
     ],
     ways: [{ from: "gallery", to: "station" }, { from: "station", to: "edge" }, { from: "edge", to: "settlement" }, { from: "settlement", to: "records" }, { from: "records", to: "proving" }, { from: "proving", to: "second" }],
   },
+  {
+    // Towards the core (0203). It grows with the areas that can be played.
+    id: "CH04",
+    width: 648,
+    height: 316,
+    nodes: [{ id: "outskirts", name: "中央核心外围", areaIds: ["CH04-A01"], x: 12, y: 88, w: 112, h: 63 }],
+    ways: [],
+  },
 ];

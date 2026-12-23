@@ -9,10 +9,11 @@ const NOT_YET = "未实现";
 const SECTIONS = {
   "01": { talks: ["1. 主线", "2. 可选探索"], objectives: "4. 当前目标", quests: "1. 主线任务", events: ["2. 关键事件"], flags: ["3. 状态键"] },
   "02": { talks: ["1. 主线", "2. 可选内容"], objectives: "3. 当前目标", quests: "1. 任务", events: ["2. 主线事件", "3. 可选事件"], flags: ["6. 状态键"] },
+  "04": { talks: ["1. 主线", "2. 可选内容"], objectives: "3. 当前目标", quests: "1. 任务", events: ["2. 主线事件", "3. 可选事件", "7. 其他编号"], flags: ["6. 状态键"] },
   "03": { talks: ["1. 主线", "2. 可选内容"], objectives: "3. 当前目标", quests: "1. 任务", events: ["2. 主线事件", "3. 可选事件"], flags: ["6. 状态键"] },
 };
 
-const CHAPTERS = ["CH01", "CH02", "CH03"];
+const CHAPTERS = ["CH01", "CH02", "CH03", "CH04"];
 
 /** Only what belongs to one chapter, "CH01" for one. Things, weapons and the like stay as they are. */
 export function ofChapter(data, chapter) {
@@ -117,7 +118,7 @@ function getSceneTexts(data) {
   for (const thing of Object.values(data.interactables)) shown.add(thing.name);
   const refusing = [...Object.values(data.events), ...Object.values(data.areas).flatMap((area) => area.exits)];
   for (const { refusalHints = [] } of refusing) for (const hint of refusalHints) shown.add(hint.text);
-  for (const { closedWays = [] } of Object.values(data.areas)) for (const { text } of closedWays) shown.add(text);
+  for (const { closedWays = [] } of Object.values(data.areas)) for (const { text, first = [] } of closedWays) for (const one of [{ text }, ...first]) shown.add(one.text);
   for (const map of Object.values(data.worldMaps)) for (const node of map.nodes) for (const text of [node.name, ...(node.marks ?? []).flatMap((mark) => [mark.before, mark.after]).filter(Boolean)]) shown.add(text);
   for (const { startHint, doneHint } of Object.values(data.encounters)) for (const hint of [startHint, doneHint]) if (hint) shown.add(hint);
   return shown;

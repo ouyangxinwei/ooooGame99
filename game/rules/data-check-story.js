@@ -362,14 +362,15 @@ function findStepExit(area, { untilStage, untilExit }) {
   return (area.exits ?? []).find((e) => (untilExit ? e.id === untilExit && e.onReach?.transition : e.onReach?.stage === untilStage));
 }
 
-/** A closed way (0194) stands at an obstacle that opens with the same flag, and says why it is closed. */
+/** A closed way (0194) stands at an obstacle that opens with the same flag, and says why it is closed. first: what comes before (0203). */
 function checkClosedWays(area, data) {
-  return (area.closedWays ?? []).flatMap(({ id, trigger, flag, text }) => {
+  return (area.closedWays ?? []).flatMap(({ id, trigger, flag, text, first = [] }) => {
     const opens = Object.hasOwn(data.flags ?? {}, String(flag)) && area.obstacles.some(({ openWhenFlag }) => openWhenFlag === flag);
     return [
       ...(opens ? [] : [`closed way ${id}: nothing opens with flag ${flag}`]),
       ...(trigger?.w > 0 && trigger?.h > 0 ? [] : [`closed way ${id}: trigger must be a non-empty rect`]),
-      ...(typeof text === "string" && text.trim() !== "" ? [] : [`closed way ${id}: has no text`]),
+      ...[{ text }, ...first].filter((one) => typeof one.text !== "string" || one.text.trim() === "").map(() => `closed way ${id}: has no text`),
+      ...first.filter((one) => one.flag === flag || !Object.hasOwn(data.flags ?? {}, String(one.flag))).map((one) => `closed way ${id}: flag ${one.flag} is missing, or the way's own`),
     ];
   });
 }

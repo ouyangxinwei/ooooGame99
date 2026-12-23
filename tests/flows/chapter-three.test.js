@@ -732,7 +732,8 @@ test("what the link does stands on the screen, and what was said of its pause go
   const overlay = createStoryOverlay(story, data);
   const boxSays = (controlMode = "manual") => {
     overlay.update({ state: last.state, runStatus: "running", controlMode }, "keyboard");
-    return story.children.map(({ textContent }) => textContent).filter(Boolean);
+    // The button of the next chapter stands below them (0203).
+    return story.children.map(({ textContent }) => textContent).filter((text) => text && text !== "继续第四章");
   };
   const goal = "第三章完成。下一章方向：前往中央核心。";
   assert.deepEqual(boxSays(), [goal, "E 暂停连接：连接石"]);
@@ -794,7 +795,7 @@ test("the end: the founder after the water, the door after the founder, then the
   player.walk([480, 500]);
   assert.deepEqual([player.state.progress.checkpointId, player.state.progress.stage], ["CH03-CP09", "ch03_second"]);
   player.walk([480, 520]);
-  assert.deepEqual([player.state.progress.stage, isResultStage(player.state, data), getNextChapter(player.state, data)], ["ch03_complete", true, null]);
+  assert.deepEqual([player.state.progress.stage, isResultStage(player.state, data), getNextChapter(player.state, data)], ["ch03_complete", true, "CH04"]);
   player.walk([480, 300], [950, 300]);
   assert.deepEqual([player.state.progress.areaId, isResultStage(player.state, data)], ["CH03-A07", false]);
 });

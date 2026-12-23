@@ -26,6 +26,6 @@ test("the link check finds a missing file and a wrong letter case, and leaves go
 });
 
 test("a save is made for a checkpoint of any chapter, and an unknown one is refused", () => {
-  for (const id of ["CH01-CP02", "CH02-CP01", "CH03-CP04"]) assert.equal(JSON.parse(makeSave(id)).checkpointId, id);
+  for (const id of ["CH01-CP02", "CH02-CP01", "CH03-CP04", "CH04-CP01"]) assert.equal(JSON.parse(makeSave(id)).checkpointId, id);
   assert.throws(() => makeSave("CH09-CP01"), /CH09-CP01/);
 });

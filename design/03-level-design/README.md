@@ -6,7 +6,7 @@
 - [第一章索引](./chapter-01/README.md)：开发者首要入口。
 - [第二章主设计](./chapter-02/chapter-02-master-v1.0.md)：开发入口，0.1.70 起全章已实现；体验目标见[第二章关卡设计](./chapter-02-level-design-v0.1.md)
 - [第三章主设计](./chapter-03/chapter-03-master-v1.0.md)：开发入口，0.1.79 起全部可玩；体验目标见[第三章关卡设计](./chapter-03-level-design-v0.1.md)
-- [第四章主设计](./chapter-04/chapter-04-master-v1.0.md)：开发入口，未实现；体验目标见[第四章关卡设计](./chapter-04-level-design-v0.1.md)
+- [第四章主设计](./chapter-04/chapter-04-master-v1.0.md)：开发入口，0.1.81 起一处一处实现，没做的行标“未实现”；体验目标见[第四章关卡设计](./chapter-04-level-design-v0.1.md)
 
 ## 第一章读取原则
 1. 先读第一章索引和主设计文档，再按任务打开对应区域文件。

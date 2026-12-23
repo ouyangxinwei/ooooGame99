@@ -1,6 +1,6 @@
 # 第四章关卡实施主设计 V1.0
 
-- 状态：**当前基线。制作人 2026-12-23 批准，未实现。** 名称、奖励和数值是暂定内容，坐标在开发时定。
+- 状态：**当前基线。制作人 2026-12-23 批准，正在一处一处实现。** 哪些还没做，看登记表和正式文本里的“未实现”。名称、奖励和数值是暂定内容，坐标在开发时定。
 - 职责：第四章的地图、流程、谜题、遭遇、可选内容、结局和完成标准。开发第四章先读这里。
 - 相关：[任务与事件登记表](chapter-04-event-registry-v1.0.md)、[正式文本](chapter-04-texts-v1.0.md)。体验目标、各区域的叙事和情绪见[第四章关卡设计 V0.1](../chapter-04-level-design-v0.1.md)；两份不同时以本文件为准。
 - 系统规则不在这里重写：[战斗](../../02-gameplay/combat-enemy-and-boss-design-v0.1.md)、[谜题](../../02-gameplay/puzzle-design-v0.1.md)、[源流能力](../../02-gameplay/sourceflow-rules-v0.1.md)、[节点和连接](../../02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md)、[委托、隐藏区域、捷径和回访](../../00-overview/gameplay-and-presentation-decisions-v0.2.md)第 4.4 节、[成长和商店](../../02-gameplay/character-build-items-and-trade-v0.1.md)、[界面和存档](../../05-ui-audio/game-ui-and-interaction-design-v0.1.md)。

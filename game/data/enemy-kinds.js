@@ -8,7 +8,7 @@
  *
  * All use the basic behaviour with fields of their own, described in rules/enemy-behaviours; the other numbers mean the
  * same as in data/ch01-encounters. Until there are pictures render/foe-figures draws them. Chapter 2 uses the
- * thrower (0188), chapter 3 the warden (0194) and the charger (0196); every number awaits play-testing. autopilotDistance is where the demo run waits for the attack.
+ * thrower (0188), chapter 3 the warden (0194) and the charger (0196), chapter 4 all of them (0203); every number awaits play-testing. autopilotDistance is where the demo run waits for the attack.
  */
 export const ENEMY_KINDS = [
   {
