@@ -33,11 +33,21 @@
 | [跨平台与设备兼容性](13-cross-platform-compatibility/README.md) | 平台/设备矩阵、兼容性验证与回归 | 候选待研究 |
 | [功能开关与动态配置](14-feature-flags-remote-config/README.md) | 灰度启用、运行时参数、回滚与配置审计 | 候选待研究 |
 | [后台任务与事件处理](15-background-jobs-events/README.md) | 异步任务、队列、重试、幂等与失败恢复 | 候选待研究 |
+| [系统可观测性与运行监控](16-observability-monitoring/README.md) | 系统健康、运行指标、日志关联、追踪与告警 | 候选待研究 |
+| [无障碍与包容性设计](17-accessibility-inclusive-design/README.md) | 键盘操作、辅助技术、内容感知与可访问性验证 | 候选待研究 |
+| [用户体验与可用性验证](18-ux-usability-validation/README.md) | 用户任务、可用性测试、体验问题与改进验证 | 候选待研究 |
+| [通知与消息交付](19-notification-delivery/README.md) | 通知渠道、发送状态、用户偏好与交付可靠性 | 候选待研究 |
+| [离线优先与数据同步](20-offline-first-sync/README.md) | 离线操作、多端同步、冲突检测与恢复 | 候选待研究 |
+| [搜索与索引系统](21-search-indexing/README.md) | 全文检索、筛选排序、索引更新与相关性 | 候选待研究 |
+| [状态机与业务流程建模](22-state-machine-workflow/README.md) | 状态定义、合法转换、流程约束与异常恢复 | 候选待研究 |
+| [插件与扩展架构](23-plugin-extension-architecture/README.md) | 插件接口、注册发现、生命周期、隔离与兼容 | 候选待研究 |
+| [发布与版本治理](24-release-version-governance/README.md) | 版本标识、发布记录、兼容策略、升级与回退 | 候选待研究 |
+| [文档与知识资产治理](25-documentation-knowledge-governance/README.md) | 文档权威来源、版本、有效性、重复与过期治理 | 候选待研究 |
 
 ## 目录编号规则
 
 - 本目录下的主题文件夹统一采用两位数字-主题名称/格式，从 01 开始。
-- 新增主题时，使用当前已存在的最大编号加 1；当前主题编号为 01–15，下一个编号为 16。
+- 新增主题时，使用当前已存在的最大编号加 1；当前主题编号为 01–25，下一个编号为 26。
 - 编号只在本目录内独立管理；删除或归档主题后不重新编号，也不复用已经使用过的编号。
 - 主题改名时保留原编号，只修改主题名称；同一目录内不得出现重复编号。
 
