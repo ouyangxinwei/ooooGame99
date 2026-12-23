@@ -39,6 +39,10 @@
 ## 专项状态字段审计
 
 - [状态字段专项审计计划 V0.1](state-field-audit-plan-v0.1.md)：推进 Flag ID、World 生命周期和 Autopilot 字段级审计；本阶段仅静态审计，不修改运行逻辑。
+- [Flag ID 专项审计 V0.1](flag-id-audit-v0.1.md)：区分普通故事旗标与谜题派生旗标，列出代表性 ID 和全量检索缺口。
+- [World 生命周期专项审计 V0.1](world-lifecycle-audit-v0.1.md)：梳理 encounter 与 perception 两个已确认子域的创建、更新、清理和存档边界。
+- [Autopilot 字段级专项审计 V0.1](autopilot-field-audit-v0.1.md)：梳理 11 个字段的主要转换、validator 约束和测试映射；ARRIVED 等边界仍待确认。
+
 
 ## 下一阶段：状态转换矩阵
 
