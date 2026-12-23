@@ -94,5 +94,6 @@
 - [12｜动态环境与世界模拟体系](12-12-dynamic-world-simulation/README.md)：研究昼夜、天气及环境状态对游戏规则和世界的持续影响。
 - [13｜NPC 日常行为与关系模拟体系](13-13-npc-behavior-relationship/README.md)：在现有对话和任务基础上研究 NPC 日程、自主行为和关系变化。
 - [14｜游戏拍照、录像与分享体系](14-14-photo-video-sharing/README.md)：研究玩家拍照、过程录像、导出和分享能力。
+- [15｜章节传送点与跨章节回访](15-15-teleport-points/README.md)：研究在固定传送点之间往返已完成章节、回访新增剧情，以及主线进度与当前所在区域分离等问题（原 `todo/teleport-points/` 整体迁入；尚未批准开发）。
 
 以上均为长期规划主题，不代表已经批准具体技术选型或启动开发。现有 WP 编号记录仍统一维护在本文件中；许愿池收集与转化规则继续见 [workflow-v0.1.md](workflow-v0.1.md)。
