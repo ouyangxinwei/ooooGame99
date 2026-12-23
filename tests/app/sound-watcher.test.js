@@ -81,6 +81,7 @@ test("the city, the station and the halls below have their own air; the station 
   assert.equal(heard("CH03-A01"), "deep-air far-water drips");
   assert.equal(heard("CH03-A05"), "deep-air drips", "behind the gate nothing moves");
   assert.equal(heard("CH04-A01"), "deep-air far-water");
+  assert.equal(heard("CH04-A02"), "deep-air far-water");
   assert.equal(heard("CH03-A04"), "wind", "above the ground again");
   assert.equal(heard("CH02-A05", { ...running, runStatus: "paused" }), "");
   assert.equal(heard("CH03-A01", {}, 1), "");

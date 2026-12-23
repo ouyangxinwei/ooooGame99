@@ -84,5 +84,13 @@ export const AREA_CH04_A01 = {
     { id: "CH04-A01-EXIT-EAST", kind: "exit", x: 944, y: 300, label: "修复团体营地" },
   ],
   closedWays: [{ id: "CH04-A01-DOOR", trigger: { x: 874, y: 256, w: 36, h: 88 }, flag: SEEN, text: "先和维恩看看石壁。", first: [{ flag: FOUGHT, text: "路还被挡着。" }] }],
-  exits: [],
+  exits: [
+    {
+      id: "CH04-A01-EXIT-EAST",
+      markerId: "CH04-A01-EXIT-EAST",
+      trigger: { x: 936, y: 260, w: 24, h: 80 },
+      requiresFlags: [SEEN],
+      onReach: { stage: "ch04_camp", objectiveId: "CH04-OBJ-CAMP", transition: { areaId: "CH04-A02", position: { x: 30, y: 300 }, facing: "east" } },
+    },
+  ],
 };

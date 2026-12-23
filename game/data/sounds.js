@@ -168,9 +168,9 @@ export const SOUND_LOOPS = [
   // The low run of the station, only from the moment it works.
   { id: "sound.station-run", pitch: 95, volume: 0.16, swell: { seconds: 3, depth: 0.25 }, whenFlag: "ch02_station_running", areas: { "CH02-A05": 1 } },
   // Below the ground: the still air of large halls.
-  { id: "sound.deep-air", pitch: 130, volume: 0.07, swell: { seconds: 19, depth: 0.4 }, areas: { "CH02-A06": 0.7, "CH02-A07": 0.8, "CH02-A08": 1, "CH03-A01": 1, "CH03-A02": 0.7, "CH03-A05": 1, "CH03-A06": 0.8, "CH04-A01": 1 } },
+  { id: "sound.deep-air", pitch: 130, volume: 0.07, swell: { seconds: 19, depth: 0.4 }, areas: { "CH02-A06": 0.7, "CH02-A07": 0.8, "CH02-A08": 1, "CH03-A01": 1, "CH03-A02": 0.7, "CH03-A05": 1, "CH03-A06": 0.8, "CH04-A01": 1, "CH04-A02": 0.6 } },
   // Water somewhere else in the network. Not in the records: behind the gate nothing moves.
-  { id: "sound.far-water", pitch: 340, volume: 0.03, swell: { seconds: 8, depth: 0.5 }, areas: { "CH02-A06": 0.6, "CH02-A08": 0.6, "CH03-A01": 1, "CH03-A02": 0.7, "CH03-A06": 0.8, "CH04-A01": 1 } },
+  { id: "sound.far-water", pitch: 340, volume: 0.03, swell: { seconds: 8, depth: 0.5 }, areas: { "CH02-A06": 0.6, "CH02-A08": 0.6, "CH03-A01": 1, "CH03-A02": 0.7, "CH03-A06": 0.8, "CH04-A01": 1, "CH04-A02": 0.5 } },
   // Drops, each with its echo growing fainter.
   {
     id: "sound.drips",

@@ -133,6 +133,8 @@ const CLOTHES = Object.freeze({
   scholar: ["#4f6483", "#5a4634", "#c9bfa4"],
   founder: ["#7a3f3a", "#3a332e", "#b99a56"],
   keeper: ["#6d6a4e", "#a8a39a", "#8f8a68"],
+  repairer: ["#8c5a3c", "#33302b", "#b9b2a0"],
+  worn: ["#77736a", "#6e6257", "#5d5a52"],
   trader: ["#8a6236", "#4a3526", "#c4a26a"],
 });
 const PLAIN = ["#7b7060", "#5b4531", "#9a8f7a"];

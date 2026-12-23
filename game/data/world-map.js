@@ -84,7 +84,10 @@ export const WORLD_MAPS = [
     id: "CH04",
     width: 648,
     height: 316,
-    nodes: [{ id: "outskirts", name: "中央核心外围", areaIds: ["CH04-A01"], x: 12, y: 88, w: 112, h: 63 }],
-    ways: [],
+    nodes: [
+      { id: "outskirts", name: "中央核心外围", areaIds: ["CH04-A01"], x: 12, y: 88, w: 112, h: 63 },
+      { id: "camp", name: "修复团体营地", areaIds: ["CH04-A02"], x: 140, y: 88, w: 112, h: 63 },
+    ],
+    ways: [{ from: "outskirts", to: "camp" }],
   },
 ];

@@ -68,7 +68,7 @@
 | G45 | 第二章后半：A06–A08、Boss“闸口守卫”、隐藏区域、捷径 | [第二章主设计](../../design/03-level-design/chapter-02/chapter-02-master-v1.0.md) | 都已实现（0.1.70）；图片见 M23 | 完成；任务 0191–0193 |
 | G46 | 第三章前半：A01–A04、旧节点、商人 | [第三章主设计](../../design/03-level-design/chapter-03/chapter-03-master-v1.0.md) | 已实现（0.1.75）；图片见 M25 | 完成；任务 0194–0197 |
 | G47 | 第三章后半：A05–A07、Boss“失衡守护体”、连接、委托、隐藏区域、捷径 | [第三章主设计](../../design/03-level-design/chapter-03/chapter-03-master-v1.0.md) | 都已实现（0.1.79）；图片见 M25 | 完成；任务 0198–0201 |
-| G48 | 第四章前半：A01–A03、商人、委托、隐藏区域 | [第四章主设计](../../design/03-level-design/chapter-04/chapter-04-master-v1.0.md) | A01 已实现（0.1.81）；图片见 M27 | 进行中；任务 0203–0205 |
+| G48 | 第四章前半：A01–A03、商人、委托、隐藏区域 | [第四章主设计](../../design/03-level-design/chapter-04/chapter-04-master-v1.0.md) | A01、A02 已实现（0.1.82）；图片见 M27 | 进行中；任务 0203–0205 |
 | G49 | 第四章后半：A04–A07、Boss“核心守卫”、捷径、停下启动、选择和两个结局 | [第四章主设计](../../design/03-level-design/chapter-04/chapter-04-master-v1.0.md) | 没有 | 设计已批准（2026-12-23）；任务 0206–0209，在 G48 之后 |
 
 ### 0.2 两边不同，等制作人决定

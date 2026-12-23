@@ -5,9 +5,11 @@ import test from "node:test";
 import { STEP_MS } from "../../game/rules/constants.js";
 import { validateGameData } from "../../game/rules/data-check.js";
 import { getOpenCommissions } from "../../game/rules/commissions.js";
-import { getNextChapter } from "../../game/rules/queries.js";
+import { getActiveDialogue, getNextChapter } from "../../game/rules/queries.js";
+import { createInteractIntent } from "../../game/rules/intents.js";
+import { getShopInReach } from "../../game/rules/shops.js";
 import { createRecordingLogger, withChanges } from "../fixtures/game-data.js";
-import { createPlayerFrom, data, enterNextChapter, newController, runToEnd, storyLog } from "../fixtures/playthrough.js";
+import { createPlayerFrom, data, enterNextChapter, newController, runToEnd, standIn, storyLog } from "../fixtures/playthrough.js";
 
 /** Every save of chapter 3's demo, written by the version before chapter 4. */
 const OLD_SAVES = JSON.parse(readFileSync(new URL("../fixtures/saves/v4-ch03-0.1.80.json", import.meta.url), "utf8")).map((save) => JSON.stringify(save));
@@ -45,8 +47,10 @@ const ORDER = [
   "encounter.completed:CH04-E002",
   "event.completed:CH04-E002",
   "event.completed:CH04-E003",
+  "area.entered:CH04-A02",
+  "event.completed:CH04-E004",
 ];
-const LAST = { areaId: "CH04-A01", stage: "ch04_outskirts", objectiveId: "CH04-OBJ-CAMP", checkpoints: ["CH04-CP01"] };
+const LAST = { areaId: "CH04-A02", stage: "ch04_camp", objectiveId: "CH04-OBJ-UPKEEP", checkpoints: ["CH04-CP01", "CH04-CP02"] };
 
 test("the demo goes through chapter 4 as far as it is made, and every save on its way plays on to the same end", () => {
   const logger = createRecordingLogger();
@@ -94,10 +98,38 @@ test("the outskirts by hand: the wall waits for the fight, the way on for both, 
   after.walk([300, 300], [250, 172]);
   after.interact();
   assert.deepEqual([after.state.flags.ch04_wall_seen, after.state.progress.objectiveId], [true, "CH04-OBJ-CAMP"]);
-  after.walk([300, 300], [930, 300]);
-  assert.ok(after.state.player.x > 925, "the way is open");
-  after.interact();
-  assert.deepEqual(after.said, ["先和维恩看看石壁。", "第四章做到这里。前面的路会在以后的版本里打开。"]);
+  after.walk([300, 300], [946, 300]);
+  assert.deepEqual([after.said, after.state.progress.areaId, after.state.progress.stage], [["先和维恩看看石壁。"], "CH04-A02", "ch04_camp"]);
+});
+
+test("the camp in every order: only those who wait open the way on, and everybody else can be asked before or after", () => {
+  const AT = { WAITING: [516, 280], REPAIRER: [680, 280], MERCHANT: [330, 366], LETTER: [396, 382] };
+  const TALKS = { WAITING: "CH04-DLG-002", REPAIRER: "CH04-DLG-019", MERCHANT: "CH04-DLG-018", LETTER: "CH04-DLG-017" };
+  const orders = (names) => (names.length === 0 ? [[]] : names.flatMap((name) => orders(names.filter((other) => other !== name)).map((rest) => [name, ...rest])));
+  for (const order of orders(Object.keys(AT))) {
+    const player = createPlayer((state) => standIn("CH04-A02", { x: 50, y: 300 }, { stage: "ch04_camp", objectiveId: "CH04-OBJ-CAMP" })({ ...withFlags(state, "ch04_outskirts_fight_done", "ch04_wall_seen"), events: { ...state.events, "CH04-E002": { status: "completed" } } }));
+    for (const name of order) {
+      const wasOpen = player.state.flags.ch04_waiting_talked === true;
+      player.walk([500, 300], [890, 300]);
+      assert.equal(player.said.includes("先和等水的人谈谈。"), !wasOpen, order.join());
+      player.said.length = 0;
+      player.walk([500, 300], AT[name]);
+      player.send(createInteractIntent());
+      assert.equal(getActiveDialogue(player.state, data)?.dialogueId ?? Object.values(player.state.events).find(({ status }) => status === "in_progress")?.dialogueId, TALKS[name]);
+      player.interact();
+    }
+    assert.deepEqual([player.state.flags.ch04_waiting_talked, player.state.progress.objectiveId], [true, "CH04-OBJ-UPKEEP"]);
+    player.walk([330, 366]);
+    assert.equal(getShopInReach({ story: player.state, world: player.state.world, player: player.state.player }, data)?.id, "shop.quarter");
+    player.walk([500, 300], [930, 300]);
+    player.interact();
+    assert.deepEqual(player.said, ["第四章做到这里。前面的路会在以后的版本里打开。"]);
+    // Back to the wall and here again: nothing is lost or asked twice.
+    player.walk([10, 300]);
+    assert.deepEqual([player.state.progress.areaId, player.state.progress.stage, player.state.world.encounter ?? null], ["CH04-A01", "ch04_camp", null]);
+    player.walk([800, 300], [500, 300], [946, 300]);
+    assert.deepEqual([player.state.progress.areaId, player.state.progress.objectiveId], ["CH04-A02", "CH04-OBJ-UPKEEP"]);
+  }
 });
 
 test("the check finds what comes before a closed way without its flag or its words", () => {

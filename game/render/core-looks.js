@@ -1,7 +1,7 @@
 /**
  * @module render/core-looks
  * Responsibility: the temporary picture of what chapter 4 adds round the central core (0203): the wall with a mark for
- *   every place, drawn by the program on the shapes of the area data.
+ *   every place, the camp and those who wait in it, drawn by the program on the shapes of the area data.
  * Owns state: none.
  * Public API: CORE_LOOKS
  * Depends on: none
@@ -15,9 +15,16 @@ const COLORS = Object.freeze({
   stoneLight: "#a8a291",
   groove: "#3a352c",
   water: "#4f9fc4",
+  cloth: "#8f8468",
+  clothDark: "#6b624c",
+  patch: "#7a5f45",
+  timber: "#6b5136",
+  skin: "#c79d78",
+  hair: "#3f342a",
+  shadow: "rgba(12, 12, 10, 0.35)",
 });
 
-export const CORE_LOOKS = Object.freeze({ markWall: drawMarkWall });
+export const CORE_LOOKS = Object.freeze({ markWall: drawMarkWall, tent: drawTent, waterBucket: drawWaterBucket, sittingPeople: drawSittingPeople });
 
 /** A wall from end to end full of marks, no two rows alike; below each a groove. Few of them are still wet. */
 function drawMarkWall(context, { x, y, w, h }) {
@@ -60,6 +67,64 @@ function drawMark(context, x, y, kind, color) {
 function strokeLine(context, fromX, fromY, toX, toY) {
   context.moveTo(fromX, fromY);
   context.lineTo(toX, toY);
+}
+
+/** A tent seen from above its front: patched cloth over a ridge, open to the south. */
+function drawTent(context, { x, y, w, h }) {
+  fill(context, COLORS.shadow, x + 2, y + h - 4, w - 4, 4);
+  shape(context, COLORS.clothDark, [[x + 2, y + h - 4], [x + w * 0.22, y + 4], [x + w * 0.78, y + 4], [x + w - 2, y + h - 4]]);
+  shape(context, COLORS.cloth, [[x + 7, y + h - 7], [x + w * 0.25, y + 8], [x + w * 0.75, y + 8], [x + w - 7, y + h - 7]]);
+  shape(context, COLORS.groove, [[x + w * 0.38, y + h - 7], [x + w / 2, y + h * 0.36], [x + w * 0.62, y + h - 7]]);
+  fill(context, COLORS.timber, x + w / 2 - 1.5, y + 2, 3, h * 0.4);
+  fill(context, COLORS.patch, x + w * 0.24, y + h * 0.5, 15, 11);
+  fill(context, COLORS.patch, x + w * 0.7, y + h * 0.3, 11, 13);
+}
+
+/** A great tub of boards, looked into from above. level: how full it is, 0 to 1. */
+function drawWaterBucket(context, { x, y, w, h, level }) {
+  const [cx, cy, r] = [x + w / 2, y + h / 2, Math.min(w, h) / 2];
+  disc(context, COLORS.joint, cx, cy, r);
+  disc(context, COLORS.timber, cx, cy, r - 1);
+  context.strokeStyle = COLORS.joint;
+  context.lineWidth = 1;
+  context.beginPath();
+  for (let i = 0; i < 12; i += 1) {
+    const a = (i * Math.PI) / 6;
+    strokeLine(context, cx + Math.cos(a) * (r - 7), cy + Math.sin(a) * (r - 7), cx + Math.cos(a) * (r - 1), cy + Math.sin(a) * (r - 1));
+  }
+  context.stroke();
+  disc(context, COLORS.groove, cx, cy, r - 7);
+  disc(context, COLORS.water, cx, cy, (r - 8) * Math.sqrt(level));
+}
+
+/** People sitting side by side, wrapped in what they brought. */
+function drawSittingPeople(context, { x, y, w, h }) {
+  const COATS = [COLORS.patch, COLORS.clothDark, COLORS.stoneDark, COLORS.cloth];
+  const place = w / COATS.length;
+  COATS.forEach((coat, i) => {
+    const cx = x + (i + 0.5) * place;
+    fill(context, COLORS.shadow, cx - 11, y + h - 4, 22, 4);
+    shape(context, COLORS.joint, [[cx - 11, y + h - 2], [cx - 7, y + 11], [cx + 7, y + 11], [cx + 11, y + h - 2]]);
+    shape(context, coat, [[cx - 10, y + h - 3], [cx - 6, y + 12], [cx + 6, y + 12], [cx + 10, y + h - 3]]);
+    disc(context, COLORS.joint, cx, y + 7, 6.5);
+    disc(context, COLORS.skin, cx, y + 8, 5);
+    fill(context, COLORS.hair, cx - 5, y + 2, 10, 4);
+  });
+}
+
+function disc(context, color, x, y, r) {
+  context.fillStyle = color;
+  context.beginPath();
+  context.arc(x, y, r, 0, Math.PI * 2);
+  context.fill();
+}
+
+function shape(context, color, points) {
+  context.fillStyle = color;
+  context.beginPath();
+  points.forEach(([x, y], index) => (index ? context.lineTo(x, y) : context.moveTo(x, y)));
+  context.closePath();
+  context.fill();
 }
 
 function fill(context, color, x, y, w, h) {
