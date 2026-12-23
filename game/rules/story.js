@@ -392,7 +392,7 @@ export function checkExit(story, previousPlayer, player, data, { leaving = false
       }
       continue;
     }
-    if (!leaving && asksBeforeLeaving(result.story, exit, data)) {
+    if (!leaving && !exit.afterEvent && asksBeforeLeaving(result.story, exit, data)) {
       // Asked when the player comes in, and again when they set off further out after they stayed.
       const goesOn = previousPlayer.moving === false && player.moving && toEdge(player, area) < toEdge(previousPlayer, area);
       if (goesOn || !isInsideRect(previousPlayer.x, previousPlayer.y, exit.trigger)) result.events.push(ruleEvent(RULE_EVENT.EXIT_ASKED, "INFO", { areaId: area.id, exitId: exit.id }));
@@ -400,7 +400,7 @@ export function checkExit(story, previousPlayer, player, data, { leaving = false
     }
     const progress = result.story.progress;
     const isNew = data.stages.indexOf(exit.onReach.stage) > data.stages.indexOf(progress.stage);
-    const onReach = isNew ? exit.onReach : { transition: exit.onReach.transition, stage: progress.stage, objectiveId: progress.objectiveId };
+    const onReach = isNew ? { ...exit.onReach, objectiveId: chooseObjective(exit.onReach, result.story.flags) } : { transition: exit.onReach.transition, stage: progress.stage, objectiveId: progress.objectiveId };
     const events = [ruleEvent(RULE_EVENT.EXIT_REACHED, "INFO", { areaId: area.id, exitId: exit.id, from: progress.stage, to: onReach.stage })];
     const quests = { ...progress.quests };
     for (const questId of onReach.startQuests ?? []) {
@@ -450,7 +450,7 @@ function toEdge({ x, y }, { width, height }) {
  * Chosen once, when the talk starts; without any the entry stays as it always was.
  */
 function chooseReplies(story, event) {
-  const seen = ({ eventId }) => isEventDone(story.events[eventId]);
+  const seen = ({ eventId, flag }) => (flag === undefined ? isEventDone(story.events[eventId]) : story.flags[flag] === true);
   const replies = (event.replies?.groups ?? []).map((group) => group.find(seen)?.dialogueId).filter(Boolean);
   return replies.length > 0 ? { replies } : {};
 }
@@ -461,6 +461,11 @@ function getLines({ eventId, entry }, data) {
   if (!entry.replies) return lines;
   const { afterLine } = data.events[eventId].replies;
   return [...lines.slice(0, afterLine), ...entry.replies.flatMap((id) => data.dialogues[id].lines), ...lines.slice(afterLine)];
+}
+
+/** What to do next, or how it ended: the first variant whose flag is set (0209), otherwise the exit's own. */
+function chooseObjective({ objectiveId, objectiveVariants = [] }, flags) {
+  return objectiveVariants.find(({ flag }) => flags[flag] === true)?.objectiveId ?? objectiveId;
 }
 
 function missingRequirement(story, requires = {}) {

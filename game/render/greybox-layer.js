@@ -78,6 +78,8 @@ export function drawObstacleBlock(context, obstacle, open, opening) {
     context.fill();
     return;
   }
+  // Water that was never dug here (0209).
+  if (obstacle.kind === "canal" && open) return;
   context.fillStyle = COLORS[obstacle.kind] ?? COLORS.house;
   context.fillRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h);
   if (obstacle.kind === "canal") {

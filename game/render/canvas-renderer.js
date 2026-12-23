@@ -172,7 +172,7 @@ export function createCanvasRenderer(canvas, data) {
       // Whether a gate blocks comes from the same rule the movement uses, never from the picture.
       for (const obstacle of area.obstacles) drawObstacle(obstacle, isObstacleOpen(obstacle, state.flags), flows.getSince(obstacle.openWhenFlag, now) / GATE_SLIDE_MS, area);
       // What a picture lacks is missing here too, and the player reads about it.
-      for (const item of area.backdropDecor ?? []) if (item.inGreybox) drawBackdropDecor(context, item, now);
+      for (const item of area.backdropDecor ?? []) if (item.inGreybox && isDecorShown(item, state.flags)) drawBackdropDecor(context, item, now);
       for (const item of area.decor) {
         if (drawnLate(item) && isDecorShown(item, state.flags)) drawDecor(item, now, area);
       }
@@ -337,16 +337,16 @@ export function createCanvasRenderer(canvas, data) {
       drawLabel(marker.label, marker.x, top - LABEL_ABOVE_PICTURE, COLORS.labelLight);
       return;
     }
+    if (marker.kind === "npc" && marker.clothes) {
+      drawPerson(context, marker);
+      drawLabel(marker.label, marker.x, marker.y - 36, COLORS.labelLight);
+      return;
+    }
     drawTraceMark(context, marker);
     // A figure whose picture is missing still needs its simple shape.
     if ((quiet && !marker.sprite) || marker.trace) {
       if (marker.kind === "exit") drawExitHint(context, marker);
       drawLabel(marker.label, marker.labelX ?? marker.x, marker.labelBelow ? marker.y + 26 : marker.y - (marker.trace === "sign" ? 36 : 16), COLORS.labelLight);
-      return;
-    }
-    if (marker.kind === "npc" && marker.clothes) {
-      drawPerson(context, marker);
-      drawLabel(marker.label, marker.x, marker.y - 36, COLORS.labelLight);
       return;
     }
     context.fillStyle = COLORS[marker.kind] ?? COLORS.clue;

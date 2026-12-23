@@ -71,8 +71,9 @@ export function checkStoryData(data, routeCrosses, growByBody) {
           if (!(Number.isInteger(afterLine) && afterLine > 0 && afterLine <= (lines?.length ?? 0))) problems.push(`event ${event.id}: replies need afterLine within its dialogue`);
           const wellFormed = Array.isArray(groups) && groups.length > 0 && groups.every((group) => Array.isArray(group) && group.length > 0);
           if (!wellFormed) problems.push(`event ${event.id}: replies need groups, each a list`);
-          for (const { eventId, dialogueId } of wellFormed ? groups.flat() : []) {
-            if (!has("events", eventId) || !has("dialogues", dialogueId)) problems.push(`event ${event.id}: reply ${eventId} -> ${dialogueId} is missing`);
+          for (const { eventId, flag, dialogueId } of wellFormed ? groups.flat() : []) {
+            const known = flag === undefined ? has("events", eventId) : eventId === undefined && has("flags", flag);
+            if (!known || !has("dialogues", dialogueId)) problems.push(`event ${event.id}: reply ${eventId ?? flag} -> ${dialogueId} is missing`);
           }
         }
       }
@@ -142,6 +143,11 @@ export function checkStoryData(data, routeCrosses, growByBody) {
       }
       if (!data.stages?.includes(exit.onReach?.stage)) problems.push(`exit ${exit.id}: stage ${exit.onReach?.stage} is unknown`);
       if (!has("objectives", exit.onReach?.objectiveId)) problems.push(`exit ${exit.id}: objective is missing`);
+      for (const { flag, objectiveId } of exit.onReach?.objectiveVariants ?? []) {
+        if (!has("flags", flag) || !has("objectives", objectiveId)) problems.push(`exit ${exit.id}: objective variant ${flag} -> ${objectiveId} is missing`);
+        // A save is checked against the objective of the exits passed, which would then depend on more than them.
+        if (!Object.values(data.events ?? {}).some((event) => event.kind === "choice" && getSetFlags(event).includes(flag))) problems.push(`exit ${exit.id}: objective variant ${flag} is not set by a choice`);
+      }
     }
   }
 
@@ -359,11 +365,12 @@ function checkRequires({ id, requires = {} }, data) {
   ];
 }
 
-/** Taken when an event of this area is done (0208): no trigger to walk into, nothing more to wait for, and always somewhere else. */
+/** Taken when an event of this area is done (0208): no trigger to walk into, nothing more to wait for, and somewhere else or to the end (0209). */
 function checkAfterEvent({ id, trigger, requiresFlags, requiresQuests, afterEvent, onReach }, areaId, data) {
   const event = data.events?.[afterEvent];
   const eventArea = event?.areaId ?? data.interactables?.[event?.targetId]?.areaId;
-  return eventArea === areaId && [trigger, requiresFlags, requiresQuests].every((one) => one === undefined) && onReach?.transition && onReach.stage !== undefined ? [] : [`exit ${id}: needs an event of its area, a stage and another place, and no trigger or condition`];
+  const leads = onReach?.stage !== undefined && (onReach.transition || data.stageInfo?.[onReach.stage]?.result === true);
+  return eventArea === areaId && [trigger, requiresFlags, requiresQuests].every((one) => one === undefined) && leads ? [] : [`exit ${id}: needs an event of its area, a stage with another place or a result, and no trigger or condition`];
 }
 
 /** The way into the next chapter (0186) arrives exactly on a checkpoint of another chapter, which can be saved. */

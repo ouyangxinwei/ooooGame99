@@ -17,6 +17,8 @@ const COLORS = Object.freeze({
   stainDark: "rgba(44, 66, 66, 0.5)",
   post: "#5d3f25",
   board: "#a97b45",
+  paper: "#efe6cc",
+  stone: "#7c776a",
   boardEdge: "#3a2614",
   exit: "rgba(244, 239, 224, 0.6)",
   exitEdge: "rgba(27, 28, 23, 0.45)",
@@ -28,7 +30,7 @@ const CREST_GAP = 22;
 const CREST_UNITS_PER_MS = 0.03;
 
 /** How each trace is drawn around the marker's position. */
-const TRACES = Object.freeze({ prints: drawPrints, waterline: drawWaterline, sign: drawSign });
+const TRACES = Object.freeze({ prints: drawPrints, waterline: drawWaterline, sign: drawSign, gaugepole: drawGaugePole, letter: drawLetter });
 
 /**
  * @param {CanvasRenderingContext2D} context
@@ -36,6 +38,35 @@ const TRACES = Object.freeze({ prints: drawPrints, waterline: drawWaterline, sig
  */
 export function drawTraceMark(context, marker) {
   TRACES[marker.trace]?.(context, marker);
+}
+
+// A post on the canal's edge with a mark for every step of the water, and a small board of names.
+function drawGaugePole(context, { x, y }) {
+  const fill = (color, left, top, width, height) => {
+    context.fillStyle = color;
+    context.fillRect(left, top, width, height);
+  };
+  fill(COLORS.boardEdge, x - 5, y - 30, 10, 50);
+  fill(COLORS.paper, x - 4, y - 29, 8, 48);
+  fill(COLORS.water, x - 1, y - 8, 2, 27);
+  for (let i = 0; i < 9; i += 1) fill(COLORS.boardEdge, x - 4, y - 25 + i * 5, i % 3 === 0 ? 5 : 3, 1);
+  fill(COLORS.boardEdge, x + 7, y - 28, 20, 15);
+  fill(COLORS.board, x + 8, y - 27, 18, 13);
+  for (const row of [-24, -21, -18]) fill(COLORS.boardEdge, x + 10, y + row, row === -21 ? 10 : 13, 1);
+}
+
+// A folded sheet with a stone on it.
+function drawLetter(context, { x, y }) {
+  context.fillStyle = COLORS.boardEdge;
+  context.fillRect(x - 9, y - 5, 18, 12);
+  context.fillStyle = COLORS.paper;
+  context.fillRect(x - 8, y - 4, 16, 10);
+  context.fillStyle = COLORS.print;
+  for (const row of [-2, 0, 2]) context.fillRect(x - 6, y + row, 9, 1);
+  context.fillStyle = COLORS.stone;
+  context.beginPath();
+  context.ellipse(x + 5, y + 2, 4, 3, 0, 0, Math.PI * 2);
+  context.fill();
 }
 
 // Two lines of paw prints wandering off, one pad and two toes each.

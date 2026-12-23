@@ -70,6 +70,12 @@ export const CH04_WALKS = {
     route("CH04-A06-R03", "CH04-A06", "CH04-A06-LINK-READ", "“分散连接”石台", [[760, 360], [200, 360], [200, 300]]),
     route("CH04-A06-R04", "CH04-A06", "CH04-A06-LINK", "“分散连接”石台", [[200, 300]]),
     route("CH04-A06-X02", "CH04-A06", "CH04-A06-APART", "“各地自守”石台", [[200, 360], [760, 360], [760, 300]]),
+    route("CH04-A07-R01", "CH04-A07", "CH04-A07-EVE", "古树广场", [[822, 160], [785, 160], [785, 205], [712, 205], [712, 326]]),
+    route("CH04-A07-X01", "CH04-A07", "CH04-A07-LETTER", "维恩的信", [[640, 350], [470, 350]]),
+    route("CH04-A07-X02", "CH04-A07", "CH04-A07-VILLAGER", "村民", [[414, 350]]),
+    route("CH04-A07-X03", "CH04-A07", "CH04-A07-RESERVOIR", "蓄水池", [[414, 470], [466, 480]]),
+    route("CH04-A07-X04", "CH04-A07", "CH04-A07-EVE", "古树广场", [[414, 470], [414, 350]]),
+    route("CH04-A07-R02", "CH04-A07", "CH04-A07-EVE", "伊芙", [[568, 350]]),
   ],
   plans: [
     {
@@ -138,6 +144,7 @@ export const CH04_WALKS = {
     {
       id: "CH04-A06-PLAN",
       areaId: "CH04-A06",
+      next: "CH04-A07-PLAN",
       steps: [
         walk("CH04-A06-R01"), act("CH04-A06-VAYNE", "CH04-E013"),
         ...detour("CH04-A06-X01", "CH04-A06-STEPS", "CH04-E031"),
@@ -145,6 +152,19 @@ export const CH04_WALKS = {
         walk("CH04-A06-R03"), act("CH04-A06-LINK-READ", "CH04-E014"),
         ...mainOnly("CH04-A06-R04", "CH04-A06-LINK", "CH04-E016"),
         ...detour("CH04-A06-X02", "CH04-A06-APART", "CH04-E016"),
+      ],
+    },
+    {
+      id: "CH04-A07-PLAN",
+      areaId: "CH04-A07",
+      steps: [
+        walk("CH04-A07-R01"),
+        ...detour("CH04-A07-X01", "CH04-A07-LETTER", "CH04-E032"),
+        ...detour("CH04-A07-X02", "CH04-A07-VILLAGER", "CH04-E033"),
+        // The whole route has chosen the side with the basin.
+        ...detour("CH04-A07-X03", "CH04-A07-RESERVOIR", "CH04-E036"),
+        walk("CH04-A07-X04", { detour: true }),
+        walk("CH04-A07-R02"), act("CH04-A07-EVE", "CH04-E017"),
       ],
     },
   ],

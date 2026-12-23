@@ -79,10 +79,12 @@ const ORDER = [
   "event.completed:CH04-E014",
   "event.completed:CH04-E016",
   "area.entered:CH04-A07",
+  "event.completed:CH04-E017",
+  "quest.completed:CH04-Q004",
 ];
-const LAST = { areaId: "CH04-A07", stage: "ch04_home", objectiveId: "CH04-OBJ-HOME", checkpoints: ["CH04-CP01", "CH04-CP02", "CH04-CP03", "CH04-CP04", "CH04-CP05", "CH04-CP05", "CH04-CP06", "CH04-CP07", "CH04-CP08"] };
+const LAST = { areaId: "CH04-A07", stage: "ch04_complete", objectiveId: "CH04-OBJ-END-LINK", checkpoints: ["CH04-CP01", "CH04-CP02", "CH04-CP03", "CH04-CP04", "CH04-CP05", "CH04-CP05", "CH04-CP06", "CH04-CP07", "CH04-CP08"] };
 
-test("the demo goes through chapter 4 as far as it is made, and every save on its way plays on to the same end", () => {
+test("the demo goes through chapter 4 to the end of the story, and every save on its way plays on to the same end", () => {
   const logger = createRecordingLogger();
   const controller = enterChapterFour(logger);
   const kept = new Map();

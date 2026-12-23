@@ -46,6 +46,7 @@ export function drawBackdropDecor(context, item, now) {
   if (item.kind === "sprouts") drawSprouts(context, item.points);
   if (item.kind === "puddles") drawPuddles(context, item.points, now);
   if (item.kind === "gaugestone") drawGaugeStone(context, item);
+  if (item.kind === "reservoir") drawReservoir(context, item, now);
 }
 
 /**
@@ -147,6 +148,29 @@ function drawPuddles(context, points, now) {
     context.moveTo(x - half * 0.4 + glint, y - 1);
     context.lineTo(x + half * 0.15 + glint, y - 1);
     context.stroke();
+  }
+}
+
+/** A basin dug beside the canal (0209): new stones, the water a hand below the edge. */
+function drawReservoir(context, { x, y, w, h }, now) {
+  const fill = (color, left, top, width, height) => {
+    context.fillStyle = color;
+    context.fillRect(left, top, width, height);
+  };
+  fill(COLORS.stoneEdge, x, y, w, h);
+  for (let left = x + 1, i = 0; left < x + w - 2; left += 13, i += 1) {
+    const width = Math.min(12, x + w - 1 - left);
+    fill(i % 3 === 1 ? COLORS.stone : COLORS.stoneLight, left, y + 1, width, 6);
+    fill(i % 3 === 0 ? COLORS.stone : COLORS.stoneLight, left, y + h - 7, width, 6);
+  }
+  fill(COLORS.stoneLight, x + 1, y + 8, 6, h - 16);
+  fill(COLORS.stoneLight, x + w - 7, y + 8, 6, h - 16);
+  fill(COLORS.stoneFace, x + 8, y + 8, w - 16, h - 16);
+  fill(COLORS.bucketWater, x + 8, y + 13, w - 16, h - 21);
+  context.fillStyle = COLORS.ripple;
+  for (let i = 0; i < 4; i += 1) {
+    const at = (i * 31 + now * 0.004) % (w - 34);
+    context.fillRect(x + 11 + at, y + 15 + (i % 2) * 5, 12, 1);
   }
 }
 

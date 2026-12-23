@@ -178,7 +178,15 @@ function assembleReturnVillage() {
 /** The same village once more, in the spring after chapter 4: what it looks like stays, its words and people are its own. */
 function assembleHomeVillage() {
   const { obstacles, occluders, decor, backdrop, backdropDecor, ground, width, height } = assembleReturnVillage();
-  return { width, height, ground, backdrop, obstacles, occluders, backdropDecor: [...backdropDecor.filter(({ kind }) => kind !== "label"), ...(AREA_CH04_A07.backdropDecor ?? [])], ...AREA_CH04_A07, decor: [...decor.filter(({ kind }) => kind !== "label").map((item) => ({ ...item, label: "" })), ...(AREA_CH04_A07.decor ?? [])] };
+  const { moreObstacles, backdropDecor: added, ...own } = AREA_CH04_A07;
+  const isNoLabel = ({ kind }) => kind !== "label";
+  return {
+    width, height, ground, backdrop, occluders,
+    ...own,
+    obstacles: [...obstacles, ...moreObstacles],
+    decor: decor.filter(isNoLabel).map((item) => ({ ...item, label: "" })),
+    backdropDecor: [...backdropDecor.filter(isNoLabel), ...added],
+  };
 }
 
 function indexById(items) {
