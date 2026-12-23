@@ -35,6 +35,11 @@
 - [状态转换覆盖与一致性验证矩阵 V0.1](state-transition-coverage-matrix-v0.1.md)：已完成关键状态域、存档边界和测试用例标题级静态映射；字段级穷尽和测试执行仍待完成。
 - [状态一致性风险登记 V0.1](state-consistency-risk-register-v0.1.md)：登记当前待验证风险及证据边界，不代表已确认缺陷。
 
+
+## 专项状态字段审计
+
+- [状态字段专项审计计划 V0.1](state-field-audit-plan-v0.1.md)：推进 Flag ID、World 生命周期和 Autopilot 字段级审计；本阶段仅静态审计，不修改运行逻辑。
+
 ## 下一阶段：状态转换矩阵
 
 - [状态转换矩阵 V0.1 研究计划与口径](state-transition-matrix-plan-v0.1.md)：已批准继续开展状态域、写入点、转换条件、跨域不变量及测试映射审计；本阶段不修改运行逻辑。
