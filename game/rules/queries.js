@@ -127,7 +127,7 @@ export function getInteractionPrompt(state, data) {
   const problem = explainInteraction(state, state.player, target.id, data);
   if (problem?.code === "already_completed" && canReview(state, target, data)) return { targetId: target.id, name: target.name, kind: target.kind === "npc" ? "npc" : "review" };
   if (problem && !(problem.code === "precondition" && getRefusalHint(state, getTargetEvent(target, data)))) return null;
-  const action = target.action ?? target.actions?.[getPuzzlePlaces(data.puzzles[target.puzzleId], state.puzzles)[target.partId]];
+  const action = target.action ?? (target.actions ? target.actions[getSeenPosition(data.puzzles[target.puzzleId], target.partId, state)] : undefined);
   return { targetId: target.id, name: target.name, kind: target.kind, ...(action ? { action } : {}) };
 }
 
@@ -194,6 +194,12 @@ export function isPickupThere({ eventId }, state) {
   return !isEventDone(state.events[eventId]);
 }
 
+/** Where a part is seen to stand: before its puzzle has begun it may be drawn elsewhere (seenBefore, 0207). */
+function getSeenPosition({ seenBefore, ...puzzle }, partId, state) {
+  const before = seenBefore && state.flags[seenBefore.flag] !== true ? seenBefore.places[partId] : undefined;
+  return before ?? getPuzzlePlaces(puzzle, state.puzzles)[partId];
+}
+
 /**
  * How the parts of the puzzles stand (0149), by marker. The thing that puts a puzzle back has the one position 0.
  * @returns {Map<string, { key: string, position: number, positions: number }>}
@@ -203,7 +209,8 @@ export function getPuzzleParts(state, data) {
   for (const { kind, areaId, markerId, puzzleId, partId } of Object.values(data.interactables)) {
     if (kind !== "puzzle" || areaId !== state.progress.areaId) continue;
     const puzzle = data.puzzles[puzzleId];
-    parts.set(markerId, partId === undefined ? { key: puzzleId, position: 0, positions: 1 } : { key: `${puzzleId}/${partId}`, position: getPuzzlePlaces(puzzle, state.puzzles)[partId], positions: puzzle.parts[partId].positions });
+    const position = getSeenPosition(puzzle, partId, state);
+    parts.set(markerId, partId === undefined ? { key: puzzleId, position: 0, positions: 1 } : { key: `${puzzleId}/${partId}`, position, positions: puzzle.parts[partId].positions });
   }
   return parts;
 }

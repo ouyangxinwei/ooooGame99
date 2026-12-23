@@ -7,7 +7,7 @@
  */
 import { getNextPosition, getPuzzlePlaces, withPuzzleFlags } from "./puzzles.js";
 
-const PUZZLE_KEYS = new Set(["id", "chapterId", "areaId", "eventId", "solvedWhen", "keepsMoving", "isSwitch", "parts", "flags"]);
+const PUZZLE_KEYS = new Set(["id", "chapterId", "areaId", "eventId", "solvedWhen", "keepsMoving", "isSwitch", "saysWhen", "seenBefore", "parts", "flags"]);
 const PART_KEYS = new Set(["positions", "start", "fallsBack"]);
 const CONDITION_KEYS = new Set(["at", "flags", "flagsNot", "sum", "plus", "min", "max"]);
 // More states than this and nobody can keep the puzzle in mind either.
@@ -129,6 +129,15 @@ function checkPuzzle(puzzle, own, data) {
       if (!ok) problems.push(`${where}: flag ${id} has a condition with an unknown or empty part, position, number or key, a sum without a limit, or a flag not worked out before it`);
     }
     known.add(id);
+  }
+  for (const [flagId, dialogueId] of Object.entries(puzzle.saysWhen ?? {})) {
+    if (!known.has(flagId) || !(data.dialogues?.[dialogueId]?.lines?.length > 0)) problems.push(`${where}: saysWhen ${flagId} needs a flag of its own and a dialogue with lines`);
+  }
+  if (puzzle.seenBefore !== undefined) {
+    const { flag, places = {} } = puzzle.seenBefore;
+    const needed = data.events?.[puzzle.eventId]?.requires?.flags ?? [];
+    // Moved already, a part would not be seen where it is.
+    if (!needed.includes(flag) || Object.keys(places).length === 0 || !Object.entries(places).every(([id, position]) => Object.hasOwn(puzzle.parts, id) && isPosition(position, puzzle.parts[id]))) problems.push(`${where}: seenBefore needs a flag its event asks for, and positions of its parts`);
   }
   if (puzzle.isSwitch !== undefined && !(puzzle.isSwitch === true && puzzle.keepsMoving === true)) problems.push(`${where}: isSwitch is only for a puzzle that keepsMoving`);
   const event = data.events?.[puzzle.eventId];

@@ -26,6 +26,7 @@ export const CH04_WALKS = {
     checkpoint("05", "守护室前", "CH04-A05", [480, 66], "south", "CH04-A05-PLAN", { trigger: { x: 440, y: 60, w: 80, h: 12 } }),
     // Coming back once the guardian has stopped.
     checkpoint("06", "回到控制室", "CH04-A04", [480, 436], "north", "CH04-A04-RETURN-PLAN", { requiresFlags: ["ch04_guardian_stopped"], trigger: { x: 380, y: 430, w: 200, h: 12 } }),
+    checkpoint("07", "停下启动后", "CH04-A04", [530, 326], "north", "CH04-A04-RETURN-PLAN", { planStepIndex: 12, requiresFlags: ["ch04_after_talked"], trigger: { x: 490, y: 270, w: 96, h: 72 } }),
   ],
   routes: [
     route("CH04-A01-R01", "CH04-A01", "CH04-A01-WALL", "刻满记号的石壁", [[60, 300], [350, 300]]),
@@ -52,8 +53,14 @@ export const CH04_WALKS = {
     route("CH04-A05-R01", "CH04-A05", "CH04-A05-VALVE", "指令石柱", [[480, 66], [480, 140]]),
     route("CH04-A05-X01", "CH04-A05", "CH04-A05-SIDE-DOOR", "守卫的侧门", [[250, 310], [108, 310]]),
     route("CH04-A05-R02", "CH04-A05", "CH04-A05-EXIT-NORTH", "核心控制室", [[480, 200], [480, 10]]),
-    // The way on is still to come: the demo ends before the console.
-    route("CH04-A04-R03", "CH04-A04", "CH04-A04-CONSOLE", "控制台", [[480, 436], [480, 330]]),
+    route("CH04-A04-R03", "CH04-A04", "CH04-A04-THERON", "瑟恩", [[480, 436], [530, 326]]),
+    route("CH04-A04-R04", "CH04-A04", "CH04-A04-SETTLEMENT", "聚落的闸门", [[360, 330], [300, 190]]),
+    route("CH04-A04-R05", "CH04-A04", "CH04-A04-FARM", "农地的闸门", [[340, 100], [456, 92]]),
+    route("CH04-A04-R09", "CH04-A04", "CH04-A04-CITY", "城市的闸门", [[610, 96], [640, 176]]),
+    route("CH04-A04-R06", "CH04-A04", "CH04-A04-RETURN", "回水闸", [[640, 246]]),
+    route("CH04-A04-R07", "CH04-A04", "CH04-A04-THERON-AFTER", "瑟恩", [[620, 330], [530, 326]]),
+    // The way on is still to come: the demo ends before its door.
+    route("CH04-A04-R08", "CH04-A04", "CH04-A04-EXIT-EAST", "源流汇合之地", [[530, 326], [880, 326]]),
   ],
   plans: [
     {
@@ -103,6 +110,20 @@ export const CH04_WALKS = {
       next: "CH04-A04-RETURN-PLAN",
       steps: [walk("CH04-A05-R01"), { kind: "combat", encounterId: "CH04-ENC-CORE-GUARDIAN", eventId: "CH04-E009", deviceStand: { x: 274, y: 310 } }, ...detour("CH04-A05-X01", "CH04-A05-SIDE-DOOR", "CH04-E025"), walk("CH04-A05-R02", { untilExit: "CH04-A05-EXIT-NORTH" })],
     },
-    { id: "CH04-A04-RETURN-PLAN", areaId: "CH04-A04", startsWithFlags: ["ch04_guardian_stopped"], steps: [walk("CH04-A04-R03")] },
+    {
+      id: "CH04-A04-RETURN-PLAN",
+      areaId: "CH04-A04",
+      startsWithFlags: ["ch04_guardian_stopped"],
+      steps: [
+        walk("CH04-A04-R03"), act("CH04-A04-THERON", "CH04-E010"),
+        walk("CH04-A04-R04"), turn("CH04-A04-SETTLEMENT", 0),
+        walk("CH04-A04-R05"), turn("CH04-A04-FARM", 0),
+        // Open from the start; only someone who shut it finds it otherwise.
+        walk("CH04-A04-R09"), turn("CH04-A04-CITY", 1),
+        walk("CH04-A04-R06"), turn("CH04-A04-RETURN", 1),
+        walk("CH04-A04-R07"), act("CH04-A04-THERON-AFTER", "CH04-E012"),
+        walk("CH04-A04-R08"),
+      ],
+    },
   ],
 };

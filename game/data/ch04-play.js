@@ -10,6 +10,9 @@
  * sections 4 and 5.
  */
 const device = (name, label, more = {}) => ({ id: `CH04-A03-${name}`, kind: "puzzle", name: label, areaId: "CH04-A03", markerId: `CH04-A03-${name}`, interactRadius: 42, puzzleId: "puzzle.ch04-upkeep", ...more });
+const core = (name, label, more = {}) => ({ ...device(name, label, more), id: `CH04-A04-${name}`, areaId: "CH04-A04", markerId: `CH04-A04-${name}`, puzzleId: "puzzle.ch04-core" });
+/** What the great pool gains: a share by every open gate, less what goes back. */
+const NET = { settlement: 1, farm: 1, city: 1, return: -1 };
 
 /**
  * The works (E006). 3, 6 or 9 shares of water come in; the bypass takes 2 once its stone (open to north and east at 0)
@@ -109,8 +112,41 @@ export const CH04_PLAY = {
         { id: "ch04_upkeep_solved", when: [{ flags: ["ch04_upkeep_west_right", "ch04_upkeep_east_right", "ch04_upkeep_buffer_fed"] }] },
       ],
     },
+    {
+      // Every open gate gives the pool one share more, the return gate lets up to two go. Standing still is not enough:
+      // the two places with a node of their own must be let go, the city must not.
+      id: "puzzle.ch04-core",
+      chapterId: "CH04",
+      areaId: "CH04-A04",
+      eventId: "CH04-E011",
+      solvedWhen: "ch04_core_balanced",
+      parts: { settlement: { positions: 2, start: 1 }, farm: { positions: 2, start: 1 }, city: { positions: 2, start: 1 }, return: { positions: 3, start: 0 } },
+      flags: [
+        ...["settlement", "farm", "city"].map((place) => ({ id: `ch04_core_${place}_open`, when: [{ at: { [place]: [1] } }] })),
+        { id: "ch04_core_return_half", when: [{ at: { return: [1] } }] },
+        { id: "ch04_core_return_full", when: [{ at: { return: [2] } }] },
+        { id: "ch04_core_rising", when: [{ sum: NET, min: 1 }] },
+        { id: "ch04_core_level", when: [{ sum: NET, min: 0, max: 0 }] },
+        { id: "ch04_core_falling", when: [{ sum: NET, max: -1 }] },
+        // As much goes back as the city gives.
+        { id: "ch04_core_city_fed", when: [{ at: { city: [1], return: [1, 2] } }] },
+        { id: "ch04_core_all_shut", when: [{ at: { settlement: [0], farm: [0], city: [0] } }] },
+        { id: "ch04_core_balanced", when: [{ at: { settlement: [0], farm: [0], city: [1] }, flags: ["ch04_core_level"] }] },
+      ],
+      saysWhen: { ch04_core_all_shut: "CH04-DLG-006" },
+      // Until Theron turns the ring the three gates stand shut like the fourth.
+      seenBefore: { flag: "ch04_core_started", places: { settlement: 0, farm: 0, city: 0 } },
+    },
   ],
   puzzleHints: [
+    {
+      id: "hints.ch04-core",
+      areaId: "CH04-A04",
+      eventId: "CH04-E011",
+      afterFlag: "ch04_core_started",
+      markerIds: ["CH04-A04-SETTLEMENT", "CH04-A04-FARM", "CH04-A04-CITY", "CH04-A04-RETURN"],
+      lines: ["看看关上一道闸门后，那个地方的水位管怎么变。", "有的地方自己站得住，有的地方还不行。", "先关上聚落和农地的闸门，再动回水闸。"],
+    },
     {
       id: "hints.ch04-upkeep",
       areaId: "CH04-A03",
@@ -126,5 +162,10 @@ export const CH04_PLAY = {
     device("BYPASS", "旁路石槽", { partId: "bypass", interactRadius: 54 }),
     device("GATE", "分水闸", { partId: "gate", cycle: [2, 1, 0] }),
     device("RESET", "复位石盘"),
+    core("SETTLEMENT", "聚落的闸门", { partId: "settlement", actions: ["打开闸门", "关上闸门"] }),
+    core("FARM", "农地的闸门", { partId: "farm", actions: ["打开闸门", "关上闸门"] }),
+    core("CITY", "城市的闸门", { partId: "city", actions: ["打开闸门", "关上闸门"] }),
+    core("RETURN", "回水闸", { partId: "return", actions: ["开一半", "全打开", "关上"] }),
+    core("RESET", "复位石盘"),
   ],
 };

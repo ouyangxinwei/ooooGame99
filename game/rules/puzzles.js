@@ -9,7 +9,7 @@
  * Depends on: rules/constants, rules/movement, rules/story
  *
  * A puzzle of data.puzzles:
- *   { id, chapterId?, areaId, eventId, solvedWhen?, keepsMoving?, isSwitch?, parts: { partId: { positions, start, fallsBack? } },
+ *   { id, chapterId?, areaId, eventId, solvedWhen?, keepsMoving?, isSwitch?, saysWhen?, seenBefore?, parts: { partId: { positions, start, fallsBack? } },
  *     flags: [{ id, when: [condition, ...] }] }
  * Its flags are worked out from where the parts stand, in order, and are true when any one condition holds. They are
  * kept in state.flags like all others, so that water, gates and texts follow them without knowing of puzzles. A
@@ -20,6 +20,9 @@
  * in chapter 2. It is solved when its event is completed: by the flag solvedWhen, or without it by an ordinary interaction at the
  * place to be reached. Solved parts no longer move, except where keepsMoving lets the player walk back. One that is only
  * switched to and fro, with nothing to find out, is marked isSwitch and needs no hints (0200).
+ * saysWhen: { flagId: dialogueId } (0207): what is said each time that flag of its own comes on (the first
+ * of them, in place of a part's own words; the words of the solution come before it). seenBefore: { flag, places }:
+ * how its parts are seen until something else sets it going; nothing else follows from it.
  * The lines of its event's dialogueId, if it has one, are shown as a notice when it is solved (0205).
  * A thing to operate is an interactable of kind "puzzle": { puzzleId, partId, cycle? } moves the part to the next
  * position, or the next of cycle; without partId it puts the whole puzzle back to its start. actions names what operating it
@@ -28,6 +31,9 @@
 import { RULE_EVENT } from "./constants.js";
 import { isBodyBlocked } from "./movement.js";
 import { completeEvent, explainInteraction, findNearestInteractable } from "./story.js";
+
+/** The speaker of lines that are seen, not said. */
+const OBSERVED = "观察";
 
 export const PUZZLE_REASON = Object.freeze({ IN_THE_WAY: "in_the_way", FELL_BACK: "fell_back" });
 
@@ -101,6 +107,8 @@ export function operatePuzzle({ story, player, puzzles }, target, data) {
     if (flags[id] === story.flags[id]) continue;
     events.push({ type: flags[id] ? RULE_EVENT.FLAG_SET : RULE_EVENT.FLAG_CLEARED, level: "DEBUG", context: { areaId, flagId: id, from: !flags[id], to: Boolean(flags[id]), puzzleId: puzzle.id } });
   }
+  const spoken = Object.entries(puzzle.saysWhen ?? {}).find(([flagId]) => flags[flagId] && !story.flags[flagId]);
+  if (spoken) events[0].context.hint = tell(data.dialogues[spoken[1]].lines);
   let next = { ...story, flags };
   if (puzzle.solvedWhen && flags[puzzle.solvedWhen]) {
     const done = completeEvent(next, data.events[puzzle.eventId], data, "puzzle_solved");
@@ -108,9 +116,14 @@ export function operatePuzzle({ story, player, puzzles }, target, data) {
     events.push(...done.events);
     // What is seen now, said without stopping the player.
     const seen = data.dialogues[data.events[puzzle.eventId].dialogueId]?.lines;
-    if (seen) events[0].context.hint = seen.map(({ text }) => text).join("");
+    if (seen) events[0].context.hint = tell(seen);
   }
   return { story: next, puzzles: nextPuzzles, events };
+}
+
+/** Lines as one notice; a person who says them is named. */
+function tell(lines) {
+  return lines.map(({ speaker, text }) => (speaker === OBSERVED ? text : `${speaker}：${text}`)).join("");
 }
 
 /** The next position of a part, or the next of the cycle this thing goes through. */

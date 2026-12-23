@@ -27,7 +27,7 @@ const COLORS = Object.freeze({
   shadow: "rgba(12, 12, 10, 0.35)",
 });
 
-export const CORE_LOOKS = Object.freeze({ markWall: drawMarkWall, tent: drawTent, waterBucket: drawWaterBucket, sittingPeople: drawSittingPeople, struckMark: drawStruckMark, workbench: drawWorkbench, safetyLock: drawSafetyLock, hangingCoat: drawHangingCoat, startRing: drawStartRing, controlDesk: drawControlDesk, lockedGate: drawLockedGate, carriedGoods: drawCarriedGoods, roundFloor: drawRoundFloor, fallenRing: drawFallenRing });
+export const CORE_LOOKS = Object.freeze({ markWall: drawMarkWall, tent: drawTent, waterBucket: drawWaterBucket, sittingPeople: drawSittingPeople, struckMark: drawStruckMark, workbench: drawWorkbench, safetyLock: drawSafetyLock, hangingCoat: drawHangingCoat, startRing: drawStartRing, controlDesk: drawControlDesk, carriedGoods: drawCarriedGoods, roundFloor: drawRoundFloor, fallenRing: drawFallenRing });
 
 /** A wall from end to end full of marks, no two rows alike; below each a groove. Few of them are still wet. */
 function drawMarkWall(context, { x, y, w, h }) {
@@ -186,17 +186,6 @@ function drawControlDesk(context, { x, y, w, h }) {
   fill(context, COLORS.stoneLight, x + 1.5, y + 1.5, w - 3, h - 7);
   fill(context, COLORS.stoneDark, x + 1.5, y + h - 5, w - 3, 3.5);
   for (let i = 0; i < 3; i += 1) fill(context, COLORS.mechanism, x + 8 + i * ((w - 14) / 3), y + 5, (w - 14) / 3 - 6, 2.5);
-}
-
-/** A sluice gate that is down, with a bar of stone across it. */
-function drawLockedGate(context, { x, y, w, h }) {
-  fill(context, COLORS.stoneDark, x, y, 7, h);
-  fill(context, COLORS.stoneDark, x + w - 7, y, 7, h);
-  fill(context, COLORS.joint, x + 6, y + 11, w - 12, 18);
-  for (let i = 0; i < 4; i += 1) fill(context, i % 2 ? COLORS.patch : COLORS.timber, x + 7, y + 12 + i * 4, w - 14, 3.5);
-  fill(context, COLORS.mechanism, x + 4, y + 9, w - 8, 3.5);
-  fill(context, COLORS.joint, x - 1, y + 16, w + 2, 7);
-  fill(context, COLORS.stoneLight, x, y + 17, w, 5);
 }
 
 /** Baskets, rolled cloth and pipes, set down side by side. */

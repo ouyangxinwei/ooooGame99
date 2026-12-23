@@ -57,6 +57,8 @@ npm run save -- CH03-CP04 save.json
 | 战斗中放水的阀门 | 遭遇写 `devices`：阀门标记、水道、上游水池和水流方向 | 数值在 `data/game-config.js` 的 `fightDevices`；自动演示要用它时，战斗步骤写 `deviceStand`；例子是 `data/trial-devices.js` |
 | 谜题 | 区域里放 `puzzle` 类标记和 `puzzle` 类交互物；`puzzles` 表写部件、位置和由位置算出的旗标；事件类型 `puzzle` | 水面、闸门和路按旗标显示和开关；检查会确认解得开；写法见 `rules/puzzles.js` 开头，例子是 `data/trial-puzzles.js` |
 | 只来回切换、不用解的机关 | 谜题写 `keepsMoving: true` 和 `isSwitch: true`，不需要提示；交互物写 `actions`（每个位置一个词，说现在按下去会做什么）和 `says`（到了某个位置说的话） | 例子是 `data/ch03-play.js` 的 `puzzle.ch03-link` |
+| 谜题到了某种状态时说一句话 | 谜题写 `saysWhen: { 自己的旗标: 对白编号 }`；每次旗标亮起时显示一次，有人说话时带名字 | 例子：第四章停下启动，三道闸门全关 |
+| 剧情启动以前先画成别的样子 | 谜题写 `seenBefore: { flag, places }`；旗标亮起以前按 `places` 画部件，规则不变 | 旗标必须是谜题事件的前提，漏写时检查会报 |
 | 谜题的提示 | 第一章在 `data/puzzle-hints.js`，试玩场地在自己的 `puzzleHints` | 每个谜题三句；漏写时检查会报 |
 | 试玩场地 | 新建 `data/trial-….js`，在 `app/game-data.js` 的 `TRIAL_PLACES` 登记 | 网址加 `?trial=名称`；内容代替第一章，另有存档；例子是 `data/trial-enemies.js`、`data/trial-boss.js`、`data/trial-puzzles.js`、`data/trial-devices.js`、`data/trial-foes.js`、`data/trial-explore.js` |
 | 委托 | 任务写 `commission`（委托人、1–3 步）；提出它的对话事件写 `offers: true`；人物写 `repeats: true` 可以再谈 | 规则在 `rules/commissions.js`；例子是 `data/trial-explore.js` |
