@@ -19,6 +19,7 @@
 | 设计、开发、审核怎样协作 | [协作总规范](production/00-governance/collaboration-standard-v0.1.md) |
 | 开发路线、制作计划、工程与资源管理 | [Production 文档入口](production/README.md) |
 | Production 文档职责和权威来源 | [Production 权威文档关系索引](production/production-document-index-v0.1.md) |
+| 已经分析过、暂时不做的工作 | [待办整理](todo/README.md) |
 | 任务队列、执行记录和验收状态 | [Work Orders 任务中心](production/work-orders/README.md) |
 | 设计有、游戏还没有的内容 | [第一章差异清单](production/03-progress-records/design-development-sync-register-v0.1.md) |
 | 早期灰盒原型（只读参考） | [打开原型](prototype/index.html) · [原型运行与试玩说明](prototype/README.md) |
@@ -56,7 +57,7 @@
 
 ## 维护约定
 
-1. **Design** 决定做什么，维护游戏设计基线，未批准的内容只放在 `design/06-proposals/`；**Production** 管理怎么做和做到哪里，维护制作规则、路线、计划、工程规范、进度和任务证据；不另建平行的设计或规划目录；**Prototype** 保存用于概念验证的可运行原型；**Research** 保存研究资料。
+1. **Design** 决定做什么，维护游戏设计基线，未批准的内容只放在 `design/06-proposals/`；**Production** 管理怎么做和做到哪里，维护制作规则、路线、计划、工程规范、进度和任务证据；不另建平行的设计或规划目录；**Prototype** 保存用于概念验证的可运行原型；**Research** 保存研究资料；**todo** 存放已分析、暂时不做的工作，不是开发依据。
 2. 涉及具体规则时，优先查阅对应目录的权威文档索引，不以根目录 README 的摘要替代专项设计。
 3. 任务执行和验收状态以对应 Work Order 的最新记录为准。计划、代码提交、测试通过和制作人验收是不同状态。
 4. 历史资料用于追溯，不自动覆盖当前有效基线；第三方作品研究与原创项目内容保持隔离。
