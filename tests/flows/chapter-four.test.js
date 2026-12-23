@@ -59,8 +59,16 @@ const ORDER = [
   "event.completed:CH04-E006",
   "event.completed:CH04-E007",
   "quest.completed:CH04-Q001",
+  "area.entered:CH04-A04",
+  "event.completed:CH04-E008",
+  "quest.started:CH04-Q002",
+  "area.entered:CH04-A05",
+  "encounter.completed:CH04-E009",
+  "event.completed:CH04-E009",
+  "quest.completed:CH04-Q002",
+  "area.entered:CH04-A04",
 ];
-const LAST = { areaId: "CH04-A03", stage: "ch04_upkeep", objectiveId: "CH04-OBJ-CONSOLE", checkpoints: ["CH04-CP01", "CH04-CP02", "CH04-CP03"] };
+const LAST = { areaId: "CH04-A04", stage: "ch04_guardian", objectiveId: "CH04-OBJ-RETURN", checkpoints: ["CH04-CP01", "CH04-CP02", "CH04-CP03", "CH04-CP04", "CH04-CP05", "CH04-CP05", "CH04-CP06"] };
 
 test("the demo goes through chapter 4 as far as it is made, and every save on its way plays on to the same end", () => {
   const logger = createRecordingLogger();
@@ -228,9 +236,9 @@ test("the works by hand: wrong turns, back to the start, solved in another order
   use("LOCK");
   assert.deepEqual([player.state.flags.ch04_safety_lock_open, player.state.progress.objectiveId, player.state.progress.quests["CH04-Q001"]], [true, "CH04-OBJ-CONSOLE", "completed"]);
   player.said.length = 0;
-  player.walk([866, 300], [930, 300]);
-  player.interact();
-  assert.deepEqual(player.said, ["第四章做到这里。前面的路会在以后的版本里打开。"]);
+  player.walk([866, 300], [946, 300]);
+  assert.deepEqual([player.said, player.state.progress.areaId, player.state.progress.stage], [[], "CH04-A04", "ch04_console"]);
+  player.walk([10, 300]);
   // The camp has its water, and both who live there say so.
   player.walk([500, 300], [10, 300]);
   assert.equal(player.state.progress.areaId, "CH04-A02");

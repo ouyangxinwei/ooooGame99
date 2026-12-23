@@ -46,8 +46,52 @@ export const CH04_PLAY = {
       devices: [{ id: "upkeep", markerId: "CH04-A03-VALVE", channel: { x: 250, y: 240, w: 44, h: 238 }, basin: { x: 238, y: 196, w: 68, h: 44 }, flow: "south" }],
       startHint: "三个一起来了。每次只会有一个出手。",
     },
+    {
+      id: "CH04-ENC-CORE-GUARDIAN",
+      areaId: "CH04-A05",
+      eventId: "CH04-E009",
+      trigger: { x: 160, y: 166, w: 600, h: 290 },
+      enemies: [{ typeId: "CH04-BOSS-CORE-GUARDIAN", x: 560, y: 310, facing: "north" }],
+      // Up into the passage too: nobody waits there out of its reach.
+      bounds: { x: 98, y: 50, w: 764, h: 432 },
+      devices: [{ id: "guard-hall", markerId: "CH04-A05-VALVE", channel: { x: 300, y: 120, w: 44, h: 380 }, basin: { x: 288, y: 58, w: 68, h: 62 }, flow: "south" }],
+      startHint: "石环转了起来。它不许任何人改动指令。",
+      doneHint: "石环都落在了地上。设施的锁松开了。",
+    },
   ],
-  enemyTypes: [],
+  enemyTypes: [
+    {
+      // Combat design section 5.5: a pillar with three rings. It knows one thing: the orders must not be changed.
+      id: "CH04-BOSS-CORE-GUARDIAN",
+      name: "核心守卫",
+      figure: "coreGuardian",
+      behaviour: "guardian",
+      speed: 45,
+      halfSize: 16,
+      cooldownSteps: 30,
+      damage: 1,
+      invulnSteps: 10,
+      hurtPhases: ["recovery"],
+      hitRecoverySteps: 16,
+      changeSteps: 60,
+      // What the three bosses before it taught, one form each; the last form adds the only new thing.
+      forms: [
+        { hp: 7, pattern: ["slam", "slam", "quake"] },
+        { hp: 7, pattern: ["push", "sweep", "slam"], hint: "环片伸了出来。小心正前方。" },
+        { hp: 7, pattern: ["spout", "push", "quake"], hint: "地下在渗水。别站着不动。" },
+        { hp: 7, pattern: ["ring", "quake", "spout"], hint: "外圈亮了，中间没有。往里走。" },
+      ],
+      attacks: {
+        slam: { attackStartDistance: 44, telegraphOffset: 26, telegraphRadius: 26, windupSteps: 50, strikeSteps: 8, recoverySteps: 35 },
+        quake: { attackStartDistance: 44, telegraphOffset: 0, telegraphRadius: 56, windupSteps: 70, strikeSteps: 8, recoverySteps: 80 },
+        sweep: { attackStartDistance: 44, telegraphOffset: 0, telegraphRadius: 72, telegraphHalf: true, windupSteps: 60, strikeSteps: 8, recoverySteps: 55 },
+        push: { attackStartDistance: 130, laneLength: 150, laneWidth: 36, staysPut: true, windupSteps: 60, strikeSteps: 14, recoverySteps: 60 },
+        spout: { attackStartDistance: 190, aimsAtPlayer: true, telegraphRadius: 30, windupSteps: 55, strikeSteps: 8, recoverySteps: 45 },
+        // The way out is inwards: up to it, where nothing lights up.
+        ring: { attackStartDistance: 80, telegraphOffset: 0, telegraphRadius: 130, telegraphInner: 54, windupSteps: 75, strikeSteps: 8, recoverySteps: 60 },
+      },
+    },
+  ],
   puzzles: [
     {
       id: "puzzle.ch04-upkeep",

@@ -120,5 +120,14 @@ export const AREA_CH04_A03 = {
     { id: "CH04-A03-EXIT-EAST", kind: "exit", x: 944, y: 300, label: "核心控制室" },
   ],
   closedWays: [{ id: "CH04-A03-DOOR", trigger: { x: 874, y: 260, w: 36, h: 84 }, flag: UNLOCKED, text: "门锁着。先打开安全锁。" }],
-  exits: [{ id: "CH04-A03-EXIT-WEST", markerId: "CH04-A03-EXIT-WEST", trigger: { x: 0, y: 260, w: 16, h: 80 }, onReach: { transition: { areaId: "CH04-A02", position: { x: 934, y: 300 }, facing: "west" } } }],
+  exits: [
+    { id: "CH04-A03-EXIT-WEST", markerId: "CH04-A03-EXIT-WEST", trigger: { x: 0, y: 260, w: 16, h: 80 }, onReach: { transition: { areaId: "CH04-A02", position: { x: 934, y: 300 }, facing: "west" } } },
+    {
+      id: "CH04-A03-EXIT-EAST",
+      markerId: "CH04-A03-EXIT-EAST",
+      trigger: { x: 936, y: 260, w: 24, h: 80 },
+      requiresFlags: [UNLOCKED],
+      onReach: { stage: "ch04_console", objectiveId: "CH04-OBJ-CONSOLE", transition: { areaId: "CH04-A04", position: { x: 30, y: 300 }, facing: "east" } },
+    },
+  ],
 };

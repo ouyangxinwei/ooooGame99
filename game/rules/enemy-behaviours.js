@@ -129,6 +129,7 @@ export function keepInBounds(enemy, bounds) {
 
 /**
  * The basic enemy: approach, windup, strike, recovery. Its type makes other enemies of it (0183):
+ * - telegraphInner: the circle has a safe middle (0206): one gets out of it by walking in;
  * - aimsAtPlayer: the area lies where the player stood, not in front of the enemy (a throw);
  * - laneLength, laneWidth: it charges down a lane, which ends at a wall, and comes to a stop at its end;
  * - staysPut, with a lane: it only reaches down it, and does not run itself (the push of chapter 2's boss, 0192);
@@ -222,7 +223,7 @@ function findLane(enemy, type, { player, playerHalfSize, facing, area, flags, bo
 /** The area the attack will be judged in; it does not move any more. */
 function aim(enemy, type, { player, front }) {
   if (type.aimsAtPlayer) return { x: player.x, y: player.y, radius: type.telegraphRadius };
-  return { x: enemy.x + front.dx * type.telegraphOffset, y: enemy.y + front.dy * type.telegraphOffset, radius: type.telegraphRadius, ...(type.telegraphHalf ? { front } : {}) };
+  return { x: enemy.x + front.dx * type.telegraphOffset, y: enemy.y + front.dy * type.telegraphOffset, radius: type.telegraphRadius, ...(type.telegraphHalf ? { front } : {}), ...(type.telegraphInner ? { innerRadius: type.telegraphInner } : {}) };
 }
 
 /** How far the body can go straight on before a wall, at most the length of its lane. */

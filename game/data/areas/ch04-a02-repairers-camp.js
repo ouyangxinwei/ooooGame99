@@ -11,6 +11,7 @@
  */
 const TALKED = "ch04_waiting_talked";
 const STEADY = "ch04_outer_steady";
+const SHORTCUT = "ch04_shortcut_open";
 const look = (name, x, y, w, h, more = {}) => ({ kind: name, x, y, w, h, label: "", ...more });
 const wall = (id, x, y, w, h, more = {}) => ({ id, kind: "ruin", x, y, w, h, ...more });
 const tent = (id, x, y) => wall(id, x, y, 116, 74, { look: "tent" });
@@ -38,7 +39,10 @@ export const AREA_CH04_A02 = {
   ],
   obstacles: [
     wall("wall-north", 0, 46, 960, 14),
-    wall("wall-south", 0, 480, 960, 14),
+    wall("wall-south-west", 0, 480, 570, 14),
+    // The door from the hall of the guardian: it opens from the other side.
+    { id: "south-door", kind: "gate", x: 570, y: 480, w: 60, h: 14, openWhenFlag: SHORTCUT },
+    wall("wall-south-east", 630, 480, 330, 14),
     wall("wall-west-north", 0, 60, 14, 200),
     wall("wall-west-south", 0, 340, 14, 140),
     wall("wall-east-north", 910, 60, 14, 200),
@@ -61,11 +65,13 @@ export const AREA_CH04_A02 = {
     { id: "CH04-A02-MERCHANT", kind: "npc", x: 330, y: 392, label: "换货的人", clothes: "trader" },
     { id: "CH04-A02-LETTER", kind: "clue", x: 396, y: 412, label: "伊芙的信", labelBelow: true },
     { id: "CH04-A02-EXIT-WEST", kind: "exit", facing: "west", x: 16, y: 300, label: "中央核心外围" },
+    { id: "CH04-A02-EXIT-SOUTH", kind: "exit", facing: "south", x: 600, y: 524, label: "守护室", showWhenFlag: SHORTCUT },
     { id: "CH04-A02-EXIT-EAST", kind: "exit", x: 944, y: 300, label: "外围维护区" },
   ],
   closedWays: [{ id: "CH04-A02-DOOR", trigger: { x: 874, y: 256, w: 36, h: 88 }, flag: TALKED, text: "先和等水的人谈谈。" }],
   exits: [
     { id: "CH04-A02-EXIT-WEST", markerId: "CH04-A02-EXIT-WEST", trigger: { x: 0, y: 260, w: 16, h: 80 }, onReach: { transition: { areaId: "CH04-A01", position: { x: 934, y: 300 }, facing: "west" } } },
+    { id: "CH04-A02-EXIT-SOUTH", markerId: "CH04-A02-EXIT-SOUTH", trigger: { x: 570, y: 516, w: 60, h: 24 }, requiresFlags: [SHORTCUT], onReach: { transition: { areaId: "CH04-A05", position: { x: 100, y: 310 }, facing: "east" } } },
     {
       id: "CH04-A02-EXIT-EAST",
       markerId: "CH04-A02-EXIT-EAST",

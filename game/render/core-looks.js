@@ -1,7 +1,8 @@
 /**
  * @module render/core-looks
  * Responsibility: the temporary picture of what chapter 4 adds round the central core (0203): the wall with a mark for
- *   every place, the camp and those who wait in it, the bench, lock and coat of the works, drawn by the program on the shapes of the area data.
+ *   every place, the camp and those who wait in it, the bench, lock and coat of
+ *   the works, the starting ring and console of the core, the round floor of its guardian; all drawn by the program on the shapes of the area data.
  * Owns state: none.
  * Public API: CORE_LOOKS
  * Depends on: none
@@ -26,7 +27,7 @@ const COLORS = Object.freeze({
   shadow: "rgba(12, 12, 10, 0.35)",
 });
 
-export const CORE_LOOKS = Object.freeze({ markWall: drawMarkWall, tent: drawTent, waterBucket: drawWaterBucket, sittingPeople: drawSittingPeople, struckMark: drawStruckMark, workbench: drawWorkbench, safetyLock: drawSafetyLock, hangingCoat: drawHangingCoat });
+export const CORE_LOOKS = Object.freeze({ markWall: drawMarkWall, tent: drawTent, waterBucket: drawWaterBucket, sittingPeople: drawSittingPeople, struckMark: drawStruckMark, workbench: drawWorkbench, safetyLock: drawSafetyLock, hangingCoat: drawHangingCoat, startRing: drawStartRing, controlDesk: drawControlDesk, lockedGate: drawLockedGate, carriedGoods: drawCarriedGoods, roundFloor: drawRoundFloor, fallenRing: drawFallenRing });
 
 /** A wall from end to end full of marks, no two rows alike; below each a groove. Few of them are still wet. */
 function drawMarkWall(context, { x, y, w, h }) {
@@ -160,6 +161,91 @@ function drawHangingCoat(context, { x, y, w, h }) {
   fill(context, COLORS.patch, x + w * 0.24, y + h * 0.2, 5, 5);
   fill(context, COLORS.patch, x + w * 0.6, y + h * 0.22, 4, 6);
   fill(context, COLORS.joint, x + w / 2 - 0.5, y + 6, 1, h - 8);
+}
+
+/** The ring that starts the core, lying in its pool: a broad band with notches, seen from above. turning: how fast. */
+function drawStartRing(context, { x, y, w, h, turning = 0 }, area, now) {
+  const [cx, cy, r] = [x + w / 2, y + h / 2, Math.min(w, h) / 2];
+  band(context, COLORS.joint, cx, cy, r - 9, 18);
+  band(context, COLORS.stoneLight, cx, cy, r - 9, 14);
+  band(context, COLORS.stoneDark, cx, cy, r - 9, 2);
+  context.save();
+  context.translate(cx, cy);
+  context.rotate(turning ? (now / 1000) * turning : 0);
+  for (let i = 0; i < 12; i += 1) {
+    context.rotate(Math.PI / 6);
+    fill(context, i % 4 === 0 ? COLORS.mechanism : COLORS.groove, -2, -r + 4, 4, 10);
+  }
+  context.restore();
+}
+
+/** A sloping desk of stone with three lines of writing. */
+function drawControlDesk(context, { x, y, w, h }) {
+  fill(context, COLORS.shadow, x, y + h - 3, w, 5);
+  fill(context, COLORS.joint, x, y, w, h);
+  fill(context, COLORS.stoneLight, x + 1.5, y + 1.5, w - 3, h - 7);
+  fill(context, COLORS.stoneDark, x + 1.5, y + h - 5, w - 3, 3.5);
+  for (let i = 0; i < 3; i += 1) fill(context, COLORS.mechanism, x + 8 + i * ((w - 14) / 3), y + 5, (w - 14) / 3 - 6, 2.5);
+}
+
+/** A sluice gate that is down, with a bar of stone across it. */
+function drawLockedGate(context, { x, y, w, h }) {
+  fill(context, COLORS.stoneDark, x, y, 7, h);
+  fill(context, COLORS.stoneDark, x + w - 7, y, 7, h);
+  fill(context, COLORS.joint, x + 6, y + 11, w - 12, 18);
+  for (let i = 0; i < 4; i += 1) fill(context, i % 2 ? COLORS.patch : COLORS.timber, x + 7, y + 12 + i * 4, w - 14, 3.5);
+  fill(context, COLORS.mechanism, x + 4, y + 9, w - 8, 3.5);
+  fill(context, COLORS.joint, x - 1, y + 16, w + 2, 7);
+  fill(context, COLORS.stoneLight, x, y + 17, w, 5);
+}
+
+/** Baskets, rolled cloth and pipes, set down side by side. */
+function drawCarriedGoods(context, { x, y, w, h }) {
+  fill(context, COLORS.shadow, x, y + h - 4, w, 5);
+  const place = w / 3;
+  fill(context, COLORS.joint, x, y + h * 0.3, place - 3, h * 0.7);
+  fill(context, COLORS.timber, x + 1.5, y + h * 0.3 + 1.5, place - 6, h * 0.7 - 3);
+  fill(context, COLORS.patch, x + 1.5, y + h * 0.6, place - 6, 3);
+  for (let i = 0; i < 3; i += 1) {
+    disc(context, COLORS.joint, x + place * 1.3, y + h - 7 - i * 9, 6);
+    disc(context, COLORS.cloth, x + place * 1.3, y + h - 7 - i * 9, 4.5);
+  }
+  for (let i = 0; i < 4; i += 1) fill(context, i % 2 ? COLORS.stoneDark : COLORS.stoneLight, x + place * 2, y + h - 6 - i * 6, place - 2, 4.5);
+}
+
+/** The floor of a round hall: three circles of stone round the place where the pillar stood. */
+function drawRoundFloor(context, { x, y, w, h }) {
+  const [cx, cy] = [x + w / 2, y + h / 2];
+  context.globalAlpha = 0.5;
+  for (const part of [1, 0.7, 0.4]) {
+    for (const [width, colour] of [[8, COLORS.stoneDark], [5, COLORS.stone]]) {
+      context.strokeStyle = colour;
+      context.lineWidth = width;
+      context.beginPath();
+      context.ellipse(cx, cy, (w / 2 - 5) * part, (h / 2 - 5) * part, 0, 0, Math.PI * 2);
+      context.stroke();
+    }
+  }
+  context.globalAlpha = 1;
+}
+
+/** A whole ring of stone, flat on the floor. */
+function drawFallenRing(context, { x, y, w, h }) {
+  for (const [width, colour] of [[9, COLORS.joint], [6, COLORS.stoneLight]]) {
+    context.strokeStyle = colour;
+    context.lineWidth = width;
+    context.beginPath();
+    context.ellipse(x + w / 2, y + h / 2, w / 2 - 5, h / 2 - 5, 0, 0, Math.PI * 2);
+    context.stroke();
+  }
+}
+
+function band(context, color, x, y, r, width) {
+  context.strokeStyle = color;
+  context.lineWidth = width;
+  context.beginPath();
+  context.arc(x, y, r, 0, Math.PI * 2);
+  context.stroke();
 }
 
 function disc(context, color, x, y, r) {

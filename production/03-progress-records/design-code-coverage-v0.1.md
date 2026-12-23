@@ -137,6 +137,8 @@
 | [data/areas/ch04-a01-core-outskirts.js](../../game/data/areas/ch04-a01-core-outskirts.js) | 有缺口 | 画面 M27 |
 | [data/areas/ch04-a02-repairers-camp.js](../../game/data/areas/ch04-a02-repairers-camp.js) | 有缺口 | 画面 M27 |
 | [data/areas/ch04-a03-outer-works.js](../../game/data/areas/ch04-a03-outer-works.js) | 有缺口 | 画面 M27 |
+| [data/areas/ch04-a04-control-room.js](../../game/data/areas/ch04-a04-control-room.js) | 有缺口 | 画面 M27 |
+| [data/areas/ch04-a05-guard-hall.js](../../game/data/areas/ch04-a05-guard-hall.js) | 有缺口 | 画面 M27 |
 | [data/assets.js](../../game/data/assets.js) | 有缺口 | M01–M04 |
 | [data/autopilot-routes.js](../../game/data/autopilot-routes.js) | 已对齐 |  |
 | [data/ch01-encounters.js](../../game/data/ch01-encounters.js) | 已对齐 |  |
@@ -189,6 +191,7 @@
 | [render/guardian-figure.js](../../game/render/guardian-figure.js) | 有缺口 | M14 |
 | [render/gatekeeper-figure.js](../../game/render/gatekeeper-figure.js) | 有缺口 | 临时画面，正式画面见 M23 |
 | [render/overflow-figure.js](../../game/render/overflow-figure.js) | 有缺口 | 临时画面，正式画面见 M25 |
+| [render/core-guardian-figure.js](../../game/render/core-guardian-figure.js) | 有缺口 | 临时画面，正式画面见 M27 |
 | [render/core-looks.js](../../game/render/core-looks.js) | 有缺口 | 临时画面，正式画面见 M27 |
 | [render/deep-looks.js](../../game/render/deep-looks.js) | 有缺口 | 临时画面，正式画面见 M25 |
 | [render/land-looks.js](../../game/render/land-looks.js) | 有缺口 | 临时画面，正式画面见 M23 |

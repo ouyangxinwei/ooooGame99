@@ -22,6 +22,7 @@ import { drawBackdropDecor, drawBarrier, drawOccluders } from "./backdrop-layer.
 import { drawEncounterBodies, drawEncounterGround, drawFightDevices, drawForms, drawTelegraphOver } from "./combat-layer.js";
 import { createFlowEffects } from "./flow-effects.js";
 import { FOE_HEIGHT, drawFoe, drawFoeFall, isFoeFigure } from "./foe-figures.js";
+import { CORE_GUARDIAN } from "./core-guardian-figure.js";
 import { GATEKEEPER } from "./gatekeeper-figure.js";
 import { GUARDIAN_HEIGHT, createGuardianFigure } from "./guardian-figure.js";
 import { drawCreekDetail, drawDecorBlock, drawGroundBlock, drawObstacleBlock } from "./greybox-layer.js";
@@ -80,7 +81,7 @@ export function createCanvasRenderer(canvas, data) {
   const pictures = createAssetStore(canvas, data.assets);
   const enemySprite = createEnemySprite();
   const npcFacing = createNpcFacing();
-  const bosses = { guardian: createGuardianFigure(), gatekeeper: createGuardianFigure(GATEKEEPER), overflow: createGuardianFigure(OVERFLOW) };
+  const bosses = { guardian: createGuardianFigure(), gatekeeper: createGuardianFigure(GATEKEEPER), overflow: createGuardianFigure(OVERFLOW), coreGuardian: createGuardianFigure(CORE_GUARDIAN) };
   const pickups = createPickupMarks();
   const ruins = createRuinsLayer(canvas);
   const flows = createFlowEffects(() => readClock());

@@ -22,6 +22,10 @@ export const CH04_WALKS = {
     checkpoint("01", "中央核心外围", "CH04-A01", [60, 300], "east", "CH04-A01-PLAN"),
     checkpoint("02", "修复团体营地", "CH04-A02", [50, 300], "east", "CH04-A02-PLAN", { trigger: { x: 44, y: 60, w: 12, h: 420 } }),
     checkpoint("03", "外围维护区", "CH04-A03", [50, 300], "east", "CH04-A03-PLAN", { trigger: { x: 44, y: 60, w: 12, h: 420 } }),
+    checkpoint("04", "核心控制室", "CH04-A04", [50, 300], "east", "CH04-A04-PLAN", { trigger: { x: 44, y: 60, w: 12, h: 420 } }),
+    checkpoint("05", "守护室前", "CH04-A05", [480, 66], "south", "CH04-A05-PLAN", { trigger: { x: 440, y: 60, w: 80, h: 12 } }),
+    // Coming back once the guardian has stopped.
+    checkpoint("06", "回到控制室", "CH04-A04", [480, 436], "north", "CH04-A04-RETURN-PLAN", { requiresFlags: ["ch04_guardian_stopped"], trigger: { x: 380, y: 430, w: 200, h: 12 } }),
   ],
   routes: [
     route("CH04-A01-R01", "CH04-A01", "CH04-A01-WALL", "刻满记号的石壁", [[60, 300], [350, 300]]),
@@ -41,7 +45,15 @@ export const CH04_WALKS = {
     route("CH04-A03-X02", "CH04-A03", "CH04-A03-SOUND", "有水声的墙", [[840, 262], [840, 200], [870, 190]]),
     route("CH04-A03-X03", "CH04-A03", "CH04-A03-GAUGE", "水位管", [[870, 128]]),
     route("CH04-A03-X04", "CH04-A03", "CH04-A03-BENCH", "维护者工作台", [[870, 210], [620, 230], [360, 230], [346, 126]]),
-    route("CH04-A03-R06", "CH04-A03", "CH04-A03-EXIT-EAST", "核心控制室", [[848, 300], [894, 300]]),
+    route("CH04-A03-R06", "CH04-A03", "CH04-A03-EXIT-EAST", "核心控制室", [[848, 300], [946, 300]]),
+    route("CH04-A04-R01", "CH04-A04", "CH04-A04-CONSOLE", "控制台", [[50, 300], [460, 330], [480, 322]]),
+    route("CH04-A04-X01", "CH04-A04", "CH04-A04-RECORD", "瑟恩的修复记录", [[300, 340], [172, 396]]),
+    route("CH04-A04-R02", "CH04-A04", "CH04-A04-EXIT-SOUTH", "守护室", [[480, 360], [480, 526]]),
+    route("CH04-A05-R01", "CH04-A05", "CH04-A05-VALVE", "指令石柱", [[480, 66], [480, 140]]),
+    route("CH04-A05-X01", "CH04-A05", "CH04-A05-SIDE-DOOR", "守卫的侧门", [[250, 310], [108, 310]]),
+    route("CH04-A05-R02", "CH04-A05", "CH04-A05-EXIT-NORTH", "核心控制室", [[480, 200], [480, 10]]),
+    // The way on is still to come: the demo ends before the console.
+    route("CH04-A04-R03", "CH04-A04", "CH04-A04-CONSOLE", "控制台", [[480, 436], [480, 330]]),
   ],
   plans: [
     {
@@ -65,6 +77,7 @@ export const CH04_WALKS = {
     {
       id: "CH04-A03-PLAN",
       areaId: "CH04-A03",
+      next: "CH04-A04-PLAN",
       steps: [
         walk("CH04-A03-R01"), { kind: "combat", encounterId: "CH04-ENC-UPKEEP", eventId: "CH04-E005", deviceStand: { x: 224, y: 350 } },
         walk("CH04-A03-R02"), turn("CH04-A03-PRESSURE", 1),
@@ -75,9 +88,21 @@ export const CH04_WALKS = {
         ...detour("CH04-A03-X03", "CH04-A03-GAUGE", "CH04-E024"),
         ...detour("CH04-A03-X04", "CH04-A03-BENCH", "CH04-E022"),
         walk("CH04-A03-R05"), act("CH04-A03-LOCK", "CH04-E007"),
-        // The next area is still to come: the demo ends at the open door.
-        walk("CH04-A03-R06"),
+        walk("CH04-A03-R06", { untilExit: "CH04-A03-EXIT-EAST" }),
       ],
     },
+    {
+      id: "CH04-A04-PLAN",
+      areaId: "CH04-A04",
+      next: "CH04-A05-PLAN",
+      steps: [walk("CH04-A04-R01"), act("CH04-A04-CONSOLE", "CH04-E008"), ...detour("CH04-A04-X01", "CH04-A04-RECORD", "CH04-E030"), walk("CH04-A04-R02", { untilExit: "CH04-A04-EXIT-SOUTH" })],
+    },
+    {
+      id: "CH04-A05-PLAN",
+      areaId: "CH04-A05",
+      next: "CH04-A04-RETURN-PLAN",
+      steps: [walk("CH04-A05-R01"), { kind: "combat", encounterId: "CH04-ENC-CORE-GUARDIAN", eventId: "CH04-E009", deviceStand: { x: 274, y: 310 } }, ...detour("CH04-A05-X01", "CH04-A05-SIDE-DOOR", "CH04-E025"), walk("CH04-A05-R02", { untilExit: "CH04-A05-EXIT-NORTH" })],
+    },
+    { id: "CH04-A04-RETURN-PLAN", areaId: "CH04-A04", startsWithFlags: ["ch04_guardian_stopped"], steps: [walk("CH04-A04-R03")] },
   ],
 };

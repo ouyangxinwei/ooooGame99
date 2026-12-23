@@ -80,6 +80,9 @@ export function checkCombatData(data) {
       for (const key of [...ATTACK_NUMBERS, ...AREA_NUMBERS[attack.laneLength === undefined ? "circle" : "lane"]]) {
         if (!(attack[key] > 0)) problems.push(`${where}: ${key} must be positive`);
       }
+      if (attack.telegraphInner !== undefined && !(attack.telegraphInner > getRingMargin(config) && attack.telegraphInner < attack.telegraphRadius && attack.telegraphOffset === 0 && !attack.telegraphHalf && !attack.aimsAtPlayer)) {
+        problems.push(`${where}: telegraphInner needs a whole circle round the enemy, and room for the player inside it`);
+      }
       if (attack.telegraphHalf !== undefined && attack.telegraphHalf !== true) problems.push(`${where}: telegraphHalf can only be true`);
       if (attack.laneLength === undefined && !attack.aimsAtPlayer && !(attack.telegraphOffset >= 0)) problems.push(`${where}: telegraphOffset must not be negative`);
       for (const key of ATTACK_STEPS) {
@@ -191,7 +194,8 @@ function checkAutopilotCanWin(attackWhere, type, weapon, config) {
   const problems = [];
   const where = `${attackWhere} against ${weapon.id}`;
   const reach = type.laneLength ? type.laneWidth / 2 : (type.aimsAtPlayer ? 0 : type.telegraphOffset) + type.telegraphRadius;
-  const escape = reach + config.playerHalfSize + (config.autopilot?.dodgeMargin ?? 0);
+  // Out of a ring by the shorter way, in or out: the worst place lies between the two.
+  const escape = type.telegraphInner ? (type.telegraphRadius - type.telegraphInner) / 2 + getRingMargin(config) : reach + config.playerHalfSize + (config.autopilot?.dodgeMargin ?? 0);
   const walked = type.windupSteps * config.playerSpeed * STEP_SECONDS;
   if (!(walked >= escape)) problems.push(`${where}: windup (${walked} units of walking) is too short to leave the attack area (${escape})`);
   if (!(type.cooldownSteps > weapon.attackWindupSteps + weapon.attackRecoverySteps)) {
@@ -199,6 +203,11 @@ function checkAutopilotCanWin(attackWhere, type, weapon, config) {
   }
   if (!(type.recoverySteps > weapon.attackWindupSteps)) problems.push(`${where}: recoverySteps must be longer than the player's attack windup`);
   return problems;
+}
+
+/** How far the player's centre must be from the edge of a ring to stand clear of it. */
+function getRingMargin(config) {
+  return config.playerHalfSize * Math.SQRT2 + (config.autopilot?.dodgeMargin ?? 0);
 }
 
 /** Trigger and enemy inside one reserved space (0035 decision 3), enemy free, no checkpoint in the trigger. */

@@ -21,10 +21,11 @@ export function growRect({ x, y, w, h }, by) {
 
 /**
  * Whether a square body overlaps a telegraphed attack area (grown by margin): a circle, or with front only its
- * half in that direction, or with length a lane that begins at x, y.
+ * half in that direction, or with length a lane that begins at x, y. With innerRadius (0206) it is a ring: who stands wholly
+ * inside the inner circle is safe.
  * @param {{ x: number, y: number }} body Body centre.
  * @param {number} halfSize
- * @param {{ x: number, y: number, radius?: number, front?: { dx: number, dy: number }, length?: number, width?: number }|null} telegraph
+ * @param {{ x: number, y: number, radius?: number, innerRadius?: number, front?: { dx: number, dy: number }, length?: number, width?: number }|null} telegraph
  * @param {number} [margin]
  * @returns {boolean}
  */
@@ -34,6 +35,8 @@ export function isBodyInTelegraph(body, halfSize, telegraph, margin = 0) {
   const nearestX = clamp(telegraph.x, body.x - halfSize, body.x + halfSize);
   const nearestY = clamp(telegraph.y, body.y - halfSize, body.y + halfSize);
   if (Math.hypot(telegraph.x - nearestX, telegraph.y - nearestY) > telegraph.radius + margin) return false;
+  // The corner furthest from the centre: with it inside the inner circle nothing of the body is in the ring.
+  if (telegraph.innerRadius && Math.hypot(Math.abs(body.x - telegraph.x) + halfSize, Math.abs(body.y - telegraph.y) + halfSize) <= telegraph.innerRadius - margin) return false;
   return !telegraph.front || reachesFront(body, halfSize, telegraph, margin);
 }
 

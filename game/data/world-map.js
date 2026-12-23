@@ -86,9 +86,11 @@ export const WORLD_MAPS = [
     height: 316,
     nodes: [
       { id: "outskirts", name: "中央核心外围", areaIds: ["CH04-A01"], x: 12, y: 88, w: 112, h: 63 },
-      { id: "camp", name: "修复团体营地", areaIds: ["CH04-A02"], x: 140, y: 88, w: 112, h: 63 },
+      { id: "camp", name: "修复团体营地", areaIds: ["CH04-A02"], x: 140, y: 88, w: 112, h: 63, marks: [{ x: 600, y: 420, flag: "ch04_shortcut_open", after: "捷径" }] },
       { id: "works", name: "外围维护区", areaIds: ["CH04-A03"], x: 268, y: 88, w: 112, h: 63, marks: [{ x: 869, y: 105, flag: "ch04_side_room_found", after: "隔离室" }] },
+      { id: "control", name: "核心控制室", areaIds: ["CH04-A04"], x: 396, y: 88, w: 112, h: 63 },
+      { id: "guard", name: "守护室", areaIds: ["CH04-A05"], x: 396, y: 192, w: 112, h: 63, marks: [{ x: 150, y: 310, flag: "ch04_shortcut_open", after: "捷径" }] },
     ],
-    ways: [{ from: "outskirts", to: "camp" }, { from: "camp", to: "works" }],
+    ways: [{ from: "outskirts", to: "camp" }, { from: "camp", to: "works" }, { from: "works", to: "control" }, { from: "control", to: "guard" }],
   },
 ];

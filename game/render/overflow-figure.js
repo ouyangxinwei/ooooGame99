@@ -4,7 +4,7 @@
  *   fittings that water drags round a node. Dry and cracked in its first form, with a wave behind it in the second, with
  *   water bursting out of it in the third; a heap of stones afterwards. Also the pools beside its fields, whose water does the same.
  * Owns state: none (render/guardian-figure keeps where it was last seen).
- * Public API: OVERFLOW, POOL_STATES, getPoolState(pools, view, flags), drawFormPools(context, pools, state, now)
+ * Public API: OVERFLOW, POOL_STATES, drawSpout(context, spout), getPoolState(pools, view, flags), drawFormPools(context, pools, state, now)
  * Depends on: rules/geometry
  *
  * Everything shown follows the encounter view and the flags; it never decides a hit.
@@ -169,8 +169,8 @@ function drawWave(context, x, feet, { wave, front: [fx, fy], sway }) {
   }
 }
 
-/** Water that comes up out of the ground: bubbles first, then a column. */
-function drawSpout(context, { x, y, radius, rise, bubbles }) {
+/** Water that comes up out of the ground: bubbles first, then a column. Chapter 4's boss does the same. */
+export function drawSpout(context, { x, y, radius, rise, bubbles }) {
   context.fillStyle = COLORS.waterLight;
   const count = Math.ceil(3 + 9 * bubbles);
   for (let i = 0; i < count; i += 1) {

@@ -329,7 +329,8 @@ export function explainExit(story, exit) {
  * once nextChapter is true.
  * A way inside the area that is still closed (closedWays, 0194) says why when the player comes up to it.
  * What has to happen before that (first: [{ flag, text }], 0203) is named instead while it is still to come.
- * Nobody leaves an area in the middle of a fight (fighting, 0188): it ends with one side beaten.
+ * Nobody leaves an area in the middle of a fight (fighting, 0188): it ends with one side beaten. An exit may have its own
+ * words for that (fightText, 0206).
  * onReach sets the stage and objective and starts quests; with a transition it also returns where the
  * player now stands, so rules/step moves player and area in this same step (0032 section 4.1).
  * @returns {{ story: object, events: object[], transition: null | { exitId, fromAreaId, areaId, checkpointId?, player } }}
@@ -349,7 +350,7 @@ export function checkExit(story, previousPlayer, player, data, { leaving = false
     const problem = fighting && exit.onReach.transition ? { code: "fighting", detail: exit.id } : explainExit(result.story, exit);
     if (problem) {
       if (!isInsideRect(previousPlayer.x, previousPlayer.y, exit.trigger)) {
-        const hint = problem.code === "fighting" ? data.text.hints.fightExit : getRefusalHint(result.story, exit);
+        const hint = problem.code === "fighting" ? exit.fightText ?? data.text.hints.fightExit : getRefusalHint(result.story, exit);
         result.events.push(ruleEvent(RULE_EVENT.EXIT_BLOCKED, "INFO", { areaId: area.id, exitId: exit.id, reason: problem.code, detail: problem.detail, ...(hint ? { hint } : {}) }));
       }
       continue;

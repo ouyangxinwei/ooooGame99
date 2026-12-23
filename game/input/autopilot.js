@@ -182,8 +182,9 @@ function getFlank(player, enemy, { halfSize }) {
   return across ? { x: enemy.x, y: enemy.y + side * reach } : { x: enemy.x + side * reach, y: enemy.y };
 }
 
-/** Away from the telegraph's centre; from the enemy when standing exactly on that centre. */
+/** Away from the telegraph's centre; from the enemy when standing exactly on that centre. Out of a ring by the shorter way. */
 function moveAway(player, telegraph, enemy) {
+  if (telegraph.innerRadius && distance(player, telegraph) < (telegraph.innerRadius + telegraph.radius) / 2) return moveTowards(player, telegraph);
   const from = distance(player, telegraph) > 0 ? telegraph : enemy;
   const length = distance(player, from);
   return length > 0 ? createMoveIntent((player.x - from.x) / length, (player.y - from.y) / length) : createMoveIntent(-1, 0);
