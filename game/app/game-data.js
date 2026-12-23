@@ -24,6 +24,7 @@ import { AREA_CH02_A06 } from "../data/areas/ch02-a06-water-corridor.js";
 import { AREA_CH02_A07 } from "../data/areas/ch02-a07-water-chamber.js";
 import { AREA_CH02_A08 } from "../data/areas/ch02-a08-guard-hall.js";
 import { AREA_CH03_A01 } from "../data/areas/ch03-a01-main-gallery.js";
+import { AREA_CH03_A02 } from "../data/areas/ch03-a02-divide-station.js";
 import { ASSETS } from "../data/assets.js";
 import { AUTOPILOT_PLANS, AUTOPILOT_ROUTES } from "../data/autopilot-routes.js";
 import { ENCOUNTERS, ENEMY_TYPES } from "../data/ch01-encounters.js";
@@ -76,7 +77,7 @@ export function buildGameData({ trial = null } = {}) {
   // Each chapter goes on where the one before ends (0186).
   const stages = [...STAGES, ...CH02_STORY.stages, ...CH03_STORY.stages];
   const data = {
-    areas: indexById([AREA_CH01_A01, AREA_CH01_A02, AREA_CH01_A03, AREA_CH01_A04, AREA_CH01_A05, assembleReturnVillage(), AREA_CH02_A01, AREA_CH02_A02, AREA_CH02_A03, AREA_CH02_A04, AREA_CH02_A05, AREA_CH02_A06, AREA_CH02_A07, AREA_CH02_A08, AREA_CH03_A01]),
+    areas: indexById([AREA_CH01_A01, AREA_CH01_A02, AREA_CH01_A03, AREA_CH01_A04, AREA_CH01_A05, assembleReturnVillage(), AREA_CH02_A01, AREA_CH02_A02, AREA_CH02_A03, AREA_CH02_A04, AREA_CH02_A05, AREA_CH02_A06, AREA_CH02_A07, AREA_CH02_A08, AREA_CH03_A01, AREA_CH03_A02]),
     checkpoints: indexById([...CHECKPOINTS, ...CH02_WALKS.checkpoints, ...CH03_WALKS.checkpoints]),
     autopilotRoutes: indexById([...AUTOPILOT_ROUTES, ...CH02_WALKS.routes, ...CH03_WALKS.routes]),
     autopilotPlans: indexById([...AUTOPILOT_PLANS, ...CH02_WALKS.plans, ...CH03_WALKS.plans]),

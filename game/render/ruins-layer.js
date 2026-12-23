@@ -3,7 +3,7 @@
  * Responsibility: the temporary picture of the old waterway ruins (0171): stone ground, walls, channels, gates
  *   and devices drawn by the program on the shapes of the area data, until there are pictures.
  * Owns state: the drawn ground of the last area shown (a cache only).
- * Public API: LOOKS, createRuinsLayer(canvas) -> { drawGround(context, area), drawItem(context, item, area) -> boolean,
+ * Public API: LOOKS, createRuinsLayer(canvas) -> { drawGround(context, area), drawItem(context, item, area, now?) -> boolean,
  *   drawSluice(context, gate, opening) }, drawSource(context, marker, done, turned)
  * Depends on: render/deep-looks, render/land-looks, render/puzzle-layer
  *
@@ -77,9 +77,10 @@ export function createRuinsLayer(canvas) {
     else drawWholeGround(context, area);
   }
 
-  function drawItem(context, item, area) {
+  /** now: the renderer's clock, for what moves by itself. */
+  function drawItem(context, item, area, now = 0) {
     const draw = LOOKS[item.look ?? item.kind];
-    draw?.(context, item, area);
+    draw?.(context, item, area, now);
     return draw !== undefined;
   }
 

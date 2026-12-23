@@ -1,7 +1,7 @@
 /**
  * @module render/deep-looks
  * Responsibility: the temporary picture of what chapter 3 adds below and above ground (0194): the mouths of great
- *   pipes and a walled up branch, drawn by the program on the shapes of the area data.
+ *   pipes and a walled up branch, a water wheel and the map of the network, drawn by the program on the shapes of the area data.
  * Owns state: none.
  * Public API: DEEP_LOOKS
  * Depends on: none
@@ -15,9 +15,18 @@ const COLORS = Object.freeze({
   stoneLight: "#a8a291",
   depth: "#17191a",
   mortar: "#b9b2a0",
+  timber: "#6b5136",
+  timberDark: "#3f2f20",
+  mechanism: "#d07a2c",
+  water: "#4f9fc4",
+  line: "#d9d2bd",
+  thick: "#3a352c",
 });
 
-export const DEEP_LOOKS = Object.freeze({ pipeMouth: drawPipeMouth, sealedStones: drawSealedStones });
+export const DEEP_LOOKS = Object.freeze({ pipeMouth: drawPipeMouth, sealedStones: drawSealedStones, waterWheel: drawWaterWheel, zoneMap: drawZoneMap });
+
+/** One turn of the wheel. */
+const WHEEL_MS = 9000;
 
 /** The round end of a pipe a grown person could stand in. */
 function drawPipeMouth(context, { x, y, w, h }) {
@@ -42,6 +51,55 @@ function drawSealedStones(context, { x, y, w, h }) {
       at += width;
     }
   }
+}
+
+/** A great wheel in its frame, seen from the side; turning: water drives it. */
+function drawWaterWheel(context, { x, y, w, h, turning }, area, now) {
+  const [cx, cy, r] = [x + w / 2, y + h / 2, Math.min(w, h) / 2];
+  fill(context, COLORS.joint, x, y, w, h);
+  fill(context, COLORS.stoneDark, x + 2, y + 2, w - 4, h - 4);
+  disc(context, COLORS.depth, cx, cy, r - 3);
+  context.save();
+  context.translate(cx, cy);
+  context.rotate(turning ? ((now % WHEEL_MS) / WHEEL_MS) * Math.PI * 2 : 0.2);
+  for (let i = 0; i < 12; i += 1) {
+    context.rotate(Math.PI / 6);
+    fill(context, COLORS.timber, -2, -r + 14, 4, r - 14);
+    // The blades, wet once it turns.
+    fill(context, turning && i % 2 ? COLORS.water : COLORS.timberDark, -9, -r + 6, 18, 6);
+  }
+  context.strokeStyle = COLORS.timber;
+  context.lineWidth = 5;
+  context.beginPath();
+  context.arc(0, 0, r - 16, 0, Math.PI * 2);
+  context.stroke();
+  context.restore();
+  disc(context, COLORS.mechanism, cx, cy, 9);
+  disc(context, COLORS.joint, cx, cy, 4);
+}
+
+/** Dozens of small circles with their own water, older than the thick lines that join them all to the middle. */
+function drawZoneMap(context, { x, y, w, h }) {
+  fill(context, COLORS.joint, x, y, w, h);
+  fill(context, COLORS.stone, x + 2, y + 2, w - 4, h - 4);
+  const [cx, cy] = [x + w / 2, y + h / 2];
+  const places = [];
+  for (let row = 0; row < 4; row += 1) for (let i = 0; i < 7; i += 1) places.push([x + 15 + i * ((w - 30) / 6) + (row % 2) * 6 - 3, y + 14 + row * ((h - 28) / 3)]);
+  context.strokeStyle = COLORS.thick;
+  context.lineWidth = 2.5;
+  context.beginPath();
+  for (const [px, py] of places) {
+    context.moveTo(px, py);
+    context.lineTo(cx, cy);
+  }
+  context.stroke();
+  for (const [px, py] of places) {
+    disc(context, COLORS.line, px, py, 4.5);
+    disc(context, COLORS.stoneDark, px, py, 2.5);
+  }
+  disc(context, COLORS.thick, cx, cy, 9);
+  // The one whose number the traveller knows from the station.
+  disc(context, COLORS.mechanism, places[20][0], places[20][1], 4.5);
 }
 
 function disc(context, color, x, y, r) {

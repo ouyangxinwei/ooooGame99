@@ -24,6 +24,8 @@ export const REWARDS = [
   { id: "ENEMY-STONE-THROWER", exp: 5, items: { "item.coin": 5 } },
   // Chapter 3 (0194): the same for the machine with the shield.
   { id: "ENEMY-SHIELD-WARDEN", exp: 5, items: { "item.coin": 5 } },
+  // The herb pouch under the old log (0195).
+  { id: "CH03-E032", items: { "item.herb-pouch": 1 } },
   // The commission at the well, and two things to look at (0190).
   { id: "CH02-E021", exp: 10, items: { "item.coin": 5 } },
   { id: "CH02-E022", exp: 5 },

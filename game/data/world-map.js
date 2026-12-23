@@ -70,7 +70,8 @@ export const WORLD_MAPS = [
     height: 316,
     nodes: [
       { id: "gallery", name: "输水主廊", areaIds: ["CH03-A01"], x: 12, y: 40, w: 112, h: 63 },
+      { id: "station", name: "分流维护站", areaIds: ["CH03-A02"], x: 140, y: 40, w: 112, h: 63 },
     ],
-    ways: [],
+    ways: [{ from: "gallery", to: "station" }],
   },
 ];

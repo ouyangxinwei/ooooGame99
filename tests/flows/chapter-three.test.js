@@ -5,9 +5,11 @@ import test from "node:test";
 import { STEP_MS } from "../../game/rules/constants.js";
 import { validateGameData } from "../../game/rules/data-check.js";
 import { getOpenCommissions } from "../../game/rules/commissions.js";
+import { withPuzzleFlags } from "../../game/rules/puzzles.js";
 import { getNextChapter } from "../../game/rules/queries.js";
+import { isShown } from "../../game/rules/visibility.js";
 import { createRecordingLogger, withChanges } from "../fixtures/game-data.js";
-import { createPlayerFrom, data, enterNextChapter, newController, runToEnd, storyLog } from "../fixtures/playthrough.js";
+import { createPlayerFrom, data, enterNextChapter, newController, runToEnd, standIn, storyLog } from "../fixtures/playthrough.js";
 
 const saves = (name) => JSON.parse(readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), "utf8")).map((save) => JSON.stringify(save));
 /** In front of the open way at the end of chapter 2, saved long before chapter 3. */
@@ -44,8 +46,11 @@ const ORDER = [
   "event.completed:CH03-E002",
   "encounter.completed:CH03-E003",
   "event.completed:CH03-E003",
+  "area.entered:CH03-A02",
+  "event.completed:CH03-E004",
+  "event.completed:CH03-E005",
 ];
-const LAST = { areaId: "CH03-A01", stage: "ch03_gallery", objectiveId: "CH03-OBJ-GALLERY", checkpoints: ["CH03-CP01"] };
+const LAST = { areaId: "CH03-A02", stage: "ch03_station", objectiveId: "CH03-OBJ-EDGE", checkpoints: ["CH03-CP01", "CH03-CP02"] };
 
 test("the demo goes through chapter 3, and every save on its way plays on to the same end", () => {
   const logger = createRecordingLogger();
@@ -117,10 +122,90 @@ function enterNextChapterState() {
   return (stage, status) => ({ ...state, progress: { ...state.progress, stage, quests: { ...state.progress.quests, "CH02-Q004": status } } });
 }
 
-test("the end of what is made so far says so", () => {
-  const player = createPlayer((state) => ({ ...state, player: { ...state.player, x: 926, y: 280 }, flags: { ...state.flags, ch03_sealed_branch_seen: true, ch03_gallery_fight_done: true } }));
+/** In front of the first stone of the station, as it is found. */
+const createPlayerAtStation = (flags = {}, position = { x: 300, y: 220 }) =>
+  createPlayer((state) => ({ ...standIn("CH03-A02", position, { stage: "ch03_station" })(state), flags: { ...state.flags, ch03_sealed_branch_seen: true, ch03_gallery_fight_done: true, ...flags } }));
+
+test("the station: water goes only where the openings lead, and one way of 64 brings it to both ends", () => {
+  // Followed here on its own: which sides a stone opens to, and where each side leads.
+  const STEP = { n: [0, -1, "s"], e: [1, 0, "w"], s: [0, 1, "n"], w: [-1, 0, "e"] };
+  const TURN = "nesw";
+  const OPEN = { a: "nes", b: "ne", c: "ns", d: "ns" };
+  const at = { "0,1": "a", "0,0": "b", "1,0": "c", "1,2": "d", "2,0": "UPPER", "2,2": "LOWER", "0,2": "bend" };
+  const opens = (name, places) => (name === "bend" ? "ne" : [...OPEN[name]].map((side) => TURN[(TURN.indexOf(side) + places[name]) % 4]).join(""));
+  const reach = (places) => {
+    const wet = new Set();
+    const enter = (x, y, from) => {
+      const name = at[`${x},${y}`];
+      if (!name || wet.has(name)) return;
+      if (name.length > 4) { wet.add(name); return; }
+      if (!opens(name, places).includes(from)) return;
+      wet.add(name);
+      for (const side of opens(name, places)) if (side !== from) enter(x + STEP[side][0], y + STEP[side][1], STEP[side][2]);
+    };
+    enter(0, 1, "w");
+    return wet;
+  };
+  const puzzle = data.puzzles["puzzle.ch03-station"];
+  const solutions = [];
+  for (let i = 0; i < 64; i += 1) {
+    const places = { a: i % 4, b: (i >> 2) % 4, c: (i >> 4) % 2, d: i >> 5 };
+    const flags = withPuzzleFlags({}, { [puzzle.id]: places }, data);
+    const wet = reach(places);
+    const said = [flags.ch03_station_fed, flags.ch03_station_turn_wet, flags.ch03_station_upper, flags.ch03_station_lower].map(Boolean);
+    assert.deepEqual(said, ["a", "b", "UPPER", "LOWER"].map((name) => wet.has(name)), JSON.stringify(places));
+    if (flags[puzzle.solvedWhen]) solutions.push(places);
+    // What is seen says the same: water in every stretch behind an opening, a puddle where one leads nowhere.
+    const leaves = (name, side) => wet.has(name) && opens(name, places).includes(side);
+    const expected = { "250,170": leaves("a", "n"), "250,290": leaves("a", "s"), "300,220": leaves("a", "e"), "320,120": leaves("b", "e"), "196,120": leaves("b", "w"), "500,120": wet.has("UPPER"), "600,150": wet.has("UPPER"), "500,320": wet.has("LOWER"), "600,290": wet.has("LOWER") };
+    const area = data.areas["CH03-A02"];
+    const shown = area.decor.filter((item) => /^(water|puddle)$/.test(item.kind) && isShown(item, flags));
+    for (const [point, is] of Object.entries(expected)) {
+      const [x, y] = point.split(",").map(Number);
+      assert.equal(shown.some((item) => x >= item.x && x <= item.x + item.w && y >= item.y && y <= item.y + item.h), is, `${point} ${JSON.stringify(places)}`);
+    }
+    for (const [name, end] of [["a", "a"], ["b", "b"], ["c", "UPPER"], ["d", "LOWER"]]) {
+      const marker = area.markers.find(({ id }) => id === `CH03-A02-STONE-${name.toUpperCase()}`);
+      assert.equal(flags[marker.wetWhenFlag] === true, wet.has(end), `stone ${name}`);
+    }
+    const felt = area.waterways.paths.filter((path) => isShown(path, flags));
+    for (const [end, y] of [["UPPER", 164], ["LOWER", 276]]) assert.equal(felt.some(({ points }) => points.at(-1)[1] === y), wet.has(end), `felt ${end}`);
+  }
+  assert.deepEqual(solutions, [{ a: 2, b: 1, c: 1, d: 1 }]);
+});
+
+test("the station's door says why it stays shut, the wheel uncovers the map and the log, and then the end of what is made", () => {
+  const player = createPlayerAtStation({}, { x: 800, y: 438 });
+  assert.ok(!isShown(data.areas["CH03-A02"].markers.find(({ id }) => id === "CH03-A02-MAP"), player.state.flags));
+  player.walk([940, 438]);
+  assert.ok(player.state.player.x < 910);
+  assert.deepEqual(player.said, ["门和水轮连在一起。先让水轮转起来。"]);
+  player.walk([791, 438], [791, 150]);
   player.interact();
-  assert.match(player.said.at(-1), /第三章做到这里/);
+  assert.equal(player.state.flags.ch03_map_seen, undefined, "nothing to see behind the slabs");
+
+  const open = createPlayerAtStation({ ch03_wheel_turning: true }, { x: 800, y: 438 });
+  open.walk([926, 438]);
+  open.interact();
+  assert.equal(open.said.at(-1), "先和维恩看看分区图。");
+  open.walk([791, 438], [791, 150]);
+  open.interact();
+  assert.equal(open.state.progress.objectiveId, "CH03-OBJ-EDGE");
+  open.walk([791, 438], [926, 438]);
+  open.interact();
+  assert.match(open.said.at(-1), /第三章做到这里/);
+  open.walk([30, 438], [4, 438]);
+  assert.equal(open.state.progress.areaId, "CH03-A01", "and back again");
+  assert.equal(open.state.progress.stage, "ch03_station");
+  open.walk([950, 280]);
+  assert.equal(open.state.progress.areaId, "CH03-A02");
+});
+
+test("under the old log lies a herb pouch", () => {
+  const player = createPlayerAtStation({ ch03_wheel_turning: true }, { x: 706, y: 350 });
+  const before = player.state.player.items["item.herb-pouch"] ?? 0;
+  player.interact();
+  assert.equal(player.state.player.items["item.herb-pouch"], before + 1);
 });
 
 test("the check finds a closed way that nothing opens, or that says nothing", () => {

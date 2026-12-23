@@ -11,23 +11,49 @@
 const route = (id, areaId, targetMarkerId, targetLabel, points) => ({ id, areaId, targetMarkerId, targetLabel, waypoints: points.map(([x, y]) => ({ x, y, tolerance: 4 })) });
 const walk = (routeId, more = {}) => ({ kind: "walk", routeId, ...more });
 const act = (targetId, eventId) => ({ kind: "interact", targetId, eventId });
+/** Only on the full route: a walk to something optional, and looking at it. */
+const detour = (routeId, targetId, eventId) => [walk(routeId, { detour: true }), { ...act(targetId, eventId), detour: true }];
+const turn = (targetId, to) => ({ kind: "operate", targetId, to });
 const checkpoint = (number, name, areaId, [x, y], facing, planId, more = {}) => ({ id: `CH03-CP${number}`, name, chapterId: "CH03", areaId, position: { x, y }, facing, planId, planStepIndex: 0, ...more, saveable: true });
 
 export const CH03_WALKS = {
   checkpoints: [
     // Reached by going on from chapter 2, never by walking.
     checkpoint("01", "输水主廊", "CH03-A01", [60, 280], "east", "CH03-A01-PLAN"),
+    checkpoint("02", "分流维护站", "CH03-A02", [50, 438], "east", "CH03-A02-PLAN", { trigger: { x: 44, y: 0, w: 12, h: 540 } }),
   ],
   routes: [
     route("CH03-A01-R01", "CH03-A01", "CH03-A01-BRANCH", "封死的支路", [[60, 280], [312, 280], [312, 110]]),
     route("CH03-A01-R02", "CH03-A01", "CH03-A01-EXIT-EAST", "分流维护站", [[312, 280], [570, 280]]),
-    route("CH03-A01-R03", "CH03-A01", "CH03-A01-EXIT-EAST", "分流维护站", [[860, 280], [940, 280]]),
+    route("CH03-A01-R03", "CH03-A01", "CH03-A01-EXIT-EAST", "分流维护站", [[860, 280], [946, 280]]),
+    route("CH03-A02-R01", "CH03-A02", "CH03-A02-STONE-A", "石槽一", [[50, 438], [300, 438], [300, 220]]),
+    route("CH03-A02-R02", "CH03-A02", "CH03-A02-STONE-B", "石槽二", [[288, 140]]),
+    route("CH03-A02-R03", "CH03-A02", "CH03-A02-STONE-C", "石槽三", [[390, 170]]),
+    route("CH03-A02-R04", "CH03-A02", "CH03-A02-STONE-D", "石槽四", [[390, 270]]),
+    route("CH03-A02-R05", "CH03-A02", "CH03-A02-MAP", "分区图", [[500, 270], [500, 372], [791, 372], [791, 150]]),
+    route("CH03-A02-X01", "CH03-A02", "CH03-A02-LOG", "封存的调节日志", [[791, 356], [706, 350]]),
+    route("CH03-A02-X02", "CH03-A02", "CH03-A02-EXIT-EAST", "失衡边缘", [[791, 356]]),
+    route("CH03-A02-R06", "CH03-A02", "CH03-A02-EXIT-EAST", "失衡边缘", [[791, 438], [940, 438]]),
   ],
   plans: [
     {
       id: "CH03-A01-PLAN",
       areaId: "CH03-A01",
-      steps: [walk("CH03-A01-R01"), act("CH03-A01-BRANCH", "CH03-E002"), walk("CH03-A01-R02"), { kind: "combat", encounterId: "CH03-ENC-GALLERY", eventId: "CH03-E003" }, walk("CH03-A01-R03")],
+      next: "CH03-A02-PLAN",
+      steps: [walk("CH03-A01-R01"), act("CH03-A01-BRANCH", "CH03-E002"), walk("CH03-A01-R02"), { kind: "combat", encounterId: "CH03-ENC-GALLERY", eventId: "CH03-E003" }, walk("CH03-A01-R03", { untilExit: "CH03-A01-EXIT-EAST" })],
+    },
+    {
+      id: "CH03-A02-PLAN",
+      areaId: "CH03-A02",
+      steps: [
+        walk("CH03-A02-R01"), turn("CH03-A02-STONE-A", 2),
+        walk("CH03-A02-R02"), turn("CH03-A02-STONE-B", 1),
+        walk("CH03-A02-R03"), turn("CH03-A02-STONE-C", 1),
+        walk("CH03-A02-R04"), turn("CH03-A02-STONE-D", 1),
+        walk("CH03-A02-R05"), act("CH03-A02-MAP", "CH03-E005"),
+        ...detour("CH03-A02-X01", "CH03-A02-LOG", "CH03-E032"), walk("CH03-A02-X02", { detour: true }),
+        walk("CH03-A02-R06"),
+      ],
     },
   ],
 };

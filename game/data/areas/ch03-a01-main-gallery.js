@@ -80,5 +80,14 @@ export const AREA_CH03_A01 = {
     { id: "CH03-A01-PASSAGE", trigger: { x: 430, y: 236, w: 40, h: 88 }, flag: SEEN, text: "先和维恩看看那条被封的支路。" },
     { id: "CH03-A01-DOOR", trigger: { x: 880, y: 236, w: 30, h: 88 }, flag: FOUGHT, text: "举盾的守卫还挡在前面。" },
   ],
-  exits: [],
+  exits: [
+    {
+      id: "CH03-A01-EXIT-EAST",
+      markerId: "CH03-A01-EXIT-EAST",
+      trigger: { x: 936, y: 240, w: 24, h: 80 },
+      requiresFlags: [FOUGHT],
+      refusalHints: [{ flag: FOUGHT, text: "举盾的守卫还挡在前面。" }],
+      onReach: { stage: "ch03_station", objectiveId: "CH03-OBJ-STATION", transition: { areaId: "CH03-A02", position: { x: 30, y: 438 }, facing: "east" } },
+    },
+  ],
 };

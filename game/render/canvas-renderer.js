@@ -277,7 +277,7 @@ export function createCanvasRenderer(canvas, data) {
     context.globalAlpha = item.alpha ?? 1;
     if (item.kind === "water") drawFlowingWater(context, item, now);
     else if (item.kind === "sprouts") drawBackdropDecor(context, item, now);
-    else if (!inRuins || !ruins.drawItem(context, item, area)) {
+    else if (!inRuins || !ruins.drawItem(context, item, area, now)) {
       drawDecorBlock(context, item);
     }
     context.globalAlpha = 1;
@@ -301,7 +301,7 @@ export function createCanvasRenderer(canvas, data) {
   function drawMarker(marker, observed, { quiet, now, player, part, wet, drawName: drawLabel }) {
     if (part) {
       puzzles.drawPart(context, marker, { ...part, wet }, now);
-      drawLabel(marker.label, marker.x, marker.y + (marker.look === "elbow" || marker.look === "straight" ? 40 : 28), COLORS.labelLight);
+      drawLabel(marker.label, marker.x, marker.y + (["elbow", "tee", "straight"].includes(marker.look) ? 40 : 28), COLORS.labelLight);
       return;
     }
     if (marker.kind === "trace") {

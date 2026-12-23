@@ -37,10 +37,10 @@ const COLORS = Object.freeze({
 
 /** How each part is drawn around its marker: (context, position, all positions,
  * { wet, falling }). falling: 0..1 while a part that does not hold comes up and falls back. position may lie between two. */
-export const PUZZLE_PARTS = Object.freeze({ splitter: drawSplitter, board: drawBoard, wheel: drawWheel, reset: drawReset, elbow: drawElbow, straight: drawStraight, sluice: drawSluiceGate, valve: drawValve });
+export const PUZZLE_PARTS = Object.freeze({ splitter: drawSplitter, board: drawBoard, wheel: drawWheel, reset: drawReset, elbow: drawElbow, tee: drawTee, straight: drawStraight, sluice: drawSluiceGate, valve: drawValve });
 
 /** Parts that go on turning the same way after their last position. */
-const TURNING = new Set(["elbow", "straight", "valve"]);
+const TURNING = new Set(["elbow", "tee", "straight", "valve"]);
 
 /** How the still water and what floats on it is drawn, by look. */
 export const PUZZLE_LOOKS = Object.freeze({
@@ -186,6 +186,14 @@ function drawWheel(context, position, positions) {
 function drawElbow(context, position, positions, { wet }) {
   drawTurningStone(context, position, wet, (width, color) => {
     fill(context, color, -width / 2, -STONE, width, STONE + width / 2);
+    fill(context, color, -width / 2, -width / 2, STONE + width / 2, width);
+  });
+}
+
+/** A stone with three openings: all but the west at 0. */
+function drawTee(context, position, positions, { wet }) {
+  drawTurningStone(context, position, wet, (width, color) => {
+    fill(context, color, -width / 2, -STONE, width, STONE * 2);
     fill(context, color, -width / 2, -width / 2, STONE + width / 2, width);
   });
 }
