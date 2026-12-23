@@ -117,7 +117,8 @@ export function getActiveDialogue(state, data) {
 /**
  * What an interact intent would act on now, by the same rule that applies it; also when it would only
  * show a hint. Null when nothing would happen.
- * @returns {{ targetId: string, name: string, kind: "npc"|"observable"|"mechanism"|"puzzle"|"shop"|"review" } | null}
+ * @returns {{ targetId: string, name: string, kind: "npc"|"observable"|"mechanism"|"puzzle"|"shop"|"review", action?: string } | null}
+ *   action: what this very thing does now, in place of the word for its kind (0200).
  */
 export function getInteractionPrompt(state, data) {
   const target = findNearestInteractable(state.progress.areaId, state.player, data, state.flags)?.target;
@@ -126,7 +127,8 @@ export function getInteractionPrompt(state, data) {
   const problem = explainInteraction(state, state.player, target.id, data);
   if (problem?.code === "already_completed" && canReview(state, target, data)) return { targetId: target.id, name: target.name, kind: target.kind === "npc" ? "npc" : "review" };
   if (problem && !(problem.code === "precondition" && getRefusalHint(state, getTargetEvent(target, data)))) return null;
-  return { targetId: target.id, name: target.name, kind: target.kind };
+  const action = target.action ?? target.actions?.[getPuzzlePlaces(data.puzzles[target.puzzleId], state.puzzles)[target.partId]];
+  return { targetId: target.id, name: target.name, kind: target.kind, ...(action ? { action } : {}) };
 }
 
 /**

@@ -37,7 +37,7 @@ const COLORS = Object.freeze({
 
 /** How each part is drawn around its marker: (context, position, all positions,
  * { wet, falling }). falling: 0..1 while a part that does not hold comes up and falls back. position may lie between two. */
-export const PUZZLE_PARTS = Object.freeze({ splitter: drawSplitter, board: drawBoard, wheel: drawWheel, reset: drawReset, divider: drawDivider, elbow: drawElbow, tee: drawTee, straight: drawStraight, sluice: drawSluiceGate, valve: drawValve });
+export const PUZZLE_PARTS = Object.freeze({ splitter: drawSplitter, board: drawBoard, wheel: drawWheel, reset: drawReset, divider: drawDivider, elbow: drawElbow, tee: drawTee, straight: drawStraight, sluice: drawSluiceGate, valve: drawValve, linkHandle: drawLinkHandle });
 
 /** Parts that go on turning the same way after their last position. */
 const TURNING = new Set(["elbow", "tee", "straight", "valve"]);
@@ -84,13 +84,25 @@ export const PUZZLE_LOOKS = Object.freeze({
     ellipse(context, x + w / 2, y + h / 2, w / 2 - 3, h / 2 - 3);
     if (lit) fill(context, COLORS.joint, x + 5, y + h / 2 - 1, w - 10, 2);
   },
-  linkStone: (context, { x, y, w, h, lit, sides = [] }) => {
+  linkStone: (context, { x, y, w, h, lit }) => {
     fill(context, COLORS.joint, x, y, w, h);
     fill(context, COLORS.stone, x + 1, y + 1, w - 2, h - 2);
     fill(context, COLORS.joint, x + 10, y + h / 2 - 3, w - 20, 6);
-    // One line from side to side only when both are joined; sides: those that are steady.
+    // One line from side to side only when both are steady.
     if (lit) fill(context, COLORS.lit, x + 11, y + h / 2 - 2, w - 22, 4);
-    else for (const [side, at] of [["west", x + 11], ["east", x + w - 25]]) fill(context, sides.includes(side) ? COLORS.lit : COLORS.wet, at, y + h / 2 - 2, 14, 4);
+    else for (const at of [x + 11, x + w - 25]) fill(context, COLORS.wet, at, y + h / 2 - 2, 14, 4);
+  },
+  linkSide: (context, { x, y, w, h }) => fill(context, COLORS.lit, x, y, w, h),
+  // A little of the water swaying from one basin to the other and back.
+  linkRipples: (context, { x, y, w, h }, area, now) => {
+    context.strokeStyle = COLORS.waterLight;
+    context.lineWidth = 1.5;
+    const sway = 26 * Math.sin(now / 1100);
+    for (let at = x + 40; at < x + w - 30; at += 68) {
+      context.beginPath();
+      context.arc(at + sway, y + h / 2, h / 2, sway > 0 ? -0.9 : Math.PI - 0.9, sway > 0 ? 0.9 : Math.PI + 0.9);
+      context.stroke();
+    }
   },
   puddle: (context, { x, y, w, h }) => {
     context.fillStyle = COLORS.water;
@@ -257,6 +269,14 @@ function drawValve(context, position, positions) {
     fill(context, COLORS.joint, 17, 7 - i * 8, 10, 6);
     if (position > i + 0.5) fill(context, COLORS.water, 18, 8 - i * 8, 8, 4);
   }
+}
+
+/** Two bars under the link stone: in one line while it works, apart when it is paused. */
+function drawLinkHandle(context, position) {
+  fill(context, COLORS.shadow, -16, 5, 32, 3);
+  fill(context, COLORS.joint, -17, -4, 34, 9);
+  fill(context, COLORS.mechanism, -14 - 2 * position, -2, 14 - 2 * position, 5);
+  fill(context, COLORS.mechanism, 4 * position, -2, 14 - 2 * position, 5);
 }
 
 /** A flat stone with an arrow turning back on itself. */

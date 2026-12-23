@@ -8,7 +8,10 @@
  *
  * Ids follow design/03-level-design/chapter-03/chapter-03-event-registry-v1.0.md, the words
  * chapter-03-texts-v1.0.md. The player may walk back to every area of the chapter, so each stage names the ones before
- * it (alsoAreaIds), and every way on asks for the events that set an objective before it.
+ * it (alsoAreaIds), and every way on asks for the events that set an objective before it. What happens in A06 on the
+ * second visit names the stage it belongs to (laterStage), so that a save knows its objective came later.
+ *
+ * Longer than 400 lines on purpose (standard 3.3): one chapter's story, read from top to bottom, with nothing but data.
  */
 const thing = (area, name, kind, label, eventId, more = {}) => ({ id: `CH03-${area}-${name}`, kind, name: label, areaId: `CH03-${area}`, markerId: `CH03-${area}-${name}`, interactRadius: 40, eventId: `CH03-${eventId}`, ...more });
 /** lines: ["speaker", "text"]. Lines without a person speaking are seen, not said. */
@@ -64,6 +67,12 @@ export const CH03_STORY = {
     flag("ch03_link_touched", "碰过连接石"),
     flag("ch03_guardian_stopped", "失衡守护体停下"),
     flag("ch03_node_two_open", "第二处节点能转了，还不算稳定"),
+    flag("ch03_nodes_balanced", "两处节点都稳定"),
+    flag("ch03_linked", "建立过连接"),
+    flag("ch03_link_observed", "看过两边的水"),
+    flag("ch03_link_paused", "连接暂停着"),
+    ...[["west", "聚落"], ["east", "农地"]].flatMap(([side, name]) => [["empty", "没有水"], ["low", "水不够"], ["right", "刚好"], ["over", "水太多"]].map(([level, label]) => flag(`ch03_balance_${side}_${level}`, `双节点平衡：${name}一侧${label}`))),
+    flag("ch03_balance_solved", "双节点平衡：两边都刚好"),
     flag("ch03_shortcut_open", "田埂小门打开"),
     flag("ch03_edge_full", "边缘分水：分水闸关着"),
     flag("ch03_edge_shared", "边缘分水：分水闸开着"),
@@ -97,6 +106,8 @@ export const CH03_STORY = {
     { id: "CH03-OBJ-STONE", label: "看看中间的连接石" },
     { id: "CH03-OBJ-SECOND", label: "找到第二处节点，让它恢复" },
     { id: "CH03-OBJ-BALANCE", label: "回试验场，让两边都稳定" },
+    { id: "CH03-OBJ-LINK", label: "在连接石连接两处节点" },
+    { id: "CH03-OBJ-LEAVE", label: "看看两边的水，再和瑟恩谈谈" },
   ],
   interactables: [
     thing("A01", "BRANCH", "observable", "封死的支路", "E002"),
@@ -125,7 +136,9 @@ export const CH03_STORY = {
     thing("A05", "NOTES", "observable", "个人记录", "E036"),
     thing("A06", "LINK", "observable", "连接石", "E020"),
     thing("A06", "VAYNE", "npc", "维恩", "E043", { repeats: true }),
-    thing("A06", "VALVE-EAST", "mechanism", "农地一侧的阀门", "E-NEXT"),
+    thing("A06", "LINK-JOIN", "observable", "连接石", "E024", { action: "连接" }),
+    thing("A06", "VAYNE-WATER", "npc", "维恩", "E025", { repeats: true }),
+    thing("A06", "EXIT-SOUTH", "mechanism", "通往核心外围的门", "E-NEXT"),
     thing("A07", "NODE", "observable", "第二处节点", "E022"),
     thing("A07", "LATCH", "mechanism", "田埂小门的门闩", "E037"),
   ],
@@ -275,15 +288,39 @@ export const CH03_STORY = {
       flagsFirst: true,
       onComplete: { setFlags: ["ch03_node_two_open"], objectiveId: "CH03-OBJ-BALANCE" },
     },
+    {
+      id: "CH03-E023",
+      name: "解开双节点平衡",
+      kind: "puzzle",
+      areaId: "CH03-A06",
+      puzzleId: "puzzle.ch03-balance",
+      laterStage: "ch03_second",
+      requires: { flags: ["ch03_proving_fight_done", "ch03_node_two_open"] },
+      refusalHints: [{ flag: "ch03_proving_fight_done", text: "敌人还在附近，现在动手太危险。" }, { flag: "ch03_node_two_open", text: "有一边还没有水。先找到第二处节点。" }],
+      onComplete: { setFlags: ["ch03_nodes_balanced"], objectiveId: "CH03-OBJ-LINK" },
+    },
+    {
+      id: "CH03-E024",
+      name: "连接两处节点",
+      kind: "observe",
+      targetId: "CH03-A06-LINK-JOIN",
+      dialogueId: "CH03-PERC-002",
+      laterStage: "ch03_second",
+      requires: { flags: ["ch03_node_two_open", "ch03_nodes_balanced"] },
+      refusalHints: [{ flag: "ch03_node_two_open", text: "有一边还没有水。先找到第二处节点。" }, { flag: "ch03_nodes_balanced", text: "两边的水还没有稳下来。现在接上，只会一起乱。" }],
+      flagsFirst: true,
+      onComplete: { setFlags: ["ch03_linked"], objectiveId: "CH03-OBJ-LEAVE" },
+    },
+    { id: "CH03-E025", name: "和维恩看两边的水", kind: "npc_dialogue", targetId: "CH03-A06-VAYNE-WATER", dialogueId: "CH03-DLG-009", dialogueVariants: [{ flag: "ch03_link_observed", dialogueId: "CH03-DLG-021" }], requires: { flags: ["ch03_linked"] }, onComplete: { setFlags: ["ch03_link_observed"] } },
     { id: "CH03-E037", name: "打开田埂小门", kind: "operate", targetId: "CH03-A07-LATCH", requires: { flags: ["ch03_node_two_open"] }, refusalHints: [{ flag: "ch03_node_two_open", text: "水忽涨忽落，门外的田埂还不能走。先恢复节点。" }], onComplete: { setFlags: ["ch03_shortcut_open"] } },
     { id: "CH03-E043", name: "和维恩说话：试验场", kind: "npc_dialogue", targetId: "CH03-A06-VAYNE", dialogueId: "CH03-DLG-021", requires: { flags: ["ch03_proving_fight_done"] } },
     {
       id: "CH03-E-NEXT",
       name: "后面的内容还没有做好",
       kind: "operate",
-      targetId: "CH03-A06-VALVE-EAST",
-      requires: { flags: ["ch03_proving_fight_done", "ch03_node_two_open", "ch03_next_part"] },
-      refusalHints: [{ flag: "ch03_proving_fight_done", text: "敌人还在附近，现在动手太危险。" }, { flag: "ch03_node_two_open", text: "有一边还没有水。先找到第二处节点。" }, { flag: "ch03_next_part", text: "第三章做到这里。前面的路会在以后的版本里打开。" }],
+      targetId: "CH03-A06-EXIT-SOUTH",
+      requires: { flags: ["ch03_linked", "ch03_link_observed", "ch03_next_part"] },
+      refusalHints: [{ flag: "ch03_linked", text: "门关着。先让两边的水稳下来，再连接。" }, { flag: "ch03_link_observed", text: "先看看两边的水。" }, { flag: "ch03_next_part", text: "第三章做到这里。前面的路会在以后的版本里打开。" }],
     },
   ],
   dialogues: [
@@ -367,6 +404,12 @@ export const CH03_STORY = {
       ["岚", "那一边还没有站稳，现在接上，只会一起倒下。"]),
     talk("CLUE-007",
       ["观察", "石环又能转了，水不再忽涨忽落。可是流过来的水很少，转一下，停一下。"]),
+    talk("PERC-002",
+      ["观察", "两边的微光先后亮起，中间的石头也有了一点光。"]),
+    talk("DLG-009",
+      ["观察", "两边的水先后动了动，慢慢停在差不多的高度。都没有满。"],
+      ["维恩", "要有人定期来看，清理水槽，每个季节再调一次。照看不过来的时候，就先停下，不能从另一边硬抽。"],
+      ["岚", "能帮上一点，但不是什么都能帮上。"]),
     talk("DLG-021",
       ["维恩", "石头上刻着“试”字。建它的人，也没有把握。"]),
     talk("CLUE-016",

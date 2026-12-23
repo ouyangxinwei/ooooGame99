@@ -99,7 +99,8 @@ export function checkStoryData(data, routeCrosses, growByBody) {
       }
     }
     // The goal of a save is worked out from the areas in order, so it cannot change after walking back (0184).
-    const eventArea = event.areaId ?? data.interactables?.[event.targetId]?.areaId;
+    problems.push(...checkLaterStage(event, data));
+    const eventArea = data.stageInfo?.[event.laterStage]?.areaId ?? event.areaId ?? data.interactables?.[event.targetId]?.areaId;
     if (result.objectiveId !== undefined && Object.values(data.stageInfo ?? {}).some(({ alsoAreaIds }) => alsoAreaIds?.includes(eventArea)) && !isDoneBeforeLeaving(event, eventArea, data)) {
       problems.push(`event ${event.id}: cannot set an objective in an area the player walks back to`);
     }
@@ -184,6 +185,20 @@ function isDoneBeforeLeaving(event, areaId, data) {
   return (event.onComplete?.setFlags ?? []).some((flagId) => needed.has(flagId));
 }
 
+/** An event of a later visit (0200) must need something that is only done in the area of the stage it names. */
+function checkLaterStage(event, data) {
+  if (event.laterStage === undefined) return [];
+  const areaId = data.stageInfo?.[event.laterStage]?.areaId;
+  const needed = new Set(event.requires?.flags ?? []);
+  for (const flagId of needed) {
+    for (const source of Object.values(data.events ?? {}).filter(({ onComplete }) => onComplete?.setFlags?.includes(flagId))) {
+      if (areaId !== undefined && (source.areaId ?? data.interactables?.[source.targetId]?.areaId) === areaId) return [];
+      for (const before of source.requires?.flags ?? []) needed.add(before);
+    }
+  }
+  return [`event ${event.id}: nothing it needs is done in the area of its later stage ${event.laterStage}`];
+}
+
 /** Every refusal hint names an existing flag and has text to show. */
 function checkRefusalHints(where, { refusalHints = [] }, data) {
   return refusalHints.flatMap(({ flag, text }) => [
@@ -239,7 +254,7 @@ function checkPlanRoute(plan, area, route, data, routeCrosses, growByBody) {
         const part = Object.hasOwn(data.puzzles ?? {}, String(npc?.puzzleId)) ? data.puzzles[npc.puzzleId].parts[npc.partId] : null;
         if (!part || part.fallsBack || !(npc.cycle ?? [...Array(part.positions).keys()]).includes(step.to)) problems.push(`${where}: ${step.targetId} cannot be brought to ${step.to}`);
         const allPlaced = Object.values(data.interactables).every((one) => one.areaId !== plan.areaId || area.markers.some((m) => m.id === one.markerId));
-        if (end && allPlaced && findNearestInteractable(plan.areaId, end, data)?.target.id !== step.targetId) problems.push(`${where}: something else is nearer than ${step.targetId}`);
+        if (end && allPlaced && findNearestInteractable(plan.areaId, end, data, flagsSoFar)?.target.id !== step.targetId) problems.push(`${where}: something else is nearer than ${step.targetId}`);
       }
     } else if (step.kind !== "combat") {
       // combat steps (0036) are checked in rules/data-check-combat.

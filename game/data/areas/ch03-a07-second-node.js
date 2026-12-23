@@ -12,6 +12,8 @@
  */
 const STOPPED = "ch03_guardian_stopped";
 const OPEN = "ch03_node_two_open";
+const BALANCED = "ch03_nodes_balanced";
+const LINKED = "ch03_linked";
 const SHORTCUT = "ch03_shortcut_open";
 const look = (name, x, y, w, h, more = {}) => ({ kind: name, x, y, w, h, label: "", ...more });
 const solid = (id, kind, x, y, w, h, more = {}) => ({ id, kind, x, y, w, h, ...more });
@@ -38,16 +40,26 @@ export const AREA_CH03_A07 = {
     look("water", 0, 100, 830, 4, { flow: "east", showWhenFlag: OPEN }),
     look("water", 828, 100, 4, 136, { flow: "south", showWhenFlag: OPEN }),
     look("water", 828, 296, 4, 244, { flow: "south", showWhenFlag: OPEN, appearFrom: "north", appearMs: 900 }),
+    // Enough at last, once both valves in the proving ground are set.
+    look("water", 0, 97, 830, 10, { flow: "east", showWhenFlag: BALANCED }),
+    look("water", 825, 97, 10, 139, { flow: "south", showWhenFlag: BALANCED }),
+    look("water", 825, 296, 10, 244, { flow: "south", showWhenFlag: BALANCED }),
     look("smallNode", 800, 236, 60, 60, { hideWhenFlag: OPEN }),
-    look("smallNode", 800, 236, 60, 60, { showWhenFlag: OPEN, turning: "halting" }),
+    look("smallNode", 800, 236, 60, 60, { showWhenFlag: OPEN, hideWhenFlag: BALANCED, turning: "halting" }),
+    look("smallNode", 800, 236, 60, 60, { showWhenFlag: BALANCED, turning: true }),
+    // A little green, which stays when the link is paused.
+    look("sprouts", 700, 116, 110, 20, { points: [[704, 128], [722, 132], [748, 127], [770, 133], [796, 128]], showWhenFlag: LINKED }),
+    look("sprouts", 460, 124, 220, 20, { points: [[470, 134], [512, 138], [560, 133], [604, 138], [660, 134]], showWhenFlag: LINKED }),
+    look("sprouts", 774, 310, 40, 90, { points: [[780, 322], [800, 340], [786, 362], [802, 384]], showWhenFlag: LINKED }),
   ],
   // What the water does, seen from the side: as the guardian's form while it stands, then by the last of these flags.
-  formPools: { places: [200, 400, 600].map((x) => ({ x, y: 450, w: 90, h: 46 })), after: [{ flag: STOPPED, state: "swelling" }, { flag: OPEN, state: "low" }] },
+  formPools: { places: [200, 400, 600].map((x) => ({ x, y: 450, w: 90, h: 46 })), after: [{ flag: STOPPED, state: "swelling" }, { flag: OPEN, state: "low" }, { flag: BALANCED, state: "full" }] },
   waterways: {
     near: { x: 20, y: 60, w: 920, h: 436 },
     paths: [
       { points: [[4, 102], [830, 102], [830, 232]], end: "swirls", strength: "uneven", hideWhenFlag: OPEN },
-      { points: [[4, 102], [830, 102], [830, 536]], end: "flows", strength: "weak", showWhenFlag: OPEN },
+      { points: [[4, 102], [830, 102], [830, 536]], end: "flows", strength: "weak", showWhenFlag: OPEN, hideWhenFlag: BALANCED },
+      { points: [[4, 102], [830, 102], [830, 536]], end: "flows", showWhenFlag: BALANCED },
     ],
   },
   obstacles: [

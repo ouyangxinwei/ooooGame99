@@ -6,11 +6,18 @@ import { STEP_MS } from "../../game/rules/constants.js";
 import { validateGameData } from "../../game/rules/data-check.js";
 import { getOpenCommissions } from "../../game/rules/commissions.js";
 import { withPuzzleFlags } from "../../game/rules/puzzles.js";
-import { getNextChapter } from "../../game/rules/queries.js";
+import { getInteractionPrompt, getNextChapter } from "../../game/rules/queries.js";
 import { getShopInReach } from "../../game/rules/shops.js";
 import { isShown } from "../../game/rules/visibility.js";
 import { getPoolState } from "../../game/render/overflow-figure.js";
+import { createPlayerNotices } from "../../game/app/player-notices.js";
+import { getOpenHint } from "../../game/rules/puzzle-hints.js";
+import { createControlHints } from "../../game/ui/control-hints.js";
+import { createNoticeBanner } from "../../game/ui/notice-banner.js";
+import { createTouchControls } from "../../game/ui/touch-controls.js";
+import { createFakeDocument, findButton } from "../fixtures/fake-dom.js";
 import { createInteractIntent } from "../../game/rules/intents.js";
+import { readSaveText, saveToText, serializeSave } from "../../game/save/save-codec.js";
 import { createRecordingLogger, withChanges } from "../fixtures/game-data.js";
 import { createPlayerFrom, data, enterNextChapter, newController, runToEnd, standIn, storyLog } from "../fixtures/playthrough.js";
 
@@ -84,8 +91,11 @@ const ORDER = [
   "event.completed:CH03-E021",
   "event.completed:CH03-E022",
   "area.entered:CH03-A06",
+  "event.completed:CH03-E023",
+  "event.completed:CH03-E024",
+  "event.completed:CH03-E025",
 ];
-const LAST = { areaId: "CH03-A06", stage: "ch03_second", objectiveId: "CH03-OBJ-BALANCE", checkpoints: [1, 2, 3, 4, 5, 6, 7, 7, 8].map((number) => `CH03-CP0${number}`) };
+const LAST = { areaId: "CH03-A06", stage: "ch03_second", objectiveId: "CH03-OBJ-LEAVE", checkpoints: [1, 2, 3, 4, 5, 6, 7, 7, 8].map((number) => `CH03-CP0${number}`) };
 
 test("the demo goes through chapter 3, and every save on its way plays on to the same end", () => {
   const logger = createRecordingLogger();
@@ -610,7 +620,150 @@ test("the second node: only once it lies still, then little water that stays the
   player.walk([770, 190], [740, 300], [4, 300]);
   player.walk([660, 300], [660, 236]);
   player.interact();
-  assert.match(player.said.at(-1), /第三章做到这里/);
+  assert.equal(player.state.puzzles["puzzle.ch03-balance"].east, 1, "its valve can be moved now");
+});
+
+test("two nodes: each side takes from the other, the stone waits for both, and the link can be stopped and started for ever", () => {
+  const area = data.areas["CH03-A06"];
+  const valve = (side) => `CH03-A06-VALVE-${side}`;
+  const seen = (player, kind) => area.decor.filter((item) => item.kind === kind && isShown(item, player.state.flags));
+  const felt = (player) => area.waterways.paths.filter((path) => isShown(path, player.state.flags)).map(({ end, strength = "" }) => `${end} ${strength}`.trim());
+  const text = () => getInteractionPrompt(player.state, data);
+  /** The second node: its ring, its pools and its water. */
+  const elsewhere = () => {
+    const { decor, formPools, waterways } = data.areas["CH03-A07"];
+    const flags = player.state.flags;
+    return [...decor.filter((item) => item.kind === "smallNode" && isShown(item, flags)).map(({ turning }) => turning), getPoolState(formPools, null, flags), ...waterways.paths.filter((path) => isShown(path, flags)).map(({ end, strength = "" }) => `${end} ${strength}`.trim())];
+  };
+  const vaynes = () => area.markers.filter((marker) => marker.label === "维恩" && isShown(marker, player.state.flags)).length;
+  const goals = () => player.state.progress.objectiveId;
+  const player = createPlayerFrom(((state) => ({ ...state, progress: { ...state.progress, stage: "ch03_second", objectiveId: "CH03-OBJ-BALANCE" } }))(createPlayerBeyond("CH03-A06", { x: 660, y: 240 }, { ...QUIET, ch03_node_two_open: true }, { ...OVER, "CH03-E022": { status: "completed" } }).state));
+  assert.deepEqual([seen(player, "basinWater").length, seen(player, "linkSide").length, felt(player)], [1, 1, ["flows", "flows weak"]], "one side steady, the other with no more than its own little water");
+  assert.deepEqual(elsewhere(), ["halting", "low", "flows weak"], "nor does it change for the farmland until both are right");
+  assert.equal(seen(player, "puddle").length, 0);
+
+  player.interact();
+  assert.deepEqual(felt(player), ["flows weak", "flows weak"], "what one gets the other loses");
+  player.walk([660, 300], [474, 300], [474, 252]);
+  assert.equal(text().action, "连接");
+  player.interact();
+  assert.equal(player.said.at(-1), "两边的水还没有稳下来。现在接上，只会一起乱。");
+  player.walk([570, 260], [570, 236]);
+  player.interact();
+  assert.deepEqual(player.state.puzzles["puzzle.ch03-balance"], { west: 1, east: 0 }, "put back");
+  player.walk([660, 240]);
+  player.interact();
+  player.interact();
+  assert.equal(goals(), "CH03-OBJ-BALANCE");
+  assert.deepEqual([seen(player, "puddle").length, seen(player, "basinWater").length], [1, 1], "too much for the one, nothing for the other");
+  player.walk([660, 300], [300, 300], [300, 240]);
+  assert.equal(text().targetId, valve("WEST"));
+  player.interact();
+  assert.deepEqual([goals(), player.state.flags.ch03_nodes_balanced, seen(player, "linkSide").length, seen(player, "linkRipples").length], ["CH03-OBJ-LINK", true, 2, 0]);
+  assert.deepEqual(elsewhere(), [true, "full", "flows"]);
+  player.interact();
+  assert.deepEqual(player.state.puzzles["puzzle.ch03-balance"], { west: 2, east: 2 }, "found once, it stays");
+
+  player.walk([300, 300], [480, 300], [480, 456]);
+  player.interact();
+  assert.equal(player.said.at(-1), "门关着。先让两边的水稳下来，再连接。");
+  player.walk([474, 252]);
+  player.send(createInteractIntent());
+  assert.equal(player.state.events["CH03-E024"].dialogueId, "CH03-PERC-002");
+  player.interact();
+  assert.deepEqual([goals(), seen(player, "linkRipples").length, felt(player)], ["CH03-OBJ-LEAVE", 1, ["flows", "flows", "flows weak", "flows weak"]]);
+  assert.equal(text(), null, "nothing to switch before the water was looked at");
+  player.walk([480, 300], [480, 456]);
+  player.interact();
+  assert.equal(player.said.at(-1), "先看看两边的水。");
+  player.walk([480, 300], [410, 260]);
+  assert.deepEqual([text().name, vaynes()], ["维恩", 1]);
+  player.interact();
+  player.send(createInteractIntent());
+  assert.equal(player.state.events["CH03-E025"].dialogueId, "CH03-DLG-021", "what he says of the place is not lost");
+  player.interact();
+  assert.equal(player.state.flags.ch03_link_observed, true);
+
+  player.walk([474, 252]);
+  const events = player.state.events;
+  for (let round = 0; round < 3; round += 1) {
+    assert.equal(text().action, "暂停连接");
+    player.interact();
+    assert.equal(player.said.at(-1), "连接停下了。两边的水各自流着，都还稳定。");
+    const count = player.said.length;
+    assert.deepEqual([text().action, seen(player, "linkRipples").length, seen(player, "linkSide").length, felt(player)], ["恢复连接", 0, 2, ["flows", "flows"]]);
+    player.interact();
+    assert.deepEqual([player.said.length, seen(player, "linkRipples").length], [count, 1]);
+  }
+  player.interact();
+  assert.deepEqual([player.state.events, player.state.flags.ch03_linked, goals()], [events, true, "CH03-OBJ-LEAVE"], "nothing of the story hangs on it");
+  // Both places keep their green, and the second node its steady water.
+  for (const id of ["CH03-A04", "CH03-A07"]) assert.ok(data.areas[id].decor.some((item) => item.kind === "sprouts" && item.showWhenFlag === "ch03_linked"), id);
+  assert.equal(getPoolState(data.areas["CH03-A07"].formPools, null, player.state.flags), "full");
+});
+
+test("a save made while the link is paused is read as it was, and plays on", () => {
+  const controller = enterChapterThree();
+  const player = createPlayerFrom(runToEnd(controller));
+  player.walk([480, 300], [474, 252]);
+  player.interact();
+  assert.equal(player.state.flags.ch03_link_paused, true);
+  // As a save holds it: with the step of the demo that belongs to its checkpoint.
+  const state = { ...player.state, autopilot: JSON.parse(controller.exportSave().text).state.autopilot };
+  const text = saveToText(serializeSave(state, { createdAt: "2026-12-23T00:00:00.000Z", gameVersion: "test" }));
+  const { state: read } = readSaveText(text, data);
+  assert.deepEqual([read.flags, read.events, read.progress, read.puzzles], [state.flags, state.events, state.progress, state.puzzles]);
+  const later = createPlayerFrom(read);
+  later.interact();
+  assert.equal(later.state.flags.ch03_link_paused, undefined);
+});
+
+test("what the link does stands on the screen, and what was said of its pause goes when it runs again", () => {
+  const end = runToEnd(enterChapterThree());
+  const player = createPlayerFrom(end);
+  player.walk([480, 300], [474, 252]);
+  const line = createFakeDocument().createElement("div");
+  const hints = createControlHints(line, data);
+  const says = () => {
+    hints.update({ state: player.state, runStatus: "running", controlMode: "manual" }, "touch");
+    return line.textContent.split("　")[0];
+  };
+  const box = createFakeDocument().createElement("div");
+  const banner = createNoticeBanner(box, data.text);
+  const notices = createPlayerNotices(data);
+  const press = () => {
+    notices.showStep(player.send(createInteractIntent()), () => false);
+    banner.show(notices.get());
+  };
+  const layer = createFakeDocument().createElement("div");
+  createTouchControls(layer, createFakeDocument().createElement("div"), { press() {}, startStick() {}, endStick() {}, moveStick() {} }, data).update({ state: player.state, runStatus: "running", controlMode: "manual" }, true);
+  assert.ok(findButton(layer, "暂停连接"), "the same on the button of a touch screen");
+  assert.equal(says(), "暂停连接：连接石");
+  press();
+  assert.deepEqual([says(), box.hidden, box.textContent], ["恢复连接：连接石", false, "连接停下了。两边的水各自流着，都还稳定。"]);
+  press();
+  assert.deepEqual([says(), box.hidden], ["暂停连接：连接石", true]);
+  press();
+  assert.equal(box.hidden, false, "and again");
+  banner.dispose();
+  assert.equal(getOpenHint({ ...end, events: {}, flags: { ...end.flags, ch03_node_two_open: false }, player: { ...end.player, x: 300, y: 240 } }, data), null, "no hints while one side can have no water");
+});
+
+test("the check: a switch, what its places do and say, and an event that comes on a later visit", () => {
+  const problems = (change) => {
+    try {
+      validateGameData(withChanges(change));
+      return "";
+    } catch (error) {
+      return `${error.message} ${JSON.stringify(error.context)}`;
+    }
+  };
+  assert.match(problems((copy) => { delete copy.puzzles["puzzle.ch03-link"].isSwitch; }), /puzzle.ch03-link: has no hints/);
+  assert.match(problems((copy) => { copy.puzzles["puzzle.ch03-balance"].isSwitch = true; }), /isSwitch is only for/);
+  assert.match(problems((copy) => { copy.interactables["CH03-A06-LINK-SWITCH"].actions.pop(); }), /one action for each position/);
+  assert.match(problems((copy) => { copy.interactables["CH03-A06-LINK-SWITCH"].says = { 2: "x" }; }), /says needs a text/);
+  assert.match(problems((copy) => { delete copy.events["CH03-E024"].laterStage; }), /event CH03-E024: cannot set an objective/);
+  assert.match(problems((copy) => { copy.events["CH03-E020"].laterStage = "ch03_second"; }), /event CH03-E020: nothing it needs is done/);
 });
 
 test("the gate among the fields is shut from the settlement's side until it was opened from the other", () => {

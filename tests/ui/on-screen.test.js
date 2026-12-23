@@ -65,6 +65,7 @@ test("the action button does what fits now, and a pause lets the stick go", () =
   controls.update(snapshot(BESIDE_EVE), true);
   assert.equal(button.classList.contains("touch-ready"), true);
   assert.deepEqual(press(button), ["interact"]);
+  assert.equal(button.textContent, data.text.hints.interact.npc);
   controls.update(snapshot(TALKING), true);
   assert.deepEqual(press(button), ["advance_dialogue"]);
   assert.deepEqual(press(storyHost, { pointerType: "touch" }), ["advance_dialogue"]);

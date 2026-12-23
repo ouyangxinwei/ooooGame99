@@ -84,6 +84,35 @@ export const CH03_PLAY = {
   ],
   puzzles: [
     {
+      id: "puzzle.ch03-balance",
+      chapterId: "CH03",
+      areaId: "CH03-A06",
+      eventId: "CH03-E023",
+      solvedWhen: "ch03_balance_solved",
+      // As in the trial: each valve gives its own side two parts and takes one from the other; both need exactly two.
+      parts: { west: { positions: 4, start: 1 }, east: { positions: 4, start: 0 } },
+      flags: [
+        ...[["west", { west: 2, east: -1 }], ["east", { east: 2, west: -1 }]].flatMap(([side, sum]) => [
+          { id: `ch03_balance_${side}_empty`, when: [{ sum, max: 0 }] },
+          { id: `ch03_balance_${side}_low`, when: [{ sum, min: 1, max: 1 }] },
+          { id: `ch03_balance_${side}_right`, when: [{ sum, min: 2, max: 2 }] },
+          { id: `ch03_balance_${side}_over`, when: [{ sum, min: 3 }] },
+        ]),
+        { id: "ch03_balance_solved", when: [{ flags: ["ch03_balance_west_right", "ch03_balance_east_right"] }] },
+      ],
+    },
+    {
+      // The link, once it was made and its water seen: at work or paused, as often as one likes.
+      id: "puzzle.ch03-link",
+      chapterId: "CH03",
+      areaId: "CH03-A06",
+      eventId: "CH03-E025",
+      keepsMoving: true,
+      isSwitch: true,
+      parts: { link: { positions: 2, start: 0 } },
+      flags: [{ id: "ch03_link_paused", when: [{ at: { link: [1] } }] }],
+    },
+    {
       id: "puzzle.ch03-edge",
       chapterId: "CH03",
       areaId: "CH03-A03",
@@ -130,6 +159,14 @@ export const CH03_PLAY = {
   ],
   puzzleHints: [
     {
+      id: "hints.ch03-balance",
+      areaId: "CH03-A06",
+      eventId: "CH03-E023",
+      afterFlag: "ch03_node_two_open",
+      markerIds: ["CH03-A06-VALVE-WEST", "CH03-A06-VALVE-EAST"],
+      lines: ["调一处时，看看另一处的水。", "两处用的是同一股水，一处多了，另一处就少。", "先让缺水的那一处多一点，再回头看另一处。"],
+    },
+    {
       id: "hints.ch03-edge",
       areaId: "CH03-A03",
       eventId: "CH03-E008",
@@ -150,6 +187,10 @@ export const CH03_PLAY = {
     device("A03", "GATE", "puzzle.ch03-edge", "分水闸", { partId: "gate" }),
     device("A03", "BOARD", "puzzle.ch03-edge", "抽水口的挡板", { partId: "board" }),
     device("A03", "RESET", "puzzle.ch03-edge", "复位石盘"),
+    device("A06", "VALVE-WEST", "puzzle.ch03-balance", "聚落一侧的阀门", { partId: "west" }),
+    device("A06", "VALVE-EAST", "puzzle.ch03-balance", "农地一侧的阀门", { partId: "east" }),
+    device("A06", "RESET", "puzzle.ch03-balance", "复位石盘"),
+    device("A06", "LINK-SWITCH", "puzzle.ch03-link", "连接石", { partId: "link", actions: ["暂停连接", "恢复连接"], says: { 1: "连接停下了。两边的水各自流着，都还稳定。" } }),
     device("A02", "RESET", "puzzle.ch03-station", "复位石盘"),
   ],
 };

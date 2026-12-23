@@ -113,7 +113,8 @@ export function validateStory(state, data, reject) {
   }
 
   // The objective is what the run produced, in order: for each stage passed, the exit that set it, then
-  // the completed events of an area entered for the first time in that stage (data order).
+  // the completed events of an area entered for the first time in that stage (data order), and those of an earlier
+  // area that only happen after it (laterStage, 0200).
   let expectedObjective = data.config.startObjectiveId;
   const seenAreas = new Set();
   for (let index = 0; index <= stageIndex; index += 1) {
@@ -122,7 +123,7 @@ export function validateStory(state, data, reject) {
     if (seenAreas.has(stageArea)) continue;
     seenAreas.add(stageArea);
     for (const event of completed) {
-      if (eventAreaId(event, data) === stageArea && event.onComplete?.objectiveId) expectedObjective = event.onComplete.objectiveId;
+      if ((event.laterStage ? event.laterStage === data.stages[index] : eventAreaId(event, data) === stageArea) && event.onComplete?.objectiveId) expectedObjective = event.onComplete.objectiveId;
     }
   }
   if (progress.objectiveId !== expectedObjective) inconsistent("objective", progress.objectiveId);

@@ -7,7 +7,7 @@
  */
 import { getNextPosition, getPuzzlePlaces, withPuzzleFlags } from "./puzzles.js";
 
-const PUZZLE_KEYS = new Set(["id", "chapterId", "areaId", "eventId", "solvedWhen", "keepsMoving", "parts", "flags"]);
+const PUZZLE_KEYS = new Set(["id", "chapterId", "areaId", "eventId", "solvedWhen", "keepsMoving", "isSwitch", "parts", "flags"]);
 const PART_KEYS = new Set(["positions", "start", "fallsBack"]);
 const CONDITION_KEYS = new Set(["at", "flags", "flagsNot", "sum", "plus", "min", "max"]);
 // More states than this and nobody can keep the puzzle in mind either.
@@ -84,10 +84,14 @@ function checkTarget(target, data) {
   if (target.partId === undefined) return target.cycle === undefined ? [] : [`${where}: a cycle needs a part`];
   const part = puzzle.parts?.[target.partId];
   if (!part) return [`${where}: part ${target.partId} is missing`];
-  const { cycle } = target;
+  const { cycle, actions, says = {} } = target;
+  if (actions !== undefined && !(Array.isArray(actions) && actions.length === part.positions && actions.every(isText))) return [`${where}: needs one action for each position of its part`];
+  if (!Object.entries(says).every(([position, text]) => isPosition(Number(position), part) && isText(text))) return [`${where}: says needs a text for a position of its part`];
   const ok = cycle === undefined || (Array.isArray(cycle) && cycle.length > 1 && new Set(cycle).size === cycle.length && cycle.every((position) => isPosition(position, part)));
   return ok ? [] : [`${where}: cycle must name two or more different positions of its part`];
 }
+
+const isText = (value) => typeof value === "string" && value.trim() !== "";
 
 function checkPuzzle(puzzle, own, data) {
   const where = `puzzle ${puzzle.id}`;
@@ -125,6 +129,7 @@ function checkPuzzle(puzzle, own, data) {
     }
     known.add(id);
   }
+  if (puzzle.isSwitch !== undefined && !(puzzle.isSwitch === true && puzzle.keepsMoving === true)) problems.push(`${where}: isSwitch is only for a puzzle that keepsMoving`);
   const event = data.events?.[puzzle.eventId];
   if (puzzle.solvedWhen !== undefined) {
     if (!known.has(puzzle.solvedWhen)) problems.push(`${where}: solvedWhen ${puzzle.solvedWhen} is not one of its flags`);

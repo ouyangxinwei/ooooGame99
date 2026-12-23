@@ -43,7 +43,7 @@ export function createControlHints(host, data) {
     const prompt = getInteractionPrompt(state, data);
     const perceive = names.perceive && canPerceive({ story: state, world: state.world, player: state.player }, data) ? `${names.perceive} ${text.perceiveButton}　` : "";
     const reminder = puzzleReminder ? `${text.puzzleReminder}　` : "";
-    if (prompt) return `${reminder}${names.interact ? `${names.interact} ` : ""}${text.interact[prompt.kind]}：${prompt.name}${perceive && `　${perceive.trim()}`}`;
+    if (prompt) return `${reminder}${names.interact ? `${names.interact} ` : ""}${prompt.action ?? text.interact[prompt.kind]}：${prompt.name}${perceive && `　${perceive.trim()}`}`;
     if (reminder) return `${reminder}${perceive}`.trim();
     const objective = getObjective(state, data);
     return `${objective ? `${text.objective}：${objective.label}　` : ""}${perceive}${names.keys}`;

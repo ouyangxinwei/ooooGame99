@@ -56,10 +56,12 @@ npm run save -- CH03-CP04 save.json
 | 一场战斗 | 同一文件的 `ENCOUNTERS`，加 `data/ch01-story.js` 的事件 | `enemies` 写 1 到 3 个；轮流出手的数值在 `data/game-config.js` 的 `combat` |
 | 战斗中放水的阀门 | 遭遇写 `devices`：阀门标记、水道、上游水池和水流方向 | 数值在 `data/game-config.js` 的 `fightDevices`；自动演示要用它时，战斗步骤写 `deviceStand`；例子是 `data/trial-devices.js` |
 | 谜题 | 区域里放 `puzzle` 类标记和 `puzzle` 类交互物；`puzzles` 表写部件、位置和由位置算出的旗标；事件类型 `puzzle` | 水面、闸门和路按旗标显示和开关；检查会确认解得开；写法见 `rules/puzzles.js` 开头，例子是 `data/trial-puzzles.js` |
+| 只来回切换、不用解的机关 | 谜题写 `keepsMoving: true` 和 `isSwitch: true`，不需要提示；交互物写 `actions`（每个位置一个词，说现在按下去会做什么）和 `says`（到了某个位置说的话） | 例子是 `data/ch03-play.js` 的 `puzzle.ch03-link` |
 | 谜题的提示 | 第一章在 `data/puzzle-hints.js`，试玩场地在自己的 `puzzleHints` | 每个谜题三句；漏写时检查会报 |
 | 试玩场地 | 新建 `data/trial-….js`，在 `app/game-data.js` 的 `TRIAL_PLACES` 登记 | 网址加 `?trial=名称`；内容代替第一章，另有存档；例子是 `data/trial-enemies.js`、`data/trial-boss.js`、`data/trial-puzzles.js`、`data/trial-devices.js`、`data/trial-foes.js`、`data/trial-explore.js` |
 | 委托 | 任务写 `commission`（委托人、1–3 步）；提出它的对话事件写 `offers: true`；人物写 `repeats: true` 可以再谈 | 规则在 `rules/commissions.js`；例子是 `data/trial-explore.js` |
 | 说明里已经看得到的变化 | 查看类事件写 `flagsFirst: true`，状态键在第一句话出现时就设置，任务、目标和奖励仍等说完 | 规则在 `rules/story.js`；例子是 `data/ch03-story.js` 的 CH03-E013 |
+| 第二次来才发生的事件，要换目标 | 事件写 `laterStage`（它属于后来的哪个阶段） | 它的条件里要有那个阶段的区域才能做到的事，检查会确认；例子是 CH03-E023 |
 | 图里暂时关着的路 | 区域写 `closedWays`（范围、状态键、一句话），走近时说明原因；真正挡路的是同一个状态键的门 | 例子是 `data/areas/ch03-a01-main-gallery.js` |
 | 可以走回的区域、捷径 | 出口只写 `onReach.transition`，不写阶段；阶段写 `alsoAreaIds`；捷径两边的门用同一个旗标 | 自动演示用 `untilExit` 走这种出口，计划写 `startsWithFlags` |
 | 隐藏区域 | 用 `cover: true` 加 `openWhenFlag` 的障碍盖住，外面放一个能查看的线索 | 地图标记只写 `after`，发现后才显示 |

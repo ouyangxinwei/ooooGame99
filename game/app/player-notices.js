@@ -76,6 +76,8 @@ export function createPlayerNotices(data) {
       // Walking straight back into the fight must not replace the notice that says it restarted.
       const readingRestart = event.type === RULE_EVENT.ENCOUNTER_STARTED && stepCount - restartedAtStep < HINT_REPEAT_STEPS;
       if (event.context.hint && !readingRestart) showInteractionHint(event.context);
+      // Moved on, a part of a puzzle takes back what was said of the place it has left (0200).
+      else if (event.type === RULE_EVENT.PUZZLE_MOVED && notice?.kind === NOTICE.INTERACTION_HINT && notice.code === event.context.puzzleId) notice = null;
     }
     // Pressed again and again, it stays one notice; and what was said a moment ago can still be read (the line of
     // hints says it as well).

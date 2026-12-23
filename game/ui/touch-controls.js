@@ -127,7 +127,7 @@ export function createTouchControls(host, storyHost, touch, data) {
     const prompt = talking ? null : getInteractionPrompt(state, data);
     const fight = getFightActions(state, data);
     const device = fight?.device;
-    const label = talking ? text.advanceButton : device ? `${text.deviceAction}${device.problem ? ` ${text.skillProblem[device.problem]}` : ""}` : prompt ? text.interact[prompt.kind] : text.interactButton;
+    const label = talking ? text.advanceButton : device ? `${text.deviceAction}${device.problem ? ` ${text.skillProblem[device.problem]}` : ""}` : prompt ? prompt.action ?? text.interact[prompt.kind] : text.interactButton;
     if (actionButton.textContent !== label) actionButton.textContent = label;
     actionButton.classList.toggle("touch-ready", talking || prompt !== null || device?.problem === null);
     attackButton.classList.toggle("touch-ready", getEncounterView(state, data)?.status === "active");

@@ -50,6 +50,9 @@ export const AREA_CH03_A04 = {
     look("road", 480, 288, 480, 24),
     look("walkway", 832, 286, 32, 28),
     { kind: "label", look: "none", x: 900, y: 252, w: 0, h: 0, label: "田埂小门", hideWhenFlag: SHORTCUT },
+    // A little more green once the two nodes help each other; it stays when they stop.
+    look("sprouts", 866, 160, 36, 120, { points: [[872, 170], [890, 188], [874, 210], [894, 232], [876, 262]], showWhenFlag: "ch03_linked" }),
+    look("sprouts", 600, 152, 200, 16, { points: [[606, 160], [638, 163], [812, 160], [784, 163], [660, 159]], showWhenFlag: "ch03_linked" }),
     // The merchant's cloth.
     look("landing", 296, 262, 60, 14, { showWhenFlag: STABLE }),
   ],

@@ -9,7 +9,7 @@
  * Depends on: rules/constants, rules/movement, rules/story
  *
  * A puzzle of data.puzzles:
- *   { id, chapterId?, areaId, eventId, solvedWhen?, keepsMoving?, parts: { partId: { positions, start, fallsBack? } },
+ *   { id, chapterId?, areaId, eventId, solvedWhen?, keepsMoving?, isSwitch?, parts: { partId: { positions, start, fallsBack? } },
  *     flags: [{ id, when: [condition, ...] }] }
  * Its flags are worked out from where the parts stand, in order, and are true when any one condition holds. They are
  * kept in state.flags like all others, so that water, gates and texts follow them without knowing of puzzles. A
@@ -18,9 +18,11 @@
  *   sum: { partId: factor }, plus?, min?, max?: the weighted sum of positions lies within min..max.
  * With a chapterId (0191) its flags are only there from that chapter on: a save of chapter 1 knows nothing of the water
  * in chapter 2. It is solved when its event is completed: by the flag solvedWhen, or without it by an ordinary interaction at the
- * place to be reached. Solved parts no longer move, except where keepsMoving lets the player walk back.
+ * place to be reached. Solved parts no longer move, except where keepsMoving lets the player walk back. One that is only
+ * switched to and fro, with nothing to find out, is marked isSwitch and needs no hints (0200).
  * A thing to operate is an interactable of kind "puzzle": { puzzleId, partId, cycle? } moves the part to the next
- * position, or the next of cycle; without partId it puts the whole puzzle back to its start.
+ * position, or the next of cycle; without partId it puts the whole puzzle back to its start. actions names what operating it
+ * does from each position (shown to the player), says what the player is told when it comes to one: { position: text }.
  */
 import { RULE_EVENT } from "./constants.js";
 import { isBodyBlocked } from "./movement.js";
@@ -93,7 +95,7 @@ export function operatePuzzle({ story, player, puzzles }, target, data) {
   const flags = withPuzzleFlags(story.flags, nextPuzzles, data, story.progress.chapterId);
   if (isBodyBlocked(player.x, player.y, data.config.playerHalfSize, data.areas[areaId], flags)) return rejected(PUZZLE_REASON.IN_THE_WAY);
 
-  const events = [report(partId ? RULE_EVENT.PUZZLE_MOVED : RULE_EVENT.PUZZLE_RESET, partId ? { from: before[partId], to: places[partId] } : {})];
+  const events = [report(partId ? RULE_EVENT.PUZZLE_MOVED : RULE_EVENT.PUZZLE_RESET, partId ? { from: before[partId], to: places[partId], ...(target.says?.[places[partId]] ? { hint: target.says[places[partId]] } : {}) } : {})];
   for (const { id } of puzzle.flags) {
     if (flags[id] === story.flags[id]) continue;
     events.push({ type: flags[id] ? RULE_EVENT.FLAG_SET : RULE_EVENT.FLAG_CLEARED, level: "DEBUG", context: { areaId, flagId: id, from: !flags[id], to: Boolean(flags[id]), puzzleId: puzzle.id } });

@@ -40,8 +40,8 @@ export function checkPuzzleHints(data) {
     if (hint.afterFlag !== undefined && !Object.hasOwn(data.flags ?? {}, hint.afterFlag)) problems.push(`${where}: flag ${hint.afterFlag} is missing`);
     if (!Object.hasOwn(data.events ?? {}, String(hint.eventId))) problems.push(`${where}: event ${hint.eventId} is missing`);
   }
-  for (const { id, areaId, eventId } of Object.values(data.puzzles ?? {})) {
-    if (!hints.some((hint) => hint.areaId === areaId && hint.eventId === eventId)) problems.push(`puzzle ${id}: has no hints`);
+  for (const { id, areaId, eventId, isSwitch } of Object.values(data.puzzles ?? {})) {
+    if (!isSwitch && !hints.some((hint) => hint.areaId === areaId && hint.eventId === eventId)) problems.push(`puzzle ${id}: has no hints`);
   }
   return problems;
 }
