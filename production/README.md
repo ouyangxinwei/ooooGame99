@@ -7,7 +7,7 @@
 - [Production 权威文档关系索引](production-document-index-v0.1.md)：查找每份文档的职责、权威来源和关联关系。
 - [协作总规范](00-governance/collaboration-standard-v0.1.md)：设计、开发、审核怎样配合。
 - [第一章当前唯一重点制作规则](00-governance/chapter-1-first-priority-policy-v0.1.md)：当前章节范围与启动条件。
-- [许愿池](../wish-pool/README.md)及[收集、整理与转化流程](../wish-pool/workflow-v0.1.md)：想法的快速收集、定期整理和正式转化。
+- [许愿池](../wishPoolGame/README.md)及[收集、整理与转化流程](../wishPoolGame/workflow-v0.1.md)：想法的快速收集、定期整理和正式转化。
 - [work-orders 任务中心](work-orders/README.md)：查看任务队列、编号、执行记录与验收状态。
 
 ## 2. 文档分类
