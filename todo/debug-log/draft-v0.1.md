@@ -25,7 +25,7 @@
 
 - 难找：有用的记录会马上被冲掉。
 - 难维护：约 730 个函数都要加代码，以后每次修改也要跟着改。
-- 和现在的[工程规范](../production/06-engineering/software-development-standard-v0.1.md)第 8.5 节冲突：禁止给小函数机械地添加“进入/退出”日志，也禁止每一步都写日志。
+- 和现在的[工程规范](../../production/06-engineering/software-development-standard-v0.1.md)第 8.5 节冲突：禁止给小函数机械地添加“进入/退出”日志，也禁止每一步都写日志。
 
 ## 4. 现状
 
