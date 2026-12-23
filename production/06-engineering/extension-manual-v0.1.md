@@ -47,6 +47,8 @@ npm test
 | 谜题的提示 | 第一章在 `data/puzzle-hints.js`，试玩场地在自己的 `puzzleHints` | 每个谜题三句；漏写时检查会报 |
 | 试玩场地 | 新建 `data/trial-….js`，在 `app/game-data.js` 的 `TRIAL_PLACES` 登记 | 网址加 `?trial=名称`；内容代替第一章，另有存档；例子是 `data/trial-enemies.js`、`data/trial-boss.js`、`data/trial-puzzles.js`、`data/trial-devices.js`、`data/trial-foes.js`、`data/trial-explore.js` |
 | 委托 | 任务写 `commission`（委托人、1–3 步）；提出它的对话事件写 `offers: true`；人物写 `repeats: true` 可以再谈 | 规则在 `rules/commissions.js`；例子是 `data/trial-explore.js` |
+| 说明里已经看得到的变化 | 查看类事件写 `flagsFirst: true`，状态键在第一句话出现时就设置，任务、目标和奖励仍等说完 | 规则在 `rules/story.js`；例子是 `data/ch03-story.js` 的 CH03-E013 |
+| 图里暂时关着的路 | 区域写 `closedWays`（范围、状态键、一句话），走近时说明原因；真正挡路的是同一个状态键的门 | 例子是 `data/areas/ch03-a01-main-gallery.js` |
 | 可以走回的区域、捷径 | 出口只写 `onReach.transition`，不写阶段；阶段写 `alsoAreaIds`；捷径两边的门用同一个旗标 | 自动演示用 `untilExit` 走这种出口，计划写 `startsWithFlags` |
 | 隐藏区域 | 用 `cover: true` 加 `openWhenFlag` 的障碍盖住，外面放一个能查看的线索 | 地图标记只写 `after`，发现后才显示 |
 | 可以调查的东西、人物、对话 | `data/ch01-story.js`，加区域文件里的标记 | 见第 3 节 |

@@ -10,7 +10,7 @@
  * It only shows something: flags, quests and the player stay as they are, and a save never holds it
  * (save/save-codec). Whether the player has learned it follows from config.perception.learnedFlag.
  * An area can be perceived in when it has waterways { near, paths }: near is the rect to stand in, each path
- * { points, end, showWhenFlag?, hideWhenFlag? } a line the water takes, end one of PATH_END.
+ * { points, end, showWhenFlag?, showWhenAlso?, hideWhenFlag? } a line the water takes, end one of PATH_END.
  */
 import { isInsideRect } from "./checkpoints.js";
 import { RULE_EVENT } from "./constants.js";

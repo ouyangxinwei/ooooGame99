@@ -151,13 +151,17 @@ export function startInteraction(story, player, data) {
   }
   // The first variant whose flag is set replaces the event's usual lines.
   const dialogueId = event.dialogueVariants?.find(({ flag }) => story.flags[flag] === true)?.dialogueId ?? event.dialogueId;
+  // With flagsFirst (0197) the lines tell of what has just changed, so it changes now. No save holds a talk in progress.
+  const first = event.flagsFirst && !review ? setFlags(story, event) : { flags: story.flags, events: [] };
   return {
     story: {
       ...story,
+      flags: first.flags,
       events: { ...story.events, [event.id]: { status: EVENT_STATUS.IN_PROGRESS, dialogueId, lineIndex: 0, ...chooseReplies(story, event), ...(review ? { review } : {}) } },
     },
     events: [
       started,
+      ...first.events,
       ruleEvent(RULE_EVENT.DIALOGUE_ADVANCED, "DEBUG", { areaId, eventId: event.id, dialogueId, lineIndex: 0 }),
     ],
   };
@@ -245,15 +249,11 @@ export function completeEvent(story, event, data, cause) {
   const target = event.targetId ? data.interactables[event.targetId] : null;
   const objectContext = target ? { targetId: target.id, targetKind: target.kind } : {};
   const out = [ruleEvent(RULE_EVENT.EVENT_COMPLETED, "INFO", { areaId, eventId: event.id, ...objectContext, from: before, to: EVENT_STATUS.COMPLETED, cause })];
-  const flags = { ...story.flags };
+  const { flags, events: flagEvents } = setFlags(story, event);
+  out.push(...flagEvents);
   const quests = { ...story.progress.quests };
   let objectiveId = story.progress.objectiveId;
   const result = event.onComplete ?? {};
-  for (const flagId of result.setFlags ?? []) {
-    if (flags[flagId] === true) continue;
-    flags[flagId] = true;
-    out.push(ruleEvent(RULE_EVENT.FLAG_SET, "INFO", { areaId, flagId, from: false, to: true, eventId: event.id }));
-  }
   for (const questId of result.completeQuests ?? []) {
     const from = quests[questId] ?? "inactive";
     if (from === QUEST_STATUS.COMPLETED) continue;
@@ -278,6 +278,18 @@ export function completeEvent(story, event, data, cause) {
     },
     events: out,
   };
+}
+
+/** The event's own flags that are not set yet. */
+function setFlags(story, event) {
+  const flags = { ...story.flags };
+  const events = [];
+  for (const flagId of event.onComplete?.setFlags ?? []) {
+    if (flags[flagId] === true) continue;
+    flags[flagId] = true;
+    events.push(ruleEvent(RULE_EVENT.FLAG_SET, "INFO", { areaId: story.progress.areaId, flagId, from: false, to: true, eventId: event.id }));
+  }
+  return { flags, events };
 }
 
 /** @returns {{ eventId, dialogueId, style, lineIndex, lineCount, speaker, text } | null} */

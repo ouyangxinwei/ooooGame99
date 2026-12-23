@@ -22,6 +22,7 @@ export const CH03_WALKS = {
     checkpoint("01", "输水主廊", "CH03-A01", [60, 280], "east", "CH03-A01-PLAN"),
     checkpoint("02", "分流维护站", "CH03-A02", [50, 438], "east", "CH03-A02-PLAN", { trigger: { x: 44, y: 0, w: 12, h: 540 } }),
     checkpoint("03", "失衡边缘", "CH03-A03", [50, 420], "east", "CH03-A03-PLAN", { trigger: { x: 44, y: 0, w: 12, h: 540 } }),
+    checkpoint("04", "旧节点聚落", "CH03-A04", [50, 300], "east", "CH03-A04-PLAN", { trigger: { x: 44, y: 0, w: 12, h: 540 } }),
   ],
   routes: [
     route("CH03-A01-R01", "CH03-A01", "CH03-A01-BRANCH", "封死的支路", [[60, 280], [312, 280], [312, 110]]),
@@ -41,7 +42,14 @@ export const CH03_WALKS = {
     route("CH03-A03-R04", "CH03-A03", "CH03-A03-GATE", "分水闸", [[320, 150]]),
     route("CH03-A03-R05", "CH03-A03", "CH03-A03-GAUGE", "抽水口的刻度", [[530, 200]]),
     route("CH03-A03-X01", "CH03-A03", "CH03-A03-FIELD", "枯菜地的田垄", [[620, 345], [790, 345]]),
-    route("CH03-A03-R06", "CH03-A03", "CH03-A03-EXIT-EAST", "旧节点聚落", [[790, 420], [940, 420]]),
+    route("CH03-A03-R06", "CH03-A03", "CH03-A03-EXIT-EAST", "旧节点聚落", [[790, 420], [946, 420]]),
+    route("CH03-A04-R01", "CH03-A04", "CH03-A04-KEEPER", "照看节点的人", [[50, 300], [470, 300], [470, 246]]),
+    route("CH03-A04-R02", "CH03-A04", "CH03-A04-STONES", "碎石", [[250, 240], [250, 198]]),
+    route("CH03-A04-R03", "CH03-A04", "CH03-A04-SILT", "淤泥", [[416, 198]]),
+    route("CH03-A04-R04", "CH03-A04", "CH03-A04-NODE", "旧节点", [[520, 206]]),
+    route("CH03-A04-R05", "CH03-A04", "CH03-A04-THERON", "瑟恩", [[560, 228]]),
+    route("CH03-A04-X01", "CH03-A04", "CH03-A04-TOOLS", "维护工具架", [[560, 300], [615, 306]]),
+    route("CH03-A04-R06", "CH03-A04", "CH03-A04-EXIT-SOUTH", "维护者记录区", [[540, 330], [430, 330], [430, 516]]),
   ],
   plans: [
     {
@@ -67,6 +75,7 @@ export const CH03_WALKS = {
     {
       id: "CH03-A03-PLAN",
       areaId: "CH03-A03",
+      next: "CH03-A04-PLAN",
       steps: [
         walk("CH03-A03-R01"), { kind: "combat", encounterId: "CH03-ENC-EDGE", eventId: "CH03-E006" },
         walk("CH03-A03-R02"), act("CH03-A03-DRAWER", "CH03-E007"),
@@ -74,7 +83,20 @@ export const CH03_WALKS = {
         walk("CH03-A03-R04"), turn("CH03-A03-GATE", 1),
         walk("CH03-A03-R05"), act("CH03-A03-GAUGE", "CH03-E009"),
         ...detour("CH03-A03-X01", "CH03-A03-FIELD", "CH03-E033"),
-        walk("CH03-A03-R06"),
+        walk("CH03-A03-R06", { untilExit: "CH03-A03-EXIT-EAST" }),
+      ],
+    },
+    {
+      id: "CH03-A04-PLAN",
+      areaId: "CH03-A04",
+      steps: [
+        walk("CH03-A04-R01"), act("CH03-A04-KEEPER", "CH03-E010"),
+        walk("CH03-A04-R02"), act("CH03-A04-STONES", "CH03-E011"),
+        walk("CH03-A04-R03"), act("CH03-A04-SILT", "CH03-E012"),
+        walk("CH03-A04-R04"), act("CH03-A04-NODE", "CH03-E013"),
+        walk("CH03-A04-R05"), act("CH03-A04-THERON", "CH03-E014"),
+        ...detour("CH03-A04-X01", "CH03-A04-TOOLS", "CH03-E034"),
+        walk("CH03-A04-R06"),
       ],
     },
   ],

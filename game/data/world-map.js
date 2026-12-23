@@ -72,7 +72,8 @@ export const WORLD_MAPS = [
       { id: "gallery", name: "输水主廊", areaIds: ["CH03-A01"], x: 12, y: 40, w: 112, h: 63 },
       { id: "station", name: "分流维护站", areaIds: ["CH03-A02"], x: 140, y: 40, w: 112, h: 63 },
       { id: "edge", name: "失衡边缘", areaIds: ["CH03-A03"], x: 268, y: 40, w: 112, h: 63 },
+      { id: "settlement", name: "旧节点聚落", areaIds: ["CH03-A04"], x: 396, y: 40, w: 112, h: 63 },
     ],
-    ways: [{ from: "gallery", to: "station" }, { from: "station", to: "edge" }],
+    ways: [{ from: "gallery", to: "station" }, { from: "station", to: "edge" }, { from: "edge", to: "settlement" }],
   },
 ];

@@ -1,7 +1,8 @@
 /**
  * @module render/deep-looks
  * Responsibility: the temporary picture of what chapter 3 adds below and above ground (0194): the mouths of great
- *   pipes and a walled up branch, a water wheel, the map of the network and an intake, drawn by the program on the shapes of the area data.
+ *   pipes and a walled up branch, a water wheel, the map of the network, an intake and
+ *   the small node with what blocks its water, drawn by the program on the shapes of the area data.
  * Owns state: none.
  * Public API: DEEP_LOOKS
  * Depends on: none
@@ -21,9 +22,12 @@ const COLORS = Object.freeze({
   water: "#4f9fc4",
   line: "#d9d2bd",
   thick: "#3a352c",
+  silt: "#6d5a41",
+  siltDark: "#554531",
+  bark: "#8a5f3a",
 });
 
-export const DEEP_LOOKS = Object.freeze({ pipeMouth: drawPipeMouth, sealedStones: drawSealedStones, waterWheel: drawWaterWheel, zoneMap: drawZoneMap, intake: drawIntake });
+export const DEEP_LOOKS = Object.freeze({ pipeMouth: drawPipeMouth, sealedStones: drawSealedStones, waterWheel: drawWaterWheel, zoneMap: drawZoneMap, intake: drawIntake, smallNode: drawSmallNode, fallenStones: drawFallenStones, silt: drawSilt, toolRack: drawToolRack });
 
 /** One turn of the wheel. */
 const WHEEL_MS = 9000;
@@ -122,6 +126,53 @@ function drawIntake(context, { x, y, w, h }, area, now) {
   }
   fill(context, COLORS.line, cx - 5, y + h - 20, 10, 18);
   for (let i = 0; i < 4; i += 1) fill(context, COLORS.thick, cx - 5, y + h - 18 + i * 4, i % 2 ? 5 : 8, 1);
+}
+
+/** A node a few people can look after: a ring of stones in a basin; turning: the water runs round it. */
+function drawSmallNode(context, { x, y, w, h, turning }, area, now) {
+  const [cx, cy, r] = [x + w / 2, y + h / 2, Math.min(w, h) / 2];
+  disc(context, COLORS.joint, cx, cy, r);
+  disc(context, COLORS.stone, cx, cy, r - 2);
+  disc(context, turning ? COLORS.water : COLORS.stoneDark, cx, cy, r - 7);
+  context.save();
+  context.translate(cx, cy);
+  if (turning) context.rotate(now / 2600);
+  for (let i = 0; i < 6; i += 1) {
+    context.rotate(Math.PI / 3);
+    fill(context, COLORS.joint, -5, -r + 10, 10, 7);
+    fill(context, COLORS.stoneLight, -4, -r + 11, 8, 5);
+  }
+  context.restore();
+  disc(context, COLORS.joint, cx, cy, 7);
+  disc(context, turning ? COLORS.line : COLORS.stone, cx, cy, 5);
+}
+
+/** Stones that came down into a channel. */
+function drawFallenStones(context, { x, y, w, h }) {
+  for (const [px, py, r] of [[0.24, 0.34, 0.24], [0.62, 0.28, 0.2], [0.42, 0.66, 0.26], [0.78, 0.66, 0.2], [0.16, 0.76, 0.15]]) {
+    disc(context, COLORS.joint, x + px * w, y + py * h, r * h + 1);
+    disc(context, COLORS.stone, x + px * w, y + py * h, r * h);
+    disc(context, COLORS.stoneLight, x + px * w - 2, y + py * h - 2, r * h * 0.5);
+  }
+}
+
+/** Mud that has filled a channel. */
+function drawSilt(context, { x, y, w, h }) {
+  fill(context, COLORS.siltDark, x + 2, y + 3, w - 4, h - 5);
+  fill(context, COLORS.silt, x + 5, y + 5, w - 10, h - 10);
+  for (let i = 0; i < 9; i += 1) fill(context, COLORS.siltDark, x + 7 + ((i * 19) % (w - 18)), y + 8 + ((i * 11) % (h - 15)), 7, 1.5);
+}
+
+/** Shovels and hooks, their handles bound with bark. */
+function drawToolRack(context, { x, y, w, h }) {
+  fill(context, COLORS.timberDark, x, y, w, h);
+  fill(context, COLORS.timber, x + 1, y + 1, w - 2, 4);
+  fill(context, COLORS.timber, x + 1, y + h - 5, w - 2, 4);
+  for (let i = 0; i < 4; i += 1) {
+    const at = x + 8 + i * ((w - 16) / 3);
+    fill(context, COLORS.stoneLight, at - (i % 2 ? 1 : 3), y + 2, i % 2 ? 5 : 6, 5);
+    fill(context, COLORS.bark, at - 1, y + 7, 3, h - 10);
+  }
 }
 
 function disc(context, color, x, y, r) {

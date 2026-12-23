@@ -387,6 +387,9 @@ function checkCommissions(data) {
     if (!data.events[steps.at(-1).eventId]?.onComplete?.completeQuests?.includes(id)) problems.push(`commission ${id}: its last step does not complete it`);
     if (!events.some(({ offers, onComplete }) => offers === true && onComplete?.startQuests?.includes(id))) problems.push(`commission ${id}: nobody offers it`);
   }
+  for (const { id, kind, flagsFirst, onComplete } of events) {
+    if (flagsFirst !== undefined && !(flagsFirst === true && kind === "observe" && onComplete?.setFlags?.length > 0)) problems.push(`event ${id}: flagsFirst is for looking at something that sets a flag`);
+  }
   for (const { id, kind, offers, onComplete } of events) {
     if (offers === undefined) continue;
     const started = onComplete?.startQuests ?? [];
@@ -452,9 +455,9 @@ function checkConditionalDecor(area, data) {
     if (!data.events?.[eventId]?.refusalHints) problems.push(`refusal flow ${area.id}: event ${eventId} is missing or never explains a refusal`);
   }
   const ends = Object.values(PATH_END);
-  for (const { points, end, showWhenFlag, hideWhenFlag } of area.waterways?.paths ?? []) {
+  for (const { points, end, showWhenFlag, showWhenAlso, hideWhenFlag } of area.waterways?.paths ?? []) {
     if (!ends.includes(end) || !(points?.length >= 2)) problems.push(`waterway ${area.id}: a path needs two points and an end of ${ends}`);
-    for (const flagId of [showWhenFlag, hideWhenFlag]) {
+    for (const flagId of [showWhenFlag, showWhenAlso, hideWhenFlag]) {
       if (flagId !== undefined && !Object.hasOwn(data.flags ?? {}, flagId)) problems.push(`waterway ${area.id}: flag ${flagId} is missing`);
     }
   }
@@ -462,7 +465,7 @@ function checkConditionalDecor(area, data) {
     if (item.showWhenFlag !== undefined && item.showWhenFlag === item.hideWhenFlag) {
       problems.push(`decor ${area.id}#${index}: showWhenFlag and hideWhenFlag are the same, so it is never shown`);
     }
-    for (const field of ["showWhenFlag", "hideWhenFlag"]) {
+    for (const field of ["showWhenFlag", "showWhenAlso", "hideWhenFlag"]) {
       if (item[field] === undefined) continue;
       const flagId = item[field];
       if (typeof flagId !== "string" || !Object.hasOwn(data.flags ?? {}, flagId)) {

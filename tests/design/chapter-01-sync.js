@@ -104,7 +104,9 @@ function checkRefusals(texts, data) {
   const shown = getSceneTexts(data);
   const table = texts.split("**还不能做时的说明**")[1].split("\n#")[0].split("\n\n**")[0];
   const rows = table.split("\n").filter((line) => line.startsWith("|")).slice(2).map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()));
-  return rows.filter((cells) => shown.has(cells[1]) === isPlanned(cells)).map(([where, text]) => `说明“${text}”（${where}）: 和“${NOT_YET}”不符`);
+  // The same words may stand at two places, one of them still to come.
+  const done = new Set(rows.filter((cells) => !isPlanned(cells)).map(([, text]) => text));
+  return rows.filter((cells) => (isPlanned(cells) ? shown.has(cells[1]) && !done.has(cells[1]) : !shown.has(cells[1]))).map(([where, text]) => `说明“${text}”（${where}）: 和“${NOT_YET}”不符`);
 }
 
 function getSceneTexts(data) {

@@ -8,10 +8,10 @@
  */
 
 /**
- * @param {{ showWhenFlag?: string, hideWhenFlag?: string }} item
+ * @param {{ showWhenFlag?: string, showWhenAlso?: string, hideWhenFlag?: string }} item showWhenAlso: a second flag it waits for.
  * @param {Record<string, boolean>} flags
  * @returns {boolean}
  */
-export function isShown({ showWhenFlag, hideWhenFlag }, flags) {
-  return (showWhenFlag === undefined || flags[showWhenFlag] === true) && (hideWhenFlag === undefined || flags[hideWhenFlag] !== true);
+export function isShown({ showWhenFlag, showWhenAlso, hideWhenFlag }, flags) {
+  return [showWhenFlag, showWhenAlso].every((flagId) => flagId === undefined || flags[flagId] === true) && (hideWhenFlag === undefined || flags[hideWhenFlag] !== true);
 }

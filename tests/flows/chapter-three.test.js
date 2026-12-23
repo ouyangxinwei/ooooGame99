@@ -7,6 +7,7 @@ import { validateGameData } from "../../game/rules/data-check.js";
 import { getOpenCommissions } from "../../game/rules/commissions.js";
 import { withPuzzleFlags } from "../../game/rules/puzzles.js";
 import { getNextChapter } from "../../game/rules/queries.js";
+import { getShopInReach } from "../../game/rules/shops.js";
 import { isShown } from "../../game/rules/visibility.js";
 import { createInteractIntent } from "../../game/rules/intents.js";
 import { createRecordingLogger, withChanges } from "../fixtures/game-data.js";
@@ -57,8 +58,16 @@ const ORDER = [
   "event.completed:CH03-E008",
   "event.completed:CH03-E009",
   "quest.completed:CH03-Q001",
+  "quest.started:CH03-Q002",
+  "area.entered:CH03-A04",
+  "event.completed:CH03-E010",
+  "event.completed:CH03-E011",
+  "event.completed:CH03-E012",
+  "event.completed:CH03-E013",
+  "event.completed:CH03-E014",
+  "quest.completed:CH03-Q002",
 ];
-const LAST = { areaId: "CH03-A03", stage: "ch03_edge", objectiveId: "CH03-OBJ-KEEPER", checkpoints: ["CH03-CP01", "CH03-CP02", "CH03-CP03"] };
+const LAST = { areaId: "CH03-A04", stage: "ch03_settlement", objectiveId: "CH03-OBJ-RECORDS", checkpoints: ["CH03-CP01", "CH03-CP02", "CH03-CP03", "CH03-CP04"] };
 
 test("the demo goes through chapter 3, and every save on its way plays on to the same end", () => {
   const logger = createRecordingLogger();
@@ -243,8 +252,7 @@ test("the edge by hand: every step says what comes first, and the place answers 
   player.walk([530, 200]);
   player.interact();
   assert.equal(last(), "先让水窖和菜地都有一点水。");
-  player.walk([620, 420], [926, 420]);
-  player.interact();
+  player.walk([620, 420], [946, 420]);
   assert.equal(last(), "水窖和菜地还缺水。先想想办法。");
   player.walk([300, 420], [245, 312]);
   const talk = () => {
@@ -264,19 +272,104 @@ test("the edge by hand: every step says what comes first, and the place answers 
   player.walk([320, 312], [245, 312]);
   assert.equal(talk(), "CH03-DLG-023");
   assert.equal(player.state.progress.objectiveId, "CH03-OBJ-INTAKE", "talking again changes nothing");
-  player.walk([620, 420], [926, 420]);
-  player.interact();
+  player.walk([620, 420], [946, 420]);
   assert.equal(last(), "抽水口的刻度上有新的湿痕。先看一看。");
   player.walk([620, 420], [530, 200]);
   player.interact();
   assert.equal(player.state.progress.quests["CH03-Q001"], "completed");
-  player.walk([620, 420], [926, 420]);
-  player.interact();
-  assert.match(last(), /第三章做到这里/);
-  player.walk([4, 420]);
+  player.walk([620, 420], [4, 420]);
   assert.equal(player.state.progress.areaId, "CH03-A02");
   player.walk([950, 438]);
   assert.equal(player.state.progress.areaId, "CH03-A03");
+  player.walk([950, 420]);
+  assert.deepEqual([player.state.progress.areaId, player.state.progress.stage, player.state.progress.quests["CH03-Q002"]], ["CH03-A04", "ch03_settlement", "active"]);
+  player.walk([4, 300]);
+  assert.equal(player.state.progress.areaId, "CH03-A03");
+});
+
+/** Where one stands to reach each thing of the settlement. */
+const AT = { KEEPER: [470, 246], STONES: [250, 198], SILT: [416, 198], NODE: [520, 206], THERON: [572, 236], TOOLS: [615, 300], LETTER: [326, 306], MERCHANT: [240, 290], RESIDENT: [740, 320], VAYNE: [360, 240] };
+const createPlayerAtSettlement = (flags = {}) =>
+  createPlayer((state) => ({ ...standIn("CH03-A04", { x: 540, y: 306 }, { stage: "ch03_settlement", objectiveId: "CH03-OBJ-KEEPER", quests: { ...state.progress.quests, "CH03-Q002": "active" } })(state), flags: { ...state.flags, ch03_edge_eased: true, ch03_intake_seen: true, ...flags } }));
+
+test("the settlement by hand, stones or silt first: every step says what comes first, and the water shows how far it is", () => {
+  const DECOR = data.areas["CH03-A04"].decor;
+  for (const order of [["STONES", "SILT"], ["SILT", "STONES"]]) {
+    const player = createPlayerAtSettlement();
+    const use = (name) => {
+      player.walk([AT[name][0], 306], AT[name]);
+      player.send(createInteractIntent());
+      const lines = Object.values(player.state.events).find(({ status }) => status === "in_progress")?.dialogueId;
+      const changed = { STONES: "ch03_stones_cleared", SILT: "ch03_silt_cleared", NODE: "ch03_node_one_stable" }[name];
+      if (changed && lines) {
+        // The lines tell of what has changed: it has already, but the rest waits for the end.
+        assert.equal(player.state.flags[changed], true, name);
+        assert.equal(player.state.progress.objectiveId, "CH03-OBJ-NODE");
+      }
+      player.interact();
+      player.walk([AT[name][0], 306]);
+      return lines;
+    };
+    const last = () => player.said.at(-1);
+    // What is drawn last at a point of the stream: water, or something that hides or blocks it.
+    const seen = (x) => DECOR.filter((item) => isShown(item, player.state.flags) && x >= item.x && x < item.x + item.w && 138 >= item.y && 138 < item.y + item.h).at(-1)?.kind;
+    const felt = () => data.areas["CH03-A04"].waterways.paths.filter((path) => isShown(path, player.state.flags)).map(({ points, end }) => `${points.at(-1)} ${end}`);
+    assert.deepEqual(felt(), ["226,138 swirls"]);
+    const stream = () => [100, 250, 330, 416, 470, 700].map(seen).join(" ");
+    assert.equal(stream(), "water fallenStones channel silt channel channel");
+    for (const name of [...order, "NODE"]) {
+      use(name);
+      assert.equal(last(), "先和照看节点的人谈谈。", name);
+    }
+    assert.equal(use("RESIDENT"), "CH03-DLG-017");
+    assert.equal(use("KEEPER"), "CH03-DLG-005");
+    use("NODE");
+    assert.equal(last(), "水还过不来。先把水路清开。");
+    assert.equal(use(order[0]), order[0] === "STONES" ? "CH03-CLUE-005" : "CH03-CLUE-006");
+    assert.equal(stream(), order[0] === "STONES" ? "water water water silt channel channel" : "water fallenStones channel channel channel channel");
+    assert.deepEqual(felt(), [order[0] === "STONES" ? "388,138 swirls" : "226,138 swirls"]);
+    use("NODE");
+    assert.equal(last(), "水还过不来。先把水路清开。");
+    assert.equal(use(order[1]), order[1] === "STONES" ? "CH03-CLUE-019" : "CH03-CLUE-006", "never of silt that is gone");
+    assert.equal(stream(), "water water water water water channel");
+    assert.deepEqual(felt(), ["486,138 swirls"]);
+    const people = () => data.areas["CH03-A04"].markers.filter((marker) => marker.kind === "npc" && isShown(marker, player.state.flags)).map(({ label }) => label).join("、");
+    assert.equal(people(), "照看节点的人、维恩、居民");
+    assert.equal(use("MERCHANT"), undefined, "nobody has come yet");
+    player.walk([430, 306], [430, 526]);
+    player.interact();
+    assert.equal(last(), "先恢复旧节点。");
+    player.walk([430, 306]);
+    assert.equal(use("NODE"), "CH03-DLG-006");
+    assert.equal(stream(), "water water water water water water");
+    assert.deepEqual(felt(), ["612,536 flows"]);
+    assert.equal(people(), "照看节点的人、瑟恩、维恩、居民、换货的人");
+    assert.equal(player.state.progress.objectiveId, "CH03-OBJ-THERN");
+    player.walk([430, 526]);
+    player.interact();
+    assert.equal(last(), "先和瑟恩谈谈。");
+    player.walk([430, 306]);
+    assert.deepEqual(["RESIDENT", "VAYNE", "LETTER", "MERCHANT"].map(use), ["CH03-DLG-018", "CH03-DLG-020", "CH03-DLG-015", "CH03-DLG-016"]);
+    player.walk(AT.MERCHANT);
+    assert.equal(getShopInReach({ story: player.state, world: player.state.world, player: player.state.player }, data)?.id, "shop.quarter");
+    player.walk([240, 306]);
+    assert.equal(use("THERON"), "CH03-DLG-007");
+    assert.equal(player.state.progress.quests["CH03-Q002"], "completed");
+    assert.equal(use("THERON"), undefined, "gone");
+    const bark = () => player.state.player.items["item.raider-bark"] ?? 0;
+    const before = bark();
+    assert.equal(use("TOOLS"), "CH03-CLUE-015");
+    assert.equal(bark(), before + 1);
+    player.walk([540, 330], [430, 330], [430, 526]);
+    player.interact();
+    assert.match(last(), /第三章做到这里/);
+  }
+});
+
+test("the node is heard when it turns, and the check knows where flagsFirst belongs", () => {
+  assert.ok(data.soundCues.some(({ event, when, sound }) => event === "flag.set" && when.flagId === "ch03_node_one_stable" && sound === "sound.node-restored"));
+  for (const id of ["CH03-E010", "CH03-E034"]) assert.throws(() => validateGameData(withChanges((copy) => { copy.events[id].flagsFirst = true; })), /flagsFirst is for looking/);
+  assert.throws(() => validateGameData(withChanges((copy) => { copy.areas["CH03-A04"].waterways.paths[2].showWhenAlso = "ch03_nothing"; })), /ch03_nothing/);
 });
 
 test("nobody gets past the animal, and nothing can be moved while it is there", () => {

@@ -11,6 +11,7 @@
  * with its board let down; the gate sends the rest to the cistern and the field.
  */
 const EASED = "ch03_edge_eased";
+const SEEN = "ch03_intake_seen";
 const FOUGHT = "ch03_edge_fight_done";
 const look = (name, x, y, w, h, more = {}) => ({ kind: name, x, y, w, h, label: "", ...more });
 const water = (x, y, w, h, flow, showWhenFlag) => look("water", x, y, w, h, { flow, ...(showWhenFlag ? { showWhenFlag } : {}) });
@@ -88,5 +89,13 @@ export const AREA_CH03_A03 = {
   ],
   exits: [
     { id: "CH03-A03-EXIT-WEST", markerId: "CH03-A03-EXIT-WEST", trigger: { x: 0, y: 390, w: 16, h: 60 }, onReach: { transition: { areaId: "CH03-A02", position: { x: 934, y: 438 }, facing: "west" } } },
+    {
+      id: "CH03-A03-EXIT-EAST",
+      markerId: "CH03-A03-EXIT-EAST",
+      trigger: { x: 936, y: 0, w: 24, h: 520 },
+      requiresFlags: [EASED, SEEN],
+      refusalHints: [{ flag: EASED, text: "水窖和菜地还缺水。先想想办法。" }, { flag: SEEN, text: "抽水口的刻度上有新的湿痕。先看一看。" }],
+      onReach: { stage: "ch03_settlement", objectiveId: "CH03-OBJ-KEEPER", startQuests: ["CH03-Q002"], transition: { areaId: "CH03-A04", position: { x: 30, y: 300 }, facing: "east" } },
+    },
   ],
 };

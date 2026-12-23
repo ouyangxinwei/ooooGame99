@@ -28,6 +28,7 @@ export const REWARDS = [
   // The herb pouch under the old log (0195).
   { id: "CH03-E032", items: { "item.herb-pouch": 1 } },
   { id: "CH03-E033", items: { "item.herb-pouch": 1 } },
+  { id: "CH03-E034", items: { "item.raider-bark": 1 } },
   // The commission at the well, and two things to look at (0190).
   { id: "CH02-E021", exp: 10, items: { "item.coin": 5 } },
   { id: "CH02-E022", exp: 5 },
