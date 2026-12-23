@@ -4,7 +4,7 @@
  *   choices into intents.
  * Owns state: whether the open question came from the bag (the panels know whether they are open).
  * Public API: createPageMenus({ shell, data, controller, menu, releaseInputs }) ->
- *   { isOpen(), askInRun(kind, onYes, onNo), toggleBag(), openShop(shopId), close(), update(snapshot) }
+ *   { isOpen(), askInRun(kind, onYes, onNo, message), toggleBag(), openShop(shopId), close(), update(snapshot) }
  * Depends on: core/control-mode, core/run-status, rules/intents, rules/queries, rules/shops, ui/bag-panel, ui/confirm-dialog, ui/shop-panel
  *
  * The game goes on behind a menu: nothing can start a fight or a dialogue while the player stands still,
@@ -45,10 +45,10 @@ export function createPageMenus({ shell, data, controller, menu, releaseInputs }
   }
 
   /** A question the game itself asks a player at the controls (0184); they stand still until it is answered. */
-  function askInRun(kind, onYes, onNo = null) {
+  function askInRun(kind, onYes, onNo = null, message = undefined) {
     if (dialog.isOpen() || controller.getSnapshot().controlMode !== CONTROL_MODE.MANUAL) return;
     close();
-    dialog.ask(kind, { onYes: () => menu.request(onYes), onNo: () => { if (onNo) menu.request(onNo); } });
+    dialog.ask(kind, { onYes: () => menu.request(onYes), onNo: () => { if (onNo) menu.request(onNo); }, message });
   }
 
   const isOpen = () => bag.isOpen() || shop.isOpen();

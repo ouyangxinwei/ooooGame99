@@ -4,9 +4,10 @@
  *   of quests and ids used twice; and what of the story cannot be finished yet.
  * Owns state: none.
  * Public API: checkReferences(data) -> string[] problems, findUnfinished(data) -> string[] notes
- * Depends on: rules/constants, rules/puzzles
+ * Depends on: rules/constants, rules/data-check-choices, rules/puzzles
  */
 import { QUEST_STATUS } from "./constants.js";
+import { getSetFlags } from "./data-check-choices.js";
 import { isPuzzleFlag } from "./puzzles.js";
 
 /**
@@ -95,7 +96,7 @@ function checkIds(data) {
 }
 
 function canBeSet(flagId, data) {
-  return Object.values(data.events ?? {}).some(({ onComplete }) => onComplete?.setFlags?.includes(flagId)) || isPuzzleFlag(flagId, data);
+  return Object.values(data.events ?? {}).some((event) => getSetFlags(event).includes(flagId)) || isPuzzleFlag(flagId, data);
 }
 
 function findRepeated(ids) {

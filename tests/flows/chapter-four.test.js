@@ -72,8 +72,15 @@ const ORDER = [
   "event.completed:CH04-E011",
   "event.completed:CH04-E012",
   "quest.completed:CH04-Q003",
+  "area.entered:CH04-A06",
+  "event.completed:CH04-E013",
+  "quest.started:CH04-Q004",
+  "event.completed:CH04-E015",
+  "event.completed:CH04-E014",
+  "event.completed:CH04-E016",
+  "area.entered:CH04-A07",
 ];
-const LAST = { areaId: "CH04-A04", stage: "ch04_guardian", objectiveId: "CH04-OBJ-CONFLUENCE", checkpoints: ["CH04-CP01", "CH04-CP02", "CH04-CP03", "CH04-CP04", "CH04-CP05", "CH04-CP05", "CH04-CP06", "CH04-CP07"] };
+const LAST = { areaId: "CH04-A07", stage: "ch04_home", objectiveId: "CH04-OBJ-HOME", checkpoints: ["CH04-CP01", "CH04-CP02", "CH04-CP03", "CH04-CP04", "CH04-CP05", "CH04-CP05", "CH04-CP06", "CH04-CP07", "CH04-CP08"] };
 
 test("the demo goes through chapter 4 as far as it is made, and every save on its way plays on to the same end", () => {
   const logger = createRecordingLogger();

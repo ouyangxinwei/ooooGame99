@@ -7,7 +7,8 @@
  * Depends on: rules/constants, rules/event-status
  *
  * A commission is a quest with commission: { from, steps: [{ eventId, label }] }; its first event (offers: true) starts
- * it once the player agrees, the last step's event completes it. It ends with its chapter: that follows from the stage,
+ * it once the player agrees, the last step's event completes it. It ends with its chapter, or before that with a stage that
+ * says so (endsCommissions: true, 0208): that follows from the stage,
  * so a save needs nothing new.
  */
 import { QUEST_STATUS } from "./constants.js";
@@ -15,11 +16,11 @@ import { isEventDone } from "./event-status.js";
 
 const isResult = (stage, data) => data.stageInfo[stage]?.result === true;
 
-/** Whether the chapter a commission belongs to is over: also in every later chapter (0194). */
+/** Whether the chapter a commission belongs to is over, or as good as over: also in every later chapter (0194). */
 function hasEnded({ commission }, { stage }, data) {
   const { areaId, targetId } = data.events[commission.steps[0].eventId];
   const at = data.stages.findIndex((id) => data.stageInfo[id].areaId === (areaId ?? data.interactables[targetId].areaId));
-  const end = data.stages.findIndex((id, index) => index > at && isResult(id, data));
+  const end = data.stages.findIndex((id, index) => index > at && (isResult(id, data) || data.stageInfo[id].endsCommissions === true));
   return end >= 0 && end <= data.stages.indexOf(stage);
 }
 

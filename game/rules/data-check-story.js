@@ -5,11 +5,12 @@
  *   rules/data-check to keep files small).
  * Owns state: none.
  * Public API: checkStoryData(data, routeCrosses, growByBody) -> string[] problems
- * Depends on: rules/checkpoints, rules/data-check-puzzles, rules/geometry, rules/movement, rules/perception, rules/puzzles, rules/story
+ * Depends on: rules/checkpoints, rules/data-check-choices, rules/data-check-puzzles, rules/geometry, rules/movement, rules/perception, rules/puzzles, rules/story
  *
  * Longer than 400 lines on purpose (standard 3.3): a list of separate checks, each in a function of its own.
  */
 import { isInsideRect } from "./checkpoints.js";
+import { checkChoice, getSetFlags } from "./data-check-choices.js";
 import { createPlanFlags } from "./data-check-puzzles.js";
 import { rectsOverlap } from "./geometry.js";
 import { isBodyBlocked } from "./movement.js";
@@ -43,7 +44,7 @@ export function checkStoryData(data, routeCrosses, growByBody) {
     if (!area?.markers.some((m) => m.id === target.markerId)) problems.push(`interactable ${target.id}: marker ${target.markerId} is missing`);
     if (!(target.interactRadius > 0)) problems.push(`interactable ${target.id}: interactRadius must be positive`);
     if (target.reviewUntilFlag !== undefined && !has("flags", target.reviewUntilFlag)) problems.push(`interactable ${target.id}: reviewUntilFlag ${target.reviewUntilFlag} is missing`);
-    if (kind && data.events?.[target.eventId]?.kind !== kind) problems.push(`interactable ${target.id}: event ${target.eventId} is not a ${kind} event`);
+    if (kind && target.option === undefined && data.events?.[target.eventId]?.kind !== kind) problems.push(`interactable ${target.id}: event ${target.eventId} is not a ${kind} event`);
   }
 
   for (const event of Object.values(data.events ?? {})) {
@@ -75,14 +76,9 @@ export function checkStoryData(data, routeCrosses, growByBody) {
           }
         }
       }
-      const requires = event.requires ?? {};
-      for (const questId of Object.keys(requires.quests ?? {})) {
-        if (!has("quests", questId)) problems.push(`event ${event.id}: required quest ${questId} is missing`);
-      }
-      for (const flagId of [...(requires.flags ?? []), ...(requires.flagsNot ?? [])]) {
-        if (!has("flags", flagId)) problems.push(`event ${event.id}: required flag ${flagId} is missing`);
-      }
-      problems.push(...checkRefusalHints(`event ${event.id}`, event, data));
+      problems.push(...checkRequires(event, data), ...checkRefusalHints(`event ${event.id}`, event, data));
+    } else if (event.kind === "choice") {
+      problems.push(...checkChoice(event, data), ...checkRequires(event, data), ...checkRefusalHints(`event ${event.id}`, event, data));
     } else {
       problems.push(`event ${event.id}: unknown kind ${event.kind}`);
     }
@@ -122,8 +118,9 @@ export function checkStoryData(data, routeCrosses, growByBody) {
     for (const exit of area.exits ?? []) {
       const t = exit.trigger;
       if (exit.nextChapter) problems.push(...checkNextChapter(exit, data));
+      else if (exit.afterEvent !== undefined) problems.push(...checkAfterEvent(exit, area.id, data));
       else if (!area.markers.some((m) => m.id === exit.markerId)) problems.push(`exit ${exit.id}: marker ${exit.markerId} is missing`);
-      if (!exit.nextChapter && (!t || !(t.w > 0 && t.h > 0) || t.x < 0 || t.y < 0 || t.x + t.w > area.width || t.y + t.h > area.height)) {
+      if (isWalkedTo(exit) && (!t || !(t.w > 0 && t.h > 0) || t.x < 0 || t.y < 0 || t.x + t.w > area.width || t.y + t.h > area.height)) {
         problems.push(`exit ${exit.id}: trigger must be a non-empty rect inside the area`);
       }
       for (const flagId of exit.requiresFlags ?? []) {
@@ -159,13 +156,15 @@ export function checkStoryData(data, routeCrosses, growByBody) {
     // 0093: a detour step never starts or ends a plan, never reaches a stage, and a probe is always one.
     const steps = plan.steps ?? [];
     if (steps[0]?.detour) problems.push(`plan ${plan.id}: the first step must not be a detour`);
-    if (steps.at(-1)?.detour) problems.push(`plan ${plan.id}: the last step must not be a detour`);
+    if (steps[0]?.mainOnly || steps.some((step) => step.mainOnly && step.detour)) problems.push(`plan ${plan.id}: mainOnly is for a later step of the main route alone`);
+    // Each route may end on its own choice (0208).
+    if (steps.at(-1)?.detour && !steps.some((step) => step.mainOnly)) problems.push(`plan ${plan.id}: the last step must not be a detour`);
     steps.forEach((step, index) => {
       if (step.detour && step.untilStage !== undefined) problems.push(`plan ${plan.id} step ${index}: a detour must not reach a stage`);
       if (step.kind === "probe" && !step.detour) problems.push(`plan ${plan.id} step ${index}: a probe must be a detour`);
     });
-    // Both routes must work: every step (full), and the main line with the detours left out.
-    for (const route of [steps, steps.filter((step) => !step.detour)]) {
+    // Both routes must work: the full one with every detour, and the main line without them.
+    for (const route of [steps.filter((step) => !step.mainOnly), steps.filter((step) => !step.detour)]) {
       for (const problem of checkPlanRoute(plan, area, route, data, routeCrosses, growByBody)) if (!problems.includes(problem)) problems.push(problem);
     }
   }
@@ -334,7 +333,7 @@ function checkTransition(exit, exitAreaId, data) {
   }
   // A checkpoint passed in the exit's own trigger would be saved after the move, in the other area.
   for (const checkpoint of Object.values(data.checkpoints ?? {})) {
-    if (!exit.nextChapter && checkpoint.trigger && checkpoint.areaId === exitAreaId && rectsOverlap(checkpoint.trigger, exit.trigger)) {
+    if (isWalkedTo(exit) && checkpoint.trigger && checkpoint.areaId === exitAreaId && rectsOverlap(checkpoint.trigger, exit.trigger)) {
       problems.push(`exit ${exit.id}: trigger overlaps checkpoint ${checkpoint.id}`);
     }
   }
@@ -344,9 +343,27 @@ function checkTransition(exit, exitAreaId, data) {
     }
   }
   for (const other of area.exits ?? []) {
-    if (!other.nextChapter && isInsideRect(x, y, other.trigger)) problems.push(`exit ${exit.id}: transition position is inside exit ${other.id}`);
+    if (isWalkedTo(other) && isInsideRect(x, y, other.trigger)) problems.push(`exit ${exit.id}: transition position is inside exit ${other.id}`);
   }
   return problems;
+}
+
+const isWalkedTo = ({ nextChapter, afterEvent }) => !nextChapter && afterEvent === undefined;
+
+/** What an event waits for is there. */
+function checkRequires({ id, requires = {} }, data) {
+  const isMissing = (table) => (key) => !Object.hasOwn(data[table] ?? {}, String(key));
+  return [
+    ...Object.keys(requires.quests ?? {}).filter(isMissing("quests")).map((questId) => `event ${id}: required quest ${questId} is missing`),
+    ...[...(requires.flags ?? []), ...(requires.flagsNot ?? [])].filter(isMissing("flags")).map((flagId) => `event ${id}: required flag ${flagId} is missing`),
+  ];
+}
+
+/** Taken when an event of this area is done (0208): no trigger to walk into, nothing more to wait for, and always somewhere else. */
+function checkAfterEvent({ id, trigger, requiresFlags, requiresQuests, afterEvent, onReach }, areaId, data) {
+  const event = data.events?.[afterEvent];
+  const eventArea = event?.areaId ?? data.interactables?.[event?.targetId]?.areaId;
+  return eventArea === areaId && [trigger, requiresFlags, requiresQuests].every((one) => one === undefined) && onReach?.transition && onReach.stage !== undefined ? [] : [`exit ${id}: needs an event of its area, a stage and another place, and no trigger or condition`];
 }
 
 /** The way into the next chapter (0186) arrives exactly on a checkpoint of another chapter, which can be saved. */
@@ -380,9 +397,12 @@ function checkPlanNext(plan, area, data) {
   if (plan.next === undefined) return [];
   const next = data.autopilotPlans?.[plan.next];
   if (!next) return [`plan ${plan.id}: next plan ${plan.next} is missing`];
-  const last = plan.steps?.at(-1);
-  const exit = last?.kind === "walk" && (last.untilStage || last.untilExit) ? findStepExit(area, last) : null;
-  if (!exit?.onReach.transition) return [`plan ${plan.id}: must end on a walk to an exit that moves into the next plan's area`];
+  const ends = ["mainOnly", "detour"].map((skipped) => (plan.steps ?? []).filter((step) => !step[skipped]).at(-1));
+  const [exit, other] = ends.map((last) => {
+    if (last?.kind === "walk" && (last.untilStage || last.untilExit)) return findStepExit(area, last);
+    return last?.kind === "interact" ? area.exits.find(({ afterEvent }) => afterEvent === last.eventId) : null;
+  });
+  if (!exit?.onReach.transition || exit !== other) return [`plan ${plan.id}: must end on a walk to an exit that moves into the next plan's area`];
   if (exit.onReach.transition.areaId !== next.areaId) return [`plan ${plan.id}: next plan ${next.id} is not in ${exit.onReach.transition.areaId}`];
   return [];
 }
@@ -442,7 +462,7 @@ function checkPickups(area, data) {
 
 /** By an event, or by the parts of a puzzle. */
 function canBeSet(flagId, data) {
-  return Object.values(data.events ?? {}).some((event) => event.onComplete?.setFlags?.includes(flagId)) || isPuzzleFlag(flagId, data);
+  return Object.values(data.events ?? {}).some((event) => getSetFlags(event).includes(flagId)) || isPuzzleFlag(flagId, data);
 }
 
 /** openWhenFlag names a flag that some event sets; otherwise the obstacle could never open. */

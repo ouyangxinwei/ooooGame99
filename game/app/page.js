@@ -18,7 +18,7 @@ import { RUN_STATUS } from "../core/run-status.js";
 import { GAME_VERSION } from "../core/version.js";
 import { createCanvasRenderer } from "../render/canvas-renderer.js";
 import { RULE_EVENT } from "../rules/constants.js";
-import { createAnswerIntent, createLeaveIntent } from "../rules/intents.js";
+import { createAnswerIntent, createChooseIntent, createLeaveIntent } from "../rules/intents.js";
 import { createControlHints } from "../ui/control-hints.js";
 import { createControls } from "../ui/controls.js";
 import { createDebugPanel } from "../ui/debug-panel.js";
@@ -282,6 +282,8 @@ export function startPage(win, root, data, controller, { inputs: { keyboard, tou
     if (opened) menus.openShop(opened.context.shopId);
     const happened = (type) => events.some((event) => event.type === type);
     if (happened(RULE_EVENT.OFFER_ASKED)) menus.askInRun("offer", createAnswerIntent(true), createAnswerIntent(false));
+    const choice = events.find((event) => event.type === RULE_EVENT.CHOICE_ASKED);
+    if (choice) menus.askInRun("choice", createChooseIntent(choice.context.targetId), null, choice.context.text);
     if (happened(RULE_EVENT.EXIT_ASKED)) menus.askInRun("leaveUnfinished", createLeaveIntent());
   };
   /** The window on top, or null. */

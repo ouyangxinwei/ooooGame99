@@ -81,6 +81,8 @@ export const RULE_EVENT = Object.freeze({
   OFFER_ASKED: "offer.asked",
   OFFER_DECLINED: "offer.declined",
   EXIT_ASKED: "exit.asked",
+  // 0208: a choice that cannot be taken back is asked about before it is made.
+  CHOICE_ASKED: "choice.asked",
   // 0036 combat. Enemy phase changes are DEBUG; the others INFO.
   ENCOUNTER_STARTED: "encounter.started",
   ENCOUNTER_COMPLETED: "encounter.completed",

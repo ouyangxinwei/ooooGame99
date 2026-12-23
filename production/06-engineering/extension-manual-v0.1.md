@@ -58,6 +58,9 @@ npm run save -- CH03-CP04 save.json
 | 谜题 | 区域里放 `puzzle` 类标记和 `puzzle` 类交互物；`puzzles` 表写部件、位置和由位置算出的旗标；事件类型 `puzzle` | 水面、闸门和路按旗标显示和开关；检查会确认解得开；写法见 `rules/puzzles.js` 开头，例子是 `data/trial-puzzles.js` |
 | 只来回切换、不用解的机关 | 谜题写 `keepsMoving: true` 和 `isSwitch: true`，不需要提示；交互物写 `actions`（每个位置一个词，说现在按下去会做什么）和 `says`（到了某个位置说的话） | 例子是 `data/ch03-play.js` 的 `puzzle.ch03-link` |
 | 谜题到了某种状态时说一句话 | 谜题写 `saysWhen: { 自己的旗标: 对白编号 }`；每次旗标亮起时显示一次，有人说话时带名字 | 例子：第四章停下启动，三道闸门全关 |
+| 不能反悔的选择 | 事件写 `kind: "choice"`：每个 `options` 写 `ask`（问的话）、`dialogueId` 和 `setFlags`，另写 `unfinished`（委托没做完时先说的话）；交互物写 `option` | 问过并确认以后才决定，之后不再存档；写法见 `rules/data-check-choices.js`，例子是 `CH04-E016` |
+| 事件做完马上去别的地方 | 出口写 `afterEvent: 事件编号`，不写 `trigger` 和标记 | 例子是 `CH04-A06-HOME`；新阶段写 `endsCommissions: true` 时，没做完的委托随后结束 |
+| 自动演示两条路线选不同的 | 步骤写 `mainOnly: true`（只在主线路线）或 `detour: true`（只在全部内容路线） | 例子是 `CH04-A06-PLAN` |
 | 剧情启动以前先画成别的样子 | 谜题写 `seenBefore: { flag, places }`；旗标亮起以前按 `places` 画部件，规则不变 | 旗标必须是谜题事件的前提，漏写时检查会报 |
 | 谜题的提示 | 第一章在 `data/puzzle-hints.js`，试玩场地在自己的 `puzzleHints` | 每个谜题三句；漏写时检查会报 |
 | 试玩场地 | 新建 `data/trial-….js`，在 `app/game-data.js` 的 `TRIAL_PLACES` 登记 | 网址加 `?trial=名称`；内容代替第一章，另有存档；例子是 `data/trial-enemies.js`、`data/trial-boss.js`、`data/trial-puzzles.js`、`data/trial-devices.js`、`data/trial-foes.js`、`data/trial-explore.js` |

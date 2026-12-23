@@ -35,6 +35,8 @@ import { AREA_CH04_A02 } from "../data/areas/ch04-a02-repairers-camp.js";
 import { AREA_CH04_A03 } from "../data/areas/ch04-a03-outer-works.js";
 import { AREA_CH04_A04 } from "../data/areas/ch04-a04-control-room.js";
 import { AREA_CH04_A05 } from "../data/areas/ch04-a05-guard-hall.js";
+import { AREA_CH04_A06 } from "../data/areas/ch04-a06-confluence.js";
+import { AREA_CH04_A07 } from "../data/areas/ch04-a07-home.js";
 import { ASSETS } from "../data/assets.js";
 import { AUTOPILOT_PLANS, AUTOPILOT_ROUTES } from "../data/autopilot-routes.js";
 import { ENCOUNTERS, ENEMY_TYPES } from "../data/ch01-encounters.js";
@@ -90,7 +92,7 @@ export function buildGameData({ trial = null } = {}) {
   // Each chapter goes on where the one before ends (0186).
   const stages = [...STAGES, ...CH02_STORY.stages, ...CH03_STORY.stages, ...CH04_STORY.stages];
   const data = {
-    areas: indexById([AREA_CH01_A01, AREA_CH01_A02, AREA_CH01_A03, AREA_CH01_A04, AREA_CH01_A05, assembleReturnVillage(), AREA_CH02_A01, AREA_CH02_A02, AREA_CH02_A03, AREA_CH02_A04, AREA_CH02_A05, AREA_CH02_A06, AREA_CH02_A07, AREA_CH02_A08, AREA_CH03_A01, AREA_CH03_A02, AREA_CH03_A03, AREA_CH03_A04, AREA_CH03_A05, AREA_CH03_A06, AREA_CH03_A07, AREA_CH04_A01, AREA_CH04_A02, AREA_CH04_A03, AREA_CH04_A04, AREA_CH04_A05]),
+    areas: indexById([AREA_CH01_A01, AREA_CH01_A02, AREA_CH01_A03, AREA_CH01_A04, AREA_CH01_A05, assembleReturnVillage(), AREA_CH02_A01, AREA_CH02_A02, AREA_CH02_A03, AREA_CH02_A04, AREA_CH02_A05, AREA_CH02_A06, AREA_CH02_A07, AREA_CH02_A08, AREA_CH03_A01, AREA_CH03_A02, AREA_CH03_A03, AREA_CH03_A04, AREA_CH03_A05, AREA_CH03_A06, AREA_CH03_A07, AREA_CH04_A01, AREA_CH04_A02, AREA_CH04_A03, AREA_CH04_A04, AREA_CH04_A05, AREA_CH04_A06, assembleHomeVillage()]),
     checkpoints: indexById([...CHECKPOINTS, ...CH02_WALKS.checkpoints, ...CH03_WALKS.checkpoints, ...CH04_WALKS.checkpoints]),
     autopilotRoutes: indexById([...AUTOPILOT_ROUTES, ...CH02_WALKS.routes, ...CH03_WALKS.routes, ...CH04_WALKS.routes]),
     autopilotPlans: indexById([...AUTOPILOT_PLANS, ...CH02_WALKS.plans, ...CH03_WALKS.plans, ...CH04_WALKS.plans]),
@@ -171,6 +173,12 @@ function assembleReturnVillage() {
     return [{ ...item, hideWhenFlag: change.flag }, { ...item, kind: change.kind, label: item.label ? change.label : "", showWhenFlag: change.flag }];
   });
   return { ...village, obstacles: AREA_CH01_A01.obstacles, occluders: AREA_CH01_A01.occluders, decor: [...decor, ...AREA_CH01_A06.decor] };
+}
+
+/** The same village once more, in the spring after chapter 4: what it looks like stays, its words and people are its own. */
+function assembleHomeVillage() {
+  const { obstacles, occluders, decor, backdrop, backdropDecor, ground, width, height } = assembleReturnVillage();
+  return { width, height, ground, backdrop, obstacles, occluders, backdropDecor: [...backdropDecor.filter(({ kind }) => kind !== "label"), ...(AREA_CH04_A07.backdropDecor ?? [])], ...AREA_CH04_A07, decor: [...decor.filter(({ kind }) => kind !== "label").map((item) => ({ ...item, label: "" })), ...(AREA_CH04_A07.decor ?? [])] };
 }
 
 function indexById(items) {

@@ -168,7 +168,7 @@ export const UI_TEXT = {
   confirm: {
     yes: "确定",
     no: "取消",
-    answers: { offer: { yes: "接下", no: "先不接" }, leaveUnfinished: { yes: "离开", no: "先留下" } },
+    answers: { offer: { yes: "接下", no: "先不接" }, leaveUnfinished: { yes: "离开", no: "先留下" }, choice: { yes: "确认选择", no: "再想想" } },
     questions: {
       offer: "接下这件事吗？不接也没关系，以后还可以再来。",
       leaveUnfinished: "还有委托没做完。离开这一章后，委托就结束了。现在离开吗？",

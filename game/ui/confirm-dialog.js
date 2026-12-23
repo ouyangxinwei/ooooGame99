@@ -17,8 +17,8 @@ export function createConfirmDialog(host, text) {
 
   /**
    * @param {string} kind A question of text.questions.
-   * @param {{ onYes: () => void, onNo?: () => void, returnFocus?: boolean }} answers returnFocus: the button that
-   *   asked stays on screen and gets the focus back.
+   * @param {{ onYes: () => void, onNo?: () => void, returnFocus?: boolean, message?: string }} answers returnFocus: the button that
+   *   asked stays on screen and gets the focus back. message: the words of a question that is not always the same.
    */
   function ask(kind, answers) {
     pending = answers;
@@ -28,7 +28,7 @@ export function createConfirmDialog(host, text) {
     const { yes, no: refusal } = text.answers?.[kind] ?? text;
     const no = button(refusal, cancel);
     row.append(button(yes, () => close()?.onYes()), no);
-    replace([element("div", "", text.questions[kind]), row]);
+    replace([element("div", "", answers.message ?? text.questions[kind]), row]);
     // The harmless answer is the one a hasty key press gives.
     no.focus();
   }

@@ -14,6 +14,7 @@ const SEEN = "ch04_plan_seen";
 const STOPPED = "ch04_guardian_stopped";
 const STARTED = "ch04_core_started";
 const STILL = "ch04_core_stopped";
+const TALKED = "ch04_after_talked";
 const look = (name, x, y, w, h, more = {}) => ({ kind: name, x, y, w, h, label: "", ...more });
 const wall = (id, x, y, w, h, more = {}) => ({ id, kind: "ruin", x, y, w, h, ...more });
 const name = (label, x, y) => ({ kind: "label", look: "none", x, y, w: 0, h: 0, label });
@@ -96,7 +97,7 @@ export const AREA_CH04_A04 = {
     wall("wall-west-north", 0, 60, 14, 200),
     wall("wall-west-south", 0, 340, 14, 140),
     wall("wall-east-north", 910, 60, 14, 200),
-    { id: "east-gate", kind: "gate", x: 910, y: 260, w: 14, h: 80 },
+    { id: "east-gate", kind: "gate", x: 910, y: 260, w: 14, h: 80, openWhenFlag: TALKED },
     wall("wall-east-south", 910, 340, 14, 140),
     wall("pool", 380, 124, 200, 140, { look: "none" }),
     wall("console", 436, 268, 88, 18, { look: "controlDesk" }),
@@ -120,7 +121,16 @@ export const AREA_CH04_A04 = {
     { id: "CH04-A04-EXIT-SOUTH", kind: "exit", facing: "south", x: 480, y: 524, label: "守护室" },
     { id: "CH04-A04-EXIT-EAST", kind: "exit", x: 924, y: 300, label: "源流汇合之地" },
   ],
-  closedWays: [{ id: "CH04-A04-DOOR-SOUTH", trigger: { x: 430, y: 444, w: 100, h: 36 }, flag: SEEN, text: "先看看控制台上的方案。" }],
+  closedWays: [
+    { id: "CH04-A04-DOOR-SOUTH", trigger: { x: 430, y: 444, w: 100, h: 36 }, flag: SEEN, text: "先看看控制台上的方案。" },
+    {
+      id: "CH04-A04-DOOR-EAST",
+      trigger: { x: 874, y: 250, w: 36, h: 100 },
+      first: [{ flag: STOPPED, text: "门锁着，守卫不让任何人过去。" }, { flag: STILL, text: "不能就这样走开。先停下核心。" }],
+      flag: TALKED,
+      text: "先和瑟恩谈谈。",
+    },
+  ],
   exits: [
     { id: "CH04-A04-EXIT-WEST", markerId: "CH04-A04-EXIT-WEST", trigger: { x: 0, y: 260, w: 16, h: 80 }, onReach: { transition: { areaId: "CH04-A03", position: { x: 934, y: 300 }, facing: "west" } } },
     {
@@ -129,6 +139,13 @@ export const AREA_CH04_A04 = {
       trigger: { x: 440, y: 516, w: 80, h: 24 },
       requiresFlags: [SEEN],
       onReach: { stage: "ch04_guardian", objectiveId: "CH04-OBJ-GUARDIAN", transition: { areaId: "CH04-A05", position: { x: 480, y: 34 }, facing: "south" } },
+    },
+    {
+      id: "CH04-A04-EXIT-EAST",
+      markerId: "CH04-A04-EXIT-EAST",
+      trigger: { x: 944, y: 260, w: 16, h: 80 },
+      requiresFlags: [TALKED],
+      onReach: { stage: "ch04_confluence", objectiveId: "CH04-OBJ-CONFLUENCE", transition: { areaId: "CH04-A06", position: { x: 26, y: 360 }, facing: "east" } },
     },
   ],
 };

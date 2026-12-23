@@ -144,6 +144,7 @@ export function startInteraction(story, player, data) {
   }
   const event = data.events[nearest.target.eventId];
   const started = ruleEvent(RULE_EVENT.EVENT_STARTED, "INFO", { areaId, eventId: event.id, targetId, targetKind, from: story.events[event.id]?.status ?? "not_started", to: EVENT_STATUS.IN_PROGRESS, cause: review ? "review" : "interact" });
+  if (event.kind === "choice") return { story, events: [ruleEvent(RULE_EVENT.CHOICE_ASKED, "INFO", { areaId, eventId: event.id, targetId, text: describeChoice(story, event, nearest.target, data) })] };
   if (event.kind === "operate") {
     const operating = { ...story, events: { ...story.events, [event.id]: { status: EVENT_STATUS.IN_PROGRESS } } };
     const done = completeEvent(operating, event, data, "operated");
@@ -218,6 +219,40 @@ export function isOfferWaiting(current, data) {
   return data.events[eventId].offers === true && !entry.review && entry.lineIndex === getLines(current, data).length - 1;
 }
 
+/** What is said before a choice (0208): the other side's price, and first what is lost with an unfinished commission. */
+function describeChoice(story, { options, unfinished, unfinishedVariants = [] }, { option }, data) {
+  const lost = unfinishedVariants.find(({ flag }) => story.flags[flag] === true)?.text ?? unfinished;
+  return `${getOpenCommissions(story, data).length > 0 ? lost : ""}${options[option].ask}`;
+}
+
+/**
+ * Apply a choose intent (0208) on a thing that offers one option of a "choice" event: its flags are set at once and its
+ * lines are read; the event ends after them. Only one option can ever be chosen. Out of reach, or for anything else,
+ * nothing happens: the question belongs to where the player stands.
+ * @returns {{ story: object, events: object[] }}
+ */
+export function makeChoice(story, player, targetId, data) {
+  const areaId = story.progress.areaId;
+  const target = findNearestInteractable(areaId, player, data, story.flags)?.target;
+  const event = target?.id === targetId ? data.events[target.eventId] : null;
+  if (event?.kind !== "choice" || explainInteraction(story, player, targetId, data)) return { story, events: [] };
+  const { dialogueId, setFlags: flagIds } = event.options[target.option];
+  const changed = setFlags(story, event, flagIds);
+  return {
+    story: { ...story, flags: changed.flags, events: { ...story.events, [event.id]: { status: EVENT_STATUS.IN_PROGRESS, dialogueId, lineIndex: 0 } } },
+    events: [
+      ruleEvent(RULE_EVENT.EVENT_STARTED, "INFO", { areaId, eventId: event.id, targetId, targetKind: target.kind, from: "not_started", to: EVENT_STATUS.IN_PROGRESS, cause: "chosen" }),
+      ...changed.events,
+      ruleEvent(RULE_EVENT.DIALOGUE_ADVANCED, "DEBUG", { areaId, eventId: event.id, dialogueId, lineIndex: 0 }),
+    ],
+  };
+}
+
+/** Whether a choice (0208) is made or being made. */
+export function hasChosen(events, data) {
+  return Object.keys(events).some((eventId) => data.events[eventId].kind === "choice");
+}
+
 /**
  * Complete every "area_enter" event of the area just entered (in data order).
  * @returns {{ story: object, events: object[] }}
@@ -280,11 +315,11 @@ export function completeEvent(story, event, data, cause) {
   };
 }
 
-/** The event's own flags that are not set yet. */
-function setFlags(story, event) {
+/** Those of the event's flags that are not set yet. */
+function setFlags(story, event, flagIds = event.onComplete?.setFlags ?? []) {
   const flags = { ...story.flags };
   const events = [];
-  for (const flagId of event.onComplete?.setFlags ?? []) {
+  for (const flagId of flagIds) {
     if (flags[flagId] === true) continue;
     flags[flagId] = true;
     events.push(ruleEvent(RULE_EVENT.FLAG_SET, "INFO", { areaId: story.progress.areaId, flagId, from: false, to: true, eventId: event.id }));
@@ -327,6 +362,7 @@ export function explainExit(story, exit) {
  * One that ends the chapter while a commission is unfinished asks first, until leaving is true.
  * The exit into the next chapter (nextChapter: true, 0186) is no place to walk to: it is taken wherever the player stands
  * once nextChapter is true.
+ * One with afterEvent (0208) is taken wherever the player stands, as soon as that event is done.
  * A way inside the area that is still closed (closedWays, 0194) says why when the player comes up to it.
  * What has to happen before that (first: [{ flag, text }], 0203) is named instead while it is still to come.
  * Nobody leaves an area in the middle of a fight (fighting, 0188): it ends with one side beaten. An exit may have its own
@@ -345,7 +381,8 @@ export function checkExit(story, previousPlayer, player, data, { leaving = false
   }
   for (const exit of area.exits ?? []) {
     if (exit.nextChapter && !(nextChapter && getNextChapterExit(result.story, data))) continue;
-    const inside = exit.nextChapter || isInsideRect(player.x, player.y, exit.trigger);
+    if (exit.afterEvent && result.story.events[exit.afterEvent]?.status !== EVENT_STATUS.COMPLETED) continue;
+    const inside = exit.nextChapter || exit.afterEvent || isInsideRect(player.x, player.y, exit.trigger);
     if (!inside || (result.story.progress.stage === exit.onReach.stage && !exit.onReach.transition)) continue;
     const problem = fighting && exit.onReach.transition ? { code: "fighting", detail: exit.id } : explainExit(result.story, exit);
     if (problem) {

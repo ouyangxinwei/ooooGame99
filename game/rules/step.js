@@ -41,7 +41,7 @@ import { grantRewards } from "./rewards.js";
 import { getShopInReach, trade } from "./shops.js";
 import { changeSkills, getFightSkills } from "./skill-tree.js";
 import { createCheckpointAutopilot } from "./state.js";
-import { advanceDialogue, answerOffer, checkExit, completeAreaEnterEvents, hasDialogueInProgress, hasEventInProgress, startInteraction } from "./story.js";
+import { advanceDialogue, answerOffer, checkExit, completeAreaEnterEvents, hasDialogueInProgress, hasChosen, hasEventInProgress, makeChoice, startInteraction } from "./story.js";
 import { upgradeWeapon } from "./weapon-upgrades.js";
 
 /**
@@ -135,6 +135,8 @@ export function stepGame(state, input, data) {
       ({ story } = collect(advanceDialogue(story, data), events));
     } else if (intent.type === INTENT_TYPE.ANSWER) {
       ({ story } = collect(answerOffer(story, intent.accepted === true, data), events));
+    } else if (intent.type === INTENT_TYPE.CHOOSE) {
+      ({ story } = collect(makeChoice(story, player, intent.targetId, data), events));
     } else if (intent.type === INTENT_TYPE.LEAVE) {
       leaving = true;
     } else if (intent.type === INTENT_TYPE.NEXT_CHAPTER) {
@@ -158,7 +160,8 @@ export function stepGame(state, input, data) {
   // is not reached at all (0036 decision 6). A checkpoint touched during an event or an encounter (also a
   // failed one) still becomes current, but this occurrence is not saveable (standard 7.6), so app/ does
   // not save.
-  const reached = findReachedCheckpoint({ progress: story.progress, flags: story.flags }, state.player, player, data);
+  // Once something is chosen for good (0208) nothing is saved any more: the save from before it leads back to the choice.
+  const reached = hasChosen(story.events, data) ? null : findReachedCheckpoint({ progress: story.progress, flags: story.flags }, state.player, player, data);
   if (reached) {
     story = { ...story, progress: { ...story.progress, checkpointId: reached.id } };
     const eventInProgress = hasEventInProgress(story.events) !== null || getActiveEncounter(world) !== null;

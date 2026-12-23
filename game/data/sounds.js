@@ -154,7 +154,7 @@ export const SOUNDS = [
 export const SOUND_LOOPS = [
   { id: "sound.water-near", pitch: 620, volume: 0.09, range: 230 },
   // 0179. Quieter than water and every effect. None at the node: its stillness ends with the water.
-  { id: "sound.wind", pitch: 420, volume: 0.05, swell: { seconds: 11, depth: 0.6 }, areas: { "CH01-A01": 0.6, "CH01-A02": 0.8, "CH01-A03": 1, "CH01-A04": 0.4, "CH01-A06": 0.6, "CH02-A01": 0.8, "CH02-A02": 1, "CH02-A03": 0.7, "CH02-A04": 0.5, "CH02-A05": 0.3, "CH03-A03": 0.8, "CH03-A04": 0.5, "CH03-A07": 0.7 } },
+  { id: "sound.wind", pitch: 420, volume: 0.05, swell: { seconds: 11, depth: 0.6 }, areas: { "CH01-A01": 0.6, "CH01-A02": 0.8, "CH01-A03": 1, "CH01-A04": 0.4, "CH01-A06": 0.6, "CH02-A01": 0.8, "CH02-A02": 1, "CH02-A03": 0.7, "CH02-A04": 0.5, "CH02-A05": 0.3, "CH03-A03": 0.8, "CH03-A04": 0.5, "CH03-A07": 0.7, "CH04-A06": 0.6, "CH04-A07": 0.6 } },
   // Two of them, never quite together.
   {
     id: "sound.insects",
@@ -170,7 +170,7 @@ export const SOUND_LOOPS = [
   // Below the ground: the still air of large halls.
   { id: "sound.deep-air", pitch: 130, volume: 0.07, swell: { seconds: 19, depth: 0.4 }, areas: { "CH02-A06": 0.7, "CH02-A07": 0.8, "CH02-A08": 1, "CH03-A01": 1, "CH03-A02": 0.7, "CH03-A05": 1, "CH03-A06": 0.8, "CH04-A01": 1, "CH04-A02": 0.6, "CH04-A03": 0.8, "CH04-A04": 1, "CH04-A05": 1 } },
   // Water somewhere else in the network. Not in the records: behind the gate nothing moves.
-  { id: "sound.far-water", pitch: 340, volume: 0.03, swell: { seconds: 8, depth: 0.5 }, areas: { "CH02-A06": 0.6, "CH02-A08": 0.6, "CH03-A01": 1, "CH03-A02": 0.7, "CH03-A06": 0.8, "CH04-A01": 1, "CH04-A02": 0.5, "CH04-A03": 1, "CH04-A04": 0.6 } },
+  { id: "sound.far-water", pitch: 340, volume: 0.03, swell: { seconds: 8, depth: 0.5 }, areas: { "CH02-A06": 0.6, "CH02-A08": 0.6, "CH03-A01": 1, "CH03-A02": 0.7, "CH03-A06": 0.8, "CH04-A01": 1, "CH04-A02": 0.5, "CH04-A03": 1, "CH04-A04": 0.6, "CH04-A06": 1 } },
   // Drops, each with its echo growing fainter.
   {
     id: "sound.drips",

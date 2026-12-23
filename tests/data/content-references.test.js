@@ -30,7 +30,7 @@ test("maps, quest statuses and ids that do not fit are found, and stop the game 
 
 test("a part of the story that cannot be finished yet is told, but the game starts", () => {
   // The first three chapters can be finished; of chapter 4 the first areas are there (0203).
-  const NOT_YET = ["条件不会成立 CH04-E-NEXT（ch04_next_part）"];
+  const NOT_YET = ["任务没有完成的办法 CH04-Q004", "条件不会成立 CH04-E-NEXT（ch04_next_part）"];
   assert.deepEqual(findUnfinished(loadGameData()), NOT_YET);
   const more = withChanges((c) => {
     c.quests["CH02-Q009"] = { id: "CH02-Q009", name: "x", initialStatus: "inactive" };
@@ -43,7 +43,7 @@ test("a part of the story that cannot be finished yet is told, but the game star
 
 test("what one area shows differently stands in the data: the village ground, the fields of A06", () => {
   const { areas } = loadGameData();
-  assert.deepEqual(Object.values(areas).filter(({ ground }) => ground === "village").map(({ id }) => id), ["CH01-A01", "CH01-A06"]);
+  assert.deepEqual(Object.values(areas).filter(({ ground }) => ground === "village").map(({ id }) => id), ["CH01-A01", "CH01-A06", "CH04-A07"]);
   const fields = areas["CH01-A06"].decor.filter(({ kind }) => /field$/.test(kind));
   assert.deepEqual(fields.filter(({ kind }) => kind === "field").map(({ hideWhenFlag }) => hideWhenFlag), ["ch01_node_stabilized", "ch01_node_stabilized"]);
   assert.deepEqual(fields.filter(({ kind }) => kind === "recoveredfield").map(({ showWhenFlag }) => showWhenFlag), ["ch01_node_stabilized", "ch01_node_stabilized"]);
@@ -87,7 +87,7 @@ test("everything that can be used, and every way out, can be walked to", () => {
       assert.ok(places.some(({ x, y }) => Math.hypot(x - marker.x, y - marker.y) <= target.interactRadius), `${target.id} cannot be reached`);
       checked += 1;
     }
-    for (const { id, trigger: t } of (area.exits ?? []).filter((exit) => !exit.nextChapter)) {
+    for (const { id, trigger: t } of (area.exits ?? []).filter((exit) => exit.trigger)) {
       assert.ok(places.some(({ x, y }) => x >= t.x && x <= t.x + t.w && y >= t.y && y <= t.y + t.h), `${id} cannot be reached`);
     }
   }

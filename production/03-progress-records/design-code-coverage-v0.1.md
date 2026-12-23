@@ -139,6 +139,8 @@
 | [data/areas/ch04-a03-outer-works.js](../../game/data/areas/ch04-a03-outer-works.js) | 有缺口 | 画面 M27 |
 | [data/areas/ch04-a04-control-room.js](../../game/data/areas/ch04-a04-control-room.js) | 有缺口 | 画面 M27 |
 | [data/areas/ch04-a05-guard-hall.js](../../game/data/areas/ch04-a05-guard-hall.js) | 有缺口 | 画面 M27 |
+| [data/areas/ch04-a06-confluence.js](../../game/data/areas/ch04-a06-confluence.js) | 有缺口 | 画面 M27 |
+| [data/areas/ch04-a07-home.js](../../game/data/areas/ch04-a07-home.js) | 有缺口 | G49 |
 | [data/assets.js](../../game/data/assets.js) | 有缺口 | M01–M04 |
 | [data/autopilot-routes.js](../../game/data/autopilot-routes.js) | 已对齐 |  |
 | [data/ch01-encounters.js](../../game/data/ch01-encounters.js) | 已对齐 |  |
@@ -191,6 +193,7 @@
 | [render/guardian-figure.js](../../game/render/guardian-figure.js) | 有缺口 | M14 |
 | [render/gatekeeper-figure.js](../../game/render/gatekeeper-figure.js) | 有缺口 | 临时画面，正式画面见 M23 |
 | [render/overflow-figure.js](../../game/render/overflow-figure.js) | 有缺口 | 临时画面，正式画面见 M25 |
+| [render/confluence-looks.js](../../game/render/confluence-looks.js) | 有缺口 | 临时画面，正式画面见 M27 |
 | [render/core-guardian-figure.js](../../game/render/core-guardian-figure.js) | 有缺口 | 临时画面，正式画面见 M27 |
 | [render/core-looks.js](../../game/render/core-looks.js) | 有缺口 | 临时画面，正式画面见 M27 |
 | [render/deep-looks.js](../../game/render/deep-looks.js) | 有缺口 | 临时画面，正式画面见 M25 |
@@ -219,6 +222,7 @@
 | [rules/constants.js](../../game/rules/constants.js) | 纯技术 |  |
 | [rules/data-check-assets.js](../../game/rules/data-check-assets.js) | 纯技术 |  |
 | [rules/data-check-build.js](../../game/rules/data-check-build.js) | 纯技术 |  |
+| [rules/data-check-choices.js](../../game/rules/data-check-choices.js) | 纯技术 |  |
 | [rules/data-check-combat.js](../../game/rules/data-check-combat.js) | 纯技术 |  |
 | [rules/data-check-puzzles.js](../../game/rules/data-check-puzzles.js) | 纯技术 |  |
 | [rules/data-check-references.js](../../game/rules/data-check-references.js) | 已对齐 | 工程内容 |

@@ -16,7 +16,8 @@
  * - operate (0149): the part of a puzzle stands in the position "to"; until then one interact after another;
  * - combat (0036): the encounter's event is completed (rules completed it when the enemy fell);
  * - probe (0093): one interact was sent, its event did not start, and the short wait is over.
- * route (0093): "main" skips the steps marked detour; "full" follows them too. The route is not part of
+ * route (0093): "main" skips the steps marked detour; "full" follows them too, but not those marked mainOnly (0208: a
+ * choice that can only be made once). The route is not part of
  * GameState: the same state is valid under either route.
  * When the last step is done and the plan names a next plan, the autopilot moves on to it only once
  * rules have put the player in that plan's area (0032); otherwise the run is completed.
@@ -28,7 +29,7 @@ import { AUTOPILOT_PHASE, AUTOPILOT_ROUTE, EVENT_STATUS, STEP_SECONDS, STUCK_REA
 import { isExposed } from "../rules/enemy-behaviours.js";
 import { isStanding } from "../rules/enemy-turns.js";
 import { DEVICE_PHASE, findDeviceInReach, isDeviceReady, touches } from "../rules/fight-devices.js";
-import { createAdvanceDialogueIntent, createAnswerIntent, createAttackIntent, createInteractIntent, createLeaveIntent, createMoveIntent } from "../rules/intents.js";
+import { createAdvanceDialogueIntent, createAnswerIntent, createAttackIntent, createChooseIntent, createInteractIntent, createLeaveIntent, createMoveIntent } from "../rules/intents.js";
 import { getPuzzlePlaces } from "../rules/puzzles.js";
 import { explainExit, explainInteraction, isOfferWaiting } from "../rules/story.js";
 
@@ -92,10 +93,11 @@ function operateStep(snapshot, autopilot, plan, step, data) {
   return { intents: [createInteractIntent()], autopilot: next };
 }
 
-/** The index of the next step to follow from fromIndex on: on the main route, detour steps are skipped. */
+/** The index of the next step to follow from fromIndex on; each route leaves out the steps of the other. */
 function followingStep(plan, fromIndex) {
   let index = fromIndex;
-  while (plan.route !== AUTOPILOT_ROUTE.FULL && index < plan.steps.length && plan.steps[index].detour) index += 1;
+  const skipped = plan.route === AUTOPILOT_ROUTE.FULL ? "mainOnly" : "detour";
+  while (index < plan.steps.length && plan.steps[index][skipped]) index += 1;
   return index;
 }
 
@@ -260,8 +262,10 @@ function interactStep(snapshot, autopilot, plan, step, data) {
   }
   if (!autopilot.actionSent) {
     if (step.optional && ["precondition", "no_target"].includes(explainInteraction(snapshot, snapshot.player, step.targetId, data)?.code)) return nextStep(snapshot, autopilot, plan, data);
+    // Nobody is there to answer the question of a choice, so the answer is given at once.
+    const choice = data.events[step.eventId].kind === "choice";
     return {
-      intents: [createInteractIntent()],
+      intents: [choice ? createChooseIntent(step.targetId) : createInteractIntent()],
       autopilot: { ...autopilot, phase: AUTOPILOT_PHASE.RUNNING, actionSent: true },
     };
   }

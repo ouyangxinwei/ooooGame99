@@ -20,6 +20,7 @@ const afterFight = (...more) => {
   const flags = ["ch04_upkeep_fight_done", ...more];
   return { requires: { flags }, refusalHints: flags.map((id) => ({ flag: id, text: REASONS[id] })) };
 };
+const afterVayne = { requires: { flags: ["ch04_confluence_seen"] }, refusalHints: [{ flag: "ch04_confluence_seen", text: "先和维恩看看这里。" }] };
 
 export const CH04_STORY = {
   stages: [
@@ -28,6 +29,9 @@ export const CH04_STORY = {
     { id: "ch04_upkeep", areaId: "CH04-A03", alsoAreaIds: ["CH04-A01", "CH04-A02"] },
     { id: "ch04_console", areaId: "CH04-A04", alsoAreaIds: ["CH04-A01", "CH04-A02", "CH04-A03"] },
     { id: "ch04_guardian", areaId: "CH04-A05", alsoAreaIds: ["CH04-A01", "CH04-A02", "CH04-A03", "CH04-A04"] },
+    { id: "ch04_confluence", areaId: "CH04-A06", alsoAreaIds: ["CH04-A01", "CH04-A02", "CH04-A03", "CH04-A04", "CH04-A05"] },
+    // Spring, once it is decided. Nothing leads back, so what was promised on the way is over.
+    { id: "ch04_home", areaId: "CH04-A07", endsCommissions: true },
   ],
   flags: [
     // Set by nothing: what asks for it says that the story goes on in a later version.
@@ -44,6 +48,11 @@ export const CH04_STORY = {
     flag("ch04_core_started", "瑟恩启动了核心"),
     flag("ch04_core_stopped", "核心停下"),
     flag("ch04_after_talked", "和瑟恩谈过停下以后的事"),
+    flag("ch04_confluence_seen", "看过汇合之地"),
+    flag("ch04_link_desk_read", "看过“分散连接”石台"),
+    flag("ch04_apart_desk_read", "看过“各地自守”石台"),
+    flag("ch04_ending_link", "选了“分散连接”"),
+    flag("ch04_ending_apart", "选了“各地自守”"),
     flag("ch04_commission_taken", "接下委托"),
     flag("ch04_chisel_taken", "拿到刻刀"),
     flag("ch04_name_carved", "“石湾”刻回石壁"),
@@ -70,6 +79,7 @@ export const CH04_STORY = {
     { id: "CH04-Q001", name: "走到核心", initialStatus: "inactive" },
     { id: "CH04-Q002", name: "核心守卫", initialStatus: "inactive" },
     { id: "CH04-Q003", name: "停下启动", initialStatus: "inactive" },
+    { id: "CH04-Q004", name: "世界的选择", initialStatus: "inactive" },
     {
       id: "CH04-Q005",
       name: "石壁上的名字",
@@ -96,6 +106,8 @@ export const CH04_STORY = {
     { id: "CH04-OBJ-STOP", label: "停下核心，别让任何地方断水" },
     { id: "CH04-OBJ-AFTER", label: "和瑟恩谈谈" },
     { id: "CH04-OBJ-CONFLUENCE", label: "去源流汇合之地" },
+    { id: "CH04-OBJ-CHOICE", label: "看看两座石台，决定以后怎么办" },
+    { id: "CH04-OBJ-HOME", label: "去见伊芙" },
   ],
   interactables: [
     thing("A01", "WALL", "observable", "刻满记号的石壁", "E003"),
@@ -117,8 +129,14 @@ export const CH04_STORY = {
     thing("A04", "THERON", "npc", "瑟恩", "E010"),
     thing("A04", "THERON-AFTER", "npc", "瑟恩", "E012"),
     thing("A04", "RECORD", "observable", "瑟恩的修复记录", "E030"),
-    thing("A04", "EXIT-EAST", "mechanism", "源流汇合之地", "E-NEXT"),
     thing("A05", "SIDE-DOOR", "mechanism", "守卫的侧门", "E025"),
+    thing("A06", "VAYNE", "npc", "维恩", "E013"),
+    thing("A06", "LINK-READ", "observable", "“分散连接”石台", "E014", { interactRadius: 48 }),
+    thing("A06", "APART-READ", "observable", "“各地自守”石台", "E015", { interactRadius: 48 }),
+    thing("A06", "LINK", "mechanism", "“分散连接”石台", "E016", { interactRadius: 48, option: "link", action: "确认选择" }),
+    thing("A06", "APART", "mechanism", "“各地自守”石台", "E016", { interactRadius: 48, option: "apart", action: "确认选择" }),
+    thing("A06", "STEPS", "observable", "旧台阶", "E031"),
+    thing("A07", "EVE", "mechanism", "伊芙", "E-NEXT", { action: "交谈" }),
   ],
   events: [
     { id: "CH04-E001", name: "进入第四章", kind: "area_enter", areaId: "CH04-A01" },
@@ -207,6 +225,24 @@ export const CH04_STORY = {
       laterStage: "ch04_guardian",
       onComplete: { setFlags: ["ch04_after_talked"], completeQuests: ["CH04-Q003"], objectiveId: "CH04-OBJ-CONFLUENCE" },
     },
+    { id: "CH04-E013", name: "和维恩看汇合之地", kind: "npc_dialogue", targetId: "CH04-A06-VAYNE", dialogueId: "CH04-DLG-008", onComplete: { setFlags: ["ch04_confluence_seen"], startQuests: ["CH04-Q004"], objectiveId: "CH04-OBJ-CHOICE" } },
+    { id: "CH04-E014", name: "看“分散连接”石台", kind: "observe", targetId: "CH04-A06-LINK-READ", dialogueId: "CH04-CLUE-004", ...afterVayne, onComplete: { setFlags: ["ch04_link_desk_read"] } },
+    { id: "CH04-E015", name: "看“各地自守”石台", kind: "observe", targetId: "CH04-A06-APART-READ", dialogueId: "CH04-CLUE-005", ...afterVayne, onComplete: { setFlags: ["ch04_apart_desk_read"] } },
+    {
+      // Each table asks only once it has been read; only the answer decides, and nothing is saved from then on.
+      id: "CH04-E016",
+      name: "在其中一座石台确认",
+      kind: "choice",
+      areaId: "CH04-A06",
+      requires: { flags: ["ch04_confluence_seen"] },
+      unfinished: "石湾的名字还没有刻回去。现在决定，就来不及了。",
+      unfinishedVariants: [{ flag: "ch04_name_carved", text: "还没有告诉等水的人，名字已经刻回去了。现在决定，就来不及了。" }],
+      options: {
+        link: { ask: "再按一次就决定了。选了它，就要一直有人巡检和商量，帮忙的地方水会少一点。选“各地自守”，缺水的地方要等更久。", dialogueId: "CH04-DLG-009", setFlags: ["ch04_ending_link"] },
+        apart: { ask: "再按一次就决定了。选了它，没有节点的地方要等更久，大旱时也没有人能帮。选“分散连接”，就要一直有人巡检和商量。", dialogueId: "CH04-DLG-010", setFlags: ["ch04_ending_apart"] },
+      },
+    },
+    { id: "CH04-E031", name: "看潭边的旧台阶", kind: "observe", targetId: "CH04-A06-STEPS", dialogueId: "CH04-CLUE-013" },
     { id: "CH04-E030", name: "看瑟恩的修复记录", kind: "observe", targetId: "CH04-A04-RECORD", dialogueId: "CH04-CLUE-012", requires: { flags: ["ch04_plan_seen"] } },
     {
       id: "CH04-E018",
@@ -242,9 +278,9 @@ export const CH04_STORY = {
       id: "CH04-E-NEXT",
       name: "后面的内容还没有做好",
       kind: "operate",
-      targetId: "CH04-A04-EXIT-EAST",
+      targetId: "CH04-A07-EVE",
       requires: { flags: ["ch04_next_part"] },
-      refusalHints: [{ flag: "ch04_guardian_stopped", text: "门锁着，守卫不让任何人过去。" }, { flag: "ch04_core_stopped", text: "不能就这样走开。先停下核心。" }, { flag: "ch04_after_talked", text: "先和瑟恩谈谈。" }, { flag: "ch04_next_part", text: "第四章做到这里。前面的路会在以后的版本里打开。" }],
+      refusalHints: [{ flag: "ch04_next_part", text: "第四章做到这里。前面的路会在以后的版本里打开。" }],
     },
   ],
   dialogues: [
@@ -286,6 +322,27 @@ export const CH04_STORY = {
       ["岚", "它自己站得住。城里还不行。"],
       ["瑟恩", "那外面的人呢？你要告诉他们什么？"],
       ["岚", "我还不知道。去看看水最后流到哪里吧。"]),
+    talk("DLG-008",
+      ["观察", "各地的水从石缝里流进来，在潭里绕一圈，又分开流走。这里没有闸门。"],
+      ["维恩", "核心建成以前，水就是这样走的。两座石台，是后来的人留下的两种打算。"],
+      ["维恩", "记录只能告诉你，以前的人选了什么。"],
+      ["瑟恩", "选哪一个，都有人要等。你要记得这一点。"],
+      ["岚", "我记得。"]),
+    talk("CLUE-004",
+      ["观察", "各地先恢复自己的水，再两两连接，随时可以停下。"],
+      ["观察", "一处缺水时，旁边能帮一点。可是要有人巡检，要一直商量，帮忙的那一处，水也会少一点。"]),
+    talk("CLUE-005",
+      ["观察", "核心继续封着，各地只靠自己的节点。"],
+      ["观察", "一处出事，不会拖累别处。可是没有节点的地方要等更久，遇到大旱，也没有人能帮。"]),
+    talk("DLG-009",
+      ["岚", "那就一处一处接。接上了，也要能放手。"],
+      ["观察", "潭里映出城市的井，水位不高，旁边立着一块排班的木牌。聚落的人在清水槽，连接石亮着。营地里有人在学修节点。"]),
+    talk("DLG-010",
+      ["岚", "那就让每个地方，先学会照看自己的水。"],
+      ["观察", "潭里映出城市的井，水位低了一截，人们在挖开自己的旧水路。聚落和农地各自有水，连接石暗着。营地的帐篷收了起来。"]),
+    talk("CLUE-013",
+      ["观察", "台阶磨得很低，一圈围着水潭，坐得下很多人。"],
+      ["维恩", "中央核心建成以前，人们就来这里商量水的事。"]),
     talk("DLG-013",
       ["等水的人", "石壁上原来有石湾的记号。人走光以后，就被划掉了。"],
       ["等水的人", "我不是想要水。我只是想，它还在上面。"]),

@@ -274,8 +274,13 @@ test("the start by hand: all shut is told every time and does no harm, back to t
   talk();
   assert.deepEqual([player.state.flags.ch04_after_talked, player.state.progress.objectiveId, player.state.progress.quests["CH04-Q003"]], [true, "CH04-OBJ-CONFLUENCE", "completed"]);
   player.walk([890, 326], [890, 300]);
-  player.interact();
-  assert.deepEqual(player.said, ["先和瑟恩谈谈。", "第四章做到这里。前面的路会在以后的版本里打开。"]);
+  assert.deepEqual(player.said, ["先和瑟恩谈谈。"]);
+  // Open now, and back again: the way on is no way out of the chapter.
+  player.walk([950, 300]);
+  assert.deepEqual([player.state.progress.areaId, player.state.progress.stage], ["CH04-A06", "ch04_confluence"]);
+  player.walk([10, 360]);
+  assert.deepEqual([player.state.progress.areaId, player.state.progress.stage, player.state.progress.objectiveId], ["CH04-A04", "ch04_confluence", "CH04-OBJ-CONFLUENCE"]);
+  player.walk([890, 300], [890, 326]);
   // The people of the camp talk about what comes now.
   player.walk([480, 330], [10, 300]);
   player.walk([866, 300], [10, 300]);

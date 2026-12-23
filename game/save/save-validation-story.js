@@ -30,6 +30,8 @@ export function validateStory(state, data, reject) {
     if (entry.status === "in_progress") {
       reject(SAVE_ERROR.EVENT_IN_PROGRESS, "A save may not hold an event in progress", { eventId });
     }
+    // 0208: the game never saves after a choice, so that its other end can still be seen.
+    if (data.events[eventId].kind === "choice") inconsistent("choice_made", eventId);
     if (entry.status !== "completed" || Object.keys(entry).length !== 1) invalid(`events.${eventId}`);
   }
   if (progress.quests === null || typeof progress.quests !== "object" || Array.isArray(progress.quests)) invalid("progress.quests");

@@ -12,6 +12,8 @@ const route = (id, areaId, targetMarkerId, targetLabel, points) => ({ id, areaId
 const walk = (routeId, more = {}) => ({ kind: "walk", routeId, ...more });
 const turn = (targetId, to) => ({ kind: "operate", targetId, to });
 const act = (targetId, eventId) => ({ kind: "interact", targetId, eventId });
+/** Only on the main route: a choice can be made once, so the full route makes the other one (0208). */
+const mainOnly = (routeId, targetId, eventId) => [walk(routeId, { mainOnly: true }), { ...act(targetId, eventId), mainOnly: true }];
 /** Only on the full route: a walk to something optional, and looking at it. */
 const detour = (routeId, targetId, eventId) => [walk(routeId, { detour: true }), { ...act(targetId, eventId), detour: true }];
 const checkpoint = (number, name, areaId, [x, y], facing, planId, more = {}) => ({ id: `CH04-CP${number}`, name, chapterId: "CH04", areaId, position: { x, y }, facing, planId, planStepIndex: 0, ...more, saveable: true });
@@ -27,6 +29,8 @@ export const CH04_WALKS = {
     // Coming back once the guardian has stopped.
     checkpoint("06", "回到控制室", "CH04-A04", [480, 436], "north", "CH04-A04-RETURN-PLAN", { requiresFlags: ["ch04_guardian_stopped"], trigger: { x: 380, y: 430, w: 200, h: 12 } }),
     checkpoint("07", "停下启动后", "CH04-A04", [530, 326], "north", "CH04-A04-RETURN-PLAN", { planStepIndex: 12, requiresFlags: ["ch04_after_talked"], trigger: { x: 490, y: 270, w: 96, h: 72 } }),
+    // The last one: what is decided after it is never saved.
+    checkpoint("08", "源流汇合之地", "CH04-A06", [50, 360], "east", "CH04-A06-PLAN", { trigger: { x: 44, y: 320, w: 12, h: 80 } }),
   ],
   routes: [
     route("CH04-A01-R01", "CH04-A01", "CH04-A01-WALL", "刻满记号的石壁", [[60, 300], [350, 300]]),
@@ -59,8 +63,13 @@ export const CH04_WALKS = {
     route("CH04-A04-R09", "CH04-A04", "CH04-A04-CITY", "城市的闸门", [[610, 96], [640, 176]]),
     route("CH04-A04-R06", "CH04-A04", "CH04-A04-RETURN", "回水闸", [[640, 246]]),
     route("CH04-A04-R07", "CH04-A04", "CH04-A04-THERON-AFTER", "瑟恩", [[620, 330], [530, 326]]),
-    // The way on is still to come: the demo ends before its door.
-    route("CH04-A04-R08", "CH04-A04", "CH04-A04-EXIT-EAST", "源流汇合之地", [[530, 326], [880, 326]]),
+    route("CH04-A04-R08", "CH04-A04", "CH04-A04-EXIT-EAST", "源流汇合之地", [[530, 326], [860, 300], [950, 300]]),
+    route("CH04-A06-R01", "CH04-A06", "CH04-A06-VAYNE", "维恩", [[50, 360], [450, 360]]),
+    route("CH04-A06-X01", "CH04-A06", "CH04-A06-STEPS", "旧台阶", [[340, 360], [326, 304]]),
+    route("CH04-A06-R02", "CH04-A06", "CH04-A06-APART-READ", "“各地自守”石台", [[340, 360], [760, 360], [760, 300]]),
+    route("CH04-A06-R03", "CH04-A06", "CH04-A06-LINK-READ", "“分散连接”石台", [[760, 360], [200, 360], [200, 300]]),
+    route("CH04-A06-R04", "CH04-A06", "CH04-A06-LINK", "“分散连接”石台", [[200, 300]]),
+    route("CH04-A06-X02", "CH04-A06", "CH04-A06-APART", "“各地自守”石台", [[200, 360], [760, 360], [760, 300]]),
   ],
   plans: [
     {
@@ -113,6 +122,7 @@ export const CH04_WALKS = {
     {
       id: "CH04-A04-RETURN-PLAN",
       areaId: "CH04-A04",
+      next: "CH04-A06-PLAN",
       startsWithFlags: ["ch04_guardian_stopped"],
       steps: [
         walk("CH04-A04-R03"), act("CH04-A04-THERON", "CH04-E010"),
@@ -122,7 +132,19 @@ export const CH04_WALKS = {
         walk("CH04-A04-R09"), turn("CH04-A04-CITY", 1),
         walk("CH04-A04-R06"), turn("CH04-A04-RETURN", 1),
         walk("CH04-A04-R07"), act("CH04-A04-THERON-AFTER", "CH04-E012"),
-        walk("CH04-A04-R08"),
+        walk("CH04-A04-R08", { untilExit: "CH04-A04-EXIT-EAST" }),
+      ],
+    },
+    {
+      id: "CH04-A06-PLAN",
+      areaId: "CH04-A06",
+      steps: [
+        walk("CH04-A06-R01"), act("CH04-A06-VAYNE", "CH04-E013"),
+        ...detour("CH04-A06-X01", "CH04-A06-STEPS", "CH04-E031"),
+        walk("CH04-A06-R02"), act("CH04-A06-APART-READ", "CH04-E015"),
+        walk("CH04-A06-R03"), act("CH04-A06-LINK-READ", "CH04-E014"),
+        ...mainOnly("CH04-A06-R04", "CH04-A06-LINK", "CH04-E016"),
+        ...detour("CH04-A06-X02", "CH04-A06-APART", "CH04-E016"),
       ],
     },
   ],

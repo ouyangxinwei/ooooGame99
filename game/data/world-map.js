@@ -82,7 +82,7 @@ export const WORLD_MAPS = [
   {
     // Towards the core (0203). It grows with the areas that can be played.
     id: "CH04",
-    width: 648,
+    width: 776,
     height: 316,
     nodes: [
       { id: "outskirts", name: "中央核心外围", areaIds: ["CH04-A01"], x: 12, y: 88, w: 112, h: 63 },
@@ -90,7 +90,9 @@ export const WORLD_MAPS = [
       { id: "works", name: "外围维护区", areaIds: ["CH04-A03"], x: 268, y: 88, w: 112, h: 63, marks: [{ x: 869, y: 105, flag: "ch04_side_room_found", after: "隔离室" }] },
       { id: "control", name: "核心控制室", areaIds: ["CH04-A04"], x: 396, y: 88, w: 112, h: 63 },
       { id: "guard", name: "守护室", areaIds: ["CH04-A05"], x: 396, y: 192, w: 112, h: 63, marks: [{ x: 150, y: 310, flag: "ch04_shortcut_open", after: "捷径" }] },
+      { id: "confluence", name: "源流汇合之地", areaIds: ["CH04-A06"], x: 524, y: 88, w: 112, h: 63 },
+      { id: "home", name: "边境村庄", areaIds: ["CH04-A07"], x: 652, y: 88, w: 112, h: 63 },
     ],
-    ways: [{ from: "outskirts", to: "camp" }, { from: "camp", to: "works" }, { from: "works", to: "control" }, { from: "control", to: "guard" }],
+    ways: [{ from: "outskirts", to: "camp" }, { from: "camp", to: "works" }, { from: "works", to: "control" }, { from: "control", to: "guard" }, { from: "control", to: "confluence" }, { from: "confluence", to: "home" }],
   },
 ];
