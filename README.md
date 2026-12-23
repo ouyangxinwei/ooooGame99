@@ -19,7 +19,7 @@
 | 设计、开发、审核怎样协作 | [协作总规范](production/00-governance/collaboration-standard-v0.1.md) |
 | 开发路线、制作计划、工程与资源管理 | [Production 文档入口](production/README.md) |
 | Production 文档职责和权威来源 | [Production 权威文档关系索引](production/production-document-index-v0.1.md) |
-| 通用技术、架构与工程主题 | [通用事项库](totoCommon/README.md) |
+| 通用技术、架构与工程主题 | [通用事项库](todoCommon/README.md) |
 | 任务队列、执行记录和验收状态 | [Work Orders 任务中心](production/work-orders/README.md) |
 | 设计有、游戏还没有的内容 | [第一章差异清单](production/03-progress-records/design-development-sync-register-v0.1.md) |
 | 早期灰盒原型（只读参考） | [打开原型](prototype/index.html) · [原型运行与试玩说明](prototype/README.md) |
@@ -36,9 +36,9 @@
 
 | 内容 | 放在哪里 | 能不能作为开发依据 |
 |---|---|---|
-| 刚想到、还没分析的游戏想法 | [许愿池](wishPoolGame/README.md) `wishPoolGame/` | 不能 |
+| 尚未实现的本游戏玩法、系统与体验事项 | [许愿池](wishPoolGame/README.md) `wishPoolGame/` | 不能 |
 | 准备近期讨论、还没批准的玩法设计 | [设计提案区](proposals/README.md) `proposals/` | 不能 |
-| 已分析、暂缓或待进一步完善的通用技术与工程主题 | [通用事项库](totoCommon/README.md) `totoCommon/` | 不能 |
+| 尚未实施、可能跨项目复用的技术、架构、工程方法与工具事项 | [通用待办库](todoCommon/README.md) `todoCommon/` | 不能 |
 | 已经批准的正式设计 | [正式设计](design/README.md) `design/` | 能 |
 | 已经同意要做的任务 | [任务中心](production/work-orders/README.md) `production/work-orders/` | 能 |
 
@@ -51,7 +51,7 @@
 - 地图/区域开发遵循“先复用、后扩展”：先检查已实现系统，优先通过配置和数据复用；只有存在真实能力缺口时才新增代码。详细规则见 [开发推进方法与成熟度规范 §6.1](production/01-roadmap/development-approach-and-maturity-standard-v0.1.md)。
 - AI 开发按需读取系统索引和相关地图，不默认遍历全部历史地图；系统变更按影响范围检查和回归。详见 [共用系统复用登记册与影响范围分析规范](production/06-engineering/reusable-system-registry-and-impact-analysis-v0.1.md)。
 - 旧版四项灰盒门禁记录保留为历史验证参考，不再定义 A 线的唯一完成目标。
-- 新游戏想法先按 [许愿池流程](wishPoolGame/workflow-v0.1.md) 快速收集，集中整理后再决定是否转为设计或任务。
+- 本游戏尚未实现的玩法、系统和体验事项先按 [许愿池流程](wishPoolGame/workflow-v0.1.md) 快速收集，集中整理后再决定是否转为设计或任务。
 - 已记录浏览器本机高品质 2D/2.5D 表现目标及中央小画面战斗原型构想；0096 已确认沿用精致高清像素风，该实验已于 2026-12-22 关闭，正式画面见 `game/`。
 
 ## Git 提交规则
@@ -69,7 +69,7 @@
 
 ## 维护约定
 
-1. **Design** 决定做什么，维护游戏设计基线，未批准的内容不放在这里；**Production** 管理怎么做和做到哪里，维护制作规则、路线、计划、工程规范、进度和任务证据；除下面的 `wishPoolGame/`、`proposals/`、`totoCommon/` 外，不另建平行的设计或规划目录；**Prototype** 保存用于概念验证的可运行原型；**Research** 保存研究资料；`wishPoolGame/`、`proposals/` 和 `totoCommon/` 分别存放未分析的游戏想法、未批准的设计提案，以及通用技术与工程事项，分工见上面的《想法、提案和事项放在哪里》。
+1. **Design** 决定做什么，维护游戏设计基线，未批准的内容不放在这里；**Production** 管理怎么做和做到哪里，维护制作规则、路线、计划、工程规范、进度和任务证据；除下面的 `wishPoolGame/`、`proposals/`、`todoCommon/` 外，不另建平行的设计或规划目录；**Prototype** 保存用于概念验证的可运行原型；**Research** 保存研究资料；`wishPoolGame/`、`proposals/` 和 `todoCommon/` 分别存放本游戏未实现事项、未批准的设计提案，以及跨项目通用未实现事项，分工见上面的《想法、提案和事项放在哪里》。
 2. 涉及具体规则时，优先查阅对应目录的权威文档索引，不以根目录 README 的摘要替代专项设计。
 3. 任务执行和验收状态以对应 Work Order 的最新记录为准。计划、代码提交、测试通过和制作人验收是不同状态。
 4. 历史资料用于追溯，不自动覆盖当前有效基线；第三方作品研究与原创项目内容保持隔离。
