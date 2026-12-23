@@ -24,11 +24,9 @@ for (const [name, check] of Object.entries(CHECKS)) {
   test(`design and game agree on ${name}`, () => assert.deepEqual(check(design, data), []));
 }
 
-// 0186: the same for chapter 2, whose files mark what the game does not have yet.
-const chapterTwo = sync.readDesign("02");
-const DATA_TWO = sync.ofChapter(all, "CH02");
-for (const [name, check] of Object.entries({ "dialogue and observation lines": sync.checkDialogues, objectives: sync.checkObjectives, "names and hints in the scenes": sync.checkSceneTexts, "quests, events and flags": sync.checkRegistry, "rewards, checkpoints and puzzle hints": sync.checkChapterTwo })) {
-  test(`chapter 2: design and game agree on ${name}`, () => assert.deepEqual(check(chapterTwo, DATA_TWO), []));
+// 0186: the same for the later chapters, whose files mark what the game does not have yet.
+for (const number of ["02", "03"]) for (const [name, check] of Object.entries({ "dialogue and observation lines": sync.checkDialogues, objectives: sync.checkObjectives, "names and hints in the scenes": sync.checkSceneTexts, "quests, events and flags": sync.checkRegistry, "rewards, checkpoints and puzzle hints": sync.checkLaterChapter })) {
+  test(`chapter ${Number(number)}: design and game agree on ${name}`, () => assert.deepEqual(check(sync.readDesign(number), sync.ofChapter(all, `CH${number}`)), []));
 }
 
 test("a change on one side only is reported", () => {

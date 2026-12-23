@@ -14,7 +14,7 @@
  * Longer than 400 lines on purpose (standard 3.3): how an event starts, is read and ends belongs together.
  */
 import { isInsideRect } from "./checkpoints.js";
-import { asksBeforeLeaving, isCommissionOver } from "./commissions.js";
+import { asksBeforeLeaving, getOpenCommissions, isCommissionOver } from "./commissions.js";
 import { EVENT_STATUS, QUEST_STATUS, RULE_EVENT } from "./constants.js";
 import { isEventDone } from "./event-status.js";
 import { isShown } from "./visibility.js";
@@ -315,6 +315,7 @@ export function explainExit(story, exit) {
  * One that ends the chapter while a commission is unfinished asks first, until leaving is true.
  * The exit into the next chapter (nextChapter: true, 0186) is no place to walk to: it is taken wherever the player stands
  * once nextChapter is true.
+ * A way inside the area that is still closed (closedWays, 0194) says why when the player comes up to it.
  * Nobody leaves an area in the middle of a fight (fighting, 0188): it ends with one side beaten.
  * onReach sets the stage and objective and starts quests; with a transition it also returns where the
  * player now stands, so rules/step moves player and area in this same step (0032 section 4.1).
@@ -323,6 +324,10 @@ export function explainExit(story, exit) {
 export function checkExit(story, previousPlayer, player, data, { leaving = false, nextChapter = false, fighting = false } = {}) {
   const area = data.areas[story.progress.areaId];
   let result = { story, events: [], transition: null };
+  for (const { id, trigger, flag, text } of area.closedWays ?? []) {
+    if (story.flags[flag] === true || !isInsideRect(player.x, player.y, trigger) || isInsideRect(previousPlayer.x, previousPlayer.y, trigger)) continue;
+    result.events.push(ruleEvent(RULE_EVENT.EXIT_BLOCKED, "INFO", { areaId: area.id, exitId: id, reason: "flag_missing", detail: flag, hint: text }));
+  }
   for (const exit of area.exits ?? []) {
     if (exit.nextChapter && !(nextChapter && getNextChapterExit(result.story, data))) continue;
     const inside = exit.nextChapter || isInsideRect(player.x, player.y, exit.trigger);
@@ -374,10 +379,14 @@ export function checkExit(story, previousPlayer, player, data, { leaving = false
   return result;
 }
 
-/** The way into the next chapter if the player could take it now, or null (0186). */
+/**
+ * The way into the next chapter if the player could take it now, or null (0186). With a commission unfinished only once
+ * the chapter is over: at its end the player is asked first.
+ */
 export function getNextChapterExit(story, data) {
   const exit = (data.areas[story.progress.areaId].exits ?? []).find(({ nextChapter }) => nextChapter);
-  return exit && !hasEventInProgress(story.events) && explainExit(story, exit) === null ? exit : null;
+  const open = exit && !hasEventInProgress(story.events) && explainExit(story, exit) === null;
+  return open && getOpenCommissions(story, data).length === 0 ? exit : null;
 }
 
 function toEdge({ x, y }, { width, height }) {

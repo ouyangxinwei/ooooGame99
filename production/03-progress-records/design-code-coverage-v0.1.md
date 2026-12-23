@@ -55,9 +55,9 @@
 | [03-level-design/chapter-02/chapter-02-master-v1.0.md](../../design/03-level-design/chapter-02/chapter-02-master-v1.0.md) | 有缺口 | 图片 M23，声音 M24 |
 | [03-level-design/chapter-02/chapter-02-texts-v1.0.md](../../design/03-level-design/chapter-02/chapter-02-texts-v1.0.md) | 已对齐 | 由自动测试比较 |
 | [03-level-design/chapter-02-level-design-v0.1.md](../../design/03-level-design/chapter-02-level-design-v0.1.md) | 有缺口 | 玩法已实现；图片 M23，声音 M24 |
-| [03-level-design/chapter-03/chapter-03-event-registry-v1.0.md](../../design/03-level-design/chapter-03/chapter-03-event-registry-v1.0.md) | 未做 | G46、G47 |
-| [03-level-design/chapter-03/chapter-03-master-v1.0.md](../../design/03-level-design/chapter-03/chapter-03-master-v1.0.md) | 未做 | G46、G47 |
-| [03-level-design/chapter-03/chapter-03-texts-v1.0.md](../../design/03-level-design/chapter-03/chapter-03-texts-v1.0.md) | 未做 | G46、G47 |
+| [03-level-design/chapter-03/chapter-03-event-registry-v1.0.md](../../design/03-level-design/chapter-03/chapter-03-event-registry-v1.0.md) | 有缺口 | G46、G47 |
+| [03-level-design/chapter-03/chapter-03-master-v1.0.md](../../design/03-level-design/chapter-03/chapter-03-master-v1.0.md) | 有缺口 | G46、G47 |
+| [03-level-design/chapter-03/chapter-03-texts-v1.0.md](../../design/03-level-design/chapter-03/chapter-03-texts-v1.0.md) | 有缺口 | G46、G47 |
 | [03-level-design/chapter-03-level-design-v0.1.md](../../design/03-level-design/chapter-03-level-design-v0.1.md) | 未做 | G46、G47 |
 | [03-level-design/chapter-04-level-design-v0.1.md](../../design/03-level-design/chapter-04-level-design-v0.1.md) | 未做 | 第四章 |
 | [03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md](../../design/03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md) | 已对齐 |  |
@@ -124,6 +124,7 @@
 | [data/areas/ch02-a06-water-corridor.js](../../game/data/areas/ch02-a06-water-corridor.js) | 有缺口 | 画面 M23 |
 | [data/areas/ch02-a07-water-chamber.js](../../game/data/areas/ch02-a07-water-chamber.js) | 有缺口 | 画面 M23 |
 | [data/areas/ch02-a08-guard-hall.js](../../game/data/areas/ch02-a08-guard-hall.js) | 有缺口 | 画面 M23 |
+| [data/areas/ch03-a01-main-gallery.js](../../game/data/areas/ch03-a01-main-gallery.js) | 有缺口 | 画面 M25 |
 | [data/assets.js](../../game/data/assets.js) | 有缺口 | M01–M04 |
 | [data/autopilot-routes.js](../../game/data/autopilot-routes.js) | 已对齐 |  |
 | [data/ch01-encounters.js](../../game/data/ch01-encounters.js) | 已对齐 |  |
@@ -131,6 +132,9 @@
 | [data/ch02-play.js](../../game/data/ch02-play.js) | 已对齐 |  |
 | [data/ch02-story.js](../../game/data/ch02-story.js) | 已对齐 |  |
 | [data/ch02-walks.js](../../game/data/ch02-walks.js) | 已对齐 |  |
+| [data/ch03-play.js](../../game/data/ch03-play.js) | 已对齐 |  |
+| [data/ch03-story.js](../../game/data/ch03-story.js) | 已对齐 |  |
+| [data/ch03-walks.js](../../game/data/ch03-walks.js) | 已对齐 |  |
 | [data/checkpoints.js](../../game/data/checkpoints.js) | 已对齐 |  |
 | [data/equipment.js](../../game/data/equipment.js) | 已对齐 |  |
 | [data/enemy-kinds.js](../../game/data/enemy-kinds.js) | 已对齐 | 图形是临时的 |
@@ -169,6 +173,7 @@
 | [render/foe-figures.js](../../game/render/foe-figures.js) | 已对齐 | 临时图形 |
 | [render/guardian-figure.js](../../game/render/guardian-figure.js) | 有缺口 | M14 |
 | [render/gatekeeper-figure.js](../../game/render/gatekeeper-figure.js) | 有缺口 | 临时画面，正式画面见 M23 |
+| [render/deep-looks.js](../../game/render/deep-looks.js) | 有缺口 | 临时画面，正式画面见 M25 |
 | [render/land-looks.js](../../game/render/land-looks.js) | 有缺口 | 临时画面，正式画面见 M23 |
 | [render/combat-sprites.js](../../game/render/combat-sprites.js) | 有缺口 | M04 |
 | [render/perception-layer.js](../../game/render/perception-layer.js) | 已对齐 | |

@@ -29,13 +29,15 @@ test("maps, quest statuses and ids that do not fit are found, and stop the game 
 });
 
 test("a part of the story that cannot be finished yet is told, but the game starts", () => {
-  assert.deepEqual(findUnfinished(loadGameData()), [], "chapters 1 and 2 can be finished");
+  // Chapters 1 and 2 can be finished; of chapter 3 the first areas are there (0194).
+  const NOT_YET = ["任务没有完成的办法 CH03-Q001", "条件不会成立 CH03-E-NEXT（ch03_next_part）"];
+  assert.deepEqual(findUnfinished(loadGameData()), NOT_YET);
   const more = withChanges((c) => {
     c.quests["CH02-Q009"] = { id: "CH02-Q009", name: "x", initialStatus: "inactive" };
     c.flags.never = { ...Object.values(c.flags)[0], id: "never" };
     c.events["CH02-E002"].requires = { flags: ["never"] };
   });
-  assert.deepEqual(findUnfinished(more), ["任务没有开始的办法 CH02-Q009", "任务没有完成的办法 CH02-Q009", "条件不会成立 CH02-E002（never）"]);
+  assert.deepEqual(findUnfinished(more).filter((note) => !NOT_YET.includes(note)), ["任务没有开始的办法 CH02-Q009", "任务没有完成的办法 CH02-Q009", "条件不会成立 CH02-E002（never）"]);
   assert.deepEqual(checkReferences(more), []);
 });
 

@@ -63,4 +63,14 @@ export const WORLD_MAPS = [
       { from: "chamber", to: "hall" },
     ],
   },
+  {
+    // Below ground on the left, above it on the right (0194). It grows with the areas that can be played.
+    id: "CH03",
+    width: 648,
+    height: 316,
+    nodes: [
+      { id: "gallery", name: "输水主廊", areaIds: ["CH03-A01"], x: 12, y: 40, w: 112, h: 63 },
+    ],
+    ways: [],
+  },
 ];

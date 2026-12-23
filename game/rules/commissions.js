@@ -15,11 +15,18 @@ import { isEventDone } from "./event-status.js";
 
 const isResult = (stage, data) => data.stageInfo[stage]?.result === true;
 
+/** Whether the chapter a commission belongs to is over: also in every later chapter (0194). */
+function hasEnded({ commission }, { stage }, data) {
+  const { areaId, targetId } = data.events[commission.steps[0].eventId];
+  const at = data.stages.findIndex((id) => data.stageInfo[id].areaId === (areaId ?? data.interactables[targetId].areaId));
+  const end = data.stages.findIndex((id, index) => index > at && isResult(id, data));
+  return end >= 0 && end <= data.stages.indexOf(stage);
+}
+
 /** @returns {Array<{ id: string, name: string, from: string, step: string }>} step is what is to be done now. */
 export function getOpenCommissions({ progress, events }, data) {
-  if (isResult(progress.stage, data)) return [];
   return Object.values(data.quests)
-    .filter(({ id, commission }) => commission && progress.quests[id] === QUEST_STATUS.ACTIVE)
+    .filter((quest) => quest.commission && progress.quests[quest.id] === QUEST_STATUS.ACTIVE && !hasEnded(quest, progress, data))
     .map(({ id, name, commission: { from, steps } }) => ({
       id,
       name,
@@ -30,9 +37,8 @@ export function getOpenCommissions({ progress, events }, data) {
 
 /** Whether the event belongs to a commission that ended with the chapter, taken or not. */
 export function isCommissionOver(event, { progress }, data) {
-  if (!isResult(progress.stage, data)) return false;
   const quests = [...(event.onComplete?.startQuests ?? []), ...(event.onComplete?.completeQuests ?? []), ...Object.keys(event.requires?.quests ?? {})];
-  return quests.some((id) => data.quests[id]?.commission && progress.quests[id] !== QUEST_STATUS.COMPLETED);
+  return quests.some((id) => data.quests[id]?.commission && progress.quests[id] !== QUEST_STATUS.COMPLETED && hasEnded(data.quests[id], progress, data));
 }
 
 /** Whether this exit ends the chapter while a commission is unfinished: then the player is asked first. */

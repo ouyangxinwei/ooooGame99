@@ -9,12 +9,15 @@ const NOT_YET = "未实现";
 const SECTIONS = {
   "01": { talks: ["1. 主线", "2. 可选探索"], objectives: "4. 当前目标", quests: "1. 主线任务", events: ["2. 关键事件"], flags: ["3. 状态键"] },
   "02": { talks: ["1. 主线", "2. 可选内容"], objectives: "3. 当前目标", quests: "1. 任务", events: ["2. 主线事件", "3. 可选事件"], flags: ["6. 状态键"] },
+  "03": { talks: ["1. 主线", "2. 可选内容"], objectives: "3. 当前目标", quests: "1. 任务", events: ["2. 主线事件", "3. 可选事件", "7. 其他编号"], flags: ["6. 状态键"] },
 };
 
-/** Only what belongs to one chapter: "CH01" or "CH02". Things, weapons and the like stay as they are. */
+const CHAPTERS = ["CH01", "CH02", "CH03"];
+
+/** Only what belongs to one chapter, "CH01" for one. Things, weapons and the like stay as they are. */
 export function ofChapter(data, chapter) {
-  const other = chapter === "CH01" ? "CH02" : "CH01";
-  const isOwn = (id) => !id.toUpperCase().replace(/^(PUZZLE[._]|HINTS\.)/, "").startsWith(other);
+  const others = CHAPTERS.filter((id) => id !== chapter);
+  const isOwn = (id) => !others.some((other) => id.toUpperCase().replace(/^(PUZZLE[._]|HINTS\.)/, "").startsWith(other));
   const only = (table) => Object.fromEntries(Object.entries(table).filter(([id]) => isOwn(id)));
   const kept = { ...data };
   for (const name of ["areas", "dialogues", "objectives", "interactables", "events", "worldMaps", "encounters", "quests", "flags", "checkpoints", "puzzleHints"]) kept[name] = only(data[name]);
@@ -93,6 +96,18 @@ export function checkItems({ texts }, data) {
 
 /** Names and hints shown in the scene only have to appear somewhere in the text file. */
 export function checkSceneTexts({ texts }, data) {
+  return [...getSceneTexts(data)].filter((text) => !texts.includes(text)).map((text) => `画面文字“${text}”: 游戏有，设计没有`);
+}
+
+/** Why something cannot be done yet: every line written down is in the game, or marked. */
+function checkRefusals(texts, data) {
+  const shown = getSceneTexts(data);
+  const table = texts.split("**还不能做时的说明**")[1].split("\n#")[0].split("\n\n**")[0];
+  const rows = table.split("\n").filter((line) => line.startsWith("|")).slice(2).map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()));
+  return rows.filter((cells) => shown.has(cells[1]) === isPlanned(cells)).map(([where, text]) => `说明“${text}”（${where}）: 和“${NOT_YET}”不符`);
+}
+
+function getSceneTexts(data) {
   const shown = new Set();
   for (const area of Object.values(data.areas)) {
     for (const item of [...area.markers, ...(area.decor ?? []), ...(area.backdropDecor ?? [])]) if (item.label) shown.add(item.label);
@@ -100,9 +115,10 @@ export function checkSceneTexts({ texts }, data) {
   for (const thing of Object.values(data.interactables)) shown.add(thing.name);
   const refusing = [...Object.values(data.events), ...Object.values(data.areas).flatMap((area) => area.exits)];
   for (const { refusalHints = [] } of refusing) for (const hint of refusalHints) shown.add(hint.text);
+  for (const { closedWays = [] } of Object.values(data.areas)) for (const { text } of closedWays) shown.add(text);
   for (const map of Object.values(data.worldMaps)) for (const node of map.nodes) for (const text of [node.name, ...(node.marks ?? []).flatMap((mark) => [mark.before, mark.after]).filter(Boolean)]) shown.add(text);
   for (const { startHint, doneHint } of Object.values(data.encounters)) for (const hint of [startHint, doneHint]) if (hint) shown.add(hint);
-  return [...shown].filter((text) => !texts.includes(text)).map((text) => `画面文字“${text}”: 游戏有，设计没有`);
+  return shown;
 }
 
 /** The reminder and the three lines for the diversion puzzle (section 3.1). */
@@ -151,8 +167,8 @@ export function checkCheckpoints({ map }, data) {
   return compare("存档点", design, byId(data.checkpoints, (c) => c.name), new Set(rows.filter(([, planned]) => planned).map(([match]) => `CH01-${match[1]}`)));
 }
 
-/** Chapter 2 lists its checkpoints in the registry, and what an enemy gives under the enemy itself. */
-export function checkChapterTwo({ texts, registry }, data) {
+/** From chapter 2 on the checkpoints stand in the registry, and what an enemy gives under the enemy itself. */
+export function checkLaterChapter({ texts, registry }, data) {
   const names = new Map([data.items, data.weapons, data.equipment].flatMap((table) => Object.values(table)).map((thing) => [thing.id, thing.name]));
   const parts = (text) => text.split("、").sort().join("、");
   const given = byId(data.rewards, ({ exp, items = {} }) => parts([...Object.entries(items).map(([id, count]) => `${names.get(id)} ${count}`), ...(exp ? [`经验 ${exp}`] : [])].join("、")));
@@ -170,6 +186,7 @@ export function checkChapterTwo({ texts, registry }, data) {
     ...compare("存档点", checkpoints, byId(data.checkpoints, (c) => c.name), plannedCheckpoints),
     ...[...said].filter((lines) => !written.has(lines)).map((lines) => `谜题提示“${lines}”: 游戏有，设计没有`),
     ...[...written].filter(([lines, planned]) => said.has(lines) === planned).map(([lines]) => `谜题提示“${lines}”: 和“${NOT_YET}”不符`),
+    ...checkRefusals(texts, data),
   ];
 }
 

@@ -70,7 +70,19 @@ export const AREA_CH02_A08 = {
   ],
   exits: [
     { id: "CH02-A08-EXIT-WEST", markerId: "CH02-A08-EXIT-WEST", trigger: { x: 0, y: 60, w: 16, h: 420 }, onReach: { transition: { areaId: "CH02-A07", position: { x: 934, y: 280 }, facing: "west" } } },
-    // The end of the chapter; the way into chapter 3 does not exist yet.
+    // The end of the chapter.
     { id: "CH02-A08-EXIT-DEEP", markerId: "CH02-A08-EXIT-DEEP", trigger: { x: 932, y: 236, w: 28, h: 88 }, requiresFlags: [DONE], onReach: { stage: "ch02_complete", objectiveId: "CH02-OBJ-CHAPTER-DONE" } },
+    {
+      // 0194: by the button at the end of the chapter, not by walking; also for saves made in front of the open way.
+      id: "CH02-A08-NEXT-CHAPTER",
+      nextChapter: true,
+      requiresFlags: [DONE],
+      onReach: {
+        stage: "ch03_gallery",
+        objectiveId: "CH03-OBJ-GALLERY",
+        startQuests: ["CH03-Q001"],
+        transition: { areaId: "CH03-A01", position: { x: 60, y: 280 }, facing: "east", checkpointId: "CH03-CP01" },
+      },
+    },
   ],
 };

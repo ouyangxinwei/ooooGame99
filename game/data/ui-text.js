@@ -42,7 +42,7 @@ export const UI_TEXT = {
     exportSave: "导出存档",
     importSave: "导入存档",
     saveTime: { month: "月", day: "日" },
-    chapters: { CH01: "第一章", CH02: "第二章" },
+    chapters: { CH01: "第一章", CH02: "第二章", CH03: "第三章" },
     sound: "声音",
     on: "开",
     off: "关",

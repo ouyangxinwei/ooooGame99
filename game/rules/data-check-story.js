@@ -117,7 +117,7 @@ export function checkStoryData(data, routeCrosses, growByBody) {
 
   problems.push(...checkQuestSources(data));
   for (const area of Object.values(data.areas ?? {})) {
-    problems.push(...checkConditionalObstacles(area, data), ...checkConditionalDecor(area, data), ...checkReservedSpaces(area, data), ...checkPickups(area, data));
+    problems.push(...checkConditionalObstacles(area, data), ...checkConditionalDecor(area, data), ...checkReservedSpaces(area, data), ...checkPickups(area, data), ...checkClosedWays(area, data));
     for (const exit of area.exits ?? []) {
       const t = exit.trigger;
       if (exit.nextChapter) problems.push(...checkNextChapter(exit, data));
@@ -345,6 +345,18 @@ function checkNextChapter({ id, trigger, requiresFlags = [], onReach }, data) {
 
 function findStepExit(area, { untilStage, untilExit }) {
   return (area.exits ?? []).find((e) => (untilExit ? e.id === untilExit && e.onReach?.transition : e.onReach?.stage === untilStage));
+}
+
+/** A closed way (0194) stands at an obstacle that opens with the same flag, and says why it is closed. */
+function checkClosedWays(area, data) {
+  return (area.closedWays ?? []).flatMap(({ id, trigger, flag, text }) => {
+    const opens = Object.hasOwn(data.flags ?? {}, String(flag)) && area.obstacles.some(({ openWhenFlag }) => openWhenFlag === flag);
+    return [
+      ...(opens ? [] : [`closed way ${id}: nothing opens with flag ${flag}`]),
+      ...(trigger?.w > 0 && trigger?.h > 0 ? [] : [`closed way ${id}: trigger must be a non-empty rect`]),
+      ...(typeof text === "string" && text.trim() !== "" ? [] : [`closed way ${id}: has no text`]),
+    ];
+  });
 }
 
 /** A plan with a next plan must end on a walk whose stage is reached by moving into the next plan's area. */

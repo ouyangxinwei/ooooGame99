@@ -3,11 +3,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { createController } from "../../game/app/controller.js";
-import { createSaveStore } from "../../game/app/save-store.js";
-import { AUTOPILOT_PHASE, STEP_MS } from "../../game/rules/constants.js";
+import { STEP_MS } from "../../game/rules/constants.js";
 import { validateGameData } from "../../game/rules/data-check.js";
-import { createAdvanceDialogueIntent, createAnswerIntent, createInteractIntent, createMoveIntent, createNextChapterIntent } from "../../game/rules/intents.js";
+import { createAdvanceDialogueIntent, createInteractIntent, createNextChapterIntent } from "../../game/rules/intents.js";
 import { withPuzzleFlags } from "../../game/rules/puzzles.js";
 import { getActiveDialogue, getInteractionPrompt, getNextChapter, isDecorShown } from "../../game/rules/queries.js";
 import { createInitialState } from "../../game/rules/state.js";
@@ -15,27 +13,10 @@ import { stepGame } from "../../game/rules/step.js";
 import { getMapView } from "../../game/rules/world-map.js";
 import { createStoryOverlay } from "../../game/ui/story-overlay.js";
 import { createFakeDocument, findButton } from "../fixtures/fake-dom.js";
-import { createFakeStorage, createRecordingLogger, loadGameData, withChanges } from "../fixtures/game-data.js";
+import { createRecordingLogger, withChanges } from "../fixtures/game-data.js";
+import { createPlayerFrom, data, enterNextChapter, newController, runToEnd, standIn, storyLog } from "../fixtures/playthrough.js";
 
-const data = loadGameData();
 const OLD_END = readFileSync(new URL("../fixtures/saves/v3-ch01-cp11-before-0167.json", import.meta.url), "utf8");
-
-function newController(more = {}) {
-  return createController({ data, checkpointId: "CH01-CP01", seed: 1, logger: createRecordingLogger(), saveStore: createSaveStore(createFakeStorage()), now: () => "2026-12-23T00:00:00.000Z", ...more });
-}
-
-function runToEnd(controller, watch = () => {}) {
-  for (let i = 0; i < 60 * 400 && controller.getSnapshot().state.autopilot.phase !== AUTOPILOT_PHASE.COMPLETED; i += 1) {
-    const { state } = controller.getSnapshot();
-    assert.notEqual(state.autopilot.phase, AUTOPILOT_PHASE.STUCK, `${state.progress.areaId}: ${state.autopilot.stuckReason}`);
-    controller.advance(STEP_MS);
-    watch(controller.getSnapshot());
-  }
-  const { state } = controller.getSnapshot();
-  const { areaId, objectiveId, stage } = state.progress;
-  assert.equal(state.autopilot.phase, AUTOPILOT_PHASE.COMPLETED, `not finished in time: ${areaId}, ${objectiveId}, ${stage}, ${JSON.stringify(state.autopilot)}`);
-  return state;
-}
 
 test("the chapter ends as before; going on keeps what the player has and saves at once", () => {
   const controller = newController();
@@ -121,13 +102,9 @@ test("the way into the next chapter must arrive on a checkpoint that can be save
 
 /** The state right after arriving in chapter 2. */
 function enterChapterTwo(logger = createRecordingLogger()) {
-  const controller = newController({ logger });
-  controller.importSave(OLD_END);
-  controller.resume();
-  controller.goToNextChapter();
-  controller.advance(STEP_MS);
-  return controller;
+  return enterNextChapter(OLD_END, { logger });
 }
+const createPlayer = (change = (state) => state) => createPlayerFrom(change(enterChapterTwo().getSnapshot().state));
 
 test("the demo goes through chapter 2, and every save on its way plays on to the same end", () => {
   const logger = createRecordingLogger();
@@ -151,9 +128,6 @@ test("the demo goes through chapter 2, and every save on its way plays on to the
     assert.deepEqual([other.progress, other.flags, other.events], [end.progress, end.flags, end.events], id);
   }
 });
-const STORY = new Set(["area.entered", "event.completed", "encounter.completed", "quest.started", "quest.completed"]);
-const storyLog = ({ entries }) =>
-  entries.filter(({ event }) => STORY.has(event)).map(({ event, context }) => `${event}:${event === "area.entered" ? context.areaId : context.questId ?? context.eventId}`);
 const ORDER = [
   "quest.started:CH02-Q001",
   "area.entered:CH02-A01",
@@ -193,36 +167,6 @@ const ORDER = [
   "quest.completed:CH02-Q003",
 ];
 const LAST = { areaId: "CH02-A08", stage: "ch02_complete", objectiveId: "CH02-OBJ-CHAPTER-DONE", checkpoints: ["CH02-CP01", "CH02-CP02", "CH02-CP03", "CH02-CP04", "CH02-CP05", "CH02-CP05", "CH02-CP06", "CH02-CP07", "CH02-CP08", "CH02-CP09", "CH02-CP10"] };
-
-/** A player at the controls from the start of chapter 2. */
-function createPlayer(change = (state) => state) {
-  let state = change(enterChapterTwo().getSnapshot().state);
-  const said = [];
-  const send = (...intents) => {
-    const result = stepGame(state, { intents, autopilot: state.autopilot }, data);
-    ({ state } = result);
-    for (const { context } of result.events) if (context.hint) said.push(context.hint);
-    return result.events;
-  };
-  const walk = (...points) => {
-    for (const [x, y] of points) {
-      const { areaId } = state.progress;
-      for (let i = 0; i < 1500; i += 1) {
-        const [dx, dy] = [x - state.player.x, y - state.player.y];
-        if (Math.hypot(dx, dy) < 2 || state.progress.areaId !== areaId) break;
-        send(createMoveIntent(dx / Math.hypot(dx, dy), dy / Math.hypot(dx, dy)));
-      }
-    }
-  };
-  // answer: what is said when someone asks for something.
-  const interact = (answer = true) => {
-    send(createInteractIntent());
-    for (let i = 0; i < 12 && Object.values(state.events).some(({ status }) => status === "in_progress"); i += 1) send(createAdvanceDialogueIntent(), createAnswerIntent(answer));
-  };
-  return { send, walk, interact, said, get state() { return state; } };
-}
-/** As if everything up to an area had been done. */
-const standIn = (areaId, position, more) => (state) => ({ ...state, player: { ...state.player, ...position }, progress: { ...state.progress, areaId, enteredAreaId: areaId, ...more } });
 
 test("the road is only free after the fight, also for who walks round it", () => {
   const player = createPlayer();
@@ -542,7 +486,7 @@ test("the end: the record before the way into the depth, then the result, which 
   const overlay = createStoryOverlay(host, data);
   overlay.update({ state: player.state });
   assert.deepEqual([host.hidden, host.children[1].textContent], [false, "第二章完成。下一章方向：进入城市地下的水路网络。"]);
-  assert.equal(getNextChapter(player.state, data), null, "chapter 3 does not exist yet");
+  assert.equal(getNextChapter(player.state, data), "CH03");
   player.walk([800, 200], [560, 200], [500, 270], [300, 270], [8, 280]);
   assert.deepEqual([player.state.progress.areaId, player.state.progress.stage], ["CH02-A07", "ch02_complete"]);
   overlay.update({ state: player.state });
