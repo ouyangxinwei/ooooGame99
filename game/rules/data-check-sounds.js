@@ -28,11 +28,12 @@ export function checkSoundData(data) {
   }
   for (const loop of Object.values(data.soundLoops ?? {})) {
     const where = `sound loop ${loop.id}`;
-    const chirps = Array.isArray(loop.chirps) && loop.chirps.length > 0 && loop.chirps.every((c) => c.pitch > 0 && c.pitch <= HIGHEST_PITCH && Number.isInteger(c.count) && c.rate > 0 && c.count > 0 && c.every > c.count / c.rate);
+    const chirps = Array.isArray(loop.chirps) && loop.chirps.length > 0 && loop.chirps.every((c) => c.pitch > 0 && c.pitch <= HIGHEST_PITCH && Number.isInteger(c.count) && c.rate > 0 && c.count > 0 && c.every > c.count / c.rate && (c.fade === undefined || (c.fade > 0 && c.fade < 1)));
     const sources = ["file", "pitch", "chirps"].filter((key) => loop[key] !== undefined).length;
-    if (sources !== 1 || !(typeof loop.file === "string" || loop.pitch > 0 || chirps) || !(loop.volume > 0 && loop.volume <= 1)) problems.push(`${where}: needs a file, a pitch or chirps that end before they start again, and a volume up to 1`);
+    if (sources !== 1 || !(typeof loop.file === "string" || loop.pitch > 0 || chirps) || !(loop.volume > 0 && loop.volume <= 1)) problems.push(`${where}: needs a file, a pitch or chirps that end before they start again (a fade is below 1), and a volume up to 1`);
     if (loop.areas && Object.keys(loop.areas).length === 0) problems.push(`${where}: is heard in no area`);
     if ((loop.areas === undefined) === (loop.range === undefined) || (loop.range !== undefined && !(loop.range > 0))) problems.push(`${where}: needs a range or areas`);
+    if (loop.whenFlag !== undefined && (!loop.areas || !Object.hasOwn(data.flags ?? {}, loop.whenFlag))) problems.push(`${where}: whenFlag needs areas and a known flag`);
     for (const [areaId, level] of Object.entries(loop.areas ?? {})) {
       if (!Object.hasOwn(data.areas ?? {}, areaId) || !(level > 0 && level <= 1)) problems.push(`${where}: area ${areaId} is unknown or its level is not above 0 and up to 1`);
     }

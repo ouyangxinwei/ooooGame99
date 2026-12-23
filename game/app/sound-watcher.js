@@ -55,7 +55,8 @@ export function createSoundWatcher(data) {
     const distance = playing ? getWaterDistance(state, data) : Infinity;
     const levels = {};
     for (const loop of Object.values(data.soundLoops)) {
-      levels[loop.id] = loop.areas ? (playing && loop.areas[area?.id]) || 0 : Math.max(0, 1 - distance / loop.range) ** 2;
+      const heard = playing && (!loop.whenFlag || state.flags[loop.whenFlag] === true);
+      levels[loop.id] = loop.areas ? (heard && loop.areas[area?.id]) || 0 : Math.max(0, 1 - distance / loop.range) ** 2;
     }
     return { events, levels };
   }

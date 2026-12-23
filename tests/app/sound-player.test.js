@@ -77,6 +77,9 @@ test("wrong sound data is reported at startup", () => {
     [(c) => { c.soundLoops["sound.insects"].chirps[0].pitch = 30000; }, "end before they start again"],
     [(c) => { c.soundLoops["sound.wind"].chirps = []; }, "sound.wind: needs a file, a pitch or chirps"],
     [(c) => { c.soundLoops["sound.wind"].areas = {}; }, "is heard in no area"],
+    [(c) => { c.soundLoops["sound.drips"].chirps[0].fade = 1; }, "a fade is below 1"],
+    [(c) => { c.soundLoops["sound.station-run"].whenFlag = "none"; }, "a known flag"],
+    [(c) => { c.soundLoops["sound.water-near"].whenFlag = "ch02_station_running"; }, "whenFlag needs areas"],
     [(c) => { c.sounds["sound.gain"].tones[0].wave = "none"; }, "a known wave"],
   ]) assert.throws(() => validateGameData(withChanges(change)), (e) => e.context.problems.some((p) => p.includes(message)), message);
 });
@@ -146,6 +149,40 @@ test("the special events have their own sound, other mechanisms the common one",
   const done = (eventId) => findSounds([{ type: "event.completed", context: { eventId, targetKind: "mechanism" } }], data.soundCues);
   assert.deepEqual([done("CH01-E006"), done("CH01-E007"), done("CH01-E005")], [["sound.water-turned"], ["sound.node-restored"], ["sound.mechanism"]]);
   assert.ok(data.events["CH01-E006"] && data.events["CH01-E007"]);
+});
+
+test("the great moments of chapters 2 and 3 have sounds of their own", () => {
+  const heard = (type, context) => findSounds([{ type, context }], data.soundCues).join();
+  const done = (eventId, targetKind) => heard("event.completed", { eventId, targetKind });
+  assert.deepEqual([done("CH02-E009", "npc"), done("CH02-E011", "mechanism"), done("CH02-E014", "mechanism"), done("CH02-E017", "observable"), done("CH03-E027", "observable")],
+    ["sound.station-start", "sound.heavy-gate", "sound.heavy-gate", "sound.heavy-gate", "sound.heavy-gate"]);
+  assert.equal(done("CH02-E026", "mechanism"), "sound.mechanism", "a small latch stays small");
+  assert.deepEqual(["ch03_node_one_stable", "ch03_node_two_open", "ch03_linked"].map((flagId) => heard("flag.set", { flagId })),
+    ["sound.small-node", "sound.weak-node", "sound.link-joined"]);
+  const link = (to) => heard("puzzle.moved", { puzzleId: "puzzle.ch03-link", partId: "link", to });
+  assert.deepEqual([link(1), link(0)], ["sound.link-paused", "sound.link-resumed"]);
+  assert.equal(heard("puzzle.moved", { puzzleId: "puzzle.ch03-balance", to: 1 }), "sound.mechanism");
+  // Not a check at startup: the trial places share the sounds but not the story.
+  for (const { when = {} } of data.soundCues) {
+    for (const [key, known] of [["eventId", data.events], ["flagId", data.flags], ["puzzleId", data.puzzles]]) assert.ok(when[key] === undefined || known[when[key]], when[key]);
+  }
+});
+
+test("each echo of a drop is fainter than the one before", () => {
+  const { audio, player } = make();
+  audio.sampleRate = 44100;
+  const drawn = [];
+  audio.createBuffer = (_channels, length) => {
+    drawn.push(new Float32Array(length));
+    return { getChannelData: () => drawn.at(-1) };
+  };
+  player.unlock();
+  player.setLevels({ "sound.drips": 1 });
+  for (const [i, { rate, count, fade }] of data.soundLoops["sound.drips"].chirps.entries()) {
+    const note = 44100 / rate;
+    const peaks = Array.from({ length: count }, (_, n) => Math.max(...drawn[i].subarray(Math.ceil(n * note), Math.floor((n + 1) * note))));
+    for (let n = 0; n < count; n += 1) assert.ok(Math.abs(peaks[n] - fade ** n) < 0.05, `${i} ${n} ${peaks[n]}`);
+  }
 });
 
 test("nothing piles up while the browser holds the sound back", () => {

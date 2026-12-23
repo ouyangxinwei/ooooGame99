@@ -12,12 +12,13 @@ import { isShown } from "../../game/rules/visibility.js";
 import { getPoolState } from "../../game/render/overflow-figure.js";
 import { createPlayerNotices } from "../../game/app/player-notices.js";
 import { getOpenHint } from "../../game/rules/puzzle-hints.js";
+import { findSounds } from "../../game/app/sound-player.js";
 import { createStoryOverlay } from "../../game/ui/story-overlay.js";
 import { createControlHints } from "../../game/ui/control-hints.js";
 import { createNoticeBanner } from "../../game/ui/notice-banner.js";
 import { createTouchControls } from "../../game/ui/touch-controls.js";
 import { createFakeDocument, findButton } from "../fixtures/fake-dom.js";
-import { createInteractIntent, createLeaveIntent } from "../../game/rules/intents.js";
+import { createAdvanceDialogueIntent, createInteractIntent, createLeaveIntent } from "../../game/rules/intents.js";
 import { readSaveText, saveToText, serializeSave } from "../../game/save/save-codec.js";
 import { createRecordingLogger, withChanges } from "../fixtures/game-data.js";
 import { createPlayerFrom, data, enterNextChapter, newController, runToEnd, standIn, storyLog } from "../fixtures/playthrough.js";
@@ -399,7 +400,7 @@ test("the settlement by hand, stones or silt first: every step says what comes f
 });
 
 test("the node is heard when it turns, and the check knows where flagsFirst belongs", () => {
-  assert.ok(data.soundCues.some(({ event, when, sound }) => event === "flag.set" && when.flagId === "ch03_node_one_stable" && sound === "sound.node-restored"));
+  assert.ok(data.soundCues.some(({ event, when, sound }) => event === "flag.set" && when.flagId === "ch03_node_one_stable" && sound === "sound.small-node"));
   for (const id of ["CH03-E010", "CH03-E034"]) assert.throws(() => validateGameData(withChanges((copy) => { copy.events[id].flagsFirst = true; })), /flagsFirst is for looking/);
   assert.throws(() => validateGameData(withChanges((copy) => { copy.areas["CH03-A04"].waterways.paths[2].showWhenAlso = "ch03_nothing"; })), /ch03_nothing/);
 });
@@ -910,4 +911,14 @@ test("the gate among the fields is shut from the settlement's side until it was 
   player.walk([870, 306], [954, 300]);
   assert.equal(player.state.progress.areaId, "CH03-A04");
   assert.ok(player.state.player.x < 930);
+});
+
+test("the pipe is heard as one knocks, once, and not when one looks again", () => {
+  const player = createPlayerAtEdge({ ch03_commission_taken: true }, { x: 354, y: 312 });
+  const knocks = (events) => findSounds(events, data.soundCues).filter((id) => id === "sound.pipe-knock").length;
+  assert.equal(knocks(player.send(createInteractIntent())), 1);
+  assert.equal(player.state.events["CH03-E029"].status, "in_progress", "while its text is read");
+  assert.equal(knocks(player.send(createAdvanceDialogueIntent())), 0);
+  assert.equal(player.state.flags.ch03_pipe_knocked, true);
+  assert.equal(knocks(player.send(createInteractIntent())), 0);
 });

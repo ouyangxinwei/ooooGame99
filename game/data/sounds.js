@@ -13,8 +13,10 @@
  * SOUND_LOOPS: { id, volume } with where it is heard and what it is made of. They belong to the ambience,
  * everything else to the effects.
  *   where: range (within that distance of running water, louder closer by) or areas (area id -> 0 to 1).
+ *   whenFlag: with areas, only once this flag of the story is set.
  *   made of: file, or pitch (a rush of air or water around it), or chirps (insects): { pitch, rate, count, every },
- *   count short notes, rate of them a second, again after every seconds.
+ *   count short notes, rate of them a second, again after every seconds; fade: each note is that much of the one
+ *   before (an echo), instead of all alike.
  *   swell: { seconds, depth } lets it rise and fall by itself, by depth (below 1) of its volume.
  * SOUND_CUES: { event, when?, sound }: event is a rule event of rules/constants or one of core/sound-event, when its context values that
  * must match. The first matching cue is used, so special cases come before general ones.
@@ -60,6 +62,93 @@ export const SOUNDS = [
       { from: 523, to: 523, seconds: 2, wave: "sine", volume: 0.08, at: 1.7 },
     ],
   },
+  // 0210: the sounds of chapters 2 and 3.
+  // A machine set going by people, not a node: teeth that catch faster and faster, then a low even run and the water after it.
+  {
+    id: "sound.station-start",
+    tones: [
+      { from: 140, to: 95, seconds: 0.09, wave: "square", volume: 0.12, at: 0 },
+      { from: 140, to: 95, seconds: 0.09, wave: "square", volume: 0.12, at: 0.5 },
+      { from: 140, to: 95, seconds: 0.09, wave: "square", volume: 0.12, at: 0.9 },
+      { from: 140, to: 95, seconds: 0.09, wave: "square", volume: 0.12, at: 1.2 },
+      { from: 140, to: 95, seconds: 0.09, wave: "square", volume: 0.12, at: 1.43 },
+      { from: 140, to: 95, seconds: 0.09, wave: "square", volume: 0.12, at: 1.6 },
+      { from: 82, to: 98, seconds: 2.6, wave: "triangle", volume: 0.15, at: 0.5 },
+      { from: 98, to: 98, seconds: 1.6, wave: "triangle", volume: 0.1, at: 2.6 },
+      { from: 260, to: 560, seconds: 2.4, wave: "noise", volume: 0.16, at: 1.6 },
+    ],
+  },
+  // Something heavy of stone and iron: three teeth of a winch, the slab drags, and sets down.
+  {
+    id: "sound.heavy-gate",
+    tones: [
+      { from: 420, to: 260, seconds: 0.06, wave: "square", volume: 0.07, at: 0 },
+      { from: 420, to: 260, seconds: 0.06, wave: "square", volume: 0.07, at: 0.22 },
+      { from: 420, to: 260, seconds: 0.06, wave: "square", volume: 0.07, at: 0.44 },
+      { from: 150, to: 110, seconds: 1.1, wave: "noise", volume: 0.34, at: 0.3 },
+      { from: 110, to: 62, seconds: 0.35, wave: "triangle", volume: 0.24, at: 1.35 },
+    ],
+  },
+  // Three knocks on a pipe without water: dull, no ring.
+  {
+    id: "sound.pipe-knock",
+    tones: [
+      { from: 190, to: 120, seconds: 0.16, wave: "triangle", volume: 0.26, at: 0 },
+      { from: 700, to: 300, seconds: 0.05, wave: "noise", volume: 0.2, at: 0 },
+      { from: 190, to: 120, seconds: 0.16, wave: "triangle", volume: 0.26, at: 0.55 },
+      { from: 700, to: 300, seconds: 0.05, wave: "noise", volume: 0.2, at: 0.55 },
+      { from: 190, to: 120, seconds: 0.16, wave: "triangle", volume: 0.26, at: 1.1 },
+      { from: 700, to: 300, seconds: 0.05, wave: "noise", volume: 0.2, at: 1.1 },
+    ],
+  },
+  // A small node turns again: like the first node, but lighter and shorter.
+  {
+    id: "sound.small-node",
+    tones: [
+      { from: 120, to: 96, seconds: 0.5, wave: "triangle", volume: 0.18, at: 0 },
+      { from: 420, to: 900, seconds: 1.6, wave: "noise", volume: 0.13, at: 0.4 },
+      { from: 330, to: 330, seconds: 1.1, wave: "sine", volume: 0.09, at: 0.7 },
+      { from: 494, to: 494, seconds: 1.4, wave: "sine", volume: 0.08, at: 1.1 },
+    ],
+  },
+  // The second node can turn, but too little water comes: it starts, stops, starts once more. No answering notes.
+  {
+    id: "sound.weak-node",
+    tones: [
+      { from: 110, to: 88, seconds: 0.45, wave: "triangle", volume: 0.18, at: 0 },
+      { from: 380, to: 560, seconds: 0.5, wave: "noise", volume: 0.13, at: 0.35 },
+      { from: 104, to: 86, seconds: 0.35, wave: "triangle", volume: 0.14, at: 1.3 },
+      { from: 380, to: 480, seconds: 0.4, wave: "noise", volume: 0.09, at: 1.55 },
+    ],
+  },
+  // One side moves, then the other, and both come to rest together. Never a charge or a burst.
+  {
+    id: "sound.link-joined",
+    tones: [
+      { from: 340, to: 620, seconds: 1.1, wave: "noise", volume: 0.13, at: 0 },
+      { from: 294, to: 294, seconds: 1.6, wave: "sine", volume: 0.08, at: 0.3 },
+      { from: 480, to: 860, seconds: 1.1, wave: "noise", volume: 0.13, at: 1.2 },
+      { from: 440, to: 440, seconds: 1.6, wave: "sine", volume: 0.08, at: 1.5 },
+      { from: 294, to: 294, seconds: 1.8, wave: "sine", volume: 0.06, at: 2.7 },
+      { from: 440, to: 440, seconds: 1.8, wave: "sine", volume: 0.05, at: 2.7 },
+    ],
+  },
+  // The stone turned, the water between the two sides dies down.
+  {
+    id: "sound.link-paused",
+    tones: [
+      { from: 110, to: 84, seconds: 0.3, wave: "triangle", volume: 0.16, at: 0 },
+      { from: 620, to: 240, seconds: 0.9, wave: "noise", volume: 0.12, at: 0.2 },
+    ],
+  },
+  // And moves again.
+  {
+    id: "sound.link-resumed",
+    tones: [
+      { from: 84, to: 110, seconds: 0.3, wave: "triangle", volume: 0.16, at: 0 },
+      { from: 300, to: 680, seconds: 0.9, wave: "noise", volume: 0.12, at: 0.2 },
+    ],
+  },
 ];
 
 export const SOUND_LOOPS = [
@@ -73,6 +162,21 @@ export const SOUND_LOOPS = [
     volume: 0.005,
     chirps: [{ pitch: 4300, rate: 24, count: 5, every: 1.9 }, { pitch: 3800, rate: 30, count: 9, every: 3.1 }],
     areas: { "CH01-A02": 1, "CH01-A03": 0.7, "CH02-A01": 0.6 },
+  },
+  // 0210. Air between the walls of the old city, lower and slower than the wind outside.
+  { id: "sound.city-air", pitch: 230, volume: 0.05, swell: { seconds: 15, depth: 0.5 }, areas: { "CH02-A03": 0.5, "CH02-A04": 1, "CH02-A05": 0.7 } },
+  // The low run of the station, only from the moment it works.
+  { id: "sound.station-run", pitch: 95, volume: 0.16, swell: { seconds: 3, depth: 0.25 }, whenFlag: "ch02_station_running", areas: { "CH02-A05": 1 } },
+  // Below the ground: the still air of large halls.
+  { id: "sound.deep-air", pitch: 130, volume: 0.07, swell: { seconds: 19, depth: 0.4 }, areas: { "CH02-A06": 0.7, "CH02-A07": 0.8, "CH02-A08": 1, "CH03-A01": 1, "CH03-A02": 0.7, "CH03-A05": 1, "CH03-A06": 0.8 } },
+  // Water somewhere else in the network. Not in the records: behind the gate nothing moves.
+  { id: "sound.far-water", pitch: 340, volume: 0.03, swell: { seconds: 8, depth: 0.5 }, areas: { "CH02-A06": 0.6, "CH02-A08": 0.6, "CH03-A01": 1, "CH03-A02": 0.7, "CH03-A06": 0.8 } },
+  // Drops, each with its echo growing fainter.
+  {
+    id: "sound.drips",
+    volume: 0.012,
+    chirps: [{ pitch: 1150, rate: 7, count: 4, every: 5.3, fade: 0.4 }, { pitch: 860, rate: 6, count: 4, every: 8.7, fade: 0.4 }],
+    areas: { "CH02-A06": 0.7, "CH02-A07": 1, "CH03-A01": 1, "CH03-A02": 0.6, "CH03-A05": 0.8, "CH03-A06": 0.7 },
   },
 ];
 
@@ -104,12 +208,20 @@ export const SOUND_CUES = [
   { event: "objective.changed", sound: "sound.objective" },
   { event: "event.completed", when: { eventId: "CH01-E006" }, sound: "sound.water-turned" },
   { event: "event.completed", when: { eventId: "CH01-E007" }, sound: "sound.node-restored" },
-  // The station of chapter 2 starts (0189): the same sound until it has one of its own.
-  { event: "event.completed", when: { eventId: "CH02-E009" }, sound: "sound.node-restored" },
-  // The small node of chapter 3 (0197), the same way.
-  { event: "flag.set", when: { flagId: "ch03_node_one_stable" }, sound: "sound.node-restored" },
-  { event: "flag.set", when: { flagId: "ch03_node_two_open" }, sound: "sound.node-restored" },
-  { event: "flag.set", when: { flagId: "ch03_linked" }, sound: "sound.node-restored" },
+  // 0210: the shaft, the station, the gate behind the chamber and the way into the depth of chapter 2.
+  { event: "event.completed", when: { eventId: "CH02-E009" }, sound: "sound.station-start" },
+  { event: "event.completed", when: { eventId: "CH02-E011" }, sound: "sound.heavy-gate" },
+  { event: "event.completed", when: { eventId: "CH02-E014" }, sound: "sound.heavy-gate" },
+  { event: "event.completed", when: { eventId: "CH02-E017" }, sound: "sound.heavy-gate" },
+  // Chapter 3: the two nodes, the link between them, the pipe of the commission and the door to the core.
+  { event: "flag.set", when: { flagId: "ch03_node_one_stable" }, sound: "sound.small-node" },
+  { event: "flag.set", when: { flagId: "ch03_node_two_open" }, sound: "sound.weak-node" },
+  { event: "flag.set", when: { flagId: "ch03_linked" }, sound: "sound.link-joined" },
+  { event: "puzzle.moved", when: { puzzleId: "puzzle.ch03-link", to: 1 }, sound: "sound.link-paused" },
+  { event: "puzzle.moved", when: { puzzleId: "puzzle.ch03-link", to: 0 }, sound: "sound.link-resumed" },
+  // As one knocks, not when the text about it is closed; looking again is a "review".
+  { event: "event.started", when: { eventId: "CH03-E029", cause: "interact" }, sound: "sound.pipe-knock" },
+  { event: "event.completed", when: { eventId: "CH03-E027" }, sound: "sound.heavy-gate" },
   { event: "flag.set", when: { flagId: "ch03_pipe_open" }, sound: "sound.water-turned" },
   { event: "event.completed", when: { cause: "puzzle_solved" }, sound: "sound.water-turned" },
   { event: "device.used", sound: "sound.mechanism" },

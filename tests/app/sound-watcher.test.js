@@ -67,6 +67,27 @@ test("wind and insects belong to their areas and stop with every pause and windo
   assert.ok(insects.volume * 5 < wind.volume);
 });
 
+test("the city, the station and the halls below have their own air; the station only once it works", () => {
+  const LOOPS = ["sound.wind", "sound.city-air", "sound.station-run", "sound.deep-air", "sound.far-water", "sound.drips"];
+  const heard = (areaId, options, depth = 0) => {
+    const { levels } = createSoundWatcher(data).observe(at(areaId, 100, 270, options), depth);
+    return LOOPS.filter((id) => levels[id] > 0).map((id) => id.slice(6)).join(" ");
+  };
+  assert.equal(heard("CH02-A04"), "wind city-air");
+  assert.equal(heard("CH02-A05"), "wind city-air");
+  const running = { flags: { ch02_station_running: true } };
+  assert.equal(heard("CH02-A05", running), "wind city-air station-run");
+  assert.equal(heard("CH02-A04", running), "wind city-air", "only at the station");
+  assert.equal(heard("CH03-A01"), "deep-air far-water drips");
+  assert.equal(heard("CH03-A05"), "deep-air drips", "behind the gate nothing moves");
+  assert.equal(heard("CH03-A04"), "wind", "above the ground again");
+  assert.equal(heard("CH02-A05", { ...running, runStatus: "paused" }), "");
+  assert.equal(heard("CH03-A01", {}, 1), "");
+  for (const { id, ground } of Object.values(data.areas).filter(({ id }) => /^CH0[23]/.test(id))) {
+    assert.equal(heard(id).includes("deep-air"), ground === "ruins", `${id}: below the ground, and only there`);
+  }
+});
+
 test("water is silent behind the bag and the shop, which do not pause the game", () => {
   assert.equal(createSoundWatcher(data).observe(at("CH01-A04", 632, 100), 1).levels["sound.water-near"], 0);
 });

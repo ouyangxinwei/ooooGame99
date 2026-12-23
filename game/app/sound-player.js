@@ -1,7 +1,7 @@
 /**
  * @module app/sound-player
  * Responsibility: play the sounds of data/sounds for the events of a step (0142) and keep the sound of near
- *   water, the wind and the insects at their level (0173, 0179).
+ *   water, the wind and what else is always heard at their level (0173, 0179, 0210).
  * Owns state: the audio context, decoded files, running loops, volumes and whether sound is off (never GameState).
  * Public API: findSounds(events, cues) -> string[], createSoundPlayer({ data, createContext, loadFile, logger, muted?, volumes? }) ->
  *   { unlock(), handleEvents(events), setLevels(levels), setMuted(muted), isMuted(), setVolumes(volumes) }
@@ -203,14 +203,14 @@ export function createSoundPlayer({ data, createContext, loadFile, logger, muted
     return swell;
   }
 
-  /** One insect: a few short notes, then nothing until it starts again. */
-  function startChirps({ pitch, rate, count, every }, output) {
+  /** One insect, or a drop and its echo: a few short notes, then nothing until it starts again. */
+  function startChirps({ pitch, rate, count, every, fade = 1 }, output) {
     const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * every), audio.sampleRate);
     const values = buffer.getChannelData(0);
     const sounding = Math.min(values.length, Math.floor((audio.sampleRate * count) / rate));
     for (let i = 0; i < sounding; i += 1) {
       const time = i / audio.sampleRate;
-      values[i] = Math.sin(2 * Math.PI * pitch * time) * Math.sin(Math.PI * rate * time) ** 2;
+      values[i] = Math.sin(2 * Math.PI * pitch * time) * Math.sin(Math.PI * rate * time) ** 2 * fade ** Math.floor(rate * time);
     }
     const source = audio.createBufferSource();
     source.buffer = buffer;
