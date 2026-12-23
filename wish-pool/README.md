@@ -47,3 +47,13 @@
   - 已于 2026-12-21 整理形成研究规划 V0.1，明确机制分类、标准研究卡、跨引擎样例要求、阶段路线、成熟度标记、原创性隔离和启动条件。
   - 已建立 S0 资料：[P01–P10 通用机制目录](../production/06-engineering/puzzle-study/mechanism-catalog-v0.1.md)、[统一研究卡模板](../production/06-engineering/puzzle-study/templates/mechanism-study-card-template-v0.1.md)、[首批候选机制清单](../production/06-engineering/puzzle-study/initial-candidate-mechanisms-v0.1.md)。当前完成的是分类与研究框架，不代表具体机制研究、三引擎代码或实际运行验证已开始。是否进入 S1、启动引擎样例或转为正式游戏设计，仍由制作人分别决定。
   - 制作人已确认推进 S1 的首个候选 C01；已确认[压力板触发石门机制研究卡 V0.2](../production/06-engineering/puzzle-study/mechanisms/C01-pressure-plate-stone-gate-study-card-v0.2.md)。另建立[引擎无关可执行参考模型](../production/06-engineering/puzzle-study/C01-executable-reference-harness-v0.1.md)，T01–T18 在 Node.js v22.16.0 下 18/18 通过；Node.js 26 基线、真实引擎碰撞/场景行为和人工试玩仍未验证。该样例不属于正式游戏代码，不代表选择正式引擎，也不授权创建三引擎工程、正式 Design、Work Order 或第一章机关开发。
+
+## 长期主题规划
+
+以下主题分别在独立文件夹中维护。这里仅提供统一入口；各主题的详细规划、调研和后续设计在对应文件夹内逐步扩展。
+
+- [01｜多技术栈与跨技术架构规划](01-multi-tech-stack/README.md)：关注不同前后端技术栈、接口交互、模块复用及系统集成。
+- [02｜多语言与国际化规划](02-i18n/README.md)：关注中文、日语、英语等语言支持，以及语言资源与程序逻辑分离。
+- [03｜数据库与数据模型规划](03-database-architecture/README.md)：关注数据建模、关系、持久化、存档、迁移及数据库技术适配。
+
+以上均为长期规划主题，不代表已经批准具体技术选型或启动开发。现有 WP 编号记录仍统一维护在本文件中；许愿池收集与转化规则继续见 [workflow-v0.1.md](workflow-v0.1.md)。
