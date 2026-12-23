@@ -14,7 +14,7 @@
 
 ## 3. 和现有设计的关系
 
-[玩法与表现决策](../../../design/00-overview/gameplay-and-presentation-decisions-v0.2.md)里有两条相关规则：
+[玩法与表现决策](../../design/00-overview/gameplay-and-presentation-decisions-v0.2.md)里有两条相关规则：
 
 - 第 4.2 节：重要区域可以设置传送点，但不以高频跨章节往返为目标。
 - 第 4.4 节：进入下一章后不能回到以前的章节。**这一条和本想法冲突，要做就得先由制作人同意修改。**
