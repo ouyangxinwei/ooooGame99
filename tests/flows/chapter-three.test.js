@@ -6,17 +6,18 @@ import { STEP_MS } from "../../game/rules/constants.js";
 import { validateGameData } from "../../game/rules/data-check.js";
 import { getOpenCommissions } from "../../game/rules/commissions.js";
 import { withPuzzleFlags } from "../../game/rules/puzzles.js";
-import { getInteractionPrompt, getNextChapter } from "../../game/rules/queries.js";
+import { getInteractionPrompt, getNextChapter, isResultStage } from "../../game/rules/queries.js";
 import { getShopInReach } from "../../game/rules/shops.js";
 import { isShown } from "../../game/rules/visibility.js";
 import { getPoolState } from "../../game/render/overflow-figure.js";
 import { createPlayerNotices } from "../../game/app/player-notices.js";
 import { getOpenHint } from "../../game/rules/puzzle-hints.js";
+import { createStoryOverlay } from "../../game/ui/story-overlay.js";
 import { createControlHints } from "../../game/ui/control-hints.js";
 import { createNoticeBanner } from "../../game/ui/notice-banner.js";
 import { createTouchControls } from "../../game/ui/touch-controls.js";
 import { createFakeDocument, findButton } from "../fixtures/fake-dom.js";
-import { createInteractIntent } from "../../game/rules/intents.js";
+import { createInteractIntent, createLeaveIntent } from "../../game/rules/intents.js";
 import { readSaveText, saveToText, serializeSave } from "../../game/save/save-codec.js";
 import { createRecordingLogger, withChanges } from "../fixtures/game-data.js";
 import { createPlayerFrom, data, enterNextChapter, newController, runToEnd, standIn, storyLog } from "../fixtures/playthrough.js";
@@ -94,8 +95,11 @@ const ORDER = [
   "event.completed:CH03-E023",
   "event.completed:CH03-E024",
   "event.completed:CH03-E025",
+  "event.completed:CH03-E026",
+  "event.completed:CH03-E027",
+  "quest.completed:CH03-Q004",
 ];
-const LAST = { areaId: "CH03-A06", stage: "ch03_second", objectiveId: "CH03-OBJ-LEAVE", checkpoints: [1, 2, 3, 4, 5, 6, 7, 7, 8].map((number) => `CH03-CP0${number}`) };
+const LAST = { areaId: "CH03-A06", stage: "ch03_complete", objectiveId: "CH03-OBJ-CHAPTER-DONE", checkpoints: [1, 2, 3, 4, 5, 6, 7, 7, 8, 9].map((number) => `CH03-CP0${number}`) };
 
 test("the demo goes through chapter 3, and every save on its way plays on to the same end", () => {
   const logger = createRecordingLogger();
@@ -719,7 +723,24 @@ test("a save made while the link is paused is read as it was, and plays on", () 
 });
 
 test("what the link does stands on the screen, and what was said of its pause goes when it runs again", () => {
-  const end = runToEnd(enterChapterThree());
+  const over = runToEnd(enterChapterThree());
+  // Once the chapter is over the box of its end says it, as the hint line is not there.
+  const last = createPlayerFrom(over);
+  last.walk([480, 300], [474, 252]);
+  const story = createFakeDocument().createElement("div");
+  const overlay = createStoryOverlay(story, data);
+  const boxSays = (controlMode = "manual") => {
+    overlay.update({ state: last.state, runStatus: "running", controlMode }, "keyboard");
+    return story.children.map(({ textContent }) => textContent).filter(Boolean);
+  };
+  const goal = "第三章完成。下一章方向：前往中央核心。";
+  assert.deepEqual(boxSays(), [goal, "E 暂停连接：连接石"]);
+  last.interact();
+  assert.deepEqual([last.state.flags.ch03_link_paused, boxSays()], [true, [goal, "E 恢复连接：连接石"]]);
+  assert.deepEqual(boxSays("autopilot"), [goal]);
+  last.walk([480, 400]);
+  assert.deepEqual(boxSays(), [goal]);
+  const end = { ...over, progress: { ...over.progress, stage: "ch03_second", objectiveId: "CH03-OBJ-DOOR" } };
   const player = createPlayerFrom(end);
   player.walk([480, 300], [474, 252]);
   const line = createFakeDocument().createElement("div");
@@ -747,6 +768,124 @@ test("what the link does stands on the screen, and what was said of its pause go
   assert.equal(box.hidden, false, "and again");
   banner.dispose();
   assert.equal(getOpenHint({ ...end, events: {}, flags: { ...end.flags, ch03_node_two_open: false }, player: { ...end.player, x: 300, y: 240 } }, data), null, "no hints while one side can have no water");
+});
+
+test("the end: the founder after the water, the door after the founder, then the result, which stays behind when the player walks back", () => {
+  const ready = createPlayerBeyond("CH03-A06", { x: 480, y: 300 }, { ...QUIET, ch03_node_two_open: true, ch03_nodes_balanced: true, ch03_linked: true }, { ...OVER, ...Object.fromEntries(["CH03-E022", "CH03-E023", "CH03-E024"].map((id) => [id, { status: "completed" }])) }).state;
+  const player = createPlayerFrom({ ...ready, puzzles: { ...ready.puzzles, "puzzle.ch03-balance": { west: 2, east: 2 } }, progress: { ...ready.progress, stage: "ch03_second", objectiveId: "CH03-OBJ-LEAVE" } });
+  player.walk([810, 380]);
+  player.interact();
+  assert.equal(player.said.at(-1), "先看看两边的水。");
+  player.walk([480, 300], [410, 260]);
+  player.interact();
+  player.walk([480, 300], [480, 450]);
+  player.interact();
+  assert.equal(player.said.at(-1), "先和瑟恩谈谈。");
+  player.walk([480, 520]);
+  assert.ok(player.state.player.y < 470, "the door is shut");
+  player.walk([480, 400], [810, 380]);
+  player.interact();
+  assert.deepEqual([player.state.flags.ch03_thern_left, player.state.progress.objectiveId, getInteractionPrompt(player.state, data)], [true, "CH03-OBJ-DOOR", null], "nothing more to say");
+  assert.equal(isShown(data.areas["CH03-A06"].markers.find(({ id }) => id === "CH03-A06-THERON"), player.state.flags), false, "he is gone");
+  player.walk([480, 450]);
+  player.interact();
+  assert.equal(player.state.progress.quests["CH03-Q004"], "completed");
+  player.walk([480, 500]);
+  assert.deepEqual([player.state.progress.checkpointId, player.state.progress.stage], ["CH03-CP09", "ch03_second"]);
+  player.walk([480, 520]);
+  assert.deepEqual([player.state.progress.stage, isResultStage(player.state, data), getNextChapter(player.state, data)], ["ch03_complete", true, null]);
+  player.walk([480, 300], [950, 300]);
+  assert.deepEqual([player.state.progress.areaId, isResultStage(player.state, data)], ["CH03-A07", false]);
+});
+
+test("the commission: asked at the node, three knocks, a small gate, thanks and reward once; it changes the old place for water", () => {
+  const stable = ["ch03_edge_fight_done", "ch03_drawer_talked", "ch03_wheel_turning", "ch03_map_seen", "ch03_intake_seen", "ch03_keeper_talked", "ch03_stones_cleared", "ch03_silt_cleared", "ch03_node_one_stable", "ch03_edge_eased"];
+  const player = createPlayer((state) => ({
+    ...standIn("CH03-A03", { x: 354, y: 312 }, { stage: "ch03_settlement", objectiveId: "CH03-OBJ-THERN" })(state),
+    flags: { ...state.flags, ...Object.fromEntries(stable.map((id) => [id, true])) },
+    events: { ...state.events, "CH03-E006": { status: "completed" }, "CH03-E010": { status: "completed" } },
+  }));
+  const quest = () => player.state.progress.quests["CH03-Q005"];
+  const shown = (area, kind) => data.areas[area].decor.some((item) => item.kind === kind && item.showWhenFlag === "ch03_pipe_open" && isShown(item, player.state.flags));
+  const someone = () => isShown(data.areas["CH03-A03"].markers.find(({ id }) => id === "CH03-A03-FETCHER"), player.state.flags);
+  const toStation = [[354, 420], [8, 420], [852, 438], [852, 352]];
+  const toIntake = [[852, 438], [950, 438], [354, 420], [354, 312]];
+  const toKeeper = [[354, 420], [950, 420], [470, 300], [470, 246]];
+  player.interact();
+  assert.equal(player.said.at(-1), "管子很旧，管口是干的。");
+  player.walk(...toStation);
+  player.interact();
+  assert.equal(player.said.at(-1), "不知道水会流到哪里，先别动。");
+  player.walk(...toIntake, ...toKeeper);
+  assert.equal(player.state.progress.areaId, "CH03-A04");
+  player.interact(false);
+  assert.equal(quest(), undefined, "one can say no");
+  player.interact();
+  assert.equal(quest(), "active");
+  player.send(createInteractIntent());
+  assert.equal(player.state.events["CH03-E028"].dialogueId, "CH03-DLG-012");
+  player.interact();
+  player.walk([470, 300], [8, 300], ...toStation);
+  player.interact();
+  assert.equal(player.said.at(-1), "不知道水会流到哪里，先别动。", "the knocks come first");
+  player.walk(...toIntake);
+  assert.equal(player.state.progress.areaId, "CH03-A03");
+  player.interact();
+  assert.equal(player.state.flags.ch03_pipe_knocked, true);
+  assert.deepEqual([shown("CH03-A03", "water"), someone()], [false, false]);
+  player.walk(...toStation);
+  assert.equal(player.state.progress.areaId, "CH03-A02");
+  player.interact();
+  assert.deepEqual([shown("CH03-A02", "water"), shown("CH03-A03", "water"), someone()], [true, true, true]);
+  player.walk(...toIntake);
+  assert.equal(getInteractionPrompt(player.state, data), null, "nothing left to knock for");
+  player.walk(...toKeeper);
+  const { build: { exp }, items } = player.state.player;
+  player.interact();
+  assert.equal(quest(), "completed");
+  assert.deepEqual([player.state.player.build.exp - exp, player.state.player.items["item.coin"] - (items["item.coin"] ?? 0)], [5, 5]);
+  const after = player.state.player;
+  player.send(createInteractIntent());
+  assert.equal(player.state.events["CH03-E031"].dialogueId, "CH03-DLG-014");
+  player.interact();
+  assert.deepEqual([player.state.player.build, player.state.player.items], [after.build, after.items]);
+  assert.equal(player.state.progress.objectiveId, "CH03-OBJ-THERN", "the story waits where it was");
+});
+
+test("the commission left unfinished: asked first at the door, and over afterwards, as in chapter 2", () => {
+  const over = runToEnd(enterChapterThree());
+  const player = createPlayerFrom({ ...over, player: { ...over.player, x: 480, y: 470 }, flags: { ...over.flags, ch03_commission_taken: true }, events: { ...over.events, "CH03-E028": { status: "completed" } },
+    progress: { ...over.progress, stage: "ch03_second", objectiveId: "CH03-OBJ-DOOR", quests: { ...over.progress.quests, "CH03-Q005": "active" } } });
+  assert.equal(getOpenCommissions(player.state, data).length, 1);
+  player.walk([480, 516]);
+  assert.equal(player.state.progress.stage, "ch03_second", "asked first");
+  player.send(createLeaveIntent());
+  assert.equal(player.state.progress.stage, "ch03_complete");
+  assert.equal(getOpenCommissions(player.state, data).length, 0);
+  // What it asked for can still be done, and brings nothing more.
+  const at = (areaId, x, y) => createPlayerFrom({ ...player.state, player: { ...player.state.player, x, y }, progress: { ...player.state.progress, areaId } });
+  assert.equal(getInteractionPrompt(at("CH03-A04", 470, 246).state, data), null, "nobody waits for it");
+  const intake = at("CH03-A03", 354, 312);
+  intake.interact();
+  assert.deepEqual([intake.state.flags.ch03_pipe_knocked, intake.state.player.items, intake.state.player.build], [true, player.state.player.items, player.state.player.build]);
+});
+
+test("the whole game by its demos: the experience the design counts on after chapters 2 and 3; an unfinished commission ends with the chapter", () => {
+  const gained = (autopilotRoute) => {
+    const controller = newController({ autopilotRoute });
+    controller.start();
+    runToEnd(controller);
+    return [2, 3].map(() => {
+      controller.goToNextChapter();
+      controller.advance(STEP_MS);
+      const { exp, level } = runToEnd(controller).player.build;
+      return [exp, level];
+    });
+  };
+  assert.deepEqual(gained("main"), [[70, 4], [105, 5]]);
+  // The demo takes no commissions: 10 of chapter 2 and 5 of this one are missing to 110 and 150.
+  assert.deepEqual(gained("full"), [[100, 5], [135, 6]]);
+  for (const [stage, count] of [["ch03_second", 1], ["ch03_complete", 0]]) assert.equal(getOpenCommissions({ progress: { stage, quests: { "CH03-Q005": "active" } }, events: {} }, data).length, count, stage);
 });
 
 test("the check: a switch, what its places do and say, and an event that comes on a later visit", () => {

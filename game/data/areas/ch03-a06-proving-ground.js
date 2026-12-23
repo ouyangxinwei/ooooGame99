@@ -14,6 +14,7 @@ const TOUCHED = "ch03_link_touched";
 const LINKED = "ch03_linked";
 const SEEN = "ch03_link_observed";
 const PAUSED = "ch03_link_paused";
+const DONE = "ch03_completed";
 const LEVELS = ["low", "right", "over"];
 const look = (name, x, y, w, h, more = {}) => ({ kind: name, x, y, w, h, label: "", ...more });
 const wall = (id, x, y, w, h, more = {}) => ({ id, kind: "ruin", x, y, w, h, ...more });
@@ -93,7 +94,7 @@ export const AREA_CH03_A06 = {
     wall("core-way-west", 426, 484, 14, 56),
     wall("core-way-east", 520, 484, 14, 56),
     // The way to the outer works of the core.
-    { id: "core-gate", kind: "gate", x: 440, y: 470, w: 80, h: 14 },
+    { id: "core-gate", kind: "gate", x: 440, y: 470, w: 80, h: 14, openWhenFlag: DONE },
     // The works: two basins, and the channel that serves both.
     wall("basin-west", 170, 110, 66, 86, { look: "none" }),
     wall("basin-east", 724, 110, 66, 86, { look: "none" }),
@@ -113,11 +114,16 @@ export const AREA_CH03_A06 = {
     { id: "CH03-A06-RESET", kind: "puzzle", look: "reset", x: 570, y: 212, label: "复位石盘", labelBelow: true },
     { id: "CH03-A06-VAYNE", kind: "npc", x: 110, y: 330, label: "维恩", clothes: "scholar", hideWhenFlag: LINKED },
     { id: "CH03-A06-VAYNE-WATER", kind: "npc", x: 392, y: 236, label: "维恩", clothes: "scholar", showWhenFlag: LINKED },
-    { id: "CH03-A06-EXIT-SOUTH", kind: "exit", facing: "south", x: 480, y: 482, label: "通往核心外围的门" },
+    // He comes when the two are joined and leaves after the talk.
+    { id: "CH03-A06-THERON", kind: "npc", x: 836, y: 380, label: "瑟恩", clothes: "founder", showWhenFlag: LINKED, hideWhenFlag: "ch03_thern_left" },
+    { id: "CH03-A06-CORE-DOOR", kind: "clue", x: 480, y: 476, label: "通往核心外围的门", hideWhenFlag: DONE },
+    { id: "CH03-A06-EXIT-SOUTH", kind: "exit", facing: "south", x: 480, y: 504, label: "通往核心外围的门", showWhenFlag: DONE },
     { id: "CH03-A06-EXIT-NORTH", kind: "exit", facing: "north", x: 90, y: 16, label: "维护者记录区", labelBelow: true },
     { id: "CH03-A06-EXIT-EAST", kind: "exit", x: 944, y: 300, label: "第二处节点" },
   ],
   exits: [
+    // The end of the chapter.
+    { id: "CH03-A06-EXIT-SOUTH", markerId: "CH03-A06-EXIT-SOUTH", trigger: { x: 440, y: 512, w: 80, h: 28 }, requiresFlags: [DONE], onReach: { stage: "ch03_complete", objectiveId: "CH03-OBJ-CHAPTER-DONE" } },
     { id: "CH03-A06-EXIT-NORTH", markerId: "CH03-A06-EXIT-NORTH", trigger: { x: 60, y: 0, w: 60, h: 16 }, onReach: { transition: { areaId: "CH03-A05", position: { x: 800, y: 478 }, facing: "north" } } },
     {
       id: "CH03-A06-EXIT-EAST",

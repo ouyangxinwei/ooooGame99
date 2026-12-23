@@ -12,6 +12,7 @@
  */
 const TURNING = "ch03_wheel_turning";
 const MAP = "ch03_map_seen";
+const PIPE = "ch03_pipe_open";
 const look = (name, x, y, w, h, more = {}) => ({ kind: name, x, y, w, h, label: "", ...more });
 const water = (x, y, w, h, flow, showWhenFlag, more = {}) => look("water", x, y, w, h, { flow, ...(showWhenFlag ? { showWhenFlag } : {}), ...more });
 const wall = (id, x, y, w, h, more = {}) => ({ id, kind: "ruin", x, y, w, h, ...more });
@@ -54,6 +55,11 @@ export const AREA_CH03_A02 = {
     // Turned the wrong way a stone lets it run off over the floor.
     look("puddle", 276, 208, 52, 22, { showWhenFlag: "ch03_station_spill" }),
     look("puddle", 170, 110, 52, 22, { showWhenFlag: "ch03_station_turn_back" }),
+    // What is left over stands in a small basin; behind the gate an old pipe goes on to the east.
+    look("basin", 812, 282, 40, 40),
+    look("basinWater", 812, 282, 40, 40, { depth: 2 }),
+    look("channel", 852, 294, 58, 16),
+    look("water", 862, 300, 48, 4, { flow: "east", showWhenFlag: PIPE, appearFrom: "west", appearMs: 700 }),
     look("waterWheel", 540, 160, 120, 120, { hideWhenFlag: TURNING }),
     look("waterWheel", 540, 160, 120, 120, { showWhenFlag: TURNING, turning: true }),
     { kind: "label", look: "none", x: 688, y: 212, w: 0, h: 0, label: "水轮" },
@@ -83,6 +89,8 @@ export const AREA_CH03_A02 = {
     stone("c", 390, 120),
     stone("d", 390, 320),
     wall("wheel", 540, 160, 120, 120, { look: "none" }),
+    wall("rest-basin", 812, 282, 40, 40, { look: "none" }),
+    { id: "small-gate", kind: "gate", x: 852, y: 290, w: 8, h: 24, openWhenFlag: PIPE },
     // On the wall: the network. The slabs before it are lifted by the wheel, with those of the shelf below.
     wall("zone-map", 716, 28, 150, 92, { look: "zoneMap" }),
     wall("zone-map-slabs", 716, 28, 150, 92, { look: "cover", cover: true, openWhenFlag: TURNING }),
@@ -98,6 +106,7 @@ export const AREA_CH03_A02 = {
     { id: "CH03-A02-MAP", kind: "clue", x: 791, y: 126, label: "分区图", labelBelow: true, showWhenFlag: TURNING },
     { id: "CH03-A02-VAYNE", kind: "npc", x: 850, y: 156, label: "维恩", clothes: "scholar" },
     { id: "CH03-A02-LOG", kind: "clue", x: 706, y: 326, label: "封存的调节日志", labelBelow: true, showWhenFlag: TURNING },
+    { id: "CH03-A02-SMALL-GATE", kind: "clue", x: 852, y: 338, label: "有记号的小闸", labelBelow: true },
     { id: "CH03-A02-EXIT-WEST", kind: "exit", facing: "west", x: 16, y: 438, label: "输水主廊" },
     { id: "CH03-A02-EXIT-EAST", kind: "exit", x: 944, y: 438, label: "失衡边缘" },
   ],

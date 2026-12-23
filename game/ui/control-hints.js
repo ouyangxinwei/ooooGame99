@@ -14,6 +14,16 @@ import { canPerceive } from "../rules/perception.js";
 import { getActiveDialogue, getEncounterView, getFightActions, getInteractionPrompt, getObjective, isResultStage } from "../rules/queries.js";
 
 /**
+ * @param {{ action?: string, kind: string, name: string }} prompt From getInteractionPrompt.
+ * @param {object} names The controls of the device.
+ * @param {object} text The hints of UI_TEXT.
+ * @returns {string} The control, what it does now, and with what.
+ */
+export function describePrompt(prompt, names, text) {
+  return `${names.interact ? `${names.interact} ` : ""}${prompt.action ?? text.interact[prompt.kind]}：${prompt.name}`;
+}
+
+/**
  * @param {HTMLElement} host Element inside the stage.
  * @param {object} data Frozen game data.
  */
@@ -43,7 +53,7 @@ export function createControlHints(host, data) {
     const prompt = getInteractionPrompt(state, data);
     const perceive = names.perceive && canPerceive({ story: state, world: state.world, player: state.player }, data) ? `${names.perceive} ${text.perceiveButton}　` : "";
     const reminder = puzzleReminder ? `${text.puzzleReminder}　` : "";
-    if (prompt) return `${reminder}${names.interact ? `${names.interact} ` : ""}${prompt.action ?? text.interact[prompt.kind]}：${prompt.name}${perceive && `　${perceive.trim()}`}`;
+    if (prompt) return `${reminder}${describePrompt(prompt, names, text)}${perceive && `　${perceive.trim()}`}`;
     if (reminder) return `${reminder}${perceive}`.trim();
     const objective = getObjective(state, data);
     return `${objective ? `${text.objective}：${objective.label}　` : ""}${perceive}${names.keys}`;

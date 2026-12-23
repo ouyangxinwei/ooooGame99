@@ -55,10 +55,10 @@
 | [03-level-design/chapter-02/chapter-02-master-v1.0.md](../../design/03-level-design/chapter-02/chapter-02-master-v1.0.md) | 有缺口 | 图片 M23，声音 M24 |
 | [03-level-design/chapter-02/chapter-02-texts-v1.0.md](../../design/03-level-design/chapter-02/chapter-02-texts-v1.0.md) | 已对齐 | 由自动测试比较 |
 | [03-level-design/chapter-02-level-design-v0.1.md](../../design/03-level-design/chapter-02-level-design-v0.1.md) | 有缺口 | 玩法已实现；图片 M23，声音 M24 |
-| [03-level-design/chapter-03/chapter-03-event-registry-v1.0.md](../../design/03-level-design/chapter-03/chapter-03-event-registry-v1.0.md) | 有缺口 | G46、G47 |
-| [03-level-design/chapter-03/chapter-03-master-v1.0.md](../../design/03-level-design/chapter-03/chapter-03-master-v1.0.md) | 有缺口 | G46、G47 |
-| [03-level-design/chapter-03/chapter-03-texts-v1.0.md](../../design/03-level-design/chapter-03/chapter-03-texts-v1.0.md) | 有缺口 | G46、G47 |
-| [03-level-design/chapter-03-level-design-v0.1.md](../../design/03-level-design/chapter-03-level-design-v0.1.md) | 未做 | G46、G47 |
+| [03-level-design/chapter-03/chapter-03-event-registry-v1.0.md](../../design/03-level-design/chapter-03/chapter-03-event-registry-v1.0.md) | 已对齐 | 由自动测试比较 |
+| [03-level-design/chapter-03/chapter-03-master-v1.0.md](../../design/03-level-design/chapter-03/chapter-03-master-v1.0.md) | 有缺口 | 图片 M25，声音 M26 |
+| [03-level-design/chapter-03/chapter-03-texts-v1.0.md](../../design/03-level-design/chapter-03/chapter-03-texts-v1.0.md) | 已对齐 | 由自动测试比较 |
+| [03-level-design/chapter-03-level-design-v0.1.md](../../design/03-level-design/chapter-03-level-design-v0.1.md) | 有缺口 | 玩法已实现；图片 M25，声音 M26 |
 | [03-level-design/chapter-04-level-design-v0.1.md](../../design/03-level-design/chapter-04-level-design-v0.1.md) | 未做 | 第四章 |
 | [03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md](../../design/03-level-design/chapter1-gameplay-experience-and-level-interactions-v0.1.md) | 已对齐 |  |
 | [03-level-design/first-playable-segment-outline-v0.1.md](../../design/03-level-design/first-playable-segment-outline-v0.1.md) | 已对齐 | 历史切片范围 |
@@ -129,8 +129,8 @@
 | [data/areas/ch03-a03-dry-edge.js](../../game/data/areas/ch03-a03-dry-edge.js) | 有缺口 | 画面 M25 |
 | [data/areas/ch03-a04-old-node-settlement.js](../../game/data/areas/ch03-a04-old-node-settlement.js) | 有缺口 | 画面 M25 |
 | [data/areas/ch03-a05-keepers-records.js](../../game/data/areas/ch03-a05-keepers-records.js) | 有缺口 | 画面 M25 |
-| [data/areas/ch03-a06-proving-ground.js](../../game/data/areas/ch03-a06-proving-ground.js) | 有缺口 | G47，画面 M25 |
-| [data/areas/ch03-a07-second-node.js](../../game/data/areas/ch03-a07-second-node.js) | 有缺口 | G47，画面 M25 |
+| [data/areas/ch03-a06-proving-ground.js](../../game/data/areas/ch03-a06-proving-ground.js) | 有缺口 | 画面 M25 |
+| [data/areas/ch03-a07-second-node.js](../../game/data/areas/ch03-a07-second-node.js) | 有缺口 | 画面 M25 |
 | [data/assets.js](../../game/data/assets.js) | 有缺口 | M01–M04 |
 | [data/autopilot-routes.js](../../game/data/autopilot-routes.js) | 已对齐 |  |
 | [data/ch01-encounters.js](../../game/data/ch01-encounters.js) | 已对齐 |  |

@@ -10,7 +10,8 @@
  * Read-only: it reads the frozen snapshot through rules/queries and never changes game state.
  */
 import { CONTROL_MODE } from "../core/control-mode.js";
-import { getActiveDialogue, getObjective, getNextChapter, isResultStage } from "../rules/queries.js";
+import { getActiveDialogue, getInteractionPrompt, getObjective, getNextChapter, isResultStage } from "../rules/queries.js";
+import { describePrompt } from "./control-hints.js";
 
 /**
  * @param {HTMLElement} host Element inside the stage.
@@ -52,11 +53,15 @@ export function createStoryOverlay(host, data, { onNextChapter = () => {} } = {}
     } else if (isResultStage(snapshot.state, data)) {
       const objective = getObjective(snapshot.state, data);
       const chapter = getNextChapter(snapshot.state, data);
-      key = `s|${objective?.id}|${chapter}`;
+      // The box stands where the hint line would be, so it says what can still be done there (0201).
+      const names = data.text.hints[device];
+      const prompt = snapshot.controlMode === CONTROL_MODE.MANUAL ? getInteractionPrompt(snapshot.state, data) : null;
+      const hint = prompt ? describePrompt(prompt, names, data.text.hints) : "";
+      key = `s|${objective?.id}|${chapter}|${hint}`;
       if (key !== shown) {
         speaker.textContent = "";
         line.textContent = objective?.label ?? "";
-        counter.textContent = "";
+        counter.textContent = hint;
         next.textContent = chapter ? data.text.menus.nextChapter.replace("{chapter}", data.text.menus.chapters[chapter]) : "";
       }
     }

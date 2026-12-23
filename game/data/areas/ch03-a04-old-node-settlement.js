@@ -80,7 +80,10 @@ export const AREA_CH03_A04 = {
     { id: "tree-02", kind: "tree", x: 690, y: 470, w: 40, h: 40 },
   ],
   markers: [
-    { id: "CH03-A04-KEEPER", kind: "npc", x: 470, y: 212, label: "照看节点的人", clothes: "keeper" },
+    { id: "CH03-A04-KEEPER", kind: "npc", x: 470, y: 212, label: "照看节点的人", clothes: "keeper", hideWhenFlag: STABLE },
+    // The same person: asking for the commission, and once the water has come.
+    { id: "CH03-A04-KEEPER-ASKS", kind: "npc", x: 470, y: 212, label: "照看节点的人", clothes: "keeper", showWhenFlag: STABLE, hideWhenFlag: "ch03_pipe_open" },
+    { id: "CH03-A04-KEEPER-THANKS", kind: "npc", x: 470, y: 212, label: "照看节点的人", clothes: "keeper", showWhenFlag: "ch03_pipe_open" },
     { id: "CH03-A04-STONES", kind: "clue", x: 250, y: 172, label: "碎石", labelBelow: true, hideWhenFlag: STONES },
     { id: "CH03-A04-SILT", kind: "clue", x: 416, y: 168, label: "淤泥", labelBelow: true, hideWhenFlag: SILT },
     { id: "CH03-A04-NODE", kind: "clue", x: 520, y: 180, label: "旧节点", labelBelow: true },

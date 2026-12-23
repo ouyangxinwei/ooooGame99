@@ -109,6 +109,8 @@ export const SOUND_CUES = [
   // The small node of chapter 3 (0197), the same way.
   { event: "flag.set", when: { flagId: "ch03_node_one_stable" }, sound: "sound.node-restored" },
   { event: "flag.set", when: { flagId: "ch03_node_two_open" }, sound: "sound.node-restored" },
+  { event: "flag.set", when: { flagId: "ch03_linked" }, sound: "sound.node-restored" },
+  { event: "flag.set", when: { flagId: "ch03_pipe_open" }, sound: "sound.water-turned" },
   { event: "event.completed", when: { cause: "puzzle_solved" }, sound: "sound.water-turned" },
   { event: "device.used", sound: "sound.mechanism" },
   { event: "device.flowing", sound: "sound.flood" },

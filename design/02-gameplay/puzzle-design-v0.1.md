@@ -1,7 +1,7 @@
 # 谜题设计 V0.1
 
 - 状态：**制作人 2026-12-22 批准的 5 种谜题。** 共同规则和 5 间试验场 0.1.58 起可用；正式关卡的布局和数值在各章开发前再定。
-- 第二章用了哪几种、放在哪里，见[第二章主设计](../03-level-design/chapter-02/chapter-02-master-v1.0.md)第 4 节；第三章（0.1.73 起逐步实现）见[第三章主设计](../03-level-design/chapter-03/chapter-03-master-v1.0.md)第 4 节。
+- 第二章用了哪几种、放在哪里，见[第二章主设计](../03-level-design/chapter-02/chapter-02-master-v1.0.md)第 4 节；第三章（0.1.78 起都已实现）见[第三章主设计](../03-level-design/chapter-03/chapter-03-master-v1.0.md)第 4 节。
 - 职责：谜题的共同规则和种类。某一处谜题的场地、步骤和文字写在对应章节文件里。
 - 相关：源流能力见 [Sourceflow 规则](sourceflow-rules-v0.1.md)，节点和连接见[分散恢复与区域连接规则](distributed-restoration-and-regional-linking-rules-v0.1.md)。
 

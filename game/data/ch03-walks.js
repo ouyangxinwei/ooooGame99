@@ -28,6 +28,8 @@ export const CH03_WALKS = {
     checkpoint("07", "第二处节点前", "CH03-A07", [50, 300], "east", "CH03-A07-PLAN", { trigger: { x: 44, y: 60, w: 12, h: 436 } }),
     // Coming back once the second node turns.
     checkpoint("08", "回到试验场", "CH03-A06", [910, 300], "west", "CH03-A06-BALANCE-PLAN", { requiresFlags: ["ch03_node_two_open"], trigger: { x: 904, y: 64, w: 12, h: 406 } }),
+    // As at the end of the chapters before: in the open way, before the last steps.
+    checkpoint("09", "第三章完成", "CH03-A06", [480, 496], "south", "CH03-A06-BALANCE-PLAN", { planStepIndex: 16, requiresFlags: ["ch03_completed"], trigger: { x: 440, y: 490, w: 80, h: 12 } }),
   ],
   routes: [
     route("CH03-A01-R01", "CH03-A01", "CH03-A01-BRANCH", "封死的支路", [[60, 280], [312, 280], [312, 110]]),
@@ -71,7 +73,9 @@ export const CH03_WALKS = {
     route("CH03-A06-R06", "CH03-A06", "CH03-A06-LINK-JOIN", "连接石", [[474, 252]]),
     route("CH03-A06-R07", "CH03-A06", "CH03-A06-VAYNE-WATER", "维恩", [[410, 256]]),
     route("CH03-A06-X01", "CH03-A06", "CH03-A06-LINK-SWITCH", "连接石", [[474, 252]]),
-    route("CH03-A06-R08", "CH03-A06", "CH03-A06-EXIT-SOUTH", "通往核心外围的门", [[480, 456]]),
+    route("CH03-A06-R08", "CH03-A06", "CH03-A06-THERON", "瑟恩", [[480, 300], [810, 380]]),
+    route("CH03-A06-R09", "CH03-A06", "CH03-A06-CORE-DOOR", "通往核心外围的门", [[480, 450]]),
+    route("CH03-A06-R10", "CH03-A06", "CH03-A06-EXIT-SOUTH", "通往核心外围的门", [[480, 496], [480, 524]]),
     route("CH03-A07-R01", "CH03-A07", "CH03-A07-NODE", "第二处节点", [[50, 300], [122, 300]]),
     route("CH03-A07-R02", "CH03-A07", "CH03-A07-NODE", "第二处节点", [[700, 300], [760, 282]]),
     route("CH03-A07-X01", "CH03-A07", "CH03-A07-LATCH", "田埂小门的门闩", [[770, 190], [900, 190], [908, 114]]),
@@ -168,7 +172,9 @@ export const CH03_WALKS = {
         walk("CH03-A06-R07"), act("CH03-A06-VAYNE-WATER", "CH03-E025"),
         walk("CH03-A06-X01", { detour: true }), { ...turn("CH03-A06-LINK-SWITCH", 1), detour: true },
         walk("CH03-A06-X01", { detour: true }), { ...turn("CH03-A06-LINK-SWITCH", 0), detour: true },
-        walk("CH03-A06-R08"),
+        walk("CH03-A06-R08"), act("CH03-A06-THERON", "CH03-E026"),
+        walk("CH03-A06-R09"), act("CH03-A06-CORE-DOOR", "CH03-E027"),
+        walk("CH03-A06-R10", { untilStage: "ch03_complete" }),
       ],
     },
   ],

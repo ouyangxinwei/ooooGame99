@@ -33,6 +33,7 @@ export const REWARDS = [
   { id: "CH03-E036", items: { "equipment.notched-tablet": 1 } },
   // What had gathered round the second node (0199).
   { id: "CH03-E021", exp: 10, items: { "item.coin": 10 } },
+  { id: "CH03-E031", exp: 5, items: { "item.coin": 5 } },
   // The commission at the well, and two things to look at (0190).
   { id: "CH02-E021", exp: 10, items: { "item.coin": 5 } },
   { id: "CH02-E022", exp: 5 },
