@@ -28,3 +28,13 @@
 - [任务管理契约一致性检查清单](task-management-contract-conformance.md)：未来评估具体载体/API/工具适配器的设计审查清单，尚未执行。
 
 这些文件只定义平台无关语义，不代表已部署 API 或批准物理数据库 Schema。
+
+
+## 任务管理技术选型与 MVP 方案
+
+- [技术选型比较](task-management-technology-selection.md)：Markdown + Git、GitHub Issues + Projects、数据库 + API 和混合架构的决策条件与阶段路线。
+- [MVP 最小范围](task-management-mvp-scope.md)：最小闭环能力、非目标、安全底线和阶段交付。
+- [低风险试点计划](task-management-pilot-plan.md)：准入条件、场景、成功指标、停止条件和回退策略；仅为计划，未执行。
+- [部署与运行模式比较](task-management-deployment-options.md)：纯 Git、GitHub 原生、本地/自托管、托管云服务和分层混合模式。
+
+**当前建议：** 暂不建设数据库/API；先根据实际工作流，在 Markdown + Git 与 GitHub 原生工作台之间通过 ADR 选择一个唯一权威源，再考虑低风险试点。此建议尚未批准为最终技术决策。
