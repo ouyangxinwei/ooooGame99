@@ -250,3 +250,9 @@
 - 模型：`scripts/cross_engine_r35_risk_model.py`；测试：`tests/cross-engine/test_r35_risk_model.py`。现有专项 workflow 的 unittest discovery 会自动纳入测试。
 - 本轮没有修改正式游戏规则、存档、资产或原有 Host Stub；没有创建/运行 Unreal 工程。测试通过只表示 Python 风险模型符合这些模拟断言。
 - 尚未实现：R34-08/09 World transition 与会话策略、R34-10 MappingProfile；建议下一步 R3.6 处理。
+
+### R3.6｜World Transition 与坐标映射风险模拟
+
+- 已完成：R34-08～R34-10 引擎无关模拟，覆盖 World transition 阶段顺序、唯一 Advance owner、generation 迟到回调门闩、PRESERVE_SESSION / REPLACE_SESSION、失败 fail-closed，以及 MappingProfile 校验和正逆坐标变换。
+- 模型：`scripts/cross_engine_r36_transition_model.py`；测试：`tests/cross-engine/test_r36_transition_model.py`；说明：[R3.6 风险模拟 V0.1](./current-game-adapter-r36-transition-risk-simulation-v0.1.md)。既有专项 workflow 的 unittest discovery 会自动纳入新增测试。
+- 本轮只新增独立模拟模型、测试和文档；未修改正式游戏规则、存档、原始 Host Stub 或 R3.5 模型，未创建/运行 Unreal 工程。模拟通过不代表真实引擎生命周期或坐标系已经验证。
