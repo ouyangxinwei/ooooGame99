@@ -242,3 +242,11 @@
 - 后续候选测试：R34-01～R34-10，覆盖输入合并/去重/断连、单步原子失败、多步失败停止、表现订阅者隔离、World transition、会话策略和坐标转换。
 - 本轮仅提交文档；未修改 Host Stub、正式游戏代码、参考模型或测试；未创建/运行 Unreal 工程。坐标具体轴向/比例/锚点以及 World 会话保留/替换由真实项目规格决定。
 - 下一步建议：R3.5 将完全引擎无关的 R34 场景转成 Python Host Stub 测试，真实 Unreal 生命周期/API/坐标接线继续留待未来引擎验证。
+
+
+## 12. R3.5｜Host Stub 风险场景自动化模拟
+
+- [R3.5｜Host Stub 风险场景自动化模拟 V0.1](./current-game-adapter-r35-host-stub-risk-tests-v0.1.md)：新增独立 Python 风险模型和 R34-01～R34-07 单测，覆盖多设备输入仲裁、步内输入采样、设备断连、规则步原子失败、多步失败停止、表现订阅者隔离及失败不重试。
+- 模型：`scripts/cross_engine_r35_risk_model.py`；测试：`tests/cross-engine/test_r35_risk_model.py`。现有专项 workflow 的 unittest discovery 会自动纳入测试。
+- 本轮没有修改正式游戏规则、存档、资产或原有 Host Stub；没有创建/运行 Unreal 工程。测试通过只表示 Python 风险模型符合这些模拟断言。
+- 尚未实现：R34-08/09 World transition 与会话策略、R34-10 MappingProfile；建议下一步 R3.6 处理。
