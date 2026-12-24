@@ -20,14 +20,13 @@
 | 编号 | 事项 | 当前安排 |
 |---|---|---|
 | 04 | [成就与统计系统](优先做/04-achievements-player-statistics/README.md) | 当前优先推进 |
-| 11 | [章节传送点与跨章节回访](优先做/11-teleport-points/README.md) | 当前优先推进；先完成规则与存档设计 |
 
 ### 优先做目录中的后续候选（暂不立即启动）
 
 | 编号 | 事项 | 当前安排 |
 |---|---|---|
-| 07 | [程序化地图与随机内容生成](优先做/07-procedural-generation/README.md) | 保留候选；待 04、11 之后重新排期 |
-| 08 | [动态环境与世界模拟](优先做/08-dynamic-world-simulation/README.md) | 保留候选；待 04、11 之后重新排期 |
+| 07 | [程序化地图与随机内容生成](优先做/07-procedural-generation/README.md) | 保留候选；待 04 之后重新排期 |
+| 08 | [动态环境与世界模拟](优先做/08-dynamic-world-simulation/README.md) | 保留候选；待 04 之后重新排期 |
 
 07 和 08 的通俗说明分别写在各自 README 中。04、07、08 的设计书写入顺序和工作量估算见[工作量计划](优先做/04-07-08-09-设计书写入顺序与开发工作量.md)。其中 09 已暂缓，不再计入当前优先实施合计。
 
@@ -41,6 +40,7 @@
 | 06 | [Mod 与第三方内容扩展](暂时不做/06-mod-content-extension/README.md) |
 | 09 | [NPC 日常行为与关系模拟](暂时不做/09-npc-behavior-relationship/README.md) |
 | 10 | [拍照、录像与分享](暂时不做/10-photo-video-sharing/README.md) |
+| 11 | [章节传送点与跨章节回访](暂时不做/11-teleport-points/README.md) |
 
 ### 已完成（研究/整理）
 
