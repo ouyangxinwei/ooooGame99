@@ -512,3 +512,20 @@
 5. MAC-01 和 08 目录方法均保持草稿，需在明确允许并行的独立项目中演练后再评估成熟度。
 
 本阶段没有启动并行代理、创建 worktree/分支、修改游戏代码或执行测试、构建、部署、发布，也没有修改本目录以外的任何文件。\n\n\n## 18. 多 AI 协作验证方案建设\n\n**状态：已建立验证设计与度量口径；试点尚未获准或执行。**\n\n在 MAC-01 和 08 目录方法仍缺少并行执行、集成和效率实证的前提下，新增 [validation-and-metrics.md](08-multi-agent-collaboration/validation-and-metrics.md)，明确：\n- P0 只读协作、P1 独立文档、P2 独立模块的分级试点；P3 高风险外部副作用不纳入常规试点；\n- 试点准入条件、目标项目授权和单一集成者要求；\n- 单执行者基线与多执行者试点的对照设计；\n- 墙钟时间、活跃时间、协调成本、集成成本、冲突、返工、交付质量和证据完整度指标；\n- 停止条件、试点报告模板和成熟度升级门槛。\n\n本文件只定义未来验证方法，不授权在 ooooGame99 中并行写入、创建 worktree/分支或更改现行协作规则。当前没有执行试点，也没有并行效率数据；MAC-01 和 08 目录方法继续保持草稿。
+
+
+## 19. AI 工具适配层建设
+
+**状态：已建立首版官方文档适配指南；设备实测与工作流试用未开始。**
+
+本阶段仅在本规划目录内新增：
+- `14-tool-adapters/README.md`：适配层定位、导航、使用顺序和安全边界；
+- `tool-selection-guide.md`：按任务类型选择工具与组合方式；
+- `claude-code-adapter.md`：Claude Code 指令、会话、权限、hooks、skills 和 subagents 适配；
+- `codex-adapter.md`：Codex 的 AGENTS.md、config.toml、审批/沙盒、MCP 和 skills 适配；
+- `tool-capability-comparison.md`：Claude Code 与 Codex 的机制对比及共同安全基线；
+- `other-tools-adapter-template.md`：其他工具适配模板。
+
+**来源与证据边界：** Claude Code hooks/settings/skills/subagents 资料和 OpenAI Codex 配置、MCP、prompting 资料均以官方文档链接为依据，核查日期为 2026-12-24。文档不保证所有参数在后续版本不变；CLI 命令和配置字段需执行前再次核对。未在用户设备检查安装版本、账号权益、登录状态或实际配置；没有执行命令、创建配置、启用 hooks/MCP、启动代理或进行工具实测。全部文件保持草稿。
+
+本阶段没有修改本目录以外的任何文件，也没有进行游戏开发、测试、构建、部署或发布。
