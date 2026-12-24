@@ -66,7 +66,7 @@
 
 ### A. 现有游戏代码与设计审计
 
-- 当前初步结果：[当前游戏跨引擎预适配｜R0 初步代码基线审计 V0.1](./01-current-game-audit/current-game-audit-r0-v0.1.md)。报告基于当前仓库入口和代表性模块，明确区分初步判断与待核验事项。
+- 当前初步结果：[当前游戏跨引擎预适配｜R0 初步代码基线审计 V0.1](./00-overview/current-game-audit-r0-v0.1.md)。报告基于当前仓库入口和代表性模块，明确区分初步判断与待核验事项。
 - [AUD-01｜game/rules 全量模块依赖边界审计 V0.1](./01-current-game-audit/current-game-audit-aud01-rules-dependency-v0.1.md)：覆盖规则目录 38 个 JS 文件；未发现直接浏览器/渲染/引擎 API 依赖，仍需后续确认传递依赖、运行时假设和跨语言语义。
 - [AUD-02｜GameState 与存档可序列化边界审计 V0.1](./01-current-game-audit/current-game-audit-aud02-gamestate-save-v0.1.md)：梳理八个 GameState 分区、schema V4、可持久化字段、运行时排除项及版本迁移规则。
 - [AUD-03｜静态数据契约与资源引用审计 V0.1](./01-current-game-audit/current-game-audit-aud03-data-contracts-v0.1.md)：审阅数据模块组织、稳定 ID/引用、区域逻辑与表现混合、图片资源清单、音效数据及相关校验/测试源码；未执行测试或真实引擎验证。
