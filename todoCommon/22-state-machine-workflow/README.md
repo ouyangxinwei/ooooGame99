@@ -39,6 +39,7 @@
 ## 最终完整性审计与最小修正决策
 
 - [状态管理全仓机械化检索与测试验证 V0.1 计划](state-management-mechanical-verification-plan-v0.1.md)：对 Flag ID、World 子域、Autopilot 字段执行可复查的全仓检索，并验证测试；本阶段不修改游戏逻辑、数据、测试或 CI。
+- [Claude Code 机械化检索与测试验证执行提示词 V0.1](claude-code-mechanical-verification-prompt-v0.1.md)：交给本地 Claude Code 执行的只读审计指令，要求记录目标 SHA、检索命令、写入点、测试退出码和证据限制；不授权修改代码、提交或推送。
 
 
 - [状态管理完整性审计 V0.1](state-management-completeness-audit-v0.1.md)：静态核对 Flag、World、Autopilot 与测试断言映射；明确搜索及执行证据限制。
