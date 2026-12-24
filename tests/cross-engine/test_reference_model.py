@@ -85,6 +85,7 @@ class ReferenceModelTests(unittest.TestCase):
         self.assertEqual(result["v2"]["save"]["schemaVersion"], 4)
         self.assertTrue(result["roundTrip"]["restoredIsIndependent"])
         self.assertEqual(result["invalidRng"], {"rejected": True, "code": "save.rng_invalid"})
+        self.assertEqual(result["roundTrip"]["restoredIsIndependent"], True)
 
     def test_generated_vectors_match_python_replay(self):
         directory = Path(__file__).resolve().parents[2] / "todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24"
