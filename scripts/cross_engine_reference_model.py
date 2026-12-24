@@ -200,7 +200,7 @@ def validate_vectors(directory):
     if manifest.get("vectorVersion") != 1 or not isinstance(manifest.get("cases"), list): raise ValueError("Invalid vector manifest")
     checked = []
     for filename in manifest["cases"]:
-        if filename not in ("CASE-03.json", "CASE-04.json"): continue
+        if filename not in ("CASE-01.json", "CASE-02.json", "CASE-03.json", "CASE-04.json"): continue
         vector = json.loads((directory / filename).read_text(encoding="utf-8"))
         actual = replay_case(vector["caseId"], vector["input"])
         expected = (expected_projection_case01(vector["expected"]) if vector["caseId"] == "CASE-01"
