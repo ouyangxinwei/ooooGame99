@@ -43,3 +43,17 @@
 - OpenAI Docs MCP：<https://developers.openai.com/learn/docs-mcp>
 
 最后核查：2026-12-24。具体能力和参数以当前官方文档为准。
+
+## 8. 标准任务执行入口
+
+先使用工具无关的 [标准任务执行入口](../templates/standard-task-entry.md) 定义任务目标、范围、权限、验收和交付要求，再选择对应工具模板：
+
+| 工具 | 启动模板 | 说明 |
+|---|---|---|
+| Claude Code | [claude-code-task-entry.md](claude-code-task-entry.md) | 补充 CLAUDE.md、会话恢复、权限、hooks 和工具扩展注意事项 |
+| Codex | [codex-task-entry.md](codex-task-entry.md) | 补充 AGENTS.md、配置来源、审批/沙盒和 MCP 注意事项 |
+
+工具模板只负责适配，不重复定义通用任务规则，也不自动授予权限。所有工具必须遵循同一份任务目标、修改范围、非目标、验收标准和停止条件。
+
+当前模板均为草稿；尚未在用户设备进行工具试用或跨项目验证。
+
