@@ -27,3 +27,9 @@
 
 建议先登记，再评估和准备就绪；只有目标、授权、负责人、依赖处理方案和验收条件明确后，任务才进入执行。
 
+## 任务管理载体与身份
+
+- [任务管理载体方案比较](task-management-storage-options.md)：Markdown/Git、GitHub Issues/Projects、数据库和混合架构的取舍；当前尚未选型。
+- [统一任务 ID 与关系模型](task-identity-and-linkage.md)：稳定 ID、父子任务、依赖、重复/替代、外部 ID 映射和迁移规则。
+
+任务 ID 应保持稳定，不能把状态、优先级或工具名称编码进主 ID。实际 ID 生成方式须等载体和并发模型确定后通过 ADR 批准。
