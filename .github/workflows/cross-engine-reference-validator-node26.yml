@@ -5,8 +5,8 @@ on:
     branches: [main]
     paths:
       - "scripts/generate-cross-engine-vectors.mjs"
-      - "scripts/validate-cross-engine-vectors.mjs"
-      - "tests/cross-engine/**"
+      - "scripts/validate-cross-engine-vectors.mjs"\n      - "scripts/cross-engine-reference-model.mjs"
+      - "tests/cross-engine/**"\n      - "tests/cross-engine/reference-model.test.mjs"
       - "todoCommon/26-cross-engine-development/**"
       - ".github/workflows/cross-engine-ch01-vectors-node26.yml"
       - ".github/workflows/cross-engine-reference-validator-node26.yml"

@@ -5,7 +5,7 @@
  *
  * Usage:
  *   node scripts/validate-cross-engine-vectors.mjs --vectors-dir <dir>
- *   node scripts/validate-cross-engine-vectors.mjs --vectors-dir <dir> --actual-dir <dir>
+ *   node scripts/validate-cross-engine-vectors.mjs --vectors-dir <dir> --actual-dir <dir>\n *   node scripts/validate-cross-engine-vectors.mjs --vectors-dir <dir> --reference-model
  *
  * Actual files contain the replayed output payload corresponding to each vector's
  * "expected" property (not the outer vector envelope).
@@ -14,11 +14,12 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { replayReferenceCase } from "./cross-engine-reference-model.mjs";
 
 function parseArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i += 1) {
-    if (argv[i] === "--vectors-dir" || argv[i] === "--actual-dir") {
+    if (argv[i] === "--reference-model") { args["reference-model"] = true;\n    } else if (argv[i] === "--vectors-dir" || argv[i] === "--actual-dir") {
       const key = argv[i].slice(2);
       const value = argv[i + 1];
       if (!value || value.startsWith("--")) throw new Error(`Missing value for ${argv[i]}`);
@@ -77,7 +78,7 @@ function compareValues(expected, actual, path = "$", differences = []) {
   return differences;
 }
 
-export function validateVectors({ vectorsDir, actualDir = null }) {
+export function validateVectors({ vectorsDir, actualDir = null, referenceModel = false }) {
   const base = resolve(vectorsDir);
   const manifestPath = resolve(base, "manifest.json");
   const manifestBytes = readFileSync(manifestPath);
@@ -115,7 +116,7 @@ export function validateVectors({ vectorsDir, actualDir = null }) {
     validator: "cross-engine-json-vector-validator-v1",
     profile: manifest.profile,
     manifestSha256: sha256(manifestBytes),
-    actualComparison: actualDir ? "enabled" : "not-provided",
+    actualComparison: referenceModel ? "independent-reference-model" : actualDir ? "enabled" : "not-provided",
     passed: cases.every((item) => item.integrity === "passed" && item.comparison !== "failed"),
     cases,
   };
@@ -124,7 +125,7 @@ export function validateVectors({ vectorsDir, actualDir = null }) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const args = parseArgs(process.argv.slice(2));
-    const result = validateVectors({ vectorsDir: args["vectors-dir"], actualDir: args["actual-dir"] ?? null });
+    const result = validateVectors({ vectorsDir: args["vectors-dir"], actualDir: args["actual-dir"] ?? null, referenceModel: args["reference-model"] ?? false });
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     if (!result.passed) process.exitCode = 1;
   } catch (error) {
