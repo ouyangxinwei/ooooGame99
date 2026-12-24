@@ -11,9 +11,9 @@
 | [parallel-execution.md](parallel-execution.md) | 判断是否值得并行、并行批次和执行节奏 |
 | [shared-resource-protection.md](shared-resource-protection.md) | 文件所有权、写入隔离、共享资源和并发保护 |
 | [integration-and-conflict-resolution.md](integration-and-conflict-resolution.md) | 结果收集、差异审查、冲突解决和集成验收 |
-| [collaboration-handoff.md](collaboration-handoff.md) | 跨代理/会话交接格式和状态同步 |
+| [collaboration-handoff.md](collaboration-handoff.md) | 跨代理/会话交接格式和状态同步 |\n| [validation-and-metrics.md](validation-and-metrics.md) | 低风险试点设计、对照方法、效率/质量度量和成熟度门槛 |
 
-## 实践案例
+## 验证与成熟度\n\n- [多 AI 协作验证方案与度量 V0.1](validation-and-metrics.md)：只定义未来试点方法，不构成并行执行授权。\n- 当前 MAC-01 与本目录方法仍为草稿；没有并行执行/集成实证和效率数据。\n- 试点必须先取得目标项目授权；项目若只允许单一写入者，只能进行只读协作准备并由单一写入者集成。\n\n## 实践案例
 
 - [ENG-06｜多 AI 工作包派发](../examples/engineering-practice-cases-v0.1.md#eng-06多-ai-工作包派发与交付)：来源为项目专用 PREP 派发指南；已核查规则文本，尚未观察并行派发全过程。
 - [MAC-01｜多 AI 协作实践案例提炼](../examples/multi-agent-collaboration-case-v0.1.md)：提炼工作包派发、任务边界、单一集成者和证据交付；不是并行开发成功案例。
