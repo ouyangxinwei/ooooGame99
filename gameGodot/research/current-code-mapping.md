@@ -1,6 +1,6 @@
 # Godot 当前代码映射
 
-源码基准：`3102fb4d628934aabd07728760fca33c6c77d145`。本表是初步映射，后续按实际文件逐项核实。
+源码基准：`e957a057c41c16bbb87a4fc941238cab0d615395`。本表是初步映射，后续按实际文件逐项核实。
 
 | 当前模块 | 迁移方式 | 预估难度 |
 |---|---|---|
@@ -12,6 +12,16 @@
 | Canvas 渲染 | Node2D/CanvasItem 重写 | 高 |
 | HTML/CSS UI | Control/Theme 重做 | 中高 |
 | JSON 存档 | FileAccess/JSON 适配与迁移 | 中 |
+
+## 首轮迁移切片
+
+| 项目 | 内容 |
+|---|---|
+| 已选模块 | `game/rules/movement.js` |
+| 对应代码 | `code/MovementRules.gd` |
+| 实验记录 | `research/first-migration-experiment-001-movement.md` |
+| 验收向量 | `prototypes/movement-test-vectors.md` |
+| 状态 | L2：已写草案，未导入/运行 |
 
 必须保持：固定逻辑步顺序、输入意图顺序、种子随机可复现、A01–A06 自动模拟、存档字段语义、键盘/触屏/手柄各自行为。第一轮不搬整个 CanvasRenderer，先迁移状态结构和一个纯规则函数。
 
