@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - "scripts/generate-cross-engine-vectors.mjs"
+      - "scripts/generate-cross-engine-geometry-vectors.mjs"
+      - "scripts/cross_engine_geometry_reference.py"
       - "scripts/validate-cross-engine-vectors.mjs"
       - "scripts/cross-engine-reference-model.mjs"
       - "scripts/cross_engine_reference_model.py"
@@ -50,6 +52,12 @@ jobs:
         run: node --test tests/cross-engine/reference-validator.test.mjs tests/cross-engine/reference-model.test.mjs
       - name: Generate current CH01 vectors
         run: node scripts/generate-cross-engine-vectors.mjs
+      - name: Generate and verify CASE-06 Geometry vectors
+        run: |
+          SOURCE_COMMIT="$(python -c 'import json; print(json.load(open("todoCommon/26-cross-engine-development/vectors/CASE-06/manifest.json", encoding="utf-8"))["source"]["sourceCommit"])')"
+          CROSS_ENGINE_SOURCE_COMMIT="$SOURCE_COMMIT" node scripts/generate-cross-engine-geometry-vectors.mjs
+          python scripts/cross_engine_geometry_reference.py --vectors-dir todoCommon/26-cross-engine-development/vectors/CASE-06
+          git diff --exit-code -- todoCommon/26-cross-engine-development/vectors/CASE-06
       - name: Run unified cross-engine Python test harness
         run: python scripts/run_cross_engine_risk_harness.py
       - name: Replay CASE-01 through CASE-05 through the engine-agnostic host stub
