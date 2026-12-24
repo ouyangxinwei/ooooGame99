@@ -51,7 +51,7 @@ Unreal 官方文档说明 AsyncSaveGameToSlot / AsyncLoadGameFromSlot 使用完�
 
 ## 4. 自动化场景
 
-新增 `tests/cross-engine/test_r39_save_restore_model.py` 共 18 项测试，覆盖：
+新增 `tests/cross-engine/test_r39_save_restore_model.py` 共 19 项测试，覆盖：
 - Save snapshot 与活动状态后续变化隔离；旧 generation 与 shutdown 回调拒绝。
 - 多个 Restore 请求乱序完成时最新请求胜出；旧请求被 supersede、World generation 失效及重复回调拒绝。
 - 非法候选状态不改变活动状态、generation、scheduler 与输入。
