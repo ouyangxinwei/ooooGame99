@@ -4,7 +4,7 @@
 - 决策日期：2026-12-24
 - 适用范围：四章线性主线中的剧情驱动旧章节回访
 - 替代关系：本文件收窄并取代 V0.1 中“多个已开放章节之间自由往返”的范围描述；V0.1 保留为历史版本。
-- 关联：`design/00-overview/gameplay-and-presentation-decisions-v0.2.md` 第 4.2、4.4 节；`wishPoolGame/优先做/11-teleport-points/`
+- 关联：`design/00-overview/gameplay-and-presentation-decisions-v0.2.md` 第 4.2、4.4 节；[跨章节剧情回访：状态数据契约 V0.1](chapter-return-state-contract-v0.1.md)；`wishPoolGame/优先做/11-teleport-points/`
 - 本文件记录设计方向，不代表回访功能已经实现。
 
 ## 1. 核心目标
@@ -95,7 +95,7 @@
 
 1. 针对一个明确的剧情往返样例，定义出发点、目的地、完成条件、返回点和主线继续条件。
 2. 追踪现有 `GameState`、transition、story stage、checkpoint、autopilot、items、events、quests、puzzles 的真实数据流。
-3. 确定最小状态模型：如何同时表达主线进度与实际位置，以及如何记录本次回访上下文。
+3. 按[状态数据契约 V0.1](chapter-return-state-contract-v0.1.md)确定字段落位：如何同时表达主线进度与实际位置，以及如何记录本次回访上下文。
 4. 验证存档校验和迁移：判断现有 schema 是否足够，只有证据证明不足时才提出最小版本升级。
 5. 明确回访期间委托的离章语义。
 6. 编写自动模拟验收场景：出发、抵达、取得物品/事件、返回、继续主线、存档恢复、避免重复奖励。
