@@ -1,5 +1,5 @@
 # Status: L2 — GDScript structure draft; not imported or run.
-# Source: game/rules/state.js at 3102fb4d628934aabd07728760fca33c6c77d145
+# Source: game/rules/state.js at e957a057c41c16bbb87a4fc941238cab0d615395
 extends RefCounted
 class_name GameStateData
 
