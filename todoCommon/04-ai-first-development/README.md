@@ -46,6 +46,7 @@
 - 首批真实工程来源核查：已完成，案例提炼见 [工程实践案例提炼 V0.1](examples/engineering-practice-cases-v0.1.md)。
 - 自动模拟游玩案例 SIM-01：已完成来源核查与方法提炼，详见 [SIM-01 案例](examples/simulation-playthrough-case-v0.1.md)；方法仍为草稿。
 - 中断恢复案例 REC-01：已核查当前生效协作规范、0036/0037 工作量登记与报告、相关任务记录；详见 [REC-01 案例](examples/context-recovery-case-v0.1.md) 和 [中断恢复方法](09-context-and-recovery/interruption-and-recovery.md)，方法仍为草稿。
+- 多 AI 协作案例 MAC-01：已核查项目派发指南、PREP 工作包、双轨原则及当前协作约束；详见 [MAC-01 案例](examples/multi-agent-collaboration-case-v0.1.md) 和 [08 多 AI 协作方法](08-multi-agent-collaboration/README.md)，方法仍为草稿。
 - 跨项目验证：尚未开始；不得把来源项目的单次实践直接标为通用已验证。
 - 提示词批量整理与历史资料迁移：尚未开始。
 - 实际游戏开发、运行测试、模拟游玩和验收：本阶段不执行。
@@ -79,3 +80,22 @@
 - [REC-01 实践案例](examples/context-recovery-case-v0.1.md)
 
 **证据边界：** 当前生效规范已明确交接与继续规则；工作量登记明确包含恢复会话关联。但本次没有找到某次 ESC、Token 耗尽、断网或进程异常中断后成功恢复的完整事件证据。因此方法和案例均保持草稿，不声称已验证。未执行任何实际中断演练。
+
+
+## 10. 多 AI / 多会话协作方法建设
+
+已核查项目专用 B 线派发指南、可并行提前准备工作包、A/B 双轨机制、当前生效协作规范、任务模板和开发任务链。基于这些来源建立多 AI 协作方法入口，覆盖角色职责、工作包派发、并行执行、共享资源保护、成果整合和会话交接。
+
+新增：
+- [08-multi-agent-collaboration/README.md](08-multi-agent-collaboration/README.md)
+- [角色与职责设计](08-multi-agent-collaboration/role-and-responsibility-design.md)
+- [工作包拆分与派发](08-multi-agent-collaboration/task-dispatch.md)
+- [并行执行与依赖控制](08-multi-agent-collaboration/parallel-execution.md)
+- [共享资源与写入冲突防护](08-multi-agent-collaboration/shared-resource-protection.md)
+- [成果整合与冲突解决](08-multi-agent-collaboration/integration-and-conflict-resolution.md)
+- [多会话交接协议](08-multi-agent-collaboration/collaboration-handoff.md)
+- [MAC-01 实践案例](examples/multi-agent-collaboration-case-v0.1.md)
+
+**证据与成熟度限制：** 已核查的项目指南证明工作包派发、依赖登记、资源边界和集成者顺序更新规则存在；但没有找到多个 AI 并行执行并最终完成集成的完整实证，也没有并行效率、冲突率或返工数据。MAC-01 不是并行开发成功案例，全部方法保持草稿。ooooGame99 当前生效规则仍限制同一时间由一个会话写入，本次建设不改变该规则。
+
+本阶段没有启动并行代理、创建 worktree/分支、修改游戏代码或运行测试、构建、部署和发布。
