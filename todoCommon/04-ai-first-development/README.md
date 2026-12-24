@@ -159,3 +159,18 @@ AI 可协助整理信息、分析优先级、发现依赖、汇总状态和起�
 **关键原则：** 每项任务只有一个权威写入源；其他系统是只读投影、缓存或证据存储。任务生命周期状态与执行领取租约分离。任务 ID 永久稳定，不随标题、状态、负责人或平台变化。
 
 **成熟度与边界：** 本阶段完成方案比较和逻辑架构草稿；未创建 GitHub Issues/Projects、数据库、API、MCP 或同步服务，未接入 AI 工具，也未进行并发测试或真实任务试点。所有新增方法保持草稿。
+
+## 16. AI-First 任务管理核心数据模型与接口契约
+
+在载体比较和逻辑参考架构之后，进一步定义跨工具共用的数据语义、状态转换、接口操作和一致性要求。
+
+核心文档：
+- [任务领域数据模型](04-architecture-and-engineering/task-domain-data-model.md)：定义 Task、TaskRelation、Actor、ClaimLease、Decision、AuditEvent、Evidence、ExternalReference 和 TaskRevision。
+- [任务状态机](03-requirement-and-planning/task-state-machine.md)：定义状态集合、合法转换、转换条件和角色权限边界。
+- [任务管理 API 契约](04-architecture-and-engineering/task-management-api-contract.md)：定义创建、查询、更新、领取、续租、释放、证据、审查和关闭等逻辑操作，以及幂等、版本和错误语义。
+- [AI 工具统一任务访问契约](14-tool-adapters/shared-task-access-contract.md)：定义 Claude Code、Codex 等工具共用的任务访问、执行、交付和恢复行为。
+- [任务管理契约一致性检查清单](04-architecture-and-engineering/task-management-contract-conformance.md)：未来对具体实现做设计/测试审查时使用。
+
+**本阶段设计约束：** 数据模型只定义逻辑字段，不绑定物理数据库；API 契约不绑定 REST/GraphQL/MCP；工具适配器不改变任务语义；状态与租约分离；所有写入遵循身份授权、版本条件和幂等规则。
+
+**成熟度与边界：** 新增文件均为草稿。没有创建 OpenAPI、数据库 Schema、API 服务、MCP server 或工具插件；没有运行契约测试、并发测试或工具试点。物理实现和传输协议须在载体选型 ADR 批准后决定。
