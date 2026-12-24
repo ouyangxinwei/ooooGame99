@@ -5,25 +5,39 @@
 ## 收录原则
 
 - 案例必须有可定位的真实来源。
-- 区分已批准规则、提案、实际实施和已验证结果。
+- 区分已批准规则、提案、实际实施、规划基线和已验证结果。
 - 记录提炼方法及其适用条件，不把单项目做法直接宣称为通用标准。
 - 明确已验证范围、未验证范围和已知局限。
 - 来源变化时更新链接和状态；不再适用时标记废弃。
+- 案例文档完成整理，不等于其中的方法已完成跨项目验证。
 
-## 首批来源候选
+## 已完成来源核查的案例
 
-| 来源 | 可提炼主题 | 收录状态 |
+| 文件 | 内容 | 当前成熟度 |
 |---|---|---|
-| `production/work-orders/TASK-TEMPLATE.md` | 任务契约 | 待核查来源内容 |
-| `production/work-orders/development-task-chain.md` | 任务拆分与依赖 | 待核查来源内容 |
-| `production/00-governance/collaboration-standard-v0.1.md` | 协作边界与验收 | 待核查来源内容 |
-| `production/07-ai-development-system/02-AI持续开发工作体系.md` | 持续执行流程 | 提案状态需保留 |
-| 自动模拟游玩 Work Orders | 自动模拟验证 | 待核查具体来源 |
+| [工程实践案例提炼 V0.1](engineering-practice-cases-v0.1.md) | 任务契约、任务链、协作职责、设计实现追踪、AI 持续执行提案、多 AI 派发、工作量统计、图片批次管理 | 来源已核查；通用方法仍为草稿 |
 
-上述仅为规划中登记的候选来源；本次未读取、核验或迁移这些项目资料。
+## 首批来源核查结果
+
+| 来源 | 可提炼主题 | 来源状态 |
+|---|---|---|
+| [TASK-TEMPLATE.md](../../../production/work-orders/TASK-TEMPLATE.md) | 任务契约 | 已读取；项目任务模板 |
+| [development-task-chain.md](../../../production/work-orders/development-task-chain.md) | 任务拆分与依赖 | 已读取；当前生效的项目任务链 |
+| [collaboration-standard-v0.1.md](../../../production/00-governance/collaboration-standard-v0.1.md) | 协作边界与验收 | 已读取；制作人批准、当前生效 |
+| [02-AI持续开发工作体系.md](../../../production/07-ai-development-system/02-AI持续开发工作体系.md) | 持续执行流程 | 已读取；提案，尚未采用 |
+| [parallel-preparation-ai-dispatch-guide-v0.1.md](../../../production/00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md) | 多 AI 工作包派发 | 已读取；项目专用派发说明 |
+| [design-code-coverage-v0.1.md](../../../production/03-progress-records/design-code-coverage-v0.1.md) | 设计与实现覆盖审查 | 已读取；当前有效的项目对照记录 |
+| [Claude Code 工作量统计工具](../../../tools/claude-workload-tracker/README.md) | 工作量与 Token 统计 | 已读取；工具开发验收通过，试点状态见来源文档 |
+| [图片生成批次计划](../../../production/05-assets-and-tools/image-generation-batch-plan-v0.1.md) | 美术资产生成批次 | 已读取；执行规划基线，批次仍待执行 |
+
+## 尚待核查
+
+- 具体自动模拟游玩 Work Order 及其实际执行报告；本轮未将通用模拟游玩方法标记为有项目案例支持。
+- 中断恢复与避免重复工作的真实任务记录。
+- 其他项目中的独立复用结果。
 
 ## 案例记录最低字段
 
 案例编号、名称、来源项目、原始资料链接、对应通用主题、原实践目的、提炼后的通用方法、成熟度、已验证范围、未验证范围、已知局限和后续改进。
 
-当前尚无已完成收录并验证的案例。
+**当前边界：** 本轮完成的是来源读取和文档提炼，不代表重新执行了源项目工具、测试、模拟游玩、图片生成或验收。尚无跨项目验证完成的案例。
