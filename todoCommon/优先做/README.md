@@ -10,12 +10,28 @@
 - 事项在同一时点只归属一个状态目录。
 - 状态变化时移动整个编号文件夹，不复制资料、不改变编号。
 - 事项 README 至少记录编号、目标、当前状态、进度、未完成内容、下一步行动和关联链接。
+## 建议推进顺序
+
+按“融合进当前项目设计并完成开发”的综合难度排序：**04 → 27 → 28 → 01 → 26**。完整分析见 [优先主题融合与开发路线图](./priority-roadmap-v0.1.md)。
+
+| 顺序 | 编号 | 主题 | 难度 | 主要切入点 |
+|---:|---:|---|---|---|
+| 1 | 04 | AI-First 游戏开发体系 | 中等 | 将 AI 协作方法转为项目可执行流程 |
+| 2 | 27 | 游戏项目通用能力提炼 | 中等偏难 | 从现有游戏识别可复用运行时能力 |
+| 3 | 28 | 应用项目通用能力提炼 | 较难 | 比较不同应用后提炼软件工程共性 |
+| 4 | 01 | 多技术栈与跨技术架构 | 困难 | 先确认真实的跨技术栈集成需求 |
+| 5 | 26 | 跨游戏引擎开发与引擎适配 | 最困难 | 先完成引擎边界和迁移风险验证 |
+
 ## 当前事项
 
-- [01 01-multi-tech-stack](./01-multi-tech-stack/README.md)
 - [04 04-ai-first-development](./04-ai-first-development/README.md)
-- [13 13-cross-platform-compatibility](./13-cross-platform-compatibility/README.md)
-- [26 26-cross-engine-development](./26-cross-engine-development/README.md)
 - [27 27-game-common](./27-game-common/README.md)
 - [28 28-application-common](./28-application-common/README.md)
-- [29 29-claude-code-workload-tracking](./29-claude-code-workload-tracking/README.md)
+- [01 01-multi-tech-stack](./01-multi-tech-stack/README.md)
+- [26 26-cross-engine-development](./26-cross-engine-development/README.md)
+
+## 统一实施方式
+
+检查现有 Design 和代码 → 形成融合方案 → 制作人确认 → 更新正式 Design → 建立 Work Orders → 开发与验收 → 回写通用经验。
+
+以上顺序是建议，不代表已批准设计或开发。
