@@ -292,6 +292,26 @@ def replay_case(case_id, data):
     if case_id == "CASE-05": return replay_case05(data)
     raise ValueError(f"No independent Python reference model is implemented for {case_id}")
 
+
+def _first_difference(actual, expected, path="$"):
+    if type(actual) is not type(expected):
+        return f"{path}: type {type(actual).__name__} != {type(expected).__name__}"
+    if isinstance(actual, dict):
+        for key in sorted(set(actual) | set(expected)):
+            if key not in actual: return f"{path}.{key}: missing from actual"
+            if key not in expected: return f"{path}.{key}: unexpected in actual"
+            difference = _first_difference(actual[key], expected[key], f"{path}.{key}")
+            if difference: return difference
+    elif isinstance(actual, list):
+        if len(actual) != len(expected): return f"{path}: length {len(actual)} != {len(expected)}"
+        for index, (left, right) in enumerate(zip(actual, expected)):
+            difference = _first_difference(left, right, f"{path}[{index}]")
+            if difference: return difference
+    elif actual != expected:
+        return f"{path}: {actual!r} != {expected!r}"
+    return None
+
+
 def validate_vectors(directory):
     manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
     if manifest.get("vectorVersion") != 1 or not isinstance(manifest.get("cases"), list): raise ValueError("Invalid vector manifest")
@@ -304,7 +324,7 @@ def validate_vectors(directory):
                     else expected_projection_case02(vector["expected"]) if vector["caseId"] == "CASE-02"
                     else expected_projection_case05(vector["expected"]) if vector["caseId"] == "CASE-05"
                     else vector["expected"])
-        if actual != expected: raise AssertionError(f"{vector['caseId']} Python replay differs from vector expected projection")
+        if actual != expected: raise AssertionError(f"{vector['caseId']} Python replay differs: {_first_difference(actual, expected)}")
         checked.append(vector["caseId"])
     if checked != ["CASE-01", "CASE-02", "CASE-03", "CASE-04", "CASE-05"]: raise AssertionError(f"Expected CASE-01 through CASE-05, validated {checked}")
     return checked
