@@ -77,7 +77,7 @@ class ReferenceModelTests(unittest.TestCase):
                                 "stallSteps": 0, "stuckReason": None, "actionSent": False,
                                 "waitSteps": 0, "seenLineIndex": None},
                   "rng": {"seed": 20261220, "state": 20261220}}}
-        result = replay_case("CASE-05", {"fixtures": {"v1": v1, "v2": v2}, "metadata": {},
+        result = replay_case("CASE-05", {"fixtures": {"v1": v1, "v2": v2}, "metadata": {"createdAt": "t", "gameVersion": "test"},
                                          "invalidRngState": 1.5})
         self.assertEqual(result["v1"]["migratedFrom"], 1)
         self.assertEqual(result["v2"]["migratedFrom"], 2)
