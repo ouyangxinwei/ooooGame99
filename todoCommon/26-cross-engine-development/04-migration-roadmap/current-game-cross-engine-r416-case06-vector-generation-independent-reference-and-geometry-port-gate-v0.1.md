@@ -60,39 +60,38 @@ python scripts/run_cross_engine_risk_harness.py
 
 ## 5. 已执行验证与边界
 
-本轮在临时工作目录中运行了生成器和独立参考脚本。Node 生成器使用从审计基线源码逐字核对的三个函数实现；生成输出随后由独立 Python 算法重放。结果：
+本轮先在临时目录用 Node `v22.16.0` 生成向量、用 Python `3.13.5` 独立重放；随后补充 GitHub Actions Node 26 验证步骤，直接从仓库正式 `game/rules/geometry.js` 重新生成，并要求 `git diff --exit-code` 确认生成结果与已提交向量完全一致。
 
-- Node：CASE-06 生成成功，27 vectors。
-- Python：27/27 passed。
+- CASE-06：27 项，生成成功。
+- 独立 Python 参考重放：27/27 passed。
 - SHA-256：`cd6fd4fd8dd12fb3c2586661d855a41d331f919b8f8462171124aae9d4bb0057`。
-- 本轮执行环境：Node `v22.16.0`、Python `3.13.5`。
-- 仓库 package.json 声明 Node `26.x`；因此本地 Node 版本与仓库要求不一致，需由后续 Node 26 CI 再验证。
-- 当前 Python 参考脚本已加入仓库统一 harness 的自动发现路径，但本轮临时目录执行的独立验证不是 GitHub Actions run，也不能声称仓库完整 Python harness 已通过。
-- 没有运行完整 Node 项目测试；没有运行真实 UE/Unity/Godot 工程；没有编写 C++/C#/GDScript。
+- Node 26 + Python 3.12 GitHub Actions： [Cross-Engine Reference Validator Run #51557643562](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51557643562) 成功；CASE-06 生成/校验步骤成功，统一 Python harness 76/76 通过，CASE-06 的 27 项独立重放通过，生成后无文件差异。
+- CH01 基准向量工作流：[Run #51557643359](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51557643359) 成功。
+- 完整游戏 Node 26 测试：[Run #51557643436](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51557643436) 为 820/821 通过、1 项失败。失败集中在既有文档链接检查 `tests/data/tools.test.js`，报告了 6 条无效 Markdown 相对链接；涉及旧的 asset、cross-engine overview、game-common 文档，不涉及本轮新增 CASE-06 文件。该问题没有在本轮顺带修改，避免扩大本次范围。
+- 本轮未运行真实 UE/Unity/Godot 工程；未编写 C++/C#/GDScript。
 
 ## 6. Geometry 微型端口准入复核
 
 | 准入项 | 结果 |
 |---|---|
 | 三个纯函数范围清晰 | 通过 |
-| 正式源码生成 CASE-06 | 通过（本地审计基线镜像执行；待 Node 26 CI 重跑） |
+| 正式源码生成 CASE-06 | 通过（Node 26 CI 重跑，生成后 git diff clean） |
 | 27 项独立 Python 逐项比较 | 通过 |
 | SHA-256 完整性 | 通过 |
 | 零宽/负尺寸关键行为已修正并记录 | 通过 |
 | 非有限值、非法结构输入契约 | 未覆盖，作为上层输入边界保留 |
-| Node 26 仓库环境验证 | 待 CI |
+| Node 26 + Python 3.12 CI | 通过（CASE-06 生成、27 项重放、76 项 Python harness） |
 | 目标语言实现与编译 | 未开始 |
 | 真实引擎验证 | 未开始 |
 
-**决定：批准 Geometry Core Slice 进入目标语言微型端口的设计准备阶段，但不批准本轮直接开始目标语言实现。** 下一步先补 Node 26 CI 证据，并决定目标语言。即使之后选择某一种语言，也只实现这三个函数及其 CASE-06 对照，不扩展为完整引擎迁移。
+**决定：批准 Geometry Core Slice 进入目标语言微型端口的设计准备阶段，但不批准本轮直接开始目标语言实现。** Node 26 CI 证据已补齐；下一步比较目标语言成本并提出推荐，等待单独批准。即使之后选择某一种语言，也只实现这三个函数及其 CASE-06 对照，不扩展为完整引擎迁移。
 
 ## 7. 下一步建议
 
 R4.1.7 建议聚焦：
-1. 在仓库 Node 26 环境重新运行生成器，确认 JSON/manifest 与已提交结果一致。
-2. 运行统一 Python cross-engine harness，确认新增回归测试在 CI 自动发现。
-3. 根据后续真实目标平台与维护成本，比较 C++、C#、GDScript 的微型端口成本；只提出推荐，不擅自启动工程。
-4. 目标语言获批后，建立同一 CASE-06 的最小实现和逐字段比较。
+1. 根据后续真实目标平台与维护成本，比较 C++、C#、GDScript 的微型端口成本；只提出推荐，不擅自启动工程。
+2. 对目标语言数值类型、浮点边界和数据结构映射作最小设计比较。
+3. 等待用户单独批准目标语言后，建立同一 CASE-06 的最小实现和逐字段比较。
 
 ---
 

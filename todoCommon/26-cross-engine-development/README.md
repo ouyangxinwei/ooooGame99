@@ -378,4 +378,4 @@
 - CASE-06 含 27 项向量：rectsOverlap 9 项、growRect 6 项、segmentIntersectsRect 12 项；由 Node 生成器从正式 geometry 模块导出函数生成，并记录源 commit 与 SHA-256。
 - 新增独立 Python 标准库参考模型和统一 harness 回归测试；本地审计基线镜像执行结果 27/27 通过，SHA-256 为 `cd6fd4fd8dd12fb3c2586661d855a41d331f919b8f8462171124aae9d4bb0057`。
 - 重要勘误：R4.1.5 将某个零宽矩形例子预判为 false 不准确；当前 `rectsOverlap` 对内部位置的零宽矩形可返回 true，CASE-06A 已冻结该真实表达式行为。
-- 有条件批准 Geometry Core Slice 进入目标语言微型端口设计准备；Node 26 CI、完整 Python harness、目标语言实现和真实引擎验证仍待完成。
+- 有条件批准 Geometry Core Slice 进入目标语言微型端口设计准备；Node 26 + Python 3.12 CI 已通过，CASE-06 生成后无文件差异，Python harness 76/76 通过。目标语言实现和真实引擎验证仍未开始。完整游戏测试另有 1 项文档链接检查失败（820/821），涉及 6 条既有文档相对链接，不属于本轮 CASE-06 改动。
