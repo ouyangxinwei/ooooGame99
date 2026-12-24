@@ -56,7 +56,8 @@
 - [AUD-07｜音频、资源、文件存储与视口能力注入隔离审计 V0.1](./current-game-audit-aud07-audio-assets-storage-viewport-v0.1.md)：审阅音频播放、图片资源加载、存档与设置持久化、文件导入导出及视口缩放的环境依赖和注入边界；未运行测试或真实引擎验证。
 - [AUD-08｜测试与运行环境依赖边界审计 V0.1](./current-game-audit-aud08-test-runtime-dependencies-v0.1.md)：审阅 80 个测试文件的组织、Node 26 测试入口、CI 环境、文件系统与浏览器替身依赖；未执行测试或真实浏览器/引擎验证。
 - [AUD-09｜主流程编排、生命周期与系统边界审计 V0.1](./current-game-audit-aud09-orchestration-lifecycle-boundaries-v0.1.md)：审阅启动组装、会话/控制器、页面帧循环、事件分发、错误路径及资源销毁边界；未执行测试或真实引擎验证。
-- [AUD-10｜跨引擎预适配综合结论、优先级与最小行为契约候选 V0.1](./current-game-audit-aud10-cross-engine-readiness-conclusion-v0.1.md)：汇总 AUD-01 至 AUD-09，明确首个最小行为闭环、核心/宿主边界、生命周期验收条件、阶段门槛及真实引擎待验证事项；未运行测试或真实引擎。\n- [R2｜最小跨引擎行为契约草案与确定性用例候选 V0.1](./current-game-contract-r2-v0.1.md)：区分规则行为、宿主调度和持久化三层契约，整理 GameState、Intent、Rule Events、RNG、Scheduler、Save/Restore 的候选语义，并从现有测试/fixture 选出 5 个确定性用例；本轮未生成正式 JSON 向量、未运行测试。
+- [AUD-10｜跨引擎预适配综合结论、优先级与最小行为契约候选 V0.1](./current-game-audit-aud10-cross-engine-readiness-conclusion-v0.1.md)：汇总 AUD-01 至 AUD-09，明确首个最小行为闭环、核心/宿主边界、生命周期验收条件、阶段门槛及真实引擎待验证事项；未运行测试或真实引擎。
+- [R2｜最小跨引擎行为契约草案与确定性用例候选 V0.1](./current-game-contract-r2-v0.1.md)：区分规则行为、宿主调度和持久化三层契约，整理 GameState、Intent、Rule Events、RNG、Scheduler、Save/Restore 的候选语义，并从现有测试/fixture 选出 5 个确定性用例；本轮未生成正式 JSON 向量、未运行测试。
 以当前游戏真实仓库为依据，逐步检查：
 
 - 游戏规则、数值计算、战斗逻辑和状态流转。
@@ -177,7 +178,10 @@
 - [x] 完成 AUD-09 专项报告：[主流程编排、生命周期与系统边界审计 V0.1](./current-game-audit-aud09-orchestration-lifecycle-boundaries-v0.1.md)。
 - [x] 完成 AUD-10：跨引擎预适配综合结论、优先级与最小行为契约候选（静态审计收尾；未运行测试或真实引擎验证，详见专项报告）。
 - [x] 完成 R2 最小跨引擎行为契约草案 V0.1：规则行为、宿主调度、持久化三层边界及规范化比较规则（未冻结正式 schema）。
-- [x] 从现有测试与 fixture 中筛选 5 个确定性行为用例候选（尚未生成正式 JSON 向量）。\n- [ ] 锁定 CH01 test-data profile 和用例所需字段投影。\n- [ ] 在当前 Node 基准实现上生成并人工复核 CASE-01 至 CASE-05 的 JSON 行为向量。\n- [ ] 建立独立只读参考验证器，验证向量重放和差异输出。
+- [x] 从现有测试与 fixture 中筛选 5 个确定性行为用例候选（尚未生成正式 JSON 向量）。
+- [ ] 锁定 CH01 test-data profile 和用例所需字段投影。
+- [ ] 在当前 Node 基准实现上生成并人工复核 CASE-01 至 CASE-05 的 JSON 行为向量。
+- [ ] 建立独立只读参考验证器，验证向量重放和差异输出。
 - [ ] 建立独立的引擎无关参考模拟，再评估是否需要 Unreal / Unity / Godot 概念 Stub。
 - [x] 汇总未来需要真实引擎/设备验证的事项（见 AUD-10）；实际验证仍待后续阶段。
 
