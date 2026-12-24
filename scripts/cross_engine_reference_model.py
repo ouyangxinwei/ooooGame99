@@ -277,7 +277,7 @@ def expected_projection_case05(expected):
             "serialized": _save_projection(expected["roundTrip"]["serialized"]),
             "restored": _state_projection(expected["roundTrip"]["restored"]),
             "restoredIsIndependent": expected["roundTrip"]["restoredIsIndependent"],
-            "readBack": _save_projection(expected["roundTrip"]["readBack"]),
+            "readBack": _save_projection(expected["roundTrip"]["readBack"]["save"]),
         },
         "invalidRng": {"rejected": expected["invalidRng"]["rejected"],
                        "code": expected["invalidRng"]["code"]},
