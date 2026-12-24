@@ -4,7 +4,7 @@
 - 仓库：`ouyangxinwei/ooooGame99`
 - 分支：`main`
 - 源码树基线：`fe2d2419e0420aa14b4b7a6a7aadc8546b8e5928`
-- 前置结论：[AUD-10｜跨引擎预适配综合结论](./01-current-game-audit/current-game-audit-aud10-cross-engine-readiness-conclusion-v0.1.md)
+- 前置结论：[AUD-10｜跨引擎预适配综合结论](../01-current-game-audit/current-game-audit-aud10-cross-engine-readiness-conclusion-v0.1.md)
 - 研究目标：定义最小、可序列化、可跨语言重放的行为契约候选，并从当前测试中选择第一批确定性用例
 - 范围：契约草案与用例选择；不实现模拟执行器，不修改游戏正式代码
 - 验证声明：本轮为源码/测试静态审阅；未运行 npm test、未生成正式行为向量、未启动浏览器或真实引擎

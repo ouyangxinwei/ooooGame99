@@ -246,7 +246,7 @@ World transition 必须指定以下一种策略，禁止由 Subsystem 类型或 
 
 ## 10. 关联文档
 
-- [R3.1｜引擎无关最小 Host Stub](./03-engine-adapter/current-game-adapter-r31-host-stub-v0.1.md)
-- [R3.2｜Unreal Engine 5.6 最小宿主适配骨架设计](./03-engine-adapter/current-game-adapter-r32-unreal-host-skeleton-v0.1.md)
-- [R3.3｜Unreal 适配风险模拟与故障场景推演](./03-engine-adapter/current-game-adapter-r33-unreal-risk-simulation-v0.1.md)
-- [R2.7｜CASE-05 Python 独立投影复核](./02-behavior-contracts/current-game-contract-r27-case05-python-v0.1.md)
+- [R3.1｜引擎无关最小 Host Stub](../03-engine-adapter/current-game-adapter-r31-host-stub-v0.1.md)
+- [R3.2｜Unreal Engine 5.6 最小宿主适配骨架设计](../03-engine-adapter/current-game-adapter-r32-unreal-host-skeleton-v0.1.md)
+- [R3.3｜Unreal 适配风险模拟与故障场景推演](../03-engine-adapter/current-game-adapter-r33-unreal-risk-simulation-v0.1.md)
+- [R2.7｜CASE-05 Python 独立投影复核](../02-behavior-contracts/current-game-contract-r27-case05-python-v0.1.md)
