@@ -38,6 +38,9 @@
 
 ## 最终完整性审计与最小修正决策
 
+- [状态管理全仓机械化检索与测试验证 V0.1 计划](state-management-mechanical-verification-plan-v0.1.md)：对 Flag ID、World 子域、Autopilot 字段执行可复查的全仓检索，并验证测试；本阶段不修改游戏逻辑、数据、测试或 CI。
+
+
 - [状态管理完整性审计 V0.1](state-management-completeness-audit-v0.1.md)：静态核对 Flag、World、Autopilot 与测试断言映射；明确搜索及执行证据限制。
 - [状态管理最小修正决策 V0.1](state-management-minimal-fix-decisions-v0.1.md)：建议暂不引入新框架或重构，先确认 ARRIVED writer 并补齐全量检索和测试证据。
 
