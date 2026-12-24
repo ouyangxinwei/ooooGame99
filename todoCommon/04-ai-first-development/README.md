@@ -142,3 +142,20 @@ AI 可协助整理信息、分析优先级、发现依赖、汇总状态和起�
 
 **成熟度与边界：** 本阶段完成通用方法文档与模板建设，全部保持草稿；未在任何项目中创建或更新实际任务、重排任务优先级、改变任务状态或执行项目工作。未运行测试、构建、部署或发布。
 
+## 15. AI-First 任务管理系统载体与架构设计
+
+已建立任务管理系统的载体比较和逻辑架构设计，重点解决任务事实的权威归属、统一身份、多个 AI 会话领取任务、历史审计和跨系统同步问题。
+
+核心文档：
+- [任务管理载体方案比较](03-requirement-and-planning/task-management-storage-options.md)：比较 Markdown/Git、GitHub Issues/Projects、数据库和混合架构。
+- [任务管理参考架构](04-architecture-and-engineering/task-management-reference-architecture.md)：定义逻辑组件、数据边界、数据流、一致性和权限原则。
+- [统一任务 ID 与关系模型](03-requirement-and-planning/task-identity-and-linkage.md)：稳定 ID、任务关系和外部 ID 映射。
+- [任务领取与并发控制](08-multi-agent-collaboration/task-claim-and-concurrency-control.md)：租约、心跳、fencing token、过期恢复和幂等。
+- [任务历史与审计轨迹](13-knowledge-management/task-history-and-audit-trail.md)：当前快照、追加式事件、决策和证据追溯。
+- [任务管理架构决策记录模板](templates/task-management-architecture-decision-record.md)：为最终选型和实施批准保留正式记录。
+
+**当前结论：** 暂不选定 Markdown/Git、GitHub Issues/Projects、数据库或混合架构中的任何一种为最终平台。先明确任务规模、并发数量、权限、查询、离线/导出和运维约束，再通过 ADR 决定是否进行低风险载体验证。
+
+**关键原则：** 每项任务只有一个权威写入源；其他系统是只读投影、缓存或证据存储。任务生命周期状态与执行领取租约分离。任务 ID 永久稳定，不随标题、状态、负责人或平台变化。
+
+**成熟度与边界：** 本阶段完成方案比较和逻辑架构草稿；未创建 GitHub Issues/Projects、数据库、API、MCP 或同步服务，未接入 AI 工具，也未进行并发测试或真实任务试点。所有新增方法保持草稿。
