@@ -43,7 +43,7 @@ jobs:
         run: node scripts/generate-cross-engine-vectors.mjs
       - name: Run independent Python reference-model tests
         run: python -m unittest discover -s tests/cross-engine -p "test_*.py" -v
-      - name: Replay CASE-03 and CASE-04 independently in Python
+      - name: Replay CASE-01 through CASE-04 independently in Python
         run: |
           python scripts/cross_engine_reference_model.py \
             --vectors-dir todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24

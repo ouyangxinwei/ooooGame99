@@ -6,6 +6,7 @@
 - Python 单测：`tests/cross-engine/test_reference_model.py`
 - 向量生成器：`scripts/generate-cross-engine-vectors.mjs`
 - 自动化：`.github/workflows/cross-engine-reference-validator-node26.yml`
+- Actions： [R2.6 跨语言专项验证 Run #8](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497039763)（completed / success）
 - 正式游戏规则代码：未修改；生成器仅增加行为向量输入上下文
 
 ## 1. 验证范围
@@ -39,7 +40,7 @@ Python 根据“首次进入区域”契约独立构造：
 
 ## 4. 自动化验证
 
-Node 26 重新生成五组向量；Python 3.12 独立复核 CASE-01～CASE-04；既有 JavaScript 参考模型继续复核 CASE-03 / CASE-04；manifest、SHA-256 和元数据验证继续执行。
+Node 26 重新生成五组向量；Python 3.12 独立复核 CASE-01～CASE-04；既有 JavaScript 参考模型继续复核 CASE-03 / CASE-04；manifest、SHA-256 和元数据验证继续执行。上述专项工作流已在 [Actions Run #8](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497039763) 完成，所有步骤成功。
 
 通过标准是 CASE-01 / CASE-02 的独立计算投影与生成向量对应字段完全一致，且 CASE-03 / CASE-04 既有跨语言验证不回归。
 
