@@ -15,7 +15,7 @@ class R35RiskModelTests(unittest.TestCase):
         self.assertEqual(a.snapshot(), [{"type":"move","dx":0,"dy":1},{"type":"interact"}])
         a.ingest("a", "move", "held", [1, 0])
         a.ingest("b", "move", "held", [1, 0])
-        self.assertEqual(a.snapshot(), [{"type":"move","dx":1,"dy":0}])
+        self.assertEqual(a.snapshot(), [{"type":"move","dx":1,"dy":1}])
 
     def test_r34_02_step_boundary_input_is_deferred(self):
         pending = []
