@@ -24,6 +24,22 @@
 
 `0097-generate-scene-overlay.yml`、`0120-a01-background-review.yml` 和 `prepare-character-sprites.yml` 是已经用完的图片生成流程。它们会直接提交到 `main`，所以从 0202 起只能手动启动。
 
+### cross-engine-ch01-vectors-node26.yml
+
+**用途：从当前正式游戏实现生成 CH01 跨引擎行为向量，不建立或启动任何真实引擎工程。**
+
+触发方式：
+- main 推送或 Pull Request 修改跨引擎研究文档、向量生成器、游戏源码/数据、相关测试或工作流。
+- 也可在 GitHub Actions 页面手动启动。
+
+执行过程：
+1. 使用 `package.json` 的 Node 26 版本基线。
+2. 运行 CASE-01～CASE-05 对应的现有正式测试文件。
+3. 执行 `scripts/generate-cross-engine-vectors.mjs`，生成五个 JSON 和 manifest。
+4. 将生成目录上传为 30 天有效的 Actions artifact。
+
+**边界：**生成器只写入 `todoCommon/26-cross-engine-development/vectors/`；工作流不提交生成文件、不修改正式游戏代码、不部署、不运行 Unreal / Unity / Godot。只有工作流成功且 artifact 存在，才能认定向量生成阶段完成。
+
 ### c01-reference-model-node26.yml
 
 **用途：只验证 C01 引擎无关参考模型在项目 Node.js 26 基线下的自动化测试。**
