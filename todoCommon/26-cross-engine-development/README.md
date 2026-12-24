@@ -12,13 +12,15 @@
 ├── 00-overview/                 # 研究总览与初始基线（R0）
 ├── 01-current-game-audit/       # 当前游戏代码与架构审计（AUD-01～AUD-10）
 ├── 02-behavior-contracts/       # 行为契约、向量与跨语言参考模型（R2～R2.7）
-└── 03-engine-adapter/           # 引擎宿主适配、风险模拟与测试（R3.0～R3.10）
+├── 03-engine-adapter/           # 引擎宿主适配、风险模拟与测试（R3.0～R3.10）
+└── 04-migration-roadmap/        # R4 迁移路线、核心逻辑分析与迁移验收（R4.0～R4.1.4）
 ```
 
 - 00-overview/：保存 R0 初始审计基线。
 - 01-current-game-audit/：集中保存 AUD-01 至 AUD-10 专项审计。
 - 02-behavior-contracts/：集中保存 R2 及 R2.1～R2.7 行为契约和参考模型文档。
-- 03-engine-adapter/：集中保存 R3.0 及 R3.1～R3.10 宿主适配、风险模拟与测试文档。\n- 04-migration-roadmap/：集中保存 R4 总体路线、R4.1 核心逻辑分析及 R4.1.1～R4.1.2 字段/模块迁移研究文档。
+- 03-engine-adapter/：集中保存 R3.0 及 R3.1～R3.10 宿主适配、风险模拟与测试文档。
+- 04-migration-roadmap/：集中保存 R4 总体路线、R4.1 核心逻辑分析及 R4.1.1～R4.1.4 字段、模块、验收矩阵与运行时依赖审计文档。
 
 - 类型：长期规划 / 候选待研究主题
 - 当前研究对象：正在开发中的游戏项目（优先以 ooooGame99 为样例）
