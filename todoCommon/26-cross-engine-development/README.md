@@ -264,3 +264,10 @@
 - 采用轻量统一方式：新增 `scripts/run_cross_engine_risk_harness.py`，统一发现并执行 `tests/cross-engine/test_*.py`，覆盖 Host Stub、参考模型、R3.5 与 R3.6；专项 workflow 改为调用该入口。模型仍独立，测试入口统一。
 - 复核时发现 R3.6 原有“切换期间禁止 Advance”测试没有实际调用 transition 阶段内的断言。R3.7 为 transition 增加可选阶段观察钩子，逐阶段真实尝试 Advance；并将故障注入定义为阶段动作执行前，确保 attach 阶段失败时旧 World/owner 不被提前替换。
 - 本轮没有合并或重写 R3.5/R3.6 模型，没有修改正式游戏规则、存档或资产。统一 harness 是测试编排入口，不是运行时框架；所有结果仍是 Python 模拟，不代表真实引擎验证。
+
+
+## R3.8｜跨引擎模拟覆盖率与剩余风险盘点
+
+- [R3.8 覆盖矩阵、边界测试补强与剩余风险清单 V0.1](./current-game-adapter-r38-coverage-and-residual-risks-v0.1.md)
+- R3.8 在 R3.7 专项 Actions 成功后开展：补强 R34-01 输入轴合法性与输入顺序、R34-08 过期回调拒绝、R34-09 各 transition 阶段 fail-closed 行为、R34-10 映射结果溢出，以及 R3.1 Host Stub 的规则步失败清理/Generation 失效。
+- 本轮新增的模拟测试仍属于 Python 引擎无关模型；不代表 Unreal C++、Editor、UBT、World/Actor 生命周期、真实异步线程、物理或打包已验证。覆盖矩阵不使用未经执行的代码覆盖率百分比。

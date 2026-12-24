@@ -67,6 +67,8 @@ class HostStub:
         self.presentation_errors = []
         self.diagnostics = []
         self.last_events = []
+        self.step_index = 0
+        self.failed_step = None
     def start(self):
         if self.lifecycle == self.CREATED: self.lifecycle = self.RUNNING
         elif self.lifecycle != self.RUNNING: raise HostError("cannot start host in current lifecycle")
@@ -91,12 +93,23 @@ class HostStub:
                 # Commit state before any presentation subscriber is called.
                 self.state = copy.deepcopy(result.state)
                 self.last_events = copy.deepcopy(result.events)
+                self.step_index += 1
                 completed += 1
                 for callback in tuple(self.subscribers):
                     try: callback(copy.deepcopy(self.state), copy.deepcopy(result.events))
                     except Exception as exc: self.presentation_errors.append(str(exc))
-        except Exception:
+        except Exception as exc:
             self.lifecycle = self.FAILED
+            self.failed_step = self.step_index + 1
+            self.generation += 1
+            self.scheduler.reset()
+            self.input.clear()
+            self.diagnostics.append({
+                "type": "rule-step-failed",
+                "step": self.failed_step,
+                "committed": completed,
+                "error": str(exc),
+            })
             raise
         return {"steps": completed, "dropped": plan["dropped"]}
     def pause(self):

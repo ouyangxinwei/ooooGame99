@@ -83,5 +83,25 @@ class R35RiskModelTests(unittest.TestCase):
         self.assertEqual(h.lifecycle, "RUNNING")
         self.assertEqual(h.state, {"n":1})
 
+    def test_r34_01_rejects_non_finite_and_non_discrete_axes(self):
+        for value in (float("nan"), float("inf"), float("-inf"), 0.5, -0.5):
+            with self.subTest(value=value):
+                arbiter = IntentArbiter()
+                with self.assertRaises(ValueError):
+                    arbiter.ingest("pad", "move", "held", [value, 0])
+
+    def test_r34_01_one_shot_order_uses_sequence_not_ingest_order(self):
+        first = IntentArbiter()
+        first.ingest("pad", "cancel", "one-shot", sequence=30)
+        first.ingest("keyboard", "interact", "one-shot", sequence=10)
+        first.ingest("pad", "confirm", "one-shot", sequence=20)
+        second = IntentArbiter()
+        second.ingest("pad", "confirm", "one-shot", sequence=20)
+        second.ingest("pad", "cancel", "one-shot", sequence=30)
+        second.ingest("keyboard", "interact", "one-shot", sequence=10)
+        expected = [{"type":"interact"},{"type":"confirm"},{"type":"cancel"}]
+        self.assertEqual(first.snapshot(), expected)
+        self.assertEqual(second.snapshot(), expected)
+
 if __name__ == "__main__":
     unittest.main()

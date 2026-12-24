@@ -125,6 +125,8 @@ def map_logical_to_target(profile, point):
     result[x_index] += point[0] * profile["scale"][0]
     y_value = -point[1] if profile["invert_y"] else point[1]
     result[y_index] += y_value * profile["scale"][1]
+    if any(not math.isfinite(value) for value in result):
+        raise ValueError("mapped target coordinates must remain finite")
     return tuple(result)
 
 
@@ -140,4 +142,6 @@ def map_target_to_logical(profile, point):
     x = (point[x_index] - profile["origin"][x_index]) / profile["scale"][0]
     y_delta = (point[y_index] - profile["origin"][y_index]) / profile["scale"][1]
     y = -y_delta if profile["invert_y"] else y_delta
+    if not math.isfinite(x) or not math.isfinite(y):
+        raise ValueError("mapped logical coordinates must remain finite")
     return (x, y)

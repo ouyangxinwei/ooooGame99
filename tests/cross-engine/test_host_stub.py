@@ -54,4 +54,31 @@ class HostStubTests(unittest.TestCase):
         with self.assertRaises(ValueError): host.restore_state(invalid_save, validate)
         self.assertEqual(host.state, before)
 
+    def test_rule_failure_keeps_prior_steps_and_invalidates_host_work(self):
+        calls = []
+        def step(state, intents):
+            calls.append(state["n"])
+            if state["n"] == 1:
+                raise RuntimeError("second step failed")
+            return StepResult({"n": state["n"] + 1}, [{"id": f"event-{state['n'] + 1}"}])
+        host = HostStub({"n": 0}, step)
+        host.start()
+        host.enqueue_intent({"type": "interact"})
+        host.set_held_intents([{"type": "move", "dx": 1, "dy": 0}])
+        old_generation = host.generation
+        with self.assertRaisesRegex(RuntimeError, "second step failed"):
+            host.advance(3 * STEP_MS)
+        self.assertEqual(calls, [0, 1])
+        self.assertEqual(host.state, {"n": 1})
+        self.assertEqual(host.step_index, 1)
+        self.assertEqual(host.failed_step, 2)
+        self.assertEqual(host.lifecycle, host.FAILED)
+        self.assertEqual(host.generation, old_generation + 1)
+        self.assertEqual(host.scheduler.accumulator, 0.0)
+        self.assertEqual(host.input._one_shot, [])
+        self.assertEqual(host.input._held, [])
+        self.assertEqual(host.diagnostics[-1]["committed"], 1)
+        self.assertEqual(host.last_events, [{"id": "event-1"}])
+        self.assertEqual(host.advance(STEP_MS), {"steps": 0, "dropped": False})
+
 if __name__ == "__main__": unittest.main()

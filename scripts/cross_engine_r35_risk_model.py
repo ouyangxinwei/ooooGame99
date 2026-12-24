@@ -1,6 +1,7 @@
 """R3.5 executable risk scenarios layered on the engine-agnostic host contract."""
 from __future__ import annotations
 import copy
+import math
 from cross_engine_host_stub import HostStub, StepResult, HostError
 
 class IntentArbiter:
@@ -16,8 +17,9 @@ class IntentArbiter:
             if action != "move" or not isinstance(value, (list, tuple)) or len(value) != 2:
                 raise ValueError("invalid held input")
             x, y = value
-            if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in (x, y)):
-                raise ValueError("invalid movement axes")
+            if any(isinstance(v, bool) or not isinstance(v, (int, float)) or
+                   not math.isfinite(v) or v not in (-1, 0, 1) for v in (x, y)):
+                raise ValueError("movement axes must be finite discrete values in {-1, 0, 1}")
             self.held[(source, action)] = (max(-1, min(1, x)), max(-1, min(1, y)))
         elif kind == "one-shot":
             if isinstance(sequence, bool) or not isinstance(sequence, int) or sequence < 0:

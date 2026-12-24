@@ -32,11 +32,13 @@ class R36TransitionTests(unittest.TestCase):
     def test_r34_08_transition_order_and_no_advance_during_transition(self):
         host = self.make_host()
         observed = []
+        old_token = host.capture_callback_token()
 
         def observe_stage(stage):
             self.assertEqual(host.lifecycle, "TRANSITIONING")
             with self.assertRaisesRegex(TransitionError, "not active"):
                 host.advance("owner-A", 1)
+            self.assertFalse(host.complete_async_callback(old_token, f"late-{stage}"))
             observed.append(stage)
 
         self.assertEqual(host.STAGES, (
@@ -48,6 +50,7 @@ class R36TransitionTests(unittest.TestCase):
         self.assertEqual(observed, list(host.STAGES))
         self.assertEqual(host.transition_log, list(host.STAGES))
         self.assertEqual(host.advance_count, 0)
+        self.assertEqual(host.rejected_callbacks, [f"late-{stage}" for stage in host.STAGES])
 
     def test_r34_09_preserve_session_keeps_state_rng_and_checkpoint_but_resets_scheduler(self):
         host = self.make_host()
@@ -110,6 +113,39 @@ class R36TransitionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             map_target_to_logical(profile, (1, 2, math.inf))
 
+
+    def test_r34_09_failure_at_each_transition_stage_is_fail_closed(self):
+        replacement = {"game_state": {"chapter": 2}, "rng_state": 77,
+                       "save_checkpoint": {"id": "cp-new"}}
+        for failed_stage in WorldTransitionHost.STAGES:
+            with self.subTest(failed_stage=failed_stage):
+                host = self.make_host()
+                host.scheduler_accumulator = 0.025
+                self.assertFalse(host.transition(
+                    "world-B", "owner-B", "REPLACE_SESSION",
+                    replacement, fail_at=failed_stage))
+                failed_index = host.STAGES.index(failed_stage)
+                self.assertEqual(host.lifecycle, "FAILED")
+                self.assertEqual(host.generation, 1)
+                self.assertEqual(host.transition_log, list(host.STAGES[:failed_index + 1]))
+                self.assertEqual(host.world_id == "world-B",
+                                 failed_index > host.STAGES.index("attach_new_world"))
+                self.assertEqual(host.session == replacement,
+                                 failed_index > host.STAGES.index("apply_session_policy"))
+                self.assertEqual(host.scheduler_accumulator == 0.0,
+                                 failed_index > host.STAGES.index("reset_scheduler"))
+                with self.assertRaises(TransitionError):
+                    host.advance(host.owner_id, 1)
+
+    def test_r34_10_rejects_finite_inputs_that_overflow_mapping_results(self):
+        profile = {"origin": [0.0, 0.0, 0.0], "x_axis": "x", "y_axis": "y",
+                   "scale": [1e308, 1.0], "invert_y": False}
+        with self.assertRaisesRegex(ValueError, "remain finite"):
+            map_logical_to_target(profile, (2.0, 0.0))
+        inverse_profile = {"origin": [-1e308, 0.0, 0.0], "x_axis": "x", "y_axis": "y",
+                           "scale": [1.0, 1.0], "invert_y": False}
+        with self.assertRaisesRegex(ValueError, "remain finite"):
+            map_target_to_logical(inverse_profile, (1e308, 0.0, 0.0))
 
 if __name__ == "__main__":
     unittest.main()
