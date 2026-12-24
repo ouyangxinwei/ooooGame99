@@ -46,6 +46,8 @@
 | [发布与版本治理](24-release-version-governance/README.md) | 版本标识、发布记录、兼容策略、升级与回退 | 候选待研究 |
 | [文档与知识资产治理](25-documentation-knowledge-governance/README.md) | 文档权威来源、版本、有效性、重复与过期治理 | 候选待研究 |
 | [跨游戏引擎开发与引擎适配](26-cross-engine-development/README.md) | 引擎能力评估、引擎无关核心、适配层、资源迁移、工具链与 AI 跨引擎开发 | 候选待研究 |
+| [游戏项目通用能力提炼](27-game-common/README.md) | 从当前游戏提炼可复用到其他游戏的规则、运行时服务、数据与工具能力 | 候选待研究 |
+| [应用项目通用能力提炼](28-application-common/README.md) | 从不同类型项目提炼可复用的软件基础能力、工程模块与项目资产 | 候选待研究 |
 
 ## 目录编号规则
 
