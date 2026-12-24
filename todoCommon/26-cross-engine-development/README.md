@@ -23,7 +23,7 @@
 - 类型：长期规划 / 候选待研究主题
 - 当前研究对象：正在开发中的游戏项目（优先以 ooooGame99 为样例）
 - 主要引擎范围：Unreal Engine、Unity、Godot
-- 当前阶段：R0 / AUD-01～AUD-10 静态审计完成；R2～R2.7 行为契约、CASE-01～CASE-05 行为向量及独立参考模型已建立；R3.0～R3.10 已完成宿主映射、Python Host Stub、风险模拟、统一测试入口、覆盖矩阵、异步 Save/Restore generation、MappingProfile V1，以及同一存档槽位并发写入与故障恢复模拟。R3.10 比较 FIFO、latest-request-wins、并行准备+按序提交三种策略，推荐并行准备+按序提交。当前 main（`18568251`）对应的 Cross-Engine Reference Validator（[Run #37](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51538962631)）和 CH01 Behavior Vectors（[Run #39](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51538962521)）均成功；统一 Python harness 75/75 通过，其中 R3.10 专项 21/21 通过。阶段总审查见 [R3.0～R3.10 总结审查与 R4 进入条件](./03-engine-adapter/current-game-adapter-r3-summary-review-r310-v0.1.md)。
+- 当前阶段：R0 / AUD-01～AUD-10 静态审计完成；R2～R2.7 行为契约、CASE-01～CASE-05 行为向量及独立参考模型已建立；R3.0～R3.10 跨引擎宿主映射、风险模拟与自动化测试已完成阶段收敛。R3.10 基线的 Cross-Engine Reference Validator（[Run #37](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51538962631)）和 CH01 Behavior Vectors（[Run #39](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51538962521)）均成功；统一 Python harness 75/75 通过，其中 R3.10 专项 21/21 通过。阶段总结见 [R3.0～R3.10 总结审查与 R4 进入条件](./03-engine-adapter/current-game-adapter-r3-summary-review-r310-v0.1.md)。当前进入 R4 路线设计阶段：只确定跨引擎迁移路线、差异、风险与验收原则；暂不准备实际环境、不创建引擎工程、不启动真实引擎验证。详见 [R4 跨引擎迁移总体路线与风险预演计划](./04-migration-roadmap/current-game-cross-engine-r4-roadmap-and-risk-plan-v0.1.md)。
 - 当前限制：现阶段开发设备没有独立显卡，运行完整 3D 引擎编辑器、复杂场景和图形性能测试可能较吃力。因此当前研究不以启动真实引擎或完成图形验证为前提。
 - 状态：候选待研究；R0 初步审计报告已提交，但不是完整逐文件审计或真实引擎兼容性测试。本文件不代表已经批准迁移、采用多引擎架构或开始真实引擎开发。
 
@@ -307,3 +307,13 @@
 - [R3.10 实施结果 V0.1](./03-engine-adapter/current-game-adapter-r310-slot-write-and-recovery-result-v0.1.md)：新增独立 Python slot-write 模型与 21 项测试；FIFO、latest-request-wins、并行准备+按序提交均完成模拟比较，推荐并行准备+按序提交。
 - 验证：Cross-Engine Reference Validator Run #51538784301 成功；统一 Python harness 75/75 通过（其中 R3.10 为 21/21）；CH01 行为向量 Run #51538784230 成功。
 - 边界：不修改正式 Save V4，不进行真实文件 IO；模型中的提交是抽象内存状态转移，不代表操作系统原子替换、断电持久性或真实引擎存储 API 已验证。
+
+
+## R4｜跨引擎迁移总体路线设计与风险预演
+
+- [R4 跨引擎迁移总体路线与风险预演计划 V0.1](./04-migration-roadmap/current-game-cross-engine-r4-roadmap-and-risk-plan-v0.1.md)
+- R4 形成完整迁移蓝图，不启动真实引擎开发；研究 Unreal Engine、Unity、Godot 的系统映射、复用/适配/重写边界、迁移顺序、风险、回退和验收方式。
+- R4.1～R4.8 分别研究核心逻辑、数据与存档、游戏循环、输入、场景与生命周期、表现层、资源系统、测试与发布。
+- 每个主题采用“现状证据 → 三引擎概念差异 → 故障场景 → 轻量模拟/桌面推演 → 迁移契约与验收标准”的流程。
+- 当前明确不做：硬件与工具链检查、安装引擎、创建真实引擎工程、真实引擎 API 验证、图形性能测试、正式游戏代码改造。
+- R4 完成标准：形成系统复用/重写矩阵、三引擎映射表、风险登记册、存档与版本策略、迁移阶段图、验收和回退标准。完成后再单独决定是否进入 R5。
