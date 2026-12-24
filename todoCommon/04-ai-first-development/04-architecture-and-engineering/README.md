@@ -20,3 +20,11 @@
 - [任务管理载体方案比较](../03-requirement-and-planning/task-management-storage-options.md)：不同存储与工作台方案的能力和代价。
 
 本阶段只定义逻辑架构，不指定数据库、部署方式或 API，也不代表已经批准实施。
+
+## 任务管理数据模型与接口契约
+
+- [AI-First 任务领域数据模型](task-domain-data-model.md)：Task、TaskRelation、Actor、ClaimLease、Decision、AuditEvent、Evidence 等逻辑对象。
+- [AI-First 任务管理 API 契约](task-management-api-contract.md)：创建、查询、更新、状态变更、领取、续租、释放、证据、审查和关闭等逻辑操作。
+- [任务管理契约一致性检查清单](task-management-contract-conformance.md)：未来评估具体载体/API/工具适配器的设计审查清单，尚未执行。
+
+这些文件只定义平台无关语义，不代表已部署 API 或批准物理数据库 Schema。
