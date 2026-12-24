@@ -578,3 +578,38 @@
 4. 未进行工具集成、自动化、真实任务试点、测试、构建、部署或发布。
 5. 本阶段只在 `todoCommon/04-ai-first-development/` 内新增和更新文档。
 
+## 22. AI-First 任务管理系统载体与架构设计
+
+**状态：载体方案比较与逻辑架构草稿已建立；最终选型、平台试点和工具开发尚未开始。**
+
+新增：
+- `03-requirement-and-planning/task-management-storage-options.md`：Markdown/Git、GitHub Issues/Projects、数据库和混合架构比较，列出选型维度和待确认约束。
+- `04-architecture-and-engineering/task-management-reference-architecture.md`：定义人类入口、任务 API/适配器、权威存储、租约协调、审计、证据存储、通知和查询投影等逻辑组件。
+- `03-requirement-and-planning/task-identity-and-linkage.md`：稳定任务 ID、关系类型、外部 ID 映射、拆分/合并/迁移和重复创建控制。
+- `08-multi-agent-collaboration/task-claim-and-concurrency-control.md`：领取协议、租约、心跳、fencing token、并发粒度、过期恢复和幂等副作用控制。
+- `13-knowledge-management/task-history-and-audit-trail.md`：任务快照、追加式审计事件、决策记录、执行证据和保留原则。
+- `templates/task-management-architecture-decision-record.md`：载体与架构选型 ADR 模板。
+
+更新导航：
+- `03-requirement-and-planning/README.md`
+- `04-architecture-and-engineering/README.md`
+- `08-multi-agent-collaboration/README.md`
+- `13-knowledge-management/README.md`（新增）
+- `templates/README.md`
+- 本目录 `README.md`
+
+**当前设计结论：**
+1. 不预先选定 Markdown/Git、GitHub Issues/Projects、数据库或混合架构；须根据真实规模、并发、权限、查询、导出和运维能力做 ADR。
+2. 每项任务只能有一个权威写入源，其他系统只能作为投影、缓存或证据存储，避免双主同步。
+3. Task ID 永久稳定；外部平台 ID 作为映射，不随标题、状态或平台迁移变化。
+4. 任务生命周期状态与执行领取租约分离；租约过期不能推断任务失败或外部副作用未发生。
+5. 多会话领取必须由原子协调机制保护；仅有指派/标签不能视为排他锁。具备 fencing token 的资源才能拒绝过期执行者写入；不具备时采用单一写入者等保守方案。
+6. 当前快照用于快速查询，追加式审计事件用于追溯；不强制采用完整事件溯源架构。
+
+**证据与成熟度边界：**
+- GitHub Issues REST API 文档说明可通过 API 管理 Issue、指派、标签、评论和状态等，但具体权限和字段依平台配置。
+- Git 适合版本化保存文档，但不会自动提供任务租约和业务并发锁。
+- 本阶段为概念方案和官方能力资料核查，不是性能测试、成本测算或真实工作流验证。
+- 未创建 Issue/Project、数据库、API、MCP、自动化或同步服务；未启动多 AI 会话、并发测试或任务试点。
+- 所有新增方法与 ADR 模板保持草稿；最终选型需由用户明确批准。
+- 本阶段只在 `todoCommon/04-ai-first-development/` 内新增和更新文件，未修改其他目录。
