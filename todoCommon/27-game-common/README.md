@@ -26,6 +26,7 @@
 - [rng 深度审计记录](./rng-audit-g0.md)：第二项核心候选能力的状态模型、初始化/存档路径、测试覆盖和算法兼容风险。
 - [step-scheduler 深度审计记录](./step-scheduler-audit-g0.md)：固定逻辑步调度的调用链、生命周期、积压策略和跨游戏复用边界。
 - [errors 深度审计记录](./errors-audit-g0.md)：类型化错误、错误码/context、恢复策略与 27/28 归属分析。
+- [input adapter 深度审计记录](./input-adapter-audit-g0.md)：键盘、触屏、手柄、输入合并与自动驾驶的边界、测试缺口和跨游戏提炼建议。
 
 ## 3. 提炼流程
 
