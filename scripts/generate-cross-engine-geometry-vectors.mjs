@@ -10,7 +10,7 @@ import { rectsOverlap, growRect, segmentIntersectsRect } from "../game/rules/geo
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const output = resolve(root, "todoCommon/26-cross-engine-development/vectors/CASE-06");
-const sourceCommit = process.env.GITHUB_SHA || process.env.CROSS_ENGINE_SOURCE_COMMIT || "unresolved-local";
+const sourceCommit = process.env.CROSS_ENGINE_SOURCE_COMMIT || process.env.GITHUB_SHA || "unresolved-local";
 const baseRect = { x: 0, y: 0, w: 10, h: 10 };
 
 const overlapCases = [
