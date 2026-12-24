@@ -529,3 +529,25 @@
 **来源与证据边界：** Claude Code hooks/settings/skills/subagents 资料和 OpenAI Codex 配置、MCP、prompting 资料均以官方文档链接为依据，核查日期为 2026-12-24。文档不保证所有参数在后续版本不变；CLI 命令和配置字段需执行前再次核对。未在用户设备检查安装版本、账号权益、登录状态或实际配置；没有执行命令、创建配置、启用 hooks/MCP、启动代理或进行工具实测。全部文件保持草稿。
 
 本阶段没有修改本目录以外的任何文件，也没有进行游戏开发、测试、构建、部署或发布。
+
+## 20. AI-First 标准任务执行入口建设
+
+**状态：已建立工具无关任务入口及 Claude Code / Codex 启动模板；工具实测与跨项目验证未开始。**
+
+本阶段仅在 `todoCommon/04-ai-first-development/` 内新增或更新：
+- `templates/standard-task-entry.md`：统一任务卡、执行阶段、阶段门、停止条件、中断恢复、验证和交付要求。
+- `14-tool-adapters/claude-code-task-entry.md`：Claude Code 启动提示词，以及 CLAUDE.md、会话、权限、hooks、Skills 和 subagents 的适配注意事项。
+- `14-tool-adapters/codex-task-entry.md`：Codex 启动提示词，以及 AGENTS.md、配置来源、审批/沙盒、MCP 和 Skills 的适配注意事项。
+- 更新 `templates/README.md`、`14-tool-adapters/README.md`、本目录 `README.md`：建立模板导航和推荐使用顺序。
+
+统一方式为“一份任务定义，多种工具入口”：通用模板负责目标、非目标、授权范围、验收和证据；工具模板只补充各工具的指令加载、会话和权限机制，不改变任务契约。
+
+**证据与成熟度限制：**
+1. 通用模板整合既有任务契约、编码范围控制、中断恢复和证据化验收方法。
+2. Claude Code 会话与 hooks 注意事项参考官方文档；Codex 指令与配置注意事项参考官方文档，核查日期为 2026-12-24。
+3. 尚未在用户设备检查工具版本、实际指令加载、审批/沙盒配置或权限状态。
+4. 未启动 Claude Code 或 Codex，未修改工具配置，未启用 hooks、MCP、Skills 或代理。
+5. 未执行真实任务、测试、构建、部署或发布；三份模板均保持草稿，需经过工具试用和跨项目验证后再评估成熟度。
+
+本阶段没有修改 `todoCommon/04-ai-first-development/` 以外的任何文件。
+
