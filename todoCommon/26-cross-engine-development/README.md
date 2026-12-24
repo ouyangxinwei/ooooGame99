@@ -23,7 +23,7 @@
 - 类型：长期规划 / 候选待研究主题
 - 当前研究对象：正在开发中的游戏项目（优先以 ooooGame99 为样例）
 - 主要引擎范围：Unreal Engine、Unity、Godot
-- 当前阶段：R0 / AUD-01～AUD-10 静态审计完成；R2～R2.7 行为契约、CASE-01～CASE-05 行为向量及独立参考模型已建立；R3.0～R3.9 已完成宿主映射、Python Host Stub、风险模拟、统一测试入口、覆盖矩阵、异步 Save/Restore generation 与 MappingProfile V1。最近一次 main（`90acdaef`）对应的 Cross-Engine Reference Validator（[Run #34](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51536480837)）和 CH01 Behavior Vectors（[Run #36](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51536480929)）均成功；Run #34 的统一 Python harness 为 54 项测试通过。R3.10 当前进入任务定义阶段，聚焦同一存档槽位并发写入、临时数据提交、故障中断与旧有效存档保护；尚未开始 R3.10 模型实现。
+- 当前阶段：R0 / AUD-01～AUD-10 静态审计完成；R2～R2.7 行为契约、CASE-01～CASE-05 行为向量及独立参考模型已建立；R3.0～R3.9 已完成宿主映射、Python Host Stub、风险模拟、统一测试入口、覆盖矩阵、异步 Save/Restore generation 与 MappingProfile V1。最近一次 main（`90acdaef`）对应的 Cross-Engine Reference Validator（[Run #34](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51536480837)）和 CH01 Behavior Vectors（[Run #36](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51536480929)）均成功；Run #34 的统一 Python harness 为 54 项测试通过。R3.10 已完成独立 slot-write 模型与 21 项自动化测试，比较 FIFO、latest-request-wins、并行准备+按序提交三种策略；推荐并行准备+按序提交。Cross-Engine Reference Validator [Run #51538784301](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51538784301) 成功，统一 Python harness 75/75 通过；CH01 行为向量 [Run #51538784230](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51538784230) 成功。
 - 当前限制：现阶段开发设备没有独立显卡，运行完整 3D 引擎编辑器、复杂场景和图形性能测试可能较吃力。因此当前研究不以启动真实引擎或完成图形验证为前提。
 - 状态：候选待研究；R0 初步审计报告已提交，但不是完整逐文件审计或真实引擎兼容性测试。本文件不代表已经批准迁移、采用多引擎架构或开始真实引擎开发。
 
@@ -304,5 +304,6 @@
 ## R3.10｜同一存档槽位并发写入与故障恢复模拟
 
 - [R3.10 任务说明 V0.1](./03-engine-adapter/current-game-adapter-r310-slot-write-and-recovery-simulation-v0.1.md)：定义同一 slot 并发 Save 策略比较、临时数据提交阶段、故障注入场景、旧有效存档保护不变量及验收标准。
-- 当前状态：任务定义已提交；模型、测试和最终并发策略尚未实现/确定。后续先比较 FIFO 串行队列、latest-request-wins、并发准备+序列化提交，再选择最小可验证策略。
-- 边界：仅计划使用独立 Python 模型与现有统一 harness；不修改正式 Save V4，不进行真实文件 IO，不宣称验证了操作系统原子替换或真实引擎存储 API。
+- [R3.10 实施结果 V0.1](./03-engine-adapter/current-game-adapter-r310-slot-write-and-recovery-result-v0.1.md)：新增独立 Python slot-write 模型与 21 项测试；FIFO、latest-request-wins、并行准备+按序提交均完成模拟比较，推荐并行准备+按序提交。
+- 验证：Cross-Engine Reference Validator Run #51538784301 成功；统一 Python harness 75/75 通过（其中 R3.10 为 21/21）；CH01 行为向量 Run #51538784230 成功。
+- 边界：不修改正式 Save V4，不进行真实文件 IO；模型中的提交是抽象内存状态转移，不代表操作系统原子替换、断电持久性或真实引擎存储 API 已验证。
