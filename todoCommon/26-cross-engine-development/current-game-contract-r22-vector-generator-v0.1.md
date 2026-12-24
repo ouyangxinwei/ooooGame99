@@ -99,6 +99,15 @@ todoCommon/26-cross-engine-development/vectors/
 
 注意：向量当前作为 Actions artifact 保存，尚未作为六个独立文件提交到 Git 跟踪目录；artifact 有期限。后续若将它们作为长期契约基线使用，应在独立复核后纳入版本控制。
 
+
+### 4.2 全量项目测试的独立结果
+
+本轮生成器新增到 `scripts/` 后，仓库原有的全量 Node 26 测试工作流也被触发。该工作流结果为 **821 tests：820 passed、1 failed**。失败项是既有文档链接检查（`tests/data/tools.test.js`），报告两条断链：
+- `production/05-assets-and-tools/image-generation-batch-plan-v0.1.md` → `../../../game/asset/README.md`
+- `todoCommon/27-game-common/README.md` → `./step-scheduler-audit-g0.md`
+
+这两条断链与本次跨引擎向量生成器无关，本轮没有修改这些文档或测试。跨引擎专项工作流中的 5 个基准测试文件仍为 **71 passed、0 failed**。因此本轮结论是：R2.2 专项测试和向量生成通过；全量项目测试仍有上述 1 项独立失败，不能表述为全仓测试全部通过。
+
 ## 5. 下一步
 
 工作流成功后，下载 artifact，检查五组 JSON 的字段、事件顺序、RNG 中间值、600 步 scheduler trace、存档迁移结果和 manifest 校验和。之后再建立独立只读参考验证器：它只读取向量、按契约比较实际输出，并输出精确 JSON path 差异，不调用或修改正式游戏逻辑。
