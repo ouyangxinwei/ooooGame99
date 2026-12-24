@@ -244,8 +244,14 @@ def replay_case05(data):
             "state": _state_projection(save["state"]),
             "migratedFrom": original_version,
         }
-    v2_save = migrated["v2"]["save"]
-    serialized = json.loads(json.dumps(v2_save))
+    v2_state = migrated["v2"]["state"]
+    serialized = {
+        "schemaVersion": 4,
+        "createdAt": data["metadata"]["createdAt"],
+        "gameVersion": data["metadata"]["gameVersion"],
+        "checkpointId": v2_state["progress"]["checkpointId"],
+        "state": json.loads(json.dumps(v2_state)),
+    }
     restored = json.loads(json.dumps(serialized["state"]))
     invalid_state = data["invalidRngState"]
     rejected = not (isinstance(invalid_state, int) and not isinstance(invalid_state, bool)
