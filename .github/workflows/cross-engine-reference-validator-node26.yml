@@ -1,0 +1,46 @@
+name: Cross-Engine Reference Vector Validator - Node 26
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/generate-cross-engine-vectors.mjs"
+      - "scripts/validate-cross-engine-vectors.mjs"
+      - "tests/cross-engine/**"
+      - "todoCommon/26-cross-engine-development/**"
+      - ".github/workflows/cross-engine-ch01-vectors-node26.yml"
+      - ".github/workflows/cross-engine-reference-validator-node26.yml"
+  pull_request:
+    paths:
+      - "scripts/generate-cross-engine-vectors.mjs"
+      - "scripts/validate-cross-engine-vectors.mjs"
+      - "tests/cross-engine/**"
+      - "todoCommon/26-cross-engine-development/**"
+      - ".github/workflows/cross-engine-ch01-vectors-node26.yml"
+      - ".github/workflows/cross-engine-reference-validator-node26.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cross-engine-reference-validator-node26-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+      - name: Run validator unit tests
+        run: node --test tests/cross-engine/reference-validator.test.mjs
+      - name: Generate current CH01 vectors
+        run: node scripts/generate-cross-engine-vectors.mjs
+      - name: Verify manifest, checksums, and vector metadata
+        run: |
+          node scripts/validate-cross-engine-vectors.mjs \
+            --vectors-dir todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24
