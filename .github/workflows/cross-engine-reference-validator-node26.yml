@@ -7,6 +7,7 @@ on:
       - "scripts/validate-cross-engine-vectors.mjs"
       - "scripts/cross-engine-reference-model.mjs"
       - "scripts/cross_engine_reference_model.py"
+      - "scripts/cross_engine_host_stub.py"
       - "tests/cross-engine/**"
       - "todoCommon/26-cross-engine-development/**"
       - ".github/workflows/cross-engine-reference-validator-node26.yml"
@@ -16,6 +17,7 @@ on:
       - "scripts/validate-cross-engine-vectors.mjs"
       - "scripts/cross-engine-reference-model.mjs"
       - "scripts/cross_engine_reference_model.py"
+      - "scripts/cross_engine_host_stub.py"
       - "tests/cross-engine/**"
       - "todoCommon/26-cross-engine-development/**"
       - ".github/workflows/cross-engine-reference-validator-node26.yml"
@@ -43,6 +45,10 @@ jobs:
         run: node scripts/generate-cross-engine-vectors.mjs
       - name: Run independent Python reference-model tests
         run: python -m unittest discover -s tests/cross-engine -p "test_*.py" -v
+      - name: Replay CASE-01 through CASE-05 through the engine-agnostic host stub
+        run: |
+          python scripts/cross_engine_host_stub.py \\
+            --vectors-dir todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24
       - name: Replay CASE-01 through CASE-05 independently in Python
         run: |
           python scripts/cross_engine_reference_model.py \
