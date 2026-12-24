@@ -13,8 +13,10 @@
 | 当前 JS 源模块 | Godot 参考代码 | 说明 |
 |---|---|---|
 | `game/rules/movement.js` | [MovementRules.gd](code/MovementRules.gd) | 纯规则函数的 GDScript 对照草案 |
+| `game/rules/state.js` | [GameState.gd](code/GameState.gd) | 八个状态分区的数据结构草案 |
 
 - [移动规则实现说明](research/first-migration-experiment-001-movement.md)
+- [GameState 状态数据结构参考](research/gamestate-reference.md)
 - [当前模块映射](research/current-code-mapping.md)
 
 ## 后续整理方式
