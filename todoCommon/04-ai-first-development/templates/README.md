@@ -41,3 +41,12 @@
 - [任务管理架构决策记录（ADR）模板 V0.1](task-management-architecture-decision-record.md)：记录载体选型、任务 ID、权威源、并发控制、审计、同步、迁移、风险和批准信息。
 
 在选型证据不足时保留“待评审/提案”，不要将 AI 推荐自动写成已批准架构。
+
+
+## 任务管理系统选型与试点模板
+
+- [任务管理架构决策记录（ADR）模板 V0.1](task-management-architecture-decision-record.md)：补充权威源、技术/部署模式、权限、备份、成本、试点准入和复查触发条件。
+- [MVP 最小范围](../04-architecture-and-engineering/task-management-mvp-scope.md)：作为确定首轮能力边界的参考。
+- [低风险试点计划](../04-architecture-and-engineering/task-management-pilot-plan.md)：只有 ADR 获批并获得明确授权后才可执行。
+
+选型建议、试点计划和模板都不构成实施授权；必须由决策者明确批准后再进行外部配置或写操作。
