@@ -1,40 +1,21 @@
-# Unreal Engine 假设迁移研究
+# Unreal Engine 代码参考库
 
-- **状态：** 研究框架已建立；尚未创建 Unreal 工程、编译或运行。
-- **源码基准：** `e957a057c41c16bbb87a4fc941238cab0d615395`（ooooGame99/main，2026-12-24）。
-- **源项目：** JavaScript ES Modules + HTML/CSS + Canvas 2D；第一章 A01–A06 已实现。
-- **目标语言：** 核心规则 C++，场景/行为编排 Blueprint。
-- **难度初判：** **高**，三者中迁移与环境门槛最高；不是不可行。
+- **用途：** 为未来可能的 Unreal Engine 迁移积累重要模块的实现代码参考，不是当前迁移工程。
+- **源码基准：** `e957a057c41c16bbb87a4fc941238cab0d615395`（ooooGame99）。
+- **目标语言：** 核心规则优先考虑 C++；需要场景或编辑器编排时再记录 Blueprint 方向。
+- **上手难度初判：** 高；这是学习和理解门槛判断，不代表未来迁移工作量。
+- **当前原则：** 只写重要模块的代码草案与必要说明；不准备开发环境、不创建完整工程、不编译、不运行、不测试。
 
-## 迁移范围
+统一规则见仓库根目录 [ENGINE-CODE-REFERENCE-GUIDELINES.md](../ENGINE-CODE-REFERENCE-GUIDELINES.md)。
 
-| 当前源码 | Unreal 方向 |
+## 参考方向
+
+| 当前 JS 源模块 | Unreal 参考方向 |
 |---|---|
-| `game/rules/` | 普通 C++ 规则模块，按需使用 UObject |
-| `state.js` / `step.js` | C++ 数据结构 + 固定逻辑步规则服务 |
-| `game/data/` | JSON、DataAsset、DataTable |
-| `game/app/` | GameInstance / Subsystem / Controller 等 |
-| `game/input/` | Enhanced Input，分别验证键盘/触屏/手柄 |
-| `game/render/` | Actor/Component、Paper2D 或自定义渲染（需重写） |
-| `game/ui/` | UMG / Widget Blueprint（HTML/CSS 需重做） |
-| `game/save/` | USaveGame + 现有 JSON 存档转换 |
+| `game/rules/` | 普通 C++ 规则代码，保持与引擎对象解耦 |
+| GameState / `state.js` | C++ 数据结构；确有需要时再考虑 USTRUCT |
+| `step.js` | 独立逻辑步规则服务，未来再决定与 Tick 的关系 |
+| `game/data/` | JSON；必要时再评估 DataAsset / DataTable |
+| 输入、渲染、UI、存档 | 先记录关键映射和引擎差异，暂不铺开完整实现 |
 
-## 重要约束
-
-当前项目通过浏览器交付。UE 5.9 Web/Wasm 目标目前为实验性支持，官方发行说明指出当前只支持 code-based projects。对本项目而言，Web 交付适配是高风险项，必须在实际版本和工程类型下验证，不能据此认定可直接发布。
-
-核心规则建议用 C++ 建立清晰、可测试的数据与逻辑边界；Blueprint 用于场景、对象行为和编辑器侧编排。纯 Blueprint 复杂图可能难维护，全 C++ 则提高初始编译和环境门槛。
-
-## 第一轮
-
-先映射状态结构和一个纯规则函数，保持固定逻辑步、事件顺序、随机数可复现和自动模拟；再验证最小工程、输入和最小画面。不要一开始迁移整个渲染系统。
-
-## 成熟度
-
-L0 概念；L1 伪代码；L2 目标语言草案（未编译/未运行）；L3 最小工程可编译；L4 运行验证；L5 边界测试通过。当前草案最高 L2。
-
-## 官方资料
-
-- [Unreal C++ programming](https://dev.epicgames.com/documentation/unreal-engine/programming-with-cplusplus-in-unreal-engine)
-- [Blueprint vs. C++](https://dev.epicgames.com/documentation/unreal-engine/coding-in-unreal-engine-blueprint-vs-cplusplus)
-- [UE 5.9 Web Platform release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes)
+后续按重要性选择真实源模块，先理解 JavaScript 的数据结构和行为，再写 C++ / Blueprint 对照草案。未来迁移时按届时 Unreal 版本、项目类型和构建方式重新核对；当前示例不保证可直接运行。
