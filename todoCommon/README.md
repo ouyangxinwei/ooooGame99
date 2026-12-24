@@ -18,37 +18,37 @@
 
 ## 主题清单
 
-| 主题 | 关注范围 | 当前状态 |
-|---|---|---|
-| [多技术栈与跨技术架构](01-multi-tech-stack/README.md) | 不同语言、前后端、接口、模块复用与系统集成 | 待整理 |
-| [多语言与国际化](02-i18n/README.md) | 多语言资源、文本管理与地区化适配 | 待整理 |
-| [数据库与数据模型](03-database-architecture/README.md) | 数据建模、持久化、迁移、存档与数据库适配 | 待整理 |
-| [AI-First 游戏开发与提示词体系](04-ai-first-development/README.md) | AI 全生命周期协作、提示词资产与工作流程复用 | 待决策 |
-| [调试日志：记录参数和结果](05-debug-log/README.md) | 诊断日志、错误现场、导出与重放 | 暂缓 |
-| [安全与隐私保护](06-security-privacy/README.md) | 威胁建模、权限边界、敏感数据与安全基线 | 候选待研究 |
-| [性能分析与优化](07-performance-profiling/README.md) | 性能指标、基准测量、瓶颈定位与回归 | 候选待研究 |
-| [配置与环境管理](08-configuration-environment/README.md) | 环境差异、配置分层、密钥注入与变更追踪 | 候选待研究 |
-| [资源与内容生产流水线](09-asset-content-pipeline/README.md) | 内容导入、校验、转换、版本管理与构建发布 | 候选待研究 |
-| [备份与灾难恢复](10-backup-disaster-recovery/README.md) | 备份策略、恢复目标、恢复演练与故障恢复 | 候选待研究 |
-| [第三方依赖与供应链管理](11-dependency-supply-chain/README.md) | 依赖清单、版本、许可证、漏洞与来源可信度 | 候选待研究 |
-| [产品数据分析与使用统计](12-product-analytics/README.md) | 使用事件、产品指标、数据质量与隐私边界 | 候选待研究 |
-| [跨平台与设备兼容性](13-cross-platform-compatibility/README.md) | 平台/设备矩阵、兼容性验证与回归 | 候选待研究 |
-| [功能开关与动态配置](14-feature-flags-remote-config/README.md) | 灰度启用、运行时参数、回滚与配置审计 | 候选待研究 |
-| [后台任务与事件处理](15-background-jobs-events/README.md) | 异步任务、队列、重试、幂等与失败恢复 | 候选待研究 |
-| [系统可观测性与运行监控](16-observability-monitoring/README.md) | 系统健康、运行指标、日志关联、追踪与告警 | 候选待研究 |
-| [无障碍与包容性设计](17-accessibility-inclusive-design/README.md) | 键盘操作、辅助技术、内容感知与可访问性验证 | 候选待研究 |
-| [用户体验与可用性验证](18-ux-usability-validation/README.md) | 用户任务、可用性测试、体验问题与改进验证 | 候选待研究 |
-| [通知与消息交付](19-notification-delivery/README.md) | 通知渠道、发送状态、用户偏好与交付可靠性 | 候选待研究 |
-| [离线优先与数据同步](20-offline-first-sync/README.md) | 离线操作、多端同步、冲突检测与恢复 | 候选待研究 |
-| [搜索与索引系统](21-search-indexing/README.md) | 全文检索、筛选排序、索引更新与相关性 | 候选待研究 |
-| [状态机与业务流程建模](22-state-machine-workflow/README.md) | 状态定义、合法转换、流程约束与异常恢复 | 整理中（第一优先研究） |
-| [插件与扩展架构](23-plugin-extension-architecture/README.md) | 插件接口、注册发现、生命周期、隔离与兼容 | 候选待研究 |
-| [发布与版本治理](24-release-version-governance/README.md) | 版本标识、发布记录、兼容策略、升级与回退 | 候选待研究 |
-| [文档与知识资产治理](25-documentation-knowledge-governance/README.md) | 文档权威来源、版本、有效性、重复与过期治理 | 候选待研究 |
-| [跨游戏引擎开发与引擎适配](26-cross-engine-development/README.md) | 引擎能力评估、引擎无关核心、适配层、资源迁移、工具链与 AI 跨引擎开发 | 候选待研究 |
-| [游戏项目通用能力提炼](27-game-common/README.md) | 从当前游戏提炼可复用到其他游戏的规则、运行时服务、数据与工具能力 | 候选待研究 |
-| [应用项目通用能力提炼](28-application-common/README.md) | 从不同类型项目提炼可复用的软件基础能力、工程模块与项目资产 | 候选待研究 |
-| [Claude Code 工作量统计与会话追踪工具](29-claude-code-workload-tracking/README.md) | 开发任务工作量、会话关联、Token 统计和证据汇总 | 工具已验收；0036 试点中 |
+| 编号 | 主题 | 关注范围 | 当前状态 |
+|---|---|---|---|
+| 01 | [多技术栈与跨技术架构](01-multi-tech-stack/README.md) | 不同语言、前后端、接口、模块复用与系统集成 | 待整理 |
+| 02 | [多语言与国际化](02-i18n/README.md) | 多语言资源、文本管理与地区化适配 | 待整理 |
+| 03 | [数据库与数据模型](03-database-architecture/README.md) | 数据建模、持久化、迁移、存档与数据库适配 | 待整理 |
+| 04 | [AI-First 游戏开发与提示词体系](04-ai-first-development/README.md) | AI 全生命周期协作、提示词资产与工作流程复用 | 待决策 |
+| 05 | [调试日志：记录参数和结果](05-debug-log/README.md) | 诊断日志、错误现场、导出与重放 | 暂缓 |
+| 06 | [安全与隐私保护](06-security-privacy/README.md) | 威胁建模、权限边界、敏感数据与安全基线 | 候选待研究 |
+| 07 | [性能分析与优化](07-performance-profiling/README.md) | 性能指标、基准测量、瓶颈定位与回归 | 候选待研究 |
+| 08 | [配置与环境管理](08-configuration-environment/README.md) | 环境差异、配置分层、密钥注入与变更追踪 | 候选待研究 |
+| 09 | [资源与内容生产流水线](09-asset-content-pipeline/README.md) | 内容导入、校验、转换、版本管理与构建发布 | 候选待研究 |
+| 10 | [备份与灾难恢复](10-backup-disaster-recovery/README.md) | 备份策略、恢复目标、恢复演练与故障恢复 | 候选待研究 |
+| 11 | [第三方依赖与供应链管理](11-dependency-supply-chain/README.md) | 依赖清单、版本、许可证、漏洞与来源可信度 | 候选待研究 |
+| 12 | [产品数据分析与使用统计](12-product-analytics/README.md) | 使用事件、产品指标、数据质量与隐私边界 | 候选待研究 |
+| 13 | [跨平台与设备兼容性](13-cross-platform-compatibility/README.md) | 平台/设备矩阵、兼容性验证与回归 | 候选待研究 |
+| 14 | [功能开关与动态配置](14-feature-flags-remote-config/README.md) | 灰度启用、运行时参数、回滚与配置审计 | 候选待研究 |
+| 15 | [后台任务与事件处理](15-background-jobs-events/README.md) | 异步任务、队列、重试、幂等与失败恢复 | 候选待研究 |
+| 16 | [系统可观测性与运行监控](16-observability-monitoring/README.md) | 系统健康、运行指标、日志关联、追踪与告警 | 候选待研究 |
+| 17 | [无障碍与包容性设计](17-accessibility-inclusive-design/README.md) | 键盘操作、辅助技术、内容感知与可访问性验证 | 候选待研究 |
+| 18 | [用户体验与可用性验证](18-ux-usability-validation/README.md) | 用户任务、可用性测试、体验问题与改进验证 | 候选待研究 |
+| 19 | [通知与消息交付](19-notification-delivery/README.md) | 通知渠道、发送状态、用户偏好与交付可靠性 | 候选待研究 |
+| 20 | [离线优先与数据同步](20-offline-first-sync/README.md) | 离线操作、多端同步、冲突检测与恢复 | 候选待研究 |
+| 21 | [搜索与索引系统](21-search-indexing/README.md) | 全文检索、筛选排序、索引更新与相关性 | 候选待研究 |
+| 22 | [状态机与业务流程建模](22-state-machine-workflow/README.md) | 状态定义、合法转换、流程约束与异常恢复 | 整理中（第一优先研究） |
+| 23 | [插件与扩展架构](23-plugin-extension-architecture/README.md) | 插件接口、注册发现、生命周期、隔离与兼容 | 候选待研究 |
+| 24 | [发布与版本治理](24-release-version-governance/README.md) | 版本标识、发布记录、兼容策略、升级与回退 | 候选待研究 |
+| 25 | [文档与知识资产治理](25-documentation-knowledge-governance/README.md) | 文档权威来源、版本、有效性、重复与过期治理 | 候选待研究 |
+| 26 | [跨游戏引擎开发与引擎适配](26-cross-engine-development/README.md) | 引擎能力评估、引擎无关核心、适配层、资源迁移、工具链与 AI 跨引擎开发 | 候选待研究 |
+| 27 | [游戏项目通用能力提炼](27-game-common/README.md) | 从当前游戏提炼可复用到其他游戏的规则、运行时服务、数据与工具能力 | 候选待研究 |
+| 28 | [应用项目通用能力提炼](28-application-common/README.md) | 从不同类型项目提炼可复用的软件基础能力、工程模块与项目资产 | 候选待研究 |
+| 29 | [Claude Code 工作量统计与会话追踪工具](29-claude-code-workload-tracking/README.md) | 开发任务工作量、会话关联、Token 统计和证据汇总 | 工具已验收；0036 试点中 |
 
 
 ## 全局优先级评估
