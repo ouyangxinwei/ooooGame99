@@ -12,18 +12,18 @@
 ├── 00-overview/                 # 研究总览与初始基线（R0）
 ├── 01-current-game-audit/       # 当前游戏代码与架构审计（AUD-01～AUD-10）
 ├── 02-behavior-contracts/       # 行为契约、向量与跨语言参考模型（R2～R2.7）
-└── 03-engine-adapter/           # 引擎宿主适配、风险模拟与测试（R3.0～R3.9）
+└── 03-engine-adapter/           # 引擎宿主适配、风险模拟与测试（R3.0～R3.10）
 ```
 
 - 00-overview/：保存 R0 初始审计基线。
 - 01-current-game-audit/：集中保存 AUD-01 至 AUD-10 专项审计。
 - 02-behavior-contracts/：集中保存 R2 及 R2.1～R2.7 行为契约和参考模型文档。
-- 03-engine-adapter/：集中保存 R3.0 及 R3.1～R3.9 宿主适配与风险模拟文档。
+- 03-engine-adapter/：集中保存 R3.0 及 R3.1～R3.10 宿主适配、风险模拟与测试文档。
 
 - 类型：长期规划 / 候选待研究主题
 - 当前研究对象：正在开发中的游戏项目（优先以 ooooGame99 为样例）
 - 主要引擎范围：Unreal Engine、Unity、Godot
-- 当前阶段：R0 / AUD-01 至 AUD-10 静态审计已完成；R2 行为契约草案及 5 个用例候选已提交；R2.1 已锁定 CH01 测试数据 profile；R2.2 专项工作流通过：71 项基准测试全部通过，CASE-01～CASE-05 向量已生成并完成 SHA-256 与关键字段抽查。另一次全量项目测试为 820/821 通过，唯一失败是两条既有文档断链（详见 R2.2 报告），不属于本轮跨引擎向量测试。R2.3 已加入独立 JSON 完整性与结构比较器；R2.4 建立 CASE-03 RNG、CASE-04 Scheduler 的独立 JavaScript 参考重放；R2.5 已通过 Python 独立重放 CASE-03 / CASE-04；R2.6 扩展 CASE-01 / CASE-02 的移动与区域进入事件行为投影；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #8](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497039763)）。R2.7 增加 CASE-05 存档迁移与恢复的 Python 独立投影复核；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #15](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497940774)）。R3.0 已完成 Unreal / Unity / Godot 最小宿主适配原型设计，定义共同端口、各引擎宿主映射、生命周期和 CASE-01～CASE-05 验收协议；未创建真实引擎工程。R3.1 已加入 Python 引擎无关 Host Stub、8 项宿主单测及 CASE-01～CASE-05 向量回放入口；规则投影继续使用独立参考模型，不导入正式 game 运行时代码，真实引擎仍未验证。 R3.2 已完成 Unreal Engine 5.6 单引擎最小宿主适配骨架设计；R3.3 已完成 Unreal 适配风险桌面推演，覆盖 15 个故障场景并识别 5 项契约缺口；R3.4 已将多设备输入仲裁、规则步失败、表现事件失败、坐标映射 profile 和 World transition 顺序细化为引擎无关契约，并定义 10 项后续 Host Stub 测试；R3.4 仅完成文档契约，不代表代码或真实 UE 验证。
+- 当前阶段：R0 / AUD-01～AUD-10 静态审计完成；R2～R2.7 行为契约、CASE-01～CASE-05 行为向量及独立参考模型已建立；R3.0～R3.9 已完成宿主映射、Python Host Stub、风险模拟、统一测试入口、覆盖矩阵、异步 Save/Restore generation 与 MappingProfile V1。最近一次 main（`90acdaef`）对应的 Cross-Engine Reference Validator（[Run #34](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51536480837)）和 CH01 Behavior Vectors（[Run #36](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51536480929)）均成功；Run #34 的统一 Python harness 为 54 项测试通过。R3.10 当前进入任务定义阶段，聚焦同一存档槽位并发写入、临时数据提交、故障中断与旧有效存档保护；尚未开始 R3.10 模型实现。
 - 当前限制：现阶段开发设备没有独立显卡，运行完整 3D 引擎编辑器、复杂场景和图形性能测试可能较吃力。因此当前研究不以启动真实引擎或完成图形验证为前提。
 - 状态：候选待研究；R0 初步审计报告已提交，但不是完整逐文件审计或真实引擎兼容性测试。本文件不代表已经批准迁移、采用多引擎架构或开始真实引擎开发。
 
@@ -299,3 +299,10 @@
 - 新增独立 Python 模型：`scripts/cross_engine_r39_save_restore_model.py`、`scripts/cross_engine_r39_mapping_profile.py`；新增 `tests/cross-engine/test_r39_save_restore_model.py`，覆盖异步保存快照、恢复请求乱序、generation 失效、非法恢复原子性、重复/迟到回调、MappingProfile V1 校验、边界策略、正逆变换与校准样例。
 - 现有 Python harness 自动发现测试；专项 workflow 增加两个 R3.9 模型脚本的 push / pull_request path filters。
 - 不修改正式 Save V4 或游戏规则，不代表真实 Unreal async save/load、线程、UObject 生命周期、目标平台 slot 并发或真实坐标校准已验证。
+
+
+## R3.10｜同一存档槽位并发写入与故障恢复模拟
+
+- [R3.10 任务说明 V0.1](./03-engine-adapter/current-game-adapter-r310-slot-write-and-recovery-simulation-v0.1.md)：定义同一 slot 并发 Save 策略比较、临时数据提交阶段、故障注入场景、旧有效存档保护不变量及验收标准。
+- 当前状态：任务定义已提交；模型、测试和最终并发策略尚未实现/确定。后续先比较 FIFO 串行队列、latest-request-wins、并发准备+序列化提交，再选择最小可验证策略。
+- 边界：仅计划使用独立 Python 模型与现有统一 harness；不修改正式 Save V4，不进行真实文件 IO，不宣称验证了操作系统原子替换或真实引擎存储 API。
