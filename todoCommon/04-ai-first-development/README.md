@@ -124,3 +124,21 @@
 
 **成熟度与边界：** 三份文件均为草稿，完成了文档整合和官方资料核查，尚未在真实 Claude Code/Codex 环境执行，也未进行跨项目试用。本阶段只新增和更新本目录内的文档，不涉及游戏开发、测试、构建、部署或发布。
 
+## 14. AI-First 任务生命周期管理
+
+已建立从请求提出到任务关闭和复盘的通用生命周期方法，补齐标准任务启动入口之前的登记、分流、排序和准备，以及执行之后的审查、验收、归档和反馈。
+
+核心文档：
+- [任务生命周期总览](03-requirement-and-planning/task-lifecycle-overview.md)
+- [任务提出、接收与登记](03-requirement-and-planning/task-intake-and-registration.md)
+- [任务优先级与依赖管理](03-requirement-and-planning/priority-and-dependency-management.md)
+- [任务状态与进度管理](03-requirement-and-planning/task-state-and-progress.md)
+- [任务验收、关闭与复盘](07-review-and-acceptance/task-closure-and-retrospective.md)
+- [任务生命周期记录模板](templates/task-lifecycle-record.md)
+
+整体流程：提出 → 登记 → 澄清/分流 → 评估/排序 → 准备就绪 → 承诺执行 → 执行中 → 审查/验收 → 关闭/归档 → 复盘/反馈。
+
+AI 可协助整理信息、分析优先级、发现依赖、汇总状态和起草报告；优先级承诺、资源分配、范围变更、风险接受和最终验收由授权决策者确认。
+
+**成熟度与边界：** 本阶段完成通用方法文档与模板建设，全部保持草稿；未在任何项目中创建或更新实际任务、重排任务优先级、改变任务状态或执行项目工作。未运行测试、构建、部署或发布。
+
