@@ -1,0 +1,367 @@
+# AI-First 游戏开发体系：文件清单与建设路线 V0.1
+
+## 1. 文档目的与状态
+
+本文是 `todoCommon/04-ai-first-development/` 的正式规划基线，记录已确认的目录结构、文件职责、建设优先级、首批文件、实践来源和实施阶段。
+
+**当前状态：规划已确认；实际方法文件尚未建设。** 本文件只规划知识资产，不构成任何游戏功能开发任务，也不代表已经完成测试或验证。
+
+## 2. 已确认决策
+
+| 项目 | 决定 |
+|---|---|
+| 建设范围 | 完整 AI-First 游戏开发体系 |
+| 目录结构 | 保留 00–14 全部主题目录 |
+| 案例管理 | 只保存提炼结果和原项目资料链接，不复制项目专用内容 |
+| 首批顺序 | 软件工程核心优先 |
+| 工具策略 | 通用方法与工具适配分离 |
+| 建设节奏 | 先治理和索引，再提炼实践，逐步扩展 |
+| 本次范围 | 只提交本规划目录内的规划文档，不进行实际开发或测试 |
+
+## 3. 最终目录结构
+
+```text
+04-ai-first-development/
+├── README.md
+├── 00-governance/
+├── 01-idea-and-product/
+├── 02-game-design/
+├── 03-requirement-and-planning/
+├── 04-architecture-and-engineering/
+├── 05-ai-coding/
+├── 06-testing-and-debugging/
+├── 07-review-and-acceptance/
+├── 08-multi-agent-collaboration/
+├── 09-context-and-recovery/
+├── 10-art-and-asset-generation/
+├── 11-release-and-maintenance/
+├── 12-workload-and-cost/
+├── 13-knowledge-management/
+├── 14-tool-adapters/
+├── templates/
+└── examples/
+```
+
+以上是目标结构，不要求一次性创建所有空目录或填满全部文件。目录在首次有实际内容时创建，避免产生大量空目录。
+
+## 4. 各目录文件清单与职责
+
+优先级定义：
+
+- **P0：基础文件**——第一阶段建立治理、索引和可复用模板。
+- **P1：工程核心**——工程核心阶段完成。
+- **P2：扩展内容**——按实际需求逐步建设，不预先填充空洞内容。
+
+### 00-governance/：总体治理
+
+| 文件 | 优先级 | 内容职责 |
+|---|---|---|
+| README.md | P0 | 治理规范导航、适用范围和规则入口 |
+| structure-and-maintenance.md | P0 | 目录、命名、分类、更新和归档规则 |
+| maturity-standard.md | P0 | 草稿、试用、已验证、已废弃等成熟度标准 |
+| prompt-quality-standard.md | P1 | 提示词质量标准和检查清单 |
+| ai-development-principles.md | P1 | AI 开发原则、职责边界、证据要求 |
+| change-and-version-management.md | P2 | 版本升级、变更记录、废弃与替代机制 |
+
+### 01-idea-and-product/：创意与产品规划
+
+| 文件 | 优先级 | 内容职责 |
+|---|---|---|
+| README.md | P2 | 创意与产品分析入口 |
+| idea-evaluation.md | P2 | 创意可行性、创新性和风险评估 |
+| game-product-planning.md | P2 | 目标用户、核心体验和产品定位 |
+| market-and-competitor-analysis.md | P2 | 市场调研和竞品分析 |
+| scope-and-mvp-definition.md | P2 | MVP、最小可玩版本和范围控制 |
+
+### 02-game-design/：游戏设计
+
+| 文件 | 优先级 | 内容职责 |
+|---|---|---|
+| README.md | P2 | 游戏设计 AI 方法入口 |
+| gameplay-design.md | P2 | 核心玩法、循环、操作和反馈 |
+| system-and-mechanics-design.md | P2 | 游戏系统、机制和规则 |
+| level-and-mission-design.md | P2 | 关卡、任务、路线和探索设计 |
+| narrative-and-character-design.md | P2 | 剧情、角色、对话和叙事 |
+| economy-and-balance-design.md | P2 | 经济系统、数值和平衡 |
+| design-review.md | P2 | 设计冲突、完整性和可实现性审查 |
+
+### 03-requirement-and-planning/：需求与任务规划
+
+| 文件 | 优先级 | 内容职责 |
+|---|---|---|
+| README.md | P0 | 需求与任务规划入口 |
+| requirement-clarification.md | P1 | 模糊需求澄清和缺失信息识别 |
+| requirement-analysis.md | P1 | 需求拆分、依赖和影响分析 |
+| scope-and-priority.md | P1 | 目标、非目标、优先级和范围控制 |
+| task-decomposition.md | P0 | 大型需求拆分为可执行任务 |
+| task-contract.md | P0 | 目标、输入、约束、交付物和验收标准 |
+| dependency-and-scheduling.md | P1 | 任务依赖、并行条件和执行顺序 |
+| work-order-generation.md | P0 | AI 生成标准化工作订单 |
+| progress-and-status-report.md | P1 | 任务状态、进度和风险报告 |
+
+### 04-architecture-and-engineering/：架构与工程
+
+| 文件 | 优先级 | 内容职责 |
+|---|---|---|
+| README.md | P0 | 架构与工程入口 |
+| existing-system-audit.md | P1 | 现有系统、代码和数据能力审查 |
+| architecture-analysis.md | P1 | 架构分析和技术边界 |
+| reuse-first-principle.md | P0 | 优先复用现有能力，避免重复开发 |
+| configuration-vs-code.md | P1 | 判断配置解决还是新增代码 |
+| module-boundary-design.md | P2 | 模块职责、依赖和接口 |
+| data-and-interface-contract.md | P2 | 数据模型、接口契约和兼容性 |
+| technical-decision-record.md | P1 | AI 辅助技术决策和决策记录 |
+| architecture-impact-analysis.md | P1 | 修改影响、依赖关系和风险分析 |
+
+### 05-ai-coding/：AI 编码与重构
+
+| 文件 | 优先级 | 内容职责 |
+|---|---|---|
+| README.md | P0 | AI 编码方法入口 |
+| coding-task-execution.md | P1 | AI 接收任务后的执行流程 |
+| coding-scope-control.md | P0 | 修改范围、禁止事项和文件边界 |
+| code-understanding-and-tracing.md | P1 | 阅读代码、调用链和数据流 |
+| implementation-strategy.md | P1 | 实现方案比较和最小改动 |
+| safe-refactoring.md | P1 | 安全重构、兼容性和回归要求 |
+| bug-fix-implementation.md | P1 | 从根因分析到修复 |
+| code-and-documentation-sync.md | P1 | 代码和文档同步 |
+| implementation-report.md | P1 | 修改内容、文件清单和执行报告 |
+
+### 06-testing-and-debugging/：测试与问题排查
+
+| 文件 | 优先级 | 内容职责 |
+|---|---|---|
+| README.md | P0 | 测试和排错入口 |
+| test-strategy.md | P1 | 测试层级和测试策略 |
+| test-case-generation.md | P1 | 根据需求和设计生成测试 |
+| automated-testing.md | P1 | 自动化测试设计和执行 |
+| simulation-playthrough.md | P0 | 自动模拟游玩和主流程验证 |
+| bug-root-cause-analysis.md | P1 | Bug 根因分析 |
+| regression-testing.md | P1 | 回归测试和影响范围 |
+| test-evidence-management.md | P1 | 测试结果、日志、截图和证据 |
+| manual-acceptance-testing.md | P2 | 真人键盘、手柄、触屏等体验测试 |
+
+自动脚本模拟和真人操作体验是不同的验证方式，不能互相替代。具体项目可以根据阶段安排优先级。
+
+### 07-review-and-acceptance/：审查与验收
+
+| 文件 | 优先级 | 内容职责 |
+|---|---|---|
+| README.md | P0 | 审查与验收入口 |
+| independent-code-review.md | P1 | 独立于实现者的代码审查 |
+| design-implementation-review.md | P1 | 设计与实现一致性检查 |
+| requirement-coverage-review.md | P1 | 需求覆盖率审查 |
+| risk-and-regression-review.md | P1 | 风险和回归影响审查 |
+| evidence-based-acceptance.md | P0 | 依据证据验收，不凭口头报告 |
+| completion-and-handoff.md | P1 | 完成条件、遗留事项和交接 |
+
+### 08-multi-agent-collaboration/：多 AI 协作
+
+| 文件 | 优先级 | 内容职责 |
+|---|---|---|
+| README.md | P2 | 多 AI 协作入口 |
+| role-and-responsibility-design.md | P2 | 规划、实现、测试、审核等角色 |
+| task-dispatch.md | P2 | 工作包拆分和任务派发 |
+| parallel-execution.md | P2 | 并行执行和依赖控制 |
+| shared-resource-protection.md | P2 | 共享文件和分支冲突防护 |
+| integration-and-conflict-resolution.md | P2 | 多代理成果整合 |
+| collaboration-handoff.md | P2 | 多会话交接 |
+
+### 09-context-and-recovery/：上下文与任务恢复
+
+| 文件 | 优先级 | 内容职责 |
+|---|---|---|
+| README.md | P2 | 长期任务管理入口 |
+| context-preparation.md | P2 | 为 AI 准备必要项目上下文 |
+| long-running-task-management.md | P2 | 长任务执行和阶段性记录 |
+| interruption-and-recovery.md | P2 | 中断后的检查与恢复 |
+| duplicate-work-prevention.md | P2 | 防止重复执行 |
+| session-handoff.md | P2 | 会话切换和继续执行 |
+| task-state-checkpoint.md | P2 | 阶段性检查点 |
+
+### 10-art-and-asset-generation/：美术与资源生成
+
+| 文件 | 优先级 | 内容职责 |
+|---|---|---|
+| README.md | P2 | AI 美术生产入口 |
+| visual-requirement-analysis.md | P2 | 视觉需求分析 |
+| image-prompt-engineering.md | P2 | 图片生成提示词 |
+| reference-image-management.md | P2 | 参考图和风格管理 |
+| iterative-image-generation.md | P2 | 图片多轮修改 |
+| character-and-environment-generation.md | P2 | 角色、场景和环境生成 |
+| animation-and-vfx-generation.md | P2 | 动画与特效 |
+| audio-generation.md | P2 | 音乐、音效和语音 |
+| asset-quality-review.md | P2 | 尺寸、透明度、风格和质量检查 |
+| asset-license-and-source-tracking.md | P2 | 资源来源、授权和追踪 |
+
+### 11-release-and-maintenance/：发布与维护
+
+| 文件 | 优先级 | 内容职责 |
+|---|---|---|
+| README.md | P2 | 发布维护入口 |
+| git-operation-safety.md | P2 | Git 状态检查、分支和提交 |
+| commit-and-change-report.md | P2 | 提交范围和变更说明 |
+| ci-and-build-validation.md | P2 | CI、构建和验证 |
+| release-version-management.md | P2 | 版本声明和发布记录 |
+| deployment-verification.md | P2 | 部署结果核实 |
+| rollback-and-recovery.md | P2 | 发布失败和回滚 |
+| maintenance-and-debt-management.md | P2 | 技术债和后续维护 |
+
+### 12-workload-and-cost/：工作量与成本
+
+| 文件 | 优先级 | 内容职责 |
+|---|---|---|
+| README.md | P2 | AI 工作量管理入口 |
+| token-usage-analysis.md | P2 | Token 使用量分析 |
+| active-time-estimation.md | P2 | AI 活跃时间估算 |
+| task-cost-attribution.md | P2 | 工作量与任务关联 |
+| model-and-tool-comparison.md | P2 | 模型和工具效率对比 |
+| productivity-metrics.md | P2 | 生产效率指标 |
+| workload-reporting.md | P2 | 阶段和最终报告 |
+
+### 13-knowledge-management/：知识管理
+
+| 文件 | 优先级 | 内容职责 |
+|---|---|---|
+| README.md | P2 | 知识管理入口 |
+| knowledge-source-of-truth.md | P2 | 文档权威来源管理 |
+| experience-extraction.md | P2 | 从真实项目提炼通用经验 |
+| prompt-library-management.md | P2 | 提示词索引和去重 |
+| documentation-maintenance.md | P2 | 文档更新与过期检查 |
+| cross-project-reuse.md | P2 | 跨项目复用 |
+| failed-experience-management.md | P2 | 失败经验和反例管理 |
+
+### 14-tool-adapters/：AI 工具适配
+
+| 文件 | 优先级 | 内容职责 |
+|---|---|---|
+| README.md | P2 | 工具适配入口 |
+| tool-selection-guide.md | P2 | 不同 AI 工具选择原则 |
+| claude-code-adapter.md | P2 | Claude Code 特有能力和约束 |
+| codex-adapter.md | P2 | Codex 特有能力和约束 |
+| other-tools-adapter-template.md | P2 | 其他 AI 工具适配模板 |
+| tool-capability-comparison.md | P2 | 工具能力和适用场景对比 |
+
+## 5. 公共模板 templates/
+
+| 文件 | 用途 |
+|---|---|
+| README.md | 模板目录说明和使用规则 |
+| prompt-template.md | 提示词标准模板 |
+| workflow-template.md | 工作流程模板 |
+| work-order-template.md | AI 工作订单模板 |
+| review-template.md | 审查报告模板 |
+| test-plan-template.md | 测试计划模板 |
+| handoff-template.md | 任务交接模板 |
+| decision-record-template.md | 决策记录模板 |
+| experience-case-template.md | 实践案例模板 |
+
+模板只定义必要字段，不要求所有任务都使用复杂表格或冗长文档。
+
+## 6. 实践案例 examples/
+
+案例只保存提炼结果和原项目资料链接，不复制项目专用原文。
+
+| 文件 | 用途 |
+|---|---|
+| README.md | 案例目录索引和收录规则 |
+| experience-register.md | 实践来源登记表 |
+| engineering-examples.md | 任务拆分、编码、测试和审核案例索引 |
+| creative-examples.md | 玩法、关卡、美术生成案例索引 |
+| collaboration-examples.md | 多 AI 协作和任务恢复案例索引 |
+| workload-examples.md | 工作量分析案例索引 |
+
+每个案例至少登记：案例编号、名称、来源项目、原始文件链接、对应通用主题、原实践目的、提炼后的通用方法、已验证范围、未验证范围和后续改进。
+
+## 7. 第一阶段：基础文件清单（19 份）
+
+第一阶段只建立治理、索引、模板和工程核心入口。以下 19 份是第一阶段计划交付文件，不代表本次提交已经创建它们。
+
+| 序号 | 文件路径 | 本阶段内容 |
+|---:|---|---|
+| 1 | README.md | 总入口、目录导航、建设状态 |
+| 2 | 00-governance/README.md | 治理规范导航 |
+| 3 | 00-governance/structure-and-maintenance.md | 目录和维护规则 |
+| 4 | 00-governance/maturity-standard.md | 成熟度标准 |
+| 5 | 03-requirement-and-planning/README.md | 需求规划入口 |
+| 6 | 03-requirement-and-planning/task-decomposition.md | 任务拆分方法 |
+| 7 | 03-requirement-and-planning/task-contract.md | 任务契约 |
+| 8 | 03-requirement-and-planning/work-order-generation.md | 工作订单生成 |
+| 9 | 04-architecture-and-engineering/README.md | 架构工程入口 |
+| 10 | 04-architecture-and-engineering/reuse-first-principle.md | 复用优先原则 |
+| 11 | 05-ai-coding/README.md | 编码入口 |
+| 12 | 05-ai-coding/coding-scope-control.md | 编码范围控制 |
+| 13 | 06-testing-and-debugging/README.md | 测试入口 |
+| 14 | 06-testing-and-debugging/simulation-playthrough.md | 自动模拟游玩 |
+| 15 | 07-review-and-acceptance/README.md | 审查入口 |
+| 16 | 07-review-and-acceptance/evidence-based-acceptance.md | 证据化验收 |
+| 17 | templates/README.md | 模板导航 |
+| 18 | templates/prompt-template.md | 提示词模板 |
+| 19 | examples/README.md | 案例管理说明 |
+
+## 8. 当前游戏实践来源映射
+
+提炼前必须检查来源文件的真实状态；生效规范、已批准设计、待批准提案和已验证工具不能混为一谈。
+
+| 当前游戏来源 | 可提炼内容 | 目标主题 |
+|---|---|---|
+| `production/work-orders/TASK-TEMPLATE.md` | 任务契约和任务卡结构 | 03、templates |
+| `production/work-orders/development-task-chain.md` | 任务拆分与依赖 | 03 |
+| `production/00-governance/collaboration-standard-v0.1.md` | 角色职责、协作边界和验收原则 | 00、07 |
+| `production/07-ai-development-system/02-AI持续开发工作体系.md` | AI 持续执行工作流；须保留“提案”状态 | 05、08、09 |
+| `production/00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md` | 多 AI 工作包派发和交付记录 | 08 |
+| 自动模拟游玩及相关 Work Orders | 主流程模拟和自动化验证 | 06 |
+| `production/03-progress-records/design-code-coverage-v0.1.md` | 设计与实现一致性检查 | 07 |
+| `tools/claude-workload-tracker/README.md` | AI 工作量登记和报告的真实工具案例 | 12、14 |
+| `production/05-assets-and-tools/image-generation-batch-plan-v0.1.md` | 图片生成批次和素材流程 | 10 |
+| `design/04-visual-art/` | 视觉规范、角色和环境资源设计经验 | 02、10 |
+
+通用目录只保存提炼后的方法和来源链接。游戏专用的设计内容、剧情、数值、代码约束、任务卡和执行状态继续留在原项目目录。
+
+## 9. 分阶段建设路线
+
+1. **阶段 A：治理和基础结构。** 建立第一阶段 19 份文件，明确目录职责、成熟度和案例规则。
+2. **阶段 B：完善工程核心。** 补充需求澄清、任务拆分、架构分析、编码范围控制、安全重构、自动测试、Bug 分析和独立审查。
+3. **阶段 C：整理真实实践案例。** 对照原项目资料提炼方法，标注来源、证据和适用边界。
+4. **阶段 D：建设游戏创作方法。** 整理玩法、剧情、关卡、角色、美术和图片生成。
+5. **阶段 E：建设长期 AI 协作。** 整理多代理、上下文管理、中断恢复、Token 和效率统计。
+6. **阶段 F：跨项目验证。** 在其他游戏项目中验证通用方法是否可以脱离当前项目复用。
+
+## 10. 统一提示词标准
+
+每份提示词规划采用以下字段：
+
+- 编号、名称、版本
+- 用途和使用场景
+- 适用范围：跨项目通用、游戏类型或项目专用
+- 工具依赖：通用或具体工具适配
+- 所需输入和上下文
+- 执行步骤
+- 执行约束和禁止事项
+- 预期输出
+- 验收标准
+- 成熟度、验证记录和已知局限
+- 变更记录
+
+## 11. 长期维护规则
+
+1. 一个主题一个权威文件；避免同一方法多处维护。
+2. 先有真实实践，再提炼通用方法；不为填充目录编造经验。
+3. 案例只登记提炼结果和原项目资料链接。
+4. 通用方法与工具适配分离。
+5. 提示词必须具备输入、输出、约束和验收标准。
+6. 未验证内容明确标记；一次成功不等于稳定可复用。
+7. 发现已有方法时优先更新，不重复新建近似文件。
+8. 具体项目的权威设计、代码、制作人决定和有效规范优先于通用提示词。
+
+## 12. 本版本边界
+
+本版本是规划文件，不是实际开发交付：
+
+- 不创建第一阶段 19 份方法文件。
+- 不批量迁移历史提示词或原始项目资料。
+- 不修改 `todoCommon/` 的父级 README。
+- 不修改 `production/`、`design/`、游戏代码或测试文件。
+- 不执行游戏功能开发、自动化测试、手工测试或发布验证。
+
+后续启动第一阶段文件建设时，必须继续限定在 `todoCommon/04-ai-first-development/` 内，并根据实际内容更新本规划的状态。
