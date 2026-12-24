@@ -92,7 +92,105 @@ def replay_scheduler(data):
         "fixedStep": fixed_trace,
     }
 
+
+def _body_blocked(x, y, half_size, area, flags):
+    if x - half_size < 0 or y - half_size < 0 or x + half_size > area["width"] or y + half_size > area["height"]:
+        return True
+    for obstacle in area["obstacles"]:
+        flag = obstacle.get("openWhenFlag")
+        if flag is not None and flags.get(flag) is True:
+            continue
+        if (x + half_size > obstacle["x"] and x - half_size < obstacle["x"] + obstacle["w"]
+                and y + half_size > obstacle["y"] and y - half_size < obstacle["y"] + obstacle["h"]):
+            return True
+    return False
+
+
+def _move_player(player, intent, profile, moving):
+    dx, dy = intent["dx"], intent["dy"]
+    length = math.hypot(dx, dy)
+    if length == 0:
+        return player, moving
+    if length > 1:
+        dx, dy = dx / length, dy / length
+    distance = profile["speed"] * profile["stepSeconds"]
+    x, y = player["x"], player["y"]
+    next_x = x + dx * distance
+    if not _body_blocked(next_x, y, profile["halfSize"], profile["area"], profile["flags"]):
+        x = next_x
+    next_y = y + dy * distance
+    if not _body_blocked(x, next_y, profile["halfSize"], profile["area"], profile["flags"]):
+        y = next_y
+    moved = x != player["x"] or y != player["y"]
+    facing = player["facing"]
+    if abs(dx) >= abs(dy):
+        facing = "east" if dx > 0 else "west"
+    else:
+        facing = "south" if dy > 0 else "north"
+    return {"x": x, "y": y, "facing": facing}, moving or moved
+
+
+def replay_case01(data):
+    profile = data["movementProfile"]
+    def run(intents):
+        player, moving = dict(profile["player"]), False
+        for intent in intents:
+            if intent.get("type") != "move":
+                raise ValueError("CASE-01 profile currently contains move intents only")
+            player, moving = _move_player(player, intent, profile, moving)
+        return {"player": {**player, "moving": moving}}
+    return {"single": run(data["singleIntent"]), "ordered": run(data["orderedIntents"])}
+
+
+def expected_projection_case01(expected):
+    return {
+        "single": {"player": {key: expected["single"]["nextState"]["player"][key] for key in ("x", "y", "facing", "moving")}},
+        "ordered": {"player": {key: expected["ordered"]["nextState"]["player"][key] for key in ("x", "y", "facing", "moving")}},
+    }
+
+
+def replay_case02(data):
+    area_id, event_ids = data["areaId"], data["areaEnterEvents"]
+    events = [{"type": "area.entered", "context": {"areaId": area_id}}]
+    completed = {}
+    for event_id in event_ids:
+        events.append({"type": "event.completed", "context": {
+            "areaId": area_id, "eventId": event_id, "from": "not_started",
+            "to": "completed", "cause": "area_entered",
+        }})
+        completed[event_id] = {"status": "completed"}
+    return {
+        "first": {"eventTypes": [item["type"] for item in events], "events": events, "stateEvents": completed},
+        "second": {"eventTypes": [], "events": [], "stateEvents": completed},
+    }
+
+
+def expected_projection_case02(expected):
+    def project(events):
+        output = []
+        for event in events:
+            context = event.get("context", {})
+            output.append({"type": event["type"], "context": {
+                key: context[key] for key in ("areaId", "eventId", "from", "to", "cause") if key in context
+            }})
+        return output
+    return {
+        "first": {
+            "eventTypes": [event["type"] for event in expected["first"]["events"]],
+            "events": project(expected["first"]["events"]),
+            "stateEvents": expected["first"]["state"]["events"],
+        },
+        "second": {
+            "eventTypes": [event["type"] for event in expected["second"]["events"]],
+            "events": project(expected["second"]["events"]),
+            "stateEvents": expected["second"]["state"]["events"],
+        },
+    }
+
+
 def replay_case(case_id, data):
+    if case_id == "CASE-01": return replay_case01(data)
+    if case_id == "CASE-02": return replay_case02(data)
     if case_id == "CASE-03": return replay_rng(data)
     if case_id == "CASE-04": return replay_scheduler(data)
     raise ValueError(f"No independent Python reference model is implemented for {case_id}")
@@ -105,9 +203,12 @@ def validate_vectors(directory):
         if filename not in ("CASE-03.json", "CASE-04.json"): continue
         vector = json.loads((directory / filename).read_text(encoding="utf-8"))
         actual = replay_case(vector["caseId"], vector["input"])
-        if actual != vector["expected"]: raise AssertionError(f"{vector['caseId']} Python replay differs from vector expected")
+        expected = (expected_projection_case01(vector["expected"]) if vector["caseId"] == "CASE-01"
+                    else expected_projection_case02(vector["expected"]) if vector["caseId"] == "CASE-02"
+                    else vector["expected"])
+        if actual != expected: raise AssertionError(f"{vector['caseId']} Python replay differs from vector expected projection")
         checked.append(vector["caseId"])
-    if checked != ["CASE-03", "CASE-04"]: raise AssertionError(f"Expected CASE-03 and CASE-04, validated {checked}")
+    if checked != ["CASE-01", "CASE-02", "CASE-03", "CASE-04"]: raise AssertionError(f"Expected CASE-01 through CASE-04, validated {checked}")
     return checked
 
 def main():
