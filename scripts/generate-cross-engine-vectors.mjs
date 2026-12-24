@@ -30,6 +30,7 @@ const PROFILE = "CH01-BASELINE-2026-12-24";
 const OUTPUT_DIR = resolve(ROOT, "todoCommon/26-cross-engine-development/vectors", PROFILE);
 const SOURCE_COMMIT = process.env.GITHUB_SHA || process.env.CROSS_ENGINE_SOURCE_COMMIT || "unresolved-local";
 const data = loadGameData();
+mkdirSync(OUTPUT_DIR, { recursive: true });
 
 function canonicalize(value) {
   if (Array.isArray(value)) return value.map(canonicalize);
