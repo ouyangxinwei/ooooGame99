@@ -2,7 +2,7 @@
 
 - 状态：执行规划基线（2026-12-24）
 - 适用范围：游戏正式图片素材的生成、替换、验收与来源登记。
-- 权威素材清单：[游戏素材总入口](../../../game/asset/README.md)。
+- 权威素材清单：[游戏素材总入口](../../game/asset/README.md)。
 - 图片规格与各素材设计：[图片素材目录 V0.1](./art-asset-catalog-v0.1.md)。
 - 设计缺口依据：[设计—开发同步登记册](../03-progress-records/design-development-sync-register-v0.1.md)。
 
