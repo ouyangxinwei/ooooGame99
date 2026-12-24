@@ -71,7 +71,7 @@ todoCommon/26-cross-engine-development/vectors/
 - [x] 生成器已加入仓库。
 - [x] 输出目录在写入前创建。
 - [x] Node 26 专项工作流已加入仓库。
-- [x] GitHub Actions 执行成功（Run #2，commit `531625056c8456921d1c8a5217dd14741d92a23a`）。
+- [x] GitHub Actions 执行成功（Run #6，commit `c26651a7afe3b9a24ae786386d2eda5558fa3c19`）。
 - [x] 五个基准测试文件全部通过（71 tests，0 fail）。
 - [x] 五个 JSON 和 manifest 已成功上传为 Actions artifact。
 - [x] 人工抽查五组行为结果，六个 JSON 均可解析，manifest 中五个 SHA-256 全部匹配。
@@ -80,14 +80,14 @@ todoCommon/26-cross-engine-development/vectors/
 
 ## 4.1 本轮真实执行证据
 
-- GitHub Actions：[Cross-Engine CH01 Behavior Vectors - Node 26 / Run #2](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51492812900)
-- 执行 commit：`531625056c8456921d1c8a5217dd14741d92a23a`
+- GitHub Actions：[Cross-Engine CH01 Behavior Vectors - Node 26 / Run #2](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51493011365)
+- 执行 commit：`c26651a7afe3b9a24ae786386d2eda5558fa3c19`
 - Node：`v26.15.0`
 - 现有基准测试：71 passed，0 failed。
 - 向量生成：CASE-01～CASE-05 全部生成；manifest 共记录 5 个 case 文件。
-- artifact：[下载 CH01 行为向量 ZIP](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51492812900/artifacts/17729757001)
-- artifact ID：`17729757001`；大小：8,530 bytes；有效期至 2027-01-23（GitHub Actions artifact 保留期 30 天）。
-- artifact ZIP SHA-256：`d9eae1b42c89aa9e289128304e7cda75c534640dba5fd394cb842d5d96c57c2b`。
+- artifact：[下载 CH01 行为向量 ZIP](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51493011365/artifacts/17730293754)
+- artifact ID：`17730293754`；大小：8,528 bytes；有效期至 2027-01-23 02:37 UTC（GitHub Actions artifact 保留期 30 天）。
+- artifact ZIP SHA-256：`91b89dedf969ea59e1d3447ba9ef1c7ba854acfa2449a6d32b36d7c19256ebd6`。
 
 抽查结果：
 - CASE-01：单步和双 Intent 用例的输入状态前后快照一致；玩家 X 坐标从 60 分别推进到 61.5 和 63。
@@ -102,7 +102,7 @@ todoCommon/26-cross-engine-development/vectors/
 
 ### 4.2 全量项目测试的独立结果
 
-本轮生成器新增到 `scripts/` 后，仓库原有的全量 Node 26 测试工作流也被触发。该工作流结果为 **821 tests：820 passed、1 failed**。失败项是既有文档链接检查（`tests/data/tools.test.js`），报告两条断链：
+本轮生成器新增到 `scripts/` 后，仓库原有的全量 Node 26 测试工作流也被触发。该工作流 [Run #92](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51492732533) 结果为 **821 tests：820 passed、1 failed**。失败项是既有文档链接检查（`tests/data/tools.test.js`），报告两条断链：
 - `production/05-assets-and-tools/image-generation-batch-plan-v0.1.md` → `../../../game/asset/README.md`
 - `todoCommon/27-game-common/README.md` → `./step-scheduler-audit-g0.md`
 
