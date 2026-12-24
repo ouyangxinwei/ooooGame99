@@ -480,3 +480,35 @@
 7. REC-01 和中断恢复方法保持草稿，需经低风险中断演练和跨项目复用后再评估成熟度。
 
 本阶段没有执行 Claude Code 任务恢复、ESC/断网演练、游戏开发、测试、构建、部署或发布，也没有修改本目录以外的任何文件。
+
+
+## 17. 多 AI / 多会话协作方法建设
+
+**状态：已完成项目规范核查和 V0.1 方法文档建设；并行执行演练与跨项目验证未开始。**
+
+本阶段只读核查：
+- `production/00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md`：项目专用 PREP 派发、交付和单一集成者要求；
+- `production/00-governance/parallel-preparation-work-packages-v0.1.md`：工作包依赖、可并行属性和暂停状态；
+- `production/00-governance/two-track-progress-and-advance-preparation-v0.1.md`：B 线准备不得阻塞 A 线；
+- `production/00-governance/collaboration-standard-v0.1.md`：角色分工、同一文件单一写入者、集中开发单一会话写入及分块交集控制；
+- `production/work-orders/TASK-TEMPLATE.md` 和 `development-task-chain.md`：任务契约、依赖和阶段顺序。
+
+本阶段仅在本规划目录内新增或更新：
+- `08-multi-agent-collaboration/README.md`：多 AI 协作入口；
+- `role-and-responsibility-design.md`：角色和责任分配；
+- `task-dispatch.md`：工作包契约与派发；
+- `parallel-execution.md`：并行条件、批次和依赖；
+- `shared-resource-protection.md`：文件所有权、隔离和共享资源保护；
+- `integration-and-conflict-resolution.md`：成果整合、冲突分类和集成验收；
+- `collaboration-handoff.md`：交接信息与接手流程；
+- `examples/multi-agent-collaboration-case-v0.1.md`：新增 MAC-01 案例；
+- `examples/README.md`、`README.md`：更新案例索引与建设状态。
+
+**证据与成熟度限制：**
+1. 项目 PREP 指南和工作包文件说明了如何派发候选独立任务，但规划中的“可并行”不代表任务已经并行执行。
+2. PREP 派发指南要求不同执行者有清晰文件/资源边界，同一文件由集成者顺序更新。
+3. 项目当前生效协作规范仍要求同一时间由一个会话负责写入；本轮没有改变该规则。
+4. 没有找到多个 AI 并行执行并最终集成的完整实证，也没有并行效率、冲突率和返工数据。
+5. MAC-01 和 08 目录方法均保持草稿，需在明确允许并行的独立项目中演练后再评估成熟度。
+
+本阶段没有启动并行代理、创建 worktree/分支、修改游戏代码或执行测试、构建、部署、发布，也没有修改本目录以外的任何文件。
