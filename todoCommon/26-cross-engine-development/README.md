@@ -3,7 +3,7 @@
 - 类型：长期规划 / 候选待研究主题
 - 当前研究对象：正在开发中的游戏项目（优先以 ooooGame99 为样例）
 - 主要引擎范围：Unreal Engine、Unity、Godot
-- 当前阶段：R0 / AUD-01 至 AUD-10 静态审计已完成；R2 行为契约草案及 5 个用例候选已提交；R2.1 已锁定 CH01 测试数据 profile；R2.2 专项工作流通过：71 项基准测试全部通过，CASE-01～CASE-05 向量已生成并完成 SHA-256 与关键字段抽查。另一次全量项目测试为 820/821 通过，唯一失败是两条既有文档断链（详见 R2.2 报告），不属于本轮跨引擎向量测试。R2.3 已加入独立 JSON 完整性与结构比较器；R2.4 建立 CASE-03 RNG、CASE-04 Scheduler 的独立 JavaScript 参考重放；R2.5 已通过 Python 独立重放 CASE-03 / CASE-04；R2.6 扩展 CASE-01 / CASE-02 的移动与区域进入事件行为投影；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #8](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497039763)）。R2.7 增加 CASE-05 存档迁移与恢复的 Python 独立投影复核；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #15](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497940774)）。R3.0 已完成 Unreal / Unity / Godot 最小宿主适配原型设计，定义共同端口、各引擎宿主映射、生命周期和 CASE-01～CASE-05 验收协议；未创建真实引擎工程。R3.1 已加入 Python 引擎无关 Host Stub、8 项宿主单测及 CASE-01～CASE-05 向量回放入口；规则投影继续使用独立参考模型，不导入正式 game 运行时代码，真实引擎仍未验证。
+- 当前阶段：R0 / AUD-01 至 AUD-10 静态审计已完成；R2 行为契约草案及 5 个用例候选已提交；R2.1 已锁定 CH01 测试数据 profile；R2.2 专项工作流通过：71 项基准测试全部通过，CASE-01～CASE-05 向量已生成并完成 SHA-256 与关键字段抽查。另一次全量项目测试为 820/821 通过，唯一失败是两条既有文档断链（详见 R2.2 报告），不属于本轮跨引擎向量测试。R2.3 已加入独立 JSON 完整性与结构比较器；R2.4 建立 CASE-03 RNG、CASE-04 Scheduler 的独立 JavaScript 参考重放；R2.5 已通过 Python 独立重放 CASE-03 / CASE-04；R2.6 扩展 CASE-01 / CASE-02 的移动与区域进入事件行为投影；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #8](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497039763)）。R2.7 增加 CASE-05 存档迁移与恢复的 Python 独立投影复核；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #15](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497940774)）。R3.0 已完成 Unreal / Unity / Godot 最小宿主适配原型设计，定义共同端口、各引擎宿主映射、生命周期和 CASE-01～CASE-05 验收协议；未创建真实引擎工程。R3.1 已加入 Python 引擎无关 Host Stub、8 项宿主单测及 CASE-01～CASE-05 向量回放入口；规则投影继续使用独立参考模型，不导入正式 game 运行时代码，真实引擎仍未验证。 R3.2 已完成 Unreal Engine 5.6 单引擎最小宿主适配骨架设计（目录、模块边界、Subsystem 组合根候选、生命周期、输入、表现、Save V4 和真实工程验收顺序）；未创建或编译 Unreal 工程。
 - 当前限制：现阶段开发设备没有独立显卡，运行完整 3D 引擎编辑器、复杂场景和图形性能测试可能较吃力。因此当前研究不以启动真实引擎或完成图形验证为前提。
 - 状态：候选待研究；R0 初步审计报告已提交，但不是完整逐文件审计或真实引擎兼容性测试。本文件不代表已经批准迁移、采用多引擎架构或开始真实引擎开发。
 
@@ -219,3 +219,10 @@
 - [通用待办库](../README.md)
 - [多技术栈与跨技术架构](../01-multi-tech-stack/README.md)
 - [跨平台与设备兼容性](../13-cross-platform-compatibility/README.md)
+
+
+## 8. R3.2｜Unreal Engine 单引擎适配骨架设计
+
+- [R3.2｜Unreal Engine 5.6 最小宿主适配骨架设计 V0.1](./current-game-adapter-r32-unreal-host-skeleton-v0.1.md)：本阶段只选择 Unreal，定义建议模块目录、纯 C++ 规则核心、GameInstanceSubsystem 组合根候选、单一固定步宿主、Intent/表现/Save V4 边界，以及未来真实 UE 工程的逐步实施与验收顺序。
+- 当前状态：设计文档已完成；没有创建 `.uproject`、可编译 C++、UE 资源或 Unity/Godot 实现。未运行 Unreal Editor、UBT、Automation Test 或打包。R3.2 不代表 Unreal API 或真实引擎兼容性已经验证。
+- 下一步门槛：先审阅本设计与实际 UE 5.6 工程条件；只有单独批准后才创建空白 C++ 验证工程。优先验证纯 C++ Core 与 Scheduler，再接入 Subsystem、输入、表现和存档。
