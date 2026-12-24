@@ -94,6 +94,18 @@ function initialState() {
       seed: 1,
       singleIntent: [{ type: "move", dx: 1, dy: 0 }],
       orderedIntents: [{ type: "move", dx: 1, dy: 0 }, { type: "move", dx: 1, dy: 0 }],
+      movementProfile: {
+        player: { x: state.player.x, y: state.player.y, facing: state.player.facing },
+        speed: data.config.playerSpeed,
+        stepSeconds: 1 / 60,
+        halfSize: data.config.playerHalfSize,
+        area: {
+          width: data.areas[state.progress.areaId].width,
+          height: data.areas[state.progress.areaId].height,
+          obstacles: data.areas[state.progress.areaId].obstacles,
+        },
+        flags: state.flags,
+      },
     },
     {
       single: {
@@ -127,7 +139,15 @@ function initialState() {
   const second = stepGame(secondInput, { intents: [], autopilot: secondInput.autopilot }, data);
   const hash = writeJson(resolve(OUTPUT_DIR, "CASE-02.json"), vector(
     "CASE-02",
-    { checkpointId: "CH01-CP01", seed: 1, intentsPerStep: [[], []] },
+    {
+      checkpointId: "CH01-CP01",
+      seed: 1,
+      areaId: state.progress.areaId,
+      intentsPerStep: [[], []],
+      areaEnterEvents: Object.values(data.events)
+        .filter((event) => event.kind === "area_enter" && event.areaId === state.progress.areaId)
+        .map((event) => event.id),
+    },
     {
       first: { state: first.state, events: first.events },
       second: { state: second.state, events: second.events },
