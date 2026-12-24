@@ -613,3 +613,35 @@
 - 未创建 Issue/Project、数据库、API、MCP、自动化或同步服务；未启动多 AI 会话、并发测试或任务试点。
 - 所有新增方法与 ADR 模板保持草稿；最终选型需由用户明确批准。
 - 本阶段只在 `todoCommon/04-ai-first-development/` 内新增和更新文件，未修改其他目录。
+
+## 23. AI-First 任务管理核心数据模型与接口契约
+
+**状态：平台无关逻辑规范草稿已建立；物理 Schema、传输协议、实现和一致性验证尚未开始。**
+
+新增：
+- `04-architecture-and-engineering/task-domain-data-model.md`：定义 Task、TaskRelation、ActorRef、ClaimLease、Decision、AuditEvent、Evidence、ExternalReference 和 TaskRevision 等对象。
+- `03-requirement-and-planning/task-state-machine.md`：定义生命周期状态、合法转换、角色权限和租约组合规则。
+- `04-architecture-and-engineering/task-management-api-contract.md`：定义任务创建/读取/列表/更新、状态变更、领取/续租/释放、证据、审查和关闭等逻辑操作，以及幂等、版本冲突和错误模型。
+- `14-tool-adapters/shared-task-access-contract.md`：定义 Claude Code、Codex 和其他工具共用的发现、读取、领取、执行、交付、审查和恢复契约。
+- `04-architecture-and-engineering/task-management-contract-conformance.md`：提供未来实现评审和测试的契约一致性检查清单。
+
+更新导航：
+- `03-requirement-and-planning/README.md`
+- `04-architecture-and-engineering/README.md`
+- `14-tool-adapters/README.md`
+- 本目录 `README.md`
+
+**统一规则：**
+1. 逻辑数据模型与物理存储结构分离；不提前决定数据库产品或字段映射。
+2. 生命周期状态与领取租约分离，非法状态转换默认拒绝。
+3. 写操作要求认证身份、权限检查、版本条件和幂等键。
+4. 领取必须原子化；若载体不支持，采用单一协调者串行派发，不把客户端先查询再写入视为锁。
+5. 过期租约和 fencing token 保护范围必须明确；无法验证 token 的外部资源采用单写者或人工协调。
+6. 不同 AI 工具共享任务语义，工具适配层不得改变任务状态、验收标准或授权范围。
+7. 任务完成声明必须附交付物与证据；未执行的检查必须明确标记未执行。
+
+**成熟度与边界：**
+- 所有新增方法和清单均为草稿；一致性检查清单尚未执行。
+- 未创建 OpenAPI、数据库 Schema、API/MCP 服务或工具插件。
+- 未运行契约测试、并发测试、安全测试或真实任务试点。
+- 本阶段只修改 `todoCommon/04-ai-first-development/` 内文件。
