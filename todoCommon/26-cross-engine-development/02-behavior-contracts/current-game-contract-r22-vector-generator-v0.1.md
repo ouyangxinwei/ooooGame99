@@ -1,7 +1,7 @@
 # R2.2｜CH01 行为向量生成器与 Node 26 自动验证 V0.1
 
 - 日期：2026-12-24
-- 前置文档：[R2.1｜CH01 测试数据基线与行为向量生成规格 V0.1](./current-game-contract-r21-ch01-profile-v0.1.md)
+- 前置文档：[R2.1｜CH01 测试数据基线与行为向量生成规格 V0.1](./02-behavior-contracts/current-game-contract-r21-ch01-profile-v0.1.md)
 - 目标：把 CASE-01～CASE-05 的 expected 数据生成工作交给当前游戏真实 Node 实现执行
 - 正式游戏代码：未修改
 - 生成结果：以 GitHub Actions artifact 为准；本文件提交时不预先宣称生成成功

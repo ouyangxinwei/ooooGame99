@@ -1,5 +1,25 @@
 # 当前游戏开发中的跨引擎预适配研究
 
+
+
+## 目录结构
+
+本目录按研究阶段分层，文件名及文档版本保持不变：
+
+```text
+26-cross-engine-development/
+├── README.md
+├── 00-overview/                 # 研究总览与初始基线（R0）
+├── 01-current-game-audit/       # 当前游戏代码与架构审计（AUD-01～AUD-10）
+├── 02-behavior-contracts/       # 行为契约、向量与跨语言参考模型（R2～R2.7）
+└── 03-engine-adapter/           # 引擎宿主适配、风险模拟与测试（R3.0～R3.9）
+```
+
+- 00-overview/：保存 R0 初始审计基线。
+- 01-current-game-audit/：集中保存 AUD-01 至 AUD-10 专项审计。
+- 02-behavior-contracts/：集中保存 R2 及 R2.1～R2.7 行为契约和参考模型文档。
+- 03-engine-adapter/：集中保存 R3.0 及 R3.1～R3.9 宿主适配与风险模拟文档。
+
 - 类型：长期规划 / 候选待研究主题
 - 当前研究对象：正在开发中的游戏项目（优先以 ooooGame99 为样例）
 - 主要引擎范围：Unreal Engine、Unity、Godot
@@ -46,20 +66,20 @@
 
 ### A. 现有游戏代码与设计审计
 
-- 当前初步结果：[当前游戏跨引擎预适配｜R0 初步代码基线审计 V0.1](./current-game-audit-r0-v0.1.md)。报告基于当前仓库入口和代表性模块，明确区分初步判断与待核验事项。
-- [AUD-01｜game/rules 全量模块依赖边界审计 V0.1](./current-game-audit-aud01-rules-dependency-v0.1.md)：覆盖规则目录 38 个 JS 文件；未发现直接浏览器/渲染/引擎 API 依赖，仍需后续确认传递依赖、运行时假设和跨语言语义。
-- [AUD-02｜GameState 与存档可序列化边界审计 V0.1](./current-game-audit-aud02-gamestate-save-v0.1.md)：梳理八个 GameState 分区、schema V4、可持久化字段、运行时排除项及版本迁移规则。
-- [AUD-03｜静态数据契约与资源引用审计 V0.1](./current-game-audit-aud03-data-contracts-v0.1.md)：审阅数据模块组织、稳定 ID/引用、区域逻辑与表现混合、图片资源清单、音效数据及相关校验/测试源码；未执行测试或真实引擎验证。
-- [AUD-04｜坐标、碰撞、移动与渲染坐标耦合审计 V0.1](./current-game-audit-aud04-coordinate-collision-render-coupling-v0.1.md)：审阅逻辑坐标、矩形碰撞、固定步移动、触发区域、Canvas 缩放与二维遮挡；明确逻辑几何可复用候选及表现/引擎侧适配边界。未执行测试或真实引擎验证。
-- [AUD-05｜固定逻辑步进与引擎更新循环映射审计 V0.1](./current-game-audit-aud05-fixed-step-engine-loop-v0.1.md)：审阅 60Hz 规则步、时间累积、每帧补步上限、超限丢步、暂停/恢复及逐步输入消费；未运行测试或真实引擎验证。
-- [AUD-06｜Intent 输入意图与设备输入适配审计 V0.1](./current-game-audit-aud06-intent-input-adapters-v0.1.md)：审阅键盘、触屏、手柄、菜单输入、自动驾驶和每逻辑步 Intent 消费；未运行测试或真实设备/引擎验证。
-- [AUD-07｜音频、资源、文件存储与视口能力注入隔离审计 V0.1](./current-game-audit-aud07-audio-assets-storage-viewport-v0.1.md)：审阅音频播放、图片资源加载、存档与设置持久化、文件导入导出及视口缩放的环境依赖和注入边界；未运行测试或真实引擎验证。
-- [AUD-08｜测试与运行环境依赖边界审计 V0.1](./current-game-audit-aud08-test-runtime-dependencies-v0.1.md)：审阅 80 个测试文件的组织、Node 26 测试入口、CI 环境、文件系统与浏览器替身依赖；未执行测试或真实浏览器/引擎验证。
-- [AUD-09｜主流程编排、生命周期与系统边界审计 V0.1](./current-game-audit-aud09-orchestration-lifecycle-boundaries-v0.1.md)：审阅启动组装、会话/控制器、页面帧循环、事件分发、错误路径及资源销毁边界；未执行测试或真实引擎验证。
-- [AUD-10｜跨引擎预适配综合结论、优先级与最小行为契约候选 V0.1](./current-game-audit-aud10-cross-engine-readiness-conclusion-v0.1.md)：汇总 AUD-01 至 AUD-09，明确首个最小行为闭环、核心/宿主边界、生命周期验收条件、阶段门槛及真实引擎待验证事项；未运行测试或真实引擎。
-- [R2｜最小跨引擎行为契约草案与确定性用例候选 V0.1](./current-game-contract-r2-v0.1.md)：区分规则行为、宿主调度和持久化三层契约，整理 GameState、Intent、Rule Events、RNG、Scheduler、Save/Restore 的候选语义，并从现有测试/fixture 选出 5 个确定性用例；本轮未生成正式 JSON 向量、未运行测试。
-- [R2.1｜CH01 测试数据基线与行为向量生成规格 V0.1](./current-game-contract-r21-ch01-profile-v0.1.md)：锁定 CH01-BASELINE-2026-12-24 profile、CASE-01～CASE-05 固定输入及输出投影。
-- [R2.2｜CH01 行为向量生成器与 Node 26 自动验证 V0.1](./current-game-contract-r22-vector-generator-v0.1.md)：加入只读生成器和独立 Actions 工作流；Node 26 运行通过（71 passed），五组向量及 manifest 已上传并完成抽查（[Actions Run #6](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51493011365)，[下载 artifact](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51493011365/artifacts/17730293754)）；全量项目测试另有一项既有文档链接检查失败，详见 R2.2 报告。
+- 当前初步结果：[当前游戏跨引擎预适配｜R0 初步代码基线审计 V0.1](./01-current-game-audit/current-game-audit-r0-v0.1.md)。报告基于当前仓库入口和代表性模块，明确区分初步判断与待核验事项。
+- [AUD-01｜game/rules 全量模块依赖边界审计 V0.1](./01-current-game-audit/current-game-audit-aud01-rules-dependency-v0.1.md)：覆盖规则目录 38 个 JS 文件；未发现直接浏览器/渲染/引擎 API 依赖，仍需后续确认传递依赖、运行时假设和跨语言语义。
+- [AUD-02｜GameState 与存档可序列化边界审计 V0.1](./01-current-game-audit/current-game-audit-aud02-gamestate-save-v0.1.md)：梳理八个 GameState 分区、schema V4、可持久化字段、运行时排除项及版本迁移规则。
+- [AUD-03｜静态数据契约与资源引用审计 V0.1](./01-current-game-audit/current-game-audit-aud03-data-contracts-v0.1.md)：审阅数据模块组织、稳定 ID/引用、区域逻辑与表现混合、图片资源清单、音效数据及相关校验/测试源码；未执行测试或真实引擎验证。
+- [AUD-04｜坐标、碰撞、移动与渲染坐标耦合审计 V0.1](./01-current-game-audit/current-game-audit-aud04-coordinate-collision-render-coupling-v0.1.md)：审阅逻辑坐标、矩形碰撞、固定步移动、触发区域、Canvas 缩放与二维遮挡；明确逻辑几何可复用候选及表现/引擎侧适配边界。未执行测试或真实引擎验证。
+- [AUD-05｜固定逻辑步进与引擎更新循环映射审计 V0.1](./01-current-game-audit/current-game-audit-aud05-fixed-step-engine-loop-v0.1.md)：审阅 60Hz 规则步、时间累积、每帧补步上限、超限丢步、暂停/恢复及逐步输入消费；未运行测试或真实引擎验证。
+- [AUD-06｜Intent 输入意图与设备输入适配审计 V0.1](./01-current-game-audit/current-game-audit-aud06-intent-input-adapters-v0.1.md)：审阅键盘、触屏、手柄、菜单输入、自动驾驶和每逻辑步 Intent 消费；未运行测试或真实设备/引擎验证。
+- [AUD-07｜音频、资源、文件存储与视口能力注入隔离审计 V0.1](./01-current-game-audit/current-game-audit-aud07-audio-assets-storage-viewport-v0.1.md)：审阅音频播放、图片资源加载、存档与设置持久化、文件导入导出及视口缩放的环境依赖和注入边界；未运行测试或真实引擎验证。
+- [AUD-08｜测试与运行环境依赖边界审计 V0.1](./01-current-game-audit/current-game-audit-aud08-test-runtime-dependencies-v0.1.md)：审阅 80 个测试文件的组织、Node 26 测试入口、CI 环境、文件系统与浏览器替身依赖；未执行测试或真实浏览器/引擎验证。
+- [AUD-09｜主流程编排、生命周期与系统边界审计 V0.1](./01-current-game-audit/current-game-audit-aud09-orchestration-lifecycle-boundaries-v0.1.md)：审阅启动组装、会话/控制器、页面帧循环、事件分发、错误路径及资源销毁边界；未执行测试或真实引擎验证。
+- [AUD-10｜跨引擎预适配综合结论、优先级与最小行为契约候选 V0.1](./01-current-game-audit/current-game-audit-aud10-cross-engine-readiness-conclusion-v0.1.md)：汇总 AUD-01 至 AUD-09，明确首个最小行为闭环、核心/宿主边界、生命周期验收条件、阶段门槛及真实引擎待验证事项；未运行测试或真实引擎。
+- [R2｜最小跨引擎行为契约草案与确定性用例候选 V0.1](./02-behavior-contracts/current-game-contract-r2-v0.1.md)：区分规则行为、宿主调度和持久化三层契约，整理 GameState、Intent、Rule Events、RNG、Scheduler、Save/Restore 的候选语义，并从现有测试/fixture 选出 5 个确定性用例；本轮未生成正式 JSON 向量、未运行测试。
+- [R2.1｜CH01 测试数据基线与行为向量生成规格 V0.1](./02-behavior-contracts/current-game-contract-r21-ch01-profile-v0.1.md)：锁定 CH01-BASELINE-2026-12-24 profile、CASE-01～CASE-05 固定输入及输出投影。
+- [R2.2｜CH01 行为向量生成器与 Node 26 自动验证 V0.1](./02-behavior-contracts/current-game-contract-r22-vector-generator-v0.1.md)：加入只读生成器和独立 Actions 工作流；Node 26 运行通过（71 passed），五组向量及 manifest 已上传并完成抽查（[Actions Run #6](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51493011365)，[下载 artifact](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51493011365/artifacts/17730293754)）；全量项目测试另有一项既有文档链接检查失败，详见 R2.2 报告。
 以当前游戏真实仓库为依据，逐步检查：
 
 - 游戏规则、数值计算、战斗逻辑和状态流转。
@@ -141,8 +161,8 @@
 |---|---|---|---|
 | R0：范围与现状 | 固定三种主要引擎；盘点当前游戏真实实现 | 范围说明、系统清单、证据索引 | 清楚知道审计对象和边界 |
 | R1：耦合审计 | 分析代码依赖、数据结构和运行时假设 | 可复用 / 需适配 / 预计重写 / 未知清单 | 关键判断有代码或文档证据 |
-| R2：最小接口设计 | 选择一个小能力，定义输入、输出和边界 | [行为契约草案 V0.1](./current-game-contract-r2-v0.1.md)、5 个确定性用例候选 | 草案已提交；正式 schema 和 JSON 行为向量待生成 |
-| R3：三引擎模拟 | 先定义共同宿主端口和三引擎职责映射，再实现轻量 Stub / Mock | [R3.0 适配原型设计](./current-game-adapter-r3-engine-host-design-v0.1.md)、模拟代码、差异记录 | 同一组测试可比较各宿主实现的行为；真实引擎验证另行记录 |
+| R2：最小接口设计 | 选择一个小能力，定义输入、输出和边界 | [行为契约草案 V0.1](./02-behavior-contracts/current-game-contract-r2-v0.1.md)、5 个确定性用例候选 | 草案已提交；正式 schema 和 JSON 行为向量待生成 |
+| R3：三引擎模拟 | 先定义共同宿主端口和三引擎职责映射，再实现轻量 Stub / Mock | [R3.0 适配原型设计](./03-engine-adapter/current-game-adapter-r3-engine-host-design-v0.1.md)、模拟代码、差异记录 | 同一组测试可比较各宿主实现的行为；真实引擎验证另行记录 |
 | R4：自动化验证 | 对规则、数据契约和状态边界执行测试 | 测试结果、未覆盖项 | 逻辑层问题可重复验证 |
 | R5：真实引擎抽样验证 | 在条件允许时选择一个最小样例，进入真实引擎验证 | 引擎工程样例、构建/运行证据 | 明确区分模拟结论与真实运行结论 |
 
@@ -171,13 +191,13 @@
 - [x] 完成 AUD-04：坐标、碰撞、移动与渲染坐标耦合静态审计（未运行测试或真实引擎验证，详见专项报告）。
 - [x] 完成 AUD-05：固定逻辑步进与引擎更新循环映射静态审计（未运行测试或真实引擎验证，详见专项报告）。
 - [x] 完成 AUD-06：Intent 输入意图与键盘、触屏、手柄、菜单输入及自动驾驶适配边界静态审计（未运行测试、未使用实体设备或真实引擎验证，详见专项报告）。
-- [x] 完成 AUD-06 专项报告：[Intent 输入意图与设备输入适配审计 V0.1](./current-game-audit-aud06-intent-input-adapters-v0.1.md)。
+- [x] 完成 AUD-06 专项报告：[Intent 输入意图与设备输入适配审计 V0.1](./01-current-game-audit/current-game-audit-aud06-intent-input-adapters-v0.1.md)。
 - [x] 完成 AUD-07：音频、资源、文件存储与视口能力注入隔离静态审计（未运行测试或真实引擎验证，详见专项报告）。
-- [x] 完成 AUD-07 专项报告：[音频、资源、文件存储与视口能力注入隔离审计 V0.1](./current-game-audit-aud07-audio-assets-storage-viewport-v0.1.md)。
+- [x] 完成 AUD-07 专项报告：[音频、资源、文件存储与视口能力注入隔离审计 V0.1](./01-current-game-audit/current-game-audit-aud07-audio-assets-storage-viewport-v0.1.md)。
 - [x] 完成 AUD-08：测试与运行环境依赖边界静态审计（80 个测试文件；未执行测试或真实浏览器/引擎验证，详见专项报告）。
-- [x] 完成 AUD-08 专项报告：[测试与运行环境依赖边界审计 V0.1](./current-game-audit-aud08-test-runtime-dependencies-v0.1.md)。
+- [x] 完成 AUD-08 专项报告：[测试与运行环境依赖边界审计 V0.1](./01-current-game-audit/current-game-audit-aud08-test-runtime-dependencies-v0.1.md)。
 - [x] 完成 AUD-09：主流程编排、生命周期与系统边界静态审计（未运行测试或真实引擎验证，详见专项报告）。
-- [x] 完成 AUD-09 专项报告：[主流程编排、生命周期与系统边界审计 V0.1](./current-game-audit-aud09-orchestration-lifecycle-boundaries-v0.1.md)。
+- [x] 完成 AUD-09 专项报告：[主流程编排、生命周期与系统边界审计 V0.1](./01-current-game-audit/current-game-audit-aud09-orchestration-lifecycle-boundaries-v0.1.md)。
 - [x] 完成 AUD-10：跨引擎预适配综合结论、优先级与最小行为契约候选（静态审计收尾；未运行测试或真实引擎验证，详见专项报告）。
 - [x] 完成 R2 最小跨引擎行为契约草案 V0.1：规则行为、宿主调度、持久化三层边界及规范化比较规则（未冻结正式 schema）。
 - [x] 从现有测试与 fixture 中筛选 5 个确定性行为用例候选（尚未生成正式 JSON 向量）。
@@ -193,7 +213,7 @@
 - [x] 建立 CASE-05 存档迁移与恢复的 Python 独立结构投影复核（R2.7；Node 26 + Python 3.12 专项 Actions 已通过，Run #15）。
 - [x] 扩展 Python 独立参考模型至 CASE-05：V1/V2→V4 结构迁移、当前版本往返投影、独立恢复对象及非法 RNG 状态拒绝（R2.7；Node 26 + Python 3.12 专项 Actions 已通过，Run #15）。
 - [x] 完成 R3.0 三引擎最小宿主适配原型设计：共同端口、Unreal / Unity / Godot 映射、生命周期、坐标/物理边界与 CASE-01～CASE-05 验收协议（未创建真实引擎工程）。
-- [x] 实现 R3.1 引擎无关最小 Host Stub：固定步调度、Intent 缓冲、状态提交、表现事件隔离、生命周期、异步 generation 与原子恢复；新增 8 项单测及 CASE-01～CASE-05 向量回放（见 [R3.1 Host Stub V0.1](./current-game-adapter-r31-host-stub-v0.1.md)）。R3.1 规则投影复用独立 Python 参考模型，不代表完整规则重写或真实引擎验证。
+- [x] 实现 R3.1 引擎无关最小 Host Stub：固定步调度、Intent 缓冲、状态提交、表现事件隔离、生命周期、异步 generation 与原子恢复；新增 8 项单测及 CASE-01～CASE-05 向量回放（见 [R3.1 Host Stub V0.1](./03-engine-adapter/current-game-adapter-r31-host-stub-v0.1.md)）。R3.1 规则投影复用独立 Python 参考模型，不代表完整规则重写或真实引擎验证。
 - [ ] 按设备与工程成本决定是否建立 R3.2 三引擎独立适配骨架。
 - [ ] 评估其他目标语言及真实引擎验证。
 - [x] 汇总未来需要真实引擎/设备验证的事项（见 AUD-10）；实际验证仍待后续阶段。
@@ -223,14 +243,14 @@
 
 ## 8. R3.2｜Unreal Engine 单引擎适配骨架设计
 
-- [R3.2｜Unreal Engine 5.6 最小宿主适配骨架设计 V0.1](./current-game-adapter-r32-unreal-host-skeleton-v0.1.md)：本阶段只选择 Unreal，定义建议模块目录、纯 C++ 规则核心、GameInstanceSubsystem 组合根候选、单一固定步宿主、Intent/表现/Save V4 边界，以及未来真实 UE 工程的逐步实施与验收顺序。
+- [R3.2｜Unreal Engine 5.6 最小宿主适配骨架设计 V0.1](./03-engine-adapter/current-game-adapter-r32-unreal-host-skeleton-v0.1.md)：本阶段只选择 Unreal，定义建议模块目录、纯 C++ 规则核心、GameInstanceSubsystem 组合根候选、单一固定步宿主、Intent/表现/Save V4 边界，以及未来真实 UE 工程的逐步实施与验收顺序。
 - 当前状态：设计文档已完成；没有创建 `.uproject`、可编译 C++、UE 资源或 Unity/Godot 实现。未运行 Unreal Editor、UBT、Automation Test 或打包。R3.2 不代表 Unreal API 或真实引擎兼容性已经验证。
 - 下一步门槛：先审阅本设计与实际 UE 5.6 工程条件；只有单独批准后才创建空白 C++ 验证工程。优先验证纯 C++ Core 与 Scheduler，再接入 Subsystem、输入、表现和存档。
 
 
 ## 9. R3.3｜Unreal 适配风险模拟
 
-- [R3.3｜Unreal 适配风险模拟与故障场景推演 V0.1](./current-game-adapter-r33-unreal-risk-simulation-v0.1.md)：基于 R3.1 Host Stub 与 R3.2 Unreal 骨架设计，桌面推演 15 个场景，覆盖帧率/backlog、暂停恢复、输入冲突、World/Actor 生命周期、异步 generation、表现派发失败、规则步中途失败、Save/Restore、双 Tick、物理与坐标映射。
+- [R3.3｜Unreal 适配风险模拟与故障场景推演 V0.1](./03-engine-adapter/current-game-adapter-r33-unreal-risk-simulation-v0.1.md)：基于 R3.1 Host Stub 与 R3.2 Unreal 骨架设计，桌面推演 15 个场景，覆盖帧率/backlog、暂停恢复、输入冲突、World/Actor 生命周期、异步 generation、表现派发失败、规则步中途失败、Save/Restore、双 Tick、物理与坐标映射。
 - 主要发现：需要补齐多设备输入仲裁、规则步中途失败语义、表现事件失败策略、坐标映射 profile、World transition 事务顺序五项契约。
 - 本轮仅为桌面推演和文档更新；未修改 Host Stub/正式游戏代码，未创建或运行 Unreal 工程，未执行编译或引擎测试。
 - 下一步建议：先补齐 P0/P1 契约，再将可在引擎无关层验证的故障场景转成 Host Stub 测试；真实 UE 生命周期与 API 事项留到独立批准的引擎阶段。
@@ -238,7 +258,7 @@
 
 ## 10. R3.4｜Unreal 适配五项风险契约补齐
 
-- [R3.4｜Unreal 适配五项风险契约补齐 V0.1](./current-game-adapter-r34-unreal-risk-contracts-v0.1.md)：将 R3.3 识别的五项缺口细化为引擎无关契约，覆盖多设备输入仲裁、规则步中途失败、表现事件订阅者失败、坐标映射 profile 结构、World transition 事务顺序。
+- [R3.4｜Unreal 适配五项风险契约补齐 V0.1](./03-engine-adapter/current-game-adapter-r34-unreal-risk-contracts-v0.1.md)：将 R3.3 识别的五项缺口细化为引擎无关契约，覆盖多设备输入仲裁、规则步中途失败、表现事件订阅者失败、坐标映射 profile 结构、World transition 事务顺序。
 - 后续候选测试：R34-01～R34-10，覆盖输入合并/去重/断连、单步原子失败、多步失败停止、表现订阅者隔离、World transition、会话策略和坐标转换。
 - 本轮仅提交文档；未修改 Host Stub、正式游戏代码、参考模型或测试；未创建/运行 Unreal 工程。坐标具体轴向/比例/锚点以及 World 会话保留/替换由真实项目规格决定。
 - 下一步建议：R3.5 将完全引擎无关的 R34 场景转成 Python Host Stub 测试，真实 Unreal 生命周期/API/坐标接线继续留待未来引擎验证。
@@ -246,7 +266,7 @@
 
 ## 12. R3.5｜Host Stub 风险场景自动化模拟
 
-- [R3.5｜Host Stub 风险场景自动化模拟 V0.1](./current-game-adapter-r35-host-stub-risk-tests-v0.1.md)：新增独立 Python 风险模型和 R34-01～R34-07 单测，覆盖多设备输入仲裁、步内输入采样、设备断连、规则步原子失败、多步失败停止、表现订阅者隔离及失败不重试。
+- [R3.5｜Host Stub 风险场景自动化模拟 V0.1](./03-engine-adapter/current-game-adapter-r35-host-stub-risk-tests-v0.1.md)：新增独立 Python 风险模型和 R34-01～R34-07 单测，覆盖多设备输入仲裁、步内输入采样、设备断连、规则步原子失败、多步失败停止、表现订阅者隔离及失败不重试。
 - 模型：`scripts/cross_engine_r35_risk_model.py`；测试：`tests/cross-engine/test_r35_risk_model.py`。现有专项 workflow 的 unittest discovery 会自动纳入测试。
 - 本轮没有修改正式游戏规则、存档、资产或原有 Host Stub；没有创建/运行 Unreal 工程。测试通过只表示 Python 风险模型符合这些模拟断言。
 - 尚未实现：R34-08/09 World transition 与会话策略、R34-10 MappingProfile；建议下一步 R3.6 处理。
@@ -254,7 +274,7 @@
 ### R3.6｜World Transition 与坐标映射风险模拟
 
 - 已完成：R34-08～R34-10 引擎无关模拟，覆盖 World transition 阶段顺序、唯一 Advance owner、generation 迟到回调门闩、PRESERVE_SESSION / REPLACE_SESSION、失败 fail-closed，以及 MappingProfile 校验和正逆坐标变换。
-- 模型：`scripts/cross_engine_r36_transition_model.py`；测试：`tests/cross-engine/test_r36_transition_model.py`；说明：[R3.6 风险模拟 V0.1](./current-game-adapter-r36-transition-risk-simulation-v0.1.md)。既有专项 workflow 的 unittest discovery 会自动纳入新增测试。
+- 模型：`scripts/cross_engine_r36_transition_model.py`；测试：`tests/cross-engine/test_r36_transition_model.py`；说明：[R3.6 风险模拟 V0.1](./03-engine-adapter/current-game-adapter-r36-transition-risk-simulation-v0.1.md)。既有专项 workflow 的 unittest discovery 会自动纳入新增测试。
 - 本轮只新增独立模拟模型、测试和文档；未修改正式游戏规则、存档、原始 Host Stub 或 R3.5 模型，未创建/运行 Unreal 工程。模拟通过不代表真实引擎生命周期或坐标系已经验证。
 
 
@@ -268,14 +288,14 @@
 
 ## R3.8｜跨引擎模拟覆盖率与剩余风险盘点
 
-- [R3.8 覆盖矩阵、边界测试补强与剩余风险清单 V0.1](./current-game-adapter-r38-coverage-and-residual-risks-v0.1.md)
+- [R3.8 覆盖矩阵、边界测试补强与剩余风险清单 V0.1](./03-engine-adapter/current-game-adapter-r38-coverage-and-residual-risks-v0.1.md)
 - R3.8 在 R3.7 专项 Actions 成功后开展：补强 R34-01 输入轴合法性与输入顺序、R34-08 过期回调拒绝、R34-09 各 transition 阶段 fail-closed 行为、R34-10 映射结果溢出，以及 R3.1 Host Stub 的规则步失败清理/Generation 失效。
 - 本轮新增的模拟测试仍属于 Python 引擎无关模型；不代表 Unreal C++、Editor、UBT、World/Actor 生命周期、真实异步线程、物理或打包已验证。覆盖矩阵不使用未经执行的代码覆盖率百分比。
 
 
 ## R3.9｜Save/Restore 异步 generation 与完整 MappingProfile 模拟
 
-- [R3.9 Save/Restore 异步 generation 与完整 MappingProfile 模拟 V0.1](./current-game-adapter-r39-save-restore-generation-and-mapping-profile-v0.1.md)
+- [R3.9 Save/Restore 异步 generation 与完整 MappingProfile 模拟 V0.1](./03-engine-adapter/current-game-adapter-r39-save-restore-generation-and-mapping-profile-v0.1.md)
 - 新增独立 Python 模型：`scripts/cross_engine_r39_save_restore_model.py`、`scripts/cross_engine_r39_mapping_profile.py`；新增 `tests/cross-engine/test_r39_save_restore_model.py`，覆盖异步保存快照、恢复请求乱序、generation 失效、非法恢复原子性、重复/迟到回调、MappingProfile V1 校验、边界策略、正逆变换与校准样例。
 - 现有 Python harness 自动发现测试；专项 workflow 增加两个 R3.9 模型脚本的 push / pull_request path filters。
 - 不修改正式 Save V4 或游戏规则，不代表真实 Unreal async save/load、线程、UObject 生命周期、目标平台 slot 并发或真实坐标校准已验证。

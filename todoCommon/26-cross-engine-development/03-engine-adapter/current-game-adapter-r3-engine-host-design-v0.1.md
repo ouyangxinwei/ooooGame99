@@ -347,11 +347,11 @@ RUNNING -> FAILED (仅规则/会话致命失败)
 
 ## 11. 证据索引
 
-- `todoCommon/26-cross-engine-development/current-game-audit-aud04-coordinate-collision-render-coupling-v0.1.md`
-- `todoCommon/26-cross-engine-development/current-game-audit-aud05-fixed-step-engine-loop-v0.1.md`
-- `todoCommon/26-cross-engine-development/current-game-audit-aud06-intent-input-adapters-v0.1.md`
-- `todoCommon/26-cross-engine-development/current-game-audit-aud07-audio-assets-storage-viewport-v0.1.md`
-- `todoCommon/26-cross-engine-development/current-game-audit-aud09-orchestration-lifecycle-boundaries-v0.1.md`
-- `todoCommon/26-cross-engine-development/current-game-contract-r2-v0.1.md`
-- `todoCommon/26-cross-engine-development/current-game-contract-r21-ch01-profile-v0.1.md`
-- `todoCommon/26-cross-engine-development/current-game-contract-r27-case05-python-v0.1.md`
+- `todoCommon/26-cross-engine-development/01-current-game-audit/current-game-audit-aud04-coordinate-collision-render-coupling-v0.1.md`
+- `todoCommon/26-cross-engine-development/01-current-game-audit/current-game-audit-aud05-fixed-step-engine-loop-v0.1.md`
+- `todoCommon/26-cross-engine-development/01-current-game-audit/current-game-audit-aud06-intent-input-adapters-v0.1.md`
+- `todoCommon/26-cross-engine-development/01-current-game-audit/current-game-audit-aud07-audio-assets-storage-viewport-v0.1.md`
+- `todoCommon/26-cross-engine-development/01-current-game-audit/current-game-audit-aud09-orchestration-lifecycle-boundaries-v0.1.md`
+- `todoCommon/26-cross-engine-development/02-behavior-contracts/current-game-contract-r2-v0.1.md`
+- `todoCommon/26-cross-engine-development/02-behavior-contracts/current-game-contract-r21-ch01-profile-v0.1.md`
+- `todoCommon/26-cross-engine-development/02-behavior-contracts/current-game-contract-r27-case05-python-v0.1.md`

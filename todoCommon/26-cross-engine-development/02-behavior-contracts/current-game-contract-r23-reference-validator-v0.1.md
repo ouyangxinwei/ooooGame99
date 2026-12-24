@@ -1,7 +1,7 @@
 # R2.3｜独立只读 JSON 行为向量验证器 V0.1
 
 - 日期：2026-12-24
-- 前置：[R2.2｜CH01 行为向量生成器与 Node 26 自动验证 V0.1](./current-game-contract-r22-vector-generator-v0.1.md)
+- 前置：[R2.2｜CH01 行为向量生成器与 Node 26 自动验证 V0.1](./02-behavior-contracts/current-game-contract-r22-vector-generator-v0.1.md)
 - 实现：`scripts/validate-cross-engine-vectors.mjs`
 - 测试：`tests/cross-engine/reference-validator.test.mjs`
 - 工作流：`.github/workflows/cross-engine-reference-validator-node26.yml`

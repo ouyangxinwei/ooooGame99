@@ -3,7 +3,7 @@
 - 日期：2026-12-24
 - 仓库：`ouyangxinwei/ooooGame99`
 - 分支：`main`
-- 前置契约：[R2｜最小跨引擎行为契约草案 V0.1](./current-game-contract-r2-v0.1.md)
+- 前置契约：[R2｜最小跨引擎行为契约草案 V0.1](./02-behavior-contracts/current-game-contract-r2-v0.1.md)
 - 研究范围：锁定首批 CH01 测试数据 profile、用例输入和 JSON 字段投影
 - 本轮性质：源码与现有测试静态核对；**没有执行 Node 26 测试，没有生成真实 expected JSON 向量**
 - 正式游戏代码：未修改
