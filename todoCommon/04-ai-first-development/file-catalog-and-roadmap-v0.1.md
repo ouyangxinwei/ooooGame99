@@ -4,7 +4,7 @@
 
 本文是 `todoCommon/04-ai-first-development/` 的正式规划基线，记录已确认的目录结构、文件职责、建设优先级、首批文件、实践来源和实施阶段。
 
-**当前状态：第一阶段基础文件已创建；方法均为草稿，尚未进行项目实践验证。** 本文件记录知识资产规划与建设状态，不构成任何游戏功能开发任务，也不代表已经完成游戏测试或验收。
+**当前状态：第一阶段基础文件已创建；第二阶段已完成首批真实来源核查和案例提炼；通用方法仍为草稿，尚未进行跨项目实践验证。** 本文件记录知识资产规划与建设状态，不构成任何游戏功能开发任务，也不代表已经完成游戏测试或验收。
 
 ## 2. 已确认决策
 
@@ -391,3 +391,31 @@
 - 不执行游戏功能开发、自动化测试、手工测试或发布验证。
 
 后续启动第一阶段文件建设时，必须继续限定在 `todoCommon/04-ai-first-development/` 内，并根据实际内容更新本规划的状态。
+
+
+## 14. 第二阶段：首批真实来源核查与案例提炼
+
+**状态：首批来源核查与文档提炼已完成；跨项目验证未开始。**
+
+本阶段新增：
+- `examples/engineering-practice-cases-v0.1.md`：记录 ENG-01 至 ENG-08 八类工程实践来源及其通用提炼、项目专用边界和证据限制。
+- 更新 `examples/README.md`：区分已读取来源与尚待核查来源。
+
+已读取来源：
+- `production/work-orders/TASK-TEMPLATE.md`
+- `production/work-orders/development-task-chain.md`
+- `production/00-governance/collaboration-standard-v0.1.md`
+- `production/07-ai-development-system/02-AI持续开发工作体系.md`
+- `production/00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md`
+- `production/03-progress-records/design-code-coverage-v0.1.md`
+- `tools/claude-workload-tracker/README.md`
+- `production/05-assets-and-tools/image-generation-batch-plan-v0.1.md`
+
+状态处理原则：
+1. 当前生效规范、项目专用指南、未采用提案、工具验收记录和待执行计划分别标注，不混为一类。
+2. AI 持续开发体系来源明确为提案，不能作为已批准规范。
+3. 图片批次计划是执行规划，不能作为图片已生成或验收的证据。
+4. Claude 工作量工具的测试结果仅引用来源文档中的历史记录，本轮没有重新运行。
+5. 自动模拟游玩具体 Work Order 尚未核查，因此不声称已完成该项案例提炼。
+
+**本阶段没有执行游戏开发、代码测试、自动模拟游玩、人工试玩、图片生成、构建或发布。** 后续需补查具体模拟游玩任务和中断恢复记录，并在独立项目中试用方法后再考虑提升成熟度。
