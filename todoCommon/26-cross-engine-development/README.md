@@ -3,7 +3,7 @@
 - 类型：长期规划 / 候选待研究主题
 - 当前研究对象：正在开发中的游戏项目（优先以 ooooGame99 为样例）
 - 主要引擎范围：Unreal Engine、Unity、Godot
-- 当前阶段：R0 / AUD-01 至 AUD-10 静态审计已完成；R2 行为契约草案及 5 个用例候选已提交；R2.1 已锁定 CH01 测试数据 profile；R2.2 专项工作流通过：71 项基准测试全部通过，CASE-01～CASE-05 向量已生成并完成 SHA-256 与关键字段抽查。另一次全量项目测试为 820/821 通过，唯一失败是两条既有文档断链（详见 R2.2 报告），不属于本轮跨引擎向量测试。R2.3 已加入独立 JSON 完整性与结构比较器；R2.4 建立 CASE-03 RNG、CASE-04 Scheduler 的独立 JavaScript 参考重放；R2.5 已通过 Python 独立重放 CASE-03 / CASE-04；R2.6 扩展 CASE-01 / CASE-02 的移动与区域进入事件行为投影；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #8](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497039763)）。R2.7 增加 CASE-05 存档迁移与恢复的 Python 独立投影复核；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #15](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497940774)）。
+- 当前阶段：R0 / AUD-01 至 AUD-10 静态审计已完成；R2 行为契约草案及 5 个用例候选已提交；R2.1 已锁定 CH01 测试数据 profile；R2.2 专项工作流通过：71 项基准测试全部通过，CASE-01～CASE-05 向量已生成并完成 SHA-256 与关键字段抽查。另一次全量项目测试为 820/821 通过，唯一失败是两条既有文档断链（详见 R2.2 报告），不属于本轮跨引擎向量测试。R2.3 已加入独立 JSON 完整性与结构比较器；R2.4 建立 CASE-03 RNG、CASE-04 Scheduler 的独立 JavaScript 参考重放；R2.5 已通过 Python 独立重放 CASE-03 / CASE-04；R2.6 扩展 CASE-01 / CASE-02 的移动与区域进入事件行为投影；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #8](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497039763)）。R2.7 增加 CASE-05 存档迁移与恢复的 Python 独立投影复核；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #15](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497940774)）。R3.0 已完成 Unreal / Unity / Godot 最小宿主适配原型设计，定义共同端口、各引擎宿主映射、生命周期和 CASE-01～CASE-05 验收协议；未创建真实引擎工程。
 - 当前限制：现阶段开发设备没有独立显卡，运行完整 3D 引擎编辑器、复杂场景和图形性能测试可能较吃力。因此当前研究不以启动真实引擎或完成图形验证为前提。
 - 状态：候选待研究；R0 初步审计报告已提交，但不是完整逐文件审计或真实引擎兼容性测试。本文件不代表已经批准迁移、采用多引擎架构或开始真实引擎开发。
 
@@ -142,7 +142,7 @@
 | R0：范围与现状 | 固定三种主要引擎；盘点当前游戏真实实现 | 范围说明、系统清单、证据索引 | 清楚知道审计对象和边界 |
 | R1：耦合审计 | 分析代码依赖、数据结构和运行时假设 | 可复用 / 需适配 / 预计重写 / 未知清单 | 关键判断有代码或文档证据 |
 | R2：最小接口设计 | 选择一个小能力，定义输入、输出和边界 | [行为契约草案 V0.1](./current-game-contract-r2-v0.1.md)、5 个确定性用例候选 | 草案已提交；正式 schema 和 JSON 行为向量待生成 |
-| R3：三引擎模拟 | 为 Unreal、Unity、Godot 编写概念性 Stub / Mock | 模拟代码、差异记录 | 同一组测试可比较各模拟实现的行为 |
+| R3：三引擎模拟 | 先定义共同宿主端口和三引擎职责映射，再实现轻量 Stub / Mock | [R3.0 适配原型设计](./current-game-adapter-r3-engine-host-design-v0.1.md)、模拟代码、差异记录 | 同一组测试可比较各宿主实现的行为；真实引擎验证另行记录 |
 | R4：自动化验证 | 对规则、数据契约和状态边界执行测试 | 测试结果、未覆盖项 | 逻辑层问题可重复验证 |
 | R5：真实引擎抽样验证 | 在条件允许时选择一个最小样例，进入真实引擎验证 | 引擎工程样例、构建/运行证据 | 明确区分模拟结论与真实运行结论 |
 
@@ -162,7 +162,7 @@
 
 ## 7. 当前待研究事项
 
-- [ ] 固定 Unreal Engine、Unity、Godot 为当前主要研究范围。
+- [x] 固定 Unreal Engine、Unity、Godot 为当前主要研究范围。
 - [x] 完成当前游戏主要模块分区与代表性代码入口的初步盘点（见 R0 审计报告；非逐文件完整审计）。
 - [x] 初步识别 Web / 浏览器环境耦合较明显的区域（Canvas、DOM、浏览器服务等；具体依赖仍待逐项核验）。
 - [x] 完成 AUD-01：规则目录 38 个 JS 模块的直接依赖边界静态审计（未发现直接浏览器/渲染/引擎 API 依赖；详见专项报告）。
@@ -190,8 +190,11 @@
 - [x] 建立 CASE-03 RNG 与 CASE-04 Scheduler 的独立 JavaScript 参考模型（不导入正式 game 模块）；Node 26 Actions 验证待确认。
 - [x] 用 Python 标准库独立实现 CASE-03 RNG 与 CASE-04 Scheduler 参考模型，并加入 Node 26 + Python 3.12 跨语言 CI（R2.5；专项 Actions 已通过）。
 - [x] 扩展 Python 独立参考模型至 CASE-01（移动 Intent 投影）与 CASE-02（区域进入事件投影），并纳入 Node 26 + Python 3.12 CI（R2.6；专项 Actions 已通过，Run #8）。
-- [x] 建立 CASE-05 存档迁移与恢复的 Python 独立结构投影复核（R2.7；Actions 待验证）。
-- [x] 扩展 Python 独立参考模型至 CASE-05：V1/V2→V4 结构迁移、当前版本往返投影、独立恢复对象及非法 RNG 状态拒绝（R2.7；Actions 待验证）。
+- [x] 建立 CASE-05 存档迁移与恢复的 Python 独立结构投影复核（R2.7；Node 26 + Python 3.12 专项 Actions 已通过，Run #15）。
+- [x] 扩展 Python 独立参考模型至 CASE-05：V1/V2→V4 结构迁移、当前版本往返投影、独立恢复对象及非法 RNG 状态拒绝（R2.7；Node 26 + Python 3.12 专项 Actions 已通过，Run #15）。
+- [x] 完成 R3.0 三引擎最小宿主适配原型设计：共同端口、Unreal / Unity / Godot 映射、生命周期、坐标/物理边界与 CASE-01～CASE-05 验收协议（未创建真实引擎工程）。
+- [ ] 实现 R3.1 引擎无关最小 Host Stub，并使用 CASE-01～CASE-05 验证组合行为。
+- [ ] 按设备与工程成本决定是否建立 R3.2 三引擎独立适配骨架。
 - [ ] 评估其他目标语言及真实引擎验证。
 - [x] 汇总未来需要真实引擎/设备验证的事项（见 AUD-10）；实际验证仍待后续阶段。
 
