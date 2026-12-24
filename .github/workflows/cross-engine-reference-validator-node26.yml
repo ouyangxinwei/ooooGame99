@@ -1,5 +1,4 @@
-name: Cross-Engine Reference Vector Validator - Node 26
-
+name: Cross-Engine Reference Validator - Node 26 and Python
 on:
   push:
     branches: [main]
@@ -7,28 +6,25 @@ on:
       - "scripts/generate-cross-engine-vectors.mjs"
       - "scripts/validate-cross-engine-vectors.mjs"
       - "scripts/cross-engine-reference-model.mjs"
+      - "scripts/cross_engine_reference_model.py"
       - "tests/cross-engine/**"
       - "todoCommon/26-cross-engine-development/**"
-      - ".github/workflows/cross-engine-ch01-vectors-node26.yml"
       - ".github/workflows/cross-engine-reference-validator-node26.yml"
   pull_request:
     paths:
       - "scripts/generate-cross-engine-vectors.mjs"
       - "scripts/validate-cross-engine-vectors.mjs"
       - "scripts/cross-engine-reference-model.mjs"
+      - "scripts/cross_engine_reference_model.py"
       - "tests/cross-engine/**"
       - "todoCommon/26-cross-engine-development/**"
-      - ".github/workflows/cross-engine-ch01-vectors-node26.yml"
       - ".github/workflows/cross-engine-reference-validator-node26.yml"
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
-  group: cross-engine-reference-validator-node26-${{ github.ref }}
+  group: cross-engine-reference-validator-${{ github.ref }}
   cancel-in-progress: false
-
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -38,11 +34,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: package.json
-      - name: Run validator unit tests
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Node reference-model and validator tests
         run: node --test tests/cross-engine/reference-validator.test.mjs tests/cross-engine/reference-model.test.mjs
       - name: Generate current CH01 vectors
         run: node scripts/generate-cross-engine-vectors.mjs
-      - name: Verify manifest, checksums, metadata, and independent CASE-03/04 replay
+      - name: Run independent Python reference-model tests
+        run: python -m unittest discover -s tests/cross-engine -p "test_*.py" -v
+      - name: Replay CASE-03 and CASE-04 independently in Python
+        run: |
+          python scripts/cross_engine_reference_model.py \
+            --vectors-dir todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24
+      - name: Verify manifest, checksums, metadata, and independent JavaScript replay
         run: |
           node scripts/validate-cross-engine-vectors.mjs \
             --vectors-dir todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24 \
