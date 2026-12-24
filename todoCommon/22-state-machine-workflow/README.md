@@ -36,6 +36,10 @@
 - [状态一致性风险登记 V0.1](state-consistency-risk-register-v0.1.md)：登记当前待验证风险及证据边界，不代表已确认缺陷。
 
 
+## 最终完整性审计与最小修正决策
+
+- [状态管理完整性与最小修正决策 V0.1 研究计划](state-management-completeness-plan-v0.1.md)：核对 Flag ID、World 生命周期、Autopilot 字段及状态转换—测试断言映射；仅审计和提出建议，不修改运行逻辑。
+
 ## 专项状态字段审计
 
 - [状态字段专项审计计划 V0.1](state-field-audit-plan-v0.1.md)：推进 Flag ID、World 生命周期和 Autopilot 字段级审计；本阶段仅静态审计，不修改运行逻辑。
