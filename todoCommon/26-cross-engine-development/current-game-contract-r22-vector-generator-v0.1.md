@@ -78,6 +78,27 @@ todoCommon/26-cross-engine-development/vectors/
 
 只有 Actions 成功且 artifact 存在时，才能将“真实向量生成”标为完成。若工作流失败，按日志修复生成器或用例输入；不得把失败结果包装为向量已通过验证。
 
-## 4. 下一步
+## 4.1 本轮真实执行证据
+
+- GitHub Actions：[Cross-Engine CH01 Behavior Vectors - Node 26 / Run #2](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51492812900)
+- 执行 commit：`531625056c8456921d1c8a5217dd14741d92a23a`
+- Node：`v26.15.0`
+- 现有基准测试：71 passed，0 failed。
+- 向量生成：CASE-01～CASE-05 全部生成；manifest 共记录 5 个 case 文件。
+- artifact：[下载 CH01 行为向量 ZIP](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51492812900/artifacts/17729757001)
+- artifact ID：`17729757001`；大小：8,530 bytes；有效期至 2027-01-23（GitHub Actions artifact 保留期 30 天）。
+- artifact ZIP SHA-256：`d9eae1b42c89aa9e289128304e7cda75c534640dba5fd394cb842d5d96c57c2b`。
+
+抽查结果：
+- CASE-01：单步和双 Intent 用例的输入状态前后快照一致；玩家 X 坐标从 60 分别推进到 61.5 和 63。
+- CASE-02：首次事件顺序为 `area.entered → event.completed`，第二步事件数组为空。
+- CASE-03：seed 42 的 20 个输出全部落在 `[0, 1)`。
+- CASE-04：600 次真实固定步长 advance 全部返回 1 step 且未丢弃。
+- CASE-05：V1/V2 的 `migratedFrom` 分别为 1/2；当前版本往返的 `migratedFrom` 为 null；非法 RNG state 被拒绝，错误码为 `save.rng_invalid`。
+- 六个 JSON 文件全部解析成功，manifest 内每个 case 的 SHA-256 与实际文件内容一致。
+
+注意：向量当前作为 Actions artifact 保存，尚未作为六个独立文件提交到 Git 跟踪目录；artifact 有期限。后续若将它们作为长期契约基线使用，应在独立复核后纳入版本控制。
+
+## 5. 下一步
 
 工作流成功后，下载 artifact，检查五组 JSON 的字段、事件顺序、RNG 中间值、600 步 scheduler trace、存档迁移结果和 manifest 校验和。之后再建立独立只读参考验证器：它只读取向量、按契约比较实际输出，并输出精确 JSON path 差异，不调用或修改正式游戏逻辑。
