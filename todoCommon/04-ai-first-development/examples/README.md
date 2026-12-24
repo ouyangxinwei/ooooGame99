@@ -17,6 +17,7 @@
 |---|---|---|
 | [工程实践案例提炼 V0.1](engineering-practice-cases-v0.1.md) | 任务契约、任务链、协作职责、设计实现追踪、AI 持续执行提案、多 AI 派发、工作量统计、图片批次管理 | 来源已核查；通用方法仍为草稿 |
 | [SIM-01｜自动模拟游玩实践案例 V0.1](simulation-playthrough-case-v0.1.md) | 主线自动模拟、全内容路线、软锁/恢复、测试分层和证据等级 | 历史 Work Order 已核查；案例方法仍为草稿 |
+| [REC-01｜中断恢复与任务连续性实践提炼 V0.1](context-recovery-case-v0.1.md) | 会话恢复、Git/任务状态核对、外部副作用检查、避免重复执行 | 已核查生效规范与任务记录；未找到真实中断恢复事件；方法仍为草稿 |
 
 ## 首批来源核查结果
 
@@ -29,11 +30,13 @@
 | [parallel-preparation-ai-dispatch-guide-v0.1.md](../../../production/00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md) | 多 AI 工作包派发 | 已读取；项目专用派发说明 |
 | [design-code-coverage-v0.1.md](../../../production/03-progress-records/design-code-coverage-v0.1.md) | 设计与实现覆盖审查 | 已读取；当前有效的项目对照记录 |
 | [Claude Code 工作量统计工具](../../../tools/claude-workload-tracker/README.md) | 工作量与 Token 统计 | 已读取；工具开发验收通过，试点状态见来源文档 |
+| [设计—开发—审核协作总规范](../../../production/00-governance/collaboration-standard-v0.1.md) §10、§12.6 | 会话交接与中断后继续 | 已读取；制作人批准、当前生效 |
+| [0036 工作量统计试点登记](../../../production/03-progress-records/0036-workload-tracking-pilot-registration.md)、[0037 登记](../../../production/03-progress-records/0037-workload-tracking-registration.md) | 恢复会话关联和任务统计边界 | 已读取；真实登记记录，不证明实际发生恢复 |
 | [图片生成批次计划](../../../production/05-assets-and-tools/image-generation-batch-plan-v0.1.md) | 美术资产生成批次 | 已读取；执行规划基线，批次仍待执行 |
 
 ## 尚待核查
 
-- 中断恢复与避免重复工作的真实任务记录。
+- 真实中断后成功恢复的完整事件证据（当前仅有生效规范、任务登记和统计报告）。
 - 自动模拟游玩方法在第二个独立游戏项目中的复用验证。
 - 其他项目中的独立复用结果。
 
@@ -42,3 +45,10 @@
 案例编号、名称、来源项目、原始资料链接、对应通用主题、原实践目的、提炼后的通用方法、成熟度、已验证范围、未验证范围、已知局限和后续改进。
 
 **当前边界：** SIM-01 已完成来源读取和历史执行记录提炼，但本轮没有重新执行源项目工具、测试、模拟游玩、图片生成或验收。案例方法尚未跨项目验证。
+
+
+## REC-01 补充说明
+
+REC-01 的来源包括当前生效的协作规范 §10、§12.6，0036/0037 工作量登记、0036 阶段与最终报告，以及归档任务 0207–0209。它们支持交接字段、以仓库为准、恢复会话纳入统计、提交归属人工确认和验证状态独立记录等结论。
+
+本次未发现真实中断事件的完整恢复记录。REC-01 是依据规范与记录提炼的流程候选，不是成功恢复的实证；没有执行中断演练或测试。
