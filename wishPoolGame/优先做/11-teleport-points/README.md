@@ -11,6 +11,7 @@
 
 - [剧情驱动的跨章节回访设计 V0.2](../../../design/02-gameplay/chapter-teleport-and-cross-chapter-return-v0.2.md)：当前有效设计基线，取代 V0.1 中较宽泛的自由往返范围。
 - [玩法与表现决策 V0.2](../../../design/00-overview/gameplay-and-presentation-decisions-v0.2.md)：第 4.2、4.4 节为全局玩法规则基线。
+- [跨章节剧情回访：状态数据契约 V0.1](../../../design/02-gameplay/chapter-return-state-contract-v0.1.md)：定义主线进度、实际位置、回访上下文及存档约束的逻辑数据契约。
 
 ## 文件
 
@@ -19,11 +20,12 @@
 | [draft-v0.1.md](draft-v0.1.md) | 早期交互、地点建议和风险草案 | 历史候选草案；未确认细节不得直接实施 |
 | [technical-audit-v0.1.md](technical-audit-v0.1.md) | 原先按广泛跨章节回访范围进行的静态审查 | 历史审查版本，供追溯 |
 | [technical-audit-v0.2.md](technical-audit-v0.2.md) | 按剧情驱动最小往返用例重新评估代码、存档、状态和自动模拟风险 | 范围重评估完成；未运行测试 |
+| [状态数据契约 V0.1](../../../design/02-gameplay/chapter-return-state-contract-v0.1.md) | 区分主线进度、实际位置、回访上下文与自动模拟状态，定义关键不变量和存档决策门槛 | 逻辑契约提案；未落地代码 |
 
 ## 下一步
 
 1. 选定一个具体剧情样例，暂可用“第四章→第二章→第四章”作为技术测试夹具。
-2. 完成主线进度、实际位置、回访上下文与自动模拟上下文的最小数据契约。
+2. 依据状态数据契约，完成字段落位与存档策略决策。
 3. 明确临时剧情回访是否触发未完成委托的“离开本章”规则。
 4. 形成实施 Work Order 和自动验收脚本设计。
 5. 由制作人单独批准后，才进入功能开发。
