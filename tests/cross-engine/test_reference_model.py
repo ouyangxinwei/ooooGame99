@@ -1,5 +1,9 @@
+import sys
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+
 from cross_engine_reference_model import next_random, rng_state, replay_case, validate_vectors
 
 class ReferenceModelTests(unittest.TestCase):
