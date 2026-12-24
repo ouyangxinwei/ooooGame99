@@ -354,3 +354,19 @@
 - 比较 RNG 与 Geometry/Movement 两个首个微型端口候选；建议 RNG 优先，但不在本阶段写目标语言代码，也不选择 C++/C#/GDScript。
 - 建立目标语言微型端口的准入门槛；当前仍未批准目标语言端口、未创建真实引擎工程、未修改正式游戏代码、未运行测试。
 - 下一步建议追踪 RNG 全仓库消费位置及 GameState 写回路径，解决 R412-04 和首个端口准入中的关键未知项。
+
+
+## R4.1.4｜RNG 全仓库消费路径与状态写回审计
+
+- [R4.1.4｜RNG 全仓库消费路径与状态写回审计 V0.1](./04-migration-roadmap/current-game-cross-engine-r414-rng-consumption-and-state-writeback-audit-v0.1.md)
+- 静态扫描当前 main 的 314 个 JS、8 个 MJS、29 个 Python、5 个 HTML 文件，并逐段复核 RNG 定义、初始化、规则步状态写回和 Save V4 恢复路径。
+- 结论：正式运行时目前只初始化并持久化 GameState.rng，没有发现 nextRandom() 的生产玩法消费调用；因此修正 R4.1.3 的 RNG 首个活跃规则端口优先级。
+- 本轮未运行测试、AST/动态调用图或真实引擎验证，未修改正式游戏代码。下一步转向 Geometry 纯函数向量准备。
+
+## R4.1.5｜Geometry 纯函数行为向量与首个活跃规则端口准入评估
+
+- [R4.1.5｜Geometry 纯函数行为向量与首个活跃规则端口准入评估 V0.1](./04-migration-roadmap/current-game-cross-engine-r415-geometry-contract-vectors-and-port-readiness-v0.1.md)
+- 基于当前 main 的 `geometry.js`、`data-check.js`、`data-check-combat.js`、`combat.js` 和相关测试，审阅 `rectsOverlap`、`growRect`、`segmentIntersectsRect` 三个纯函数及其生产调用方。
+- 明确 `rectsOverlap` 严格正面积交叠（边/角接触为 false），`segmentIntersectsRect` 采用闭边界（边/角接触为 true），`growRect` 不做负尺寸归一化；提出 CASE-06A/B/C 候选向量。
+- 有条件推荐 Geometry Core Slice 为首个活跃规则微型端口，但 CASE-06 尚未生成、独立参考比较尚未执行，目标语言未选择。
+- 本轮仅静态审阅和桌面推演；未运行测试、未修改正式游戏代码、未创建真实引擎工程。下一步建议 R4.1.6 生成 CASE-06 JSON/manifest 并进行独立参考比较。
