@@ -78,9 +78,9 @@ todoCommon/26-cross-engine-development/vectors/
 
 真实向量生成已通过本轮 Actions 和 artifact 抽查。上述证据只证明当前 CH01 profile 的五组基准向量已生成并通过所列检查，不代表已建立跨语言独立参考验证器，也不代表真实引擎兼容性。
 
-## 4.1 本轮真实执行证据
+## 4. 本轮真实执行证据
 
-- GitHub Actions：[Cross-Engine CH01 Behavior Vectors - Node 26 / Run #2](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51493011365)
+- GitHub Actions：[Cross-Engine CH01 Behavior Vectors - Node 26 / Run #6](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51493011365)
 - 执行 commit：`c26651a7afe3b9a24ae786386d2eda5558fa3c19`
 - Node：`v26.15.0`
 - 现有基准测试：71 passed，0 failed。
