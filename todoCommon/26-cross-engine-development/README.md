@@ -23,7 +23,7 @@
 - 类型：长期规划 / 候选待研究主题
 - 当前研究对象：正在开发中的游戏项目（优先以 ooooGame99 为样例）
 - 主要引擎范围：Unreal Engine、Unity、Godot
-- 当前阶段：R0 / AUD-01～AUD-10 静态审计完成；R2～R2.7 行为契约、CASE-01～CASE-05 行为向量及独立参考模型已建立；R3.0～R3.9 已完成宿主映射、Python Host Stub、风险模拟、统一测试入口、覆盖矩阵、异步 Save/Restore generation 与 MappingProfile V1。最近一次 main（`90acdaef`）对应的 Cross-Engine Reference Validator（[Run #34](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51536480837)）和 CH01 Behavior Vectors（[Run #36](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51536480929)）均成功；Run #34 的统一 Python harness 为 54 项测试通过。R3.10 已完成独立 slot-write 模型与 21 项自动化测试，比较 FIFO、latest-request-wins、并行准备+按序提交三种策略；推荐并行准备+按序提交。Cross-Engine Reference Validator [Run #51538784301](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51538784301) 成功，统一 Python harness 75/75 通过；CH01 行为向量 [Run #51538784230](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51538784230) 成功。
+- 当前阶段：R0 / AUD-01～AUD-10 静态审计完成；R2～R2.7 行为契约、CASE-01～CASE-05 行为向量及独立参考模型已建立；R3.0～R3.10 已完成宿主映射、Python Host Stub、风险模拟、统一测试入口、覆盖矩阵、异步 Save/Restore generation、MappingProfile V1，以及同一存档槽位并发写入与故障恢复模拟。R3.10 比较 FIFO、latest-request-wins、并行准备+按序提交三种策略，推荐并行准备+按序提交。当前 main（`18568251`）对应的 Cross-Engine Reference Validator（[Run #37](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51538962631)）和 CH01 Behavior Vectors（[Run #39](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51538962521)）均成功；统一 Python harness 75/75 通过，其中 R3.10 专项 21/21 通过。阶段总审查见 [R3.0～R3.10 总结审查与 R4 进入条件](./03-engine-adapter/current-game-adapter-r3-summary-review-r310-v0.1.md)。
 - 当前限制：现阶段开发设备没有独立显卡，运行完整 3D 引擎编辑器、复杂场景和图形性能测试可能较吃力。因此当前研究不以启动真实引擎或完成图形验证为前提。
 - 状态：候选待研究；R0 初步审计报告已提交，但不是完整逐文件审计或真实引擎兼容性测试。本文件不代表已经批准迁移、采用多引擎架构或开始真实引擎开发。
 
