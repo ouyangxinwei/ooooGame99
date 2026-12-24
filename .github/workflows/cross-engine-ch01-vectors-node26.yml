@@ -1,0 +1,69 @@
+name: Cross-Engine CH01 Behavior Vectors - Node 26
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/generate-cross-engine-vectors.mjs"
+      - "game/**"
+      - "tests/**"
+      - "data/**"
+      - "todoCommon/26-cross-engine-development/**"
+      - "package.json"
+      - ".github/workflows/cross-engine-ch01-vectors-node26.yml"
+  pull_request:
+    paths:
+      - "scripts/generate-cross-engine-vectors.mjs"
+      - "game/**"
+      - "tests/**"
+      - "data/**"
+      - "todoCommon/26-cross-engine-development/**"
+      - "package.json"
+      - ".github/workflows/cross-engine-ch01-vectors-node26.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cross-engine-ch01-vectors-node26-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Test baseline and generate CH01 vectors
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+
+      - name: Show runtime versions
+        run: |
+          node --version
+          npm --version
+
+      - name: Run baseline tests for selected behavior contracts
+        run: |
+          node --test \
+            tests/rules/step.test.js \
+            tests/core/rng.test.js \
+            tests/app/step-scheduler.test.js \
+            tests/save/save-codec.test.js \
+            tests/save/save-migration.test.js
+
+      - name: Generate deterministic JSON behavior vectors
+        run: node scripts/generate-cross-engine-vectors.mjs
+
+      - name: Upload generated behavior vectors
+        uses: actions/upload-artifact@v4
+        with:
+          name: cross-engine-ch01-vectors-${{ github.sha }}
+          path: todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24/
+          if-no-files-found: error
+          retention-days: 30
