@@ -141,7 +141,7 @@ def replay_host_case(case_id, data):
                 "oneShotBufferEmpty": not host.input._one_shot, "lifecycle": host.lifecycle}
     if case_id == "CASE-02":
         first = reference["first"]; second = reference["second"]
-        results = iter([StepResult(first["state"], first["events"]), StepResult(second["state"], second["events"])])
+        results = iter([StepResult({"events": first["stateEvents"]}, first["events"]), StepResult({"events": second["stateEvents"]}, second["events"])])
         host = HostStub({}, lambda state, intents: next(results))
         dispatched = []; host.subscribe(lambda state, events: dispatched.extend(events))
         host.start(); host.advance(STEP_MS); host.advance(STEP_MS)
