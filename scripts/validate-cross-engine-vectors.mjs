@@ -1,14 +1,7 @@
 #!/usr/bin/env node
 /**
  * Independent, read-only validator for generated cross-engine behavior vectors.
- * It does not import game code or execute production rules.
- *
- * Usage:
- *   node scripts/validate-cross-engine-vectors.mjs --vectors-dir <dir>
- *   node scripts/validate-cross-engine-vectors.mjs --vectors-dir <dir> --actual-dir <dir>\n *   node scripts/validate-cross-engine-vectors.mjs --vectors-dir <dir> --reference-model
- *
- * Actual files contain the replayed output payload corresponding to each vector's
- * "expected" property (not the outer vector envelope).
+ * It does not import production game modules.
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -19,7 +12,9 @@ import { replayReferenceCase } from "./cross-engine-reference-model.mjs";
 function parseArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i += 1) {
-    if (argv[i] === "--reference-model") { args["reference-model"] = true;\n    } else if (argv[i] === "--vectors-dir" || argv[i] === "--actual-dir") {
+    if (argv[i] === "--reference-model") {
+      args.referenceModel = true;
+    } else if (argv[i] === "--vectors-dir" || argv[i] === "--actual-dir") {
       const key = argv[i].slice(2);
       const value = argv[i + 1];
       if (!value || value.startsWith("--")) throw new Error(`Missing value for ${argv[i]}`);
@@ -66,13 +61,11 @@ function compareValues(expected, actual, path = "$", differences = []) {
     }
     return differences;
   }
-  const expectedKeys = Object.keys(expected).sort();
-  const actualKeys = Object.keys(actual).sort();
-  for (const key of expectedKeys) {
+  for (const key of Object.keys(expected).sort()) {
     if (!Object.hasOwn(actual, key)) differences.push({ path: `${path}.${key}`, kind: "missing", expected: expected[key] });
     else compareValues(expected[key], actual[key], `${path}.${key}`, differences);
   }
-  for (const key of actualKeys) {
+  for (const key of Object.keys(actual).sort()) {
     if (!Object.hasOwn(expected, key)) differences.push({ path: `${path}.${key}`, kind: "unexpected", actual: actual[key] });
   }
   return differences;
@@ -80,32 +73,32 @@ function compareValues(expected, actual, path = "$", differences = []) {
 
 export function validateVectors({ vectorsDir, actualDir = null, referenceModel = false }) {
   const base = resolve(vectorsDir);
-  const manifestPath = resolve(base, "manifest.json");
-  const manifestBytes = readFileSync(manifestPath);
+  const manifestBytes = readFileSync(resolve(base, "manifest.json"));
   const manifest = JSON.parse(manifestBytes.toString("utf8"));
   if (manifest.vectorVersion !== 1 || !Array.isArray(manifest.cases) || manifest.cases.length === 0) {
     throw new Error("Invalid vector manifest: expected vectorVersion 1 and a non-empty cases array");
   }
   const cases = [];
   for (const file of manifest.cases) {
-    if (typeof file !== "string" || !/^CASE-[0-9]{2}\.json$/.test(file)) {
-      throw new Error(`Invalid case filename in manifest: ${String(file)}`);
-    }
+    if (typeof file !== "string" || !/^CASE-[0-9]{2}\.json$/.test(file)) throw new Error(`Invalid case filename: ${String(file)}`);
     const bytes = readFileSync(resolve(base, file));
     const actualHash = sha256(bytes);
     const expectedHash = manifest.sha256?.[file];
-    if (!expectedHash || actualHash !== expectedHash) {
-      throw new Error(`SHA-256 mismatch for ${file}: expected ${expectedHash ?? "missing"}, actual ${actualHash}`);
-    }
+    if (!expectedHash || actualHash !== expectedHash) throw new Error(`SHA-256 mismatch for ${file}: expected ${expectedHash ?? "missing"}, actual ${actualHash}`);
     const vector = JSON.parse(bytes.toString("utf8"));
     if (vector.vectorVersion !== manifest.vectorVersion || vector.profile !== manifest.profile || vector.caseId !== file.slice(0, -5)) {
       throw new Error(`Vector metadata mismatch for ${file}`);
     }
     const result = { caseId: vector.caseId, integrity: "passed" };
-    if (actualDir) {
-      const actual = readJson(resolve(actualDir, file));
-      const differences = compareValues(vector.expected, actual);
+    if (referenceModel && ["CASE-03", "CASE-04"].includes(vector.caseId)) {
+      const differences = compareValues(vector.expected, replayReferenceCase(vector.caseId, vector.input));
       result.comparison = differences.length === 0 ? "passed" : "failed";
+      result.comparisonSource = "independent-reference-model";
+      result.differences = differences;
+    } else if (actualDir) {
+      const differences = compareValues(vector.expected, readJson(resolve(actualDir, file)));
+      result.comparison = differences.length === 0 ? "passed" : "failed";
+      result.comparisonSource = "external-replay";
       result.differences = differences;
     } else {
       result.comparison = "not-run";
@@ -125,7 +118,7 @@ export function validateVectors({ vectorsDir, actualDir = null, referenceModel =
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const args = parseArgs(process.argv.slice(2));
-    const result = validateVectors({ vectorsDir: args["vectors-dir"], actualDir: args["actual-dir"] ?? null, referenceModel: args["reference-model"] ?? false });
+    const result = validateVectors({ vectorsDir: args["vectors-dir"], actualDir: args["actual-dir"] ?? null, referenceModel: args.referenceModel ?? false });
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     if (!result.passed) process.exitCode = 1;
   } catch (error) {

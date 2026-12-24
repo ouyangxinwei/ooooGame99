@@ -5,8 +5,9 @@ on:
     branches: [main]
     paths:
       - "scripts/generate-cross-engine-vectors.mjs"
-      - "scripts/validate-cross-engine-vectors.mjs"\n      - "scripts/cross-engine-reference-model.mjs"
-      - "tests/cross-engine/**"\n      - "tests/cross-engine/reference-model.test.mjs"
+      - "scripts/validate-cross-engine-vectors.mjs"
+      - "scripts/cross-engine-reference-model.mjs"
+      - "tests/cross-engine/**"
       - "todoCommon/26-cross-engine-development/**"
       - ".github/workflows/cross-engine-ch01-vectors-node26.yml"
       - ".github/workflows/cross-engine-reference-validator-node26.yml"
@@ -14,6 +15,7 @@ on:
     paths:
       - "scripts/generate-cross-engine-vectors.mjs"
       - "scripts/validate-cross-engine-vectors.mjs"
+      - "scripts/cross-engine-reference-model.mjs"
       - "tests/cross-engine/**"
       - "todoCommon/26-cross-engine-development/**"
       - ".github/workflows/cross-engine-ch01-vectors-node26.yml"
@@ -37,10 +39,11 @@ jobs:
         with:
           node-version-file: package.json
       - name: Run validator unit tests
-        run: node --test tests/cross-engine/reference-validator.test.mjs
+        run: node --test tests/cross-engine/reference-validator.test.mjs tests/cross-engine/reference-model.test.mjs
       - name: Generate current CH01 vectors
         run: node scripts/generate-cross-engine-vectors.mjs
-      - name: Verify manifest, checksums, and vector metadata
+      - name: Verify manifest, checksums, metadata, and independent CASE-03/04 replay
         run: |
           node scripts/validate-cross-engine-vectors.mjs \
-            --vectors-dir todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24
+            --vectors-dir todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24 \
+            --reference-model
