@@ -47,7 +47,7 @@ jobs:
         run: python -m unittest discover -s tests/cross-engine -p "test_*.py" -v
       - name: Replay CASE-01 through CASE-05 through the engine-agnostic host stub
         run: |
-          python scripts/cross_engine_host_stub.py \\
+          python scripts/cross_engine_host_stub.py \
             --vectors-dir todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24
       - name: Replay CASE-01 through CASE-05 independently in Python
         run: |
