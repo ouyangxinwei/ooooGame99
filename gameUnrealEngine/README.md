@@ -1,7 +1,7 @@
 # Unreal Engine 假设迁移研究
 
 - **状态：** 研究框架已建立；尚未创建 Unreal 工程、编译或运行。
-- **源码基准：** `3102fb4d628934aabd07728760fca33c6c77d145`（ooooGame99/main，2026-12-24）。
+- **源码基准：** `e957a057c41c16bbb87a4fc941238cab0d615395`（ooooGame99/main，2026-12-24）。
 - **源项目：** JavaScript ES Modules + HTML/CSS + Canvas 2D；第一章 A01–A06 已实现。
 - **目标语言：** 核心规则 C++，场景/行为编排 Blueprint。
 - **难度初判：** **高**，三者中迁移与环境门槛最高；不是不可行。
