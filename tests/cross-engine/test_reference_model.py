@@ -52,9 +52,43 @@ class ReferenceModelTests(unittest.TestCase):
         self.assertEqual(result["second"]["eventTypes"], [])
         self.assertEqual(result["second"]["stateEvents"], {"CH01-E001": {"status": "completed"}})
 
+
+    def test_case05_migrates_v1_v2_and_checks_round_trip_and_rng_rejection(self):
+        v1 = {"schemaVersion": 1, "createdAt": "t", "gameVersion": "0.1.2",
+              "checkpointId": "CH01-CP02", "state": {
+                  "progress": {"chapterId": "CH01", "areaId": "CH01-A01",
+                               "enteredAreaId": "CH01-A01", "checkpointId": "CH01-CP02"},
+                  "player": {"x": 381, "y": 315, "facing": "east", "moving": True},
+                  "flags": {}, "events": {}, "world": {},
+                  "autopilot": {"phase": "running", "routeId": "CH01-A01-R01",
+                                "waypointIndex": 1, "bestDistance": 60.5,
+                                "stallSteps": 0, "stuckReason": None},
+                  "rng": {"seed": 20261220, "state": 20261220}}}
+        v2 = {"schemaVersion": 2, "createdAt": "t", "gameVersion": "0.1.3",
+              "checkpointId": "CH01-CP02", "state": {
+                  "progress": {"chapterId": "CH01", "areaId": "CH01-A01",
+                               "enteredAreaId": "CH01-A01", "checkpointId": "CH01-CP02",
+                               "quests": {"CH01-Q001": "active"},
+                               "objectiveId": "CH01-OBJ-TALK-EVE", "stage": "village"},
+                  "player": {"x": 381, "y": 315, "facing": "east", "moving": True},
+                  "flags": {}, "events": {"CH01-E001": {"status": "completed"}}, "world": {},
+                  "autopilot": {"planId": "CH01-A01-PLAN", "stepIndex": 0, "phase": "running",
+                                "routeId": "CH01-A01-R01", "waypointIndex": 1, "bestDistance": 60.5,
+                                "stallSteps": 0, "stuckReason": None, "actionSent": False,
+                                "waitSteps": 0, "seenLineIndex": None},
+                  "rng": {"seed": 20261220, "state": 20261220}}}
+        result = replay_case("CASE-05", {"fixtures": {"v1": v1, "v2": v2}, "metadata": {},
+                                         "invalidRngState": 1.5})
+        self.assertEqual(result["v1"]["migratedFrom"], 1)
+        self.assertEqual(result["v2"]["migratedFrom"], 2)
+        self.assertEqual(result["v1"]["save"]["schemaVersion"], 4)
+        self.assertEqual(result["v2"]["save"]["schemaVersion"], 4)
+        self.assertTrue(result["roundTrip"]["restoredIsIndependent"])
+        self.assertEqual(result["invalidRng"], {"rejected": True, "code": "save.rng_invalid"})
+
     def test_generated_vectors_match_python_replay(self):
         directory = Path(__file__).resolve().parents[2] / "todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24"
         if not (directory / "manifest.json").exists(): self.skipTest("vectors not generated")
-        self.assertEqual(validate_vectors(directory), ["CASE-01", "CASE-02", "CASE-03", "CASE-04"])
+        self.assertEqual(validate_vectors(directory), ["CASE-01", "CASE-02", "CASE-03", "CASE-04", "CASE-05"])
 
 if __name__ == "__main__": unittest.main()

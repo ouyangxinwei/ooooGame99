@@ -188,11 +188,108 @@ def expected_projection_case02(expected):
     }
 
 
+
+def _migrate_fixture(fixture):
+    save = json.loads(json.dumps(fixture))
+    original_version = save.get("schemaVersion")
+    if original_version not in (1, 2):
+        raise ValueError("CASE-05 supports only the pinned V1 and V2 fixtures")
+    if original_version == 1:
+        state = save.get("state", {})
+        progress = state.get("progress", {})
+        autopilot = state.get("autopilot", {})
+        opened = progress.get("enteredAreaId") is not None
+        arrived = autopilot.get("phase") == "arrived"
+        progress = {**progress, "quests": {"CH01-Q001": "active"},
+                    "objectiveId": "CH01-OBJ-TALK-EVE", "stage": "village"}
+        events = dict(state.get("events", {}))
+        if opened:
+            events["CH01-E001"] = {"status": "completed"}
+        autopilot = {
+            "planId": "CH01-A01-PLAN", "stepIndex": 0, **autopilot,
+            **({"phase": "running", "bestDistance": None, "stallSteps": 0} if arrived else {}),
+            "actionSent": False, "waitSteps": 0, "seenLineIndex": None,
+        }
+        save["state"] = {**state, "progress": progress, "events": events, "autopilot": autopilot}
+        save["schemaVersion"] = 2
+    state = save.get("state", {})
+    player = state.get("player", {})
+    build = {"weaponId": "weapon.basic", "equipment": {}, "level": 1, "exp": 0}
+    save["state"] = {**state, "player": {"build": build, "items": {}, **player}}
+    save["schemaVersion"] = 3
+    state = save["state"]
+    player = state["player"]
+    build = {"weaponLevels": {}, "learnedSkills": [], "carriedSkillId": None, **player["build"]}
+    save["state"] = {**state, "puzzles": {}, "player": {**player, "build": build}}
+    save["schemaVersion"] = 4
+    return save, original_version
+
+
+def _state_projection(state):
+    return {key: state[key] for key in ("progress", "player", "events", "autopilot", "rng", "puzzles", "world")}
+
+
+def _save_projection(save):
+    return {key: save[key] for key in ("schemaVersion", "createdAt", "gameVersion", "checkpointId")} | {
+        "state": _state_projection(save["state"])
+    }
+
+
+def replay_case05(data):
+    migrated = {}
+    for label in ("v1", "v2"):
+        save, original_version = _migrate_fixture(data["fixtures"][label])
+        migrated[label] = {
+            "save": _save_projection(save),
+            "state": _state_projection(save["state"]),
+            "migratedFrom": original_version,
+        }
+    v2_save = migrated["v2"]["save"]
+    serialized = json.loads(json.dumps(v2_save))
+    restored = json.loads(json.dumps(serialized["state"]))
+    invalid_state = data["invalidRngState"]
+    rejected = not (isinstance(invalid_state, int) and not isinstance(invalid_state, bool)
+                    and 0 <= invalid_state <= 0xFFFFFFFF)
+    return {
+        "v1": migrated["v1"],
+        "v2": migrated["v2"],
+        "roundTrip": {
+            "serialized": serialized,
+            "restored": _state_projection(restored),
+            "restoredIsIndependent": restored is not serialized["state"],
+            "readBack": _save_projection({"schemaVersion": serialized["schemaVersion"],
+                "createdAt": serialized["createdAt"], "gameVersion": serialized["gameVersion"],
+                "checkpointId": serialized["checkpointId"], "state": restored}),
+        },
+        "invalidRng": {"rejected": rejected, "code": "save.rng_invalid" if rejected else None},
+    }
+
+
+def expected_projection_case05(expected):
+    return {
+        "v1": {"save": _save_projection(expected["v1"]["save"]),
+               "state": _state_projection(expected["v1"]["state"]),
+               "migratedFrom": expected["v1"]["migratedFrom"]},
+        "v2": {"save": _save_projection(expected["v2"]["save"]),
+               "state": _state_projection(expected["v2"]["state"]),
+               "migratedFrom": expected["v2"]["migratedFrom"]},
+        "roundTrip": {
+            "serialized": _save_projection(expected["roundTrip"]["serialized"]),
+            "restored": _state_projection(expected["roundTrip"]["restored"]),
+            "restoredIsIndependent": expected["roundTrip"]["restoredIsIndependent"],
+            "readBack": _save_projection(expected["roundTrip"]["readBack"]),
+        },
+        "invalidRng": {"rejected": expected["invalidRng"]["rejected"],
+                       "code": expected["invalidRng"]["code"]},
+    }
+
+
 def replay_case(case_id, data):
     if case_id == "CASE-01": return replay_case01(data)
     if case_id == "CASE-02": return replay_case02(data)
     if case_id == "CASE-03": return replay_rng(data)
     if case_id == "CASE-04": return replay_scheduler(data)
+    if case_id == "CASE-05": return replay_case05(data)
     raise ValueError(f"No independent Python reference model is implemented for {case_id}")
 
 def validate_vectors(directory):
@@ -200,15 +297,16 @@ def validate_vectors(directory):
     if manifest.get("vectorVersion") != 1 or not isinstance(manifest.get("cases"), list): raise ValueError("Invalid vector manifest")
     checked = []
     for filename in manifest["cases"]:
-        if filename not in ("CASE-01.json", "CASE-02.json", "CASE-03.json", "CASE-04.json"): continue
+        if filename not in ("CASE-01.json", "CASE-02.json", "CASE-03.json", "CASE-04.json", "CASE-05.json"): continue
         vector = json.loads((directory / filename).read_text(encoding="utf-8"))
         actual = replay_case(vector["caseId"], vector["input"])
         expected = (expected_projection_case01(vector["expected"]) if vector["caseId"] == "CASE-01"
                     else expected_projection_case02(vector["expected"]) if vector["caseId"] == "CASE-02"
+                    else expected_projection_case05(vector["expected"]) if vector["caseId"] == "CASE-05"
                     else vector["expected"])
         if actual != expected: raise AssertionError(f"{vector['caseId']} Python replay differs from vector expected projection")
         checked.append(vector["caseId"])
-    if checked != ["CASE-01", "CASE-02", "CASE-03", "CASE-04"]: raise AssertionError(f"Expected CASE-01 through CASE-04, validated {checked}")
+    if checked != ["CASE-01", "CASE-02", "CASE-03", "CASE-04", "CASE-05"]: raise AssertionError(f"Expected CASE-01 through CASE-05, validated {checked}")
     return checked
 
 def main():

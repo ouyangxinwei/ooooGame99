@@ -277,8 +277,8 @@ function initialState() {
     "CASE-05",
     {
       fixtures: {
-        v1: "tests/fixtures/saves/v1-ch01-cp02.json",
-        v2: "tests/fixtures/saves/v2-ch01-cp02.json",
+        v1: JSON.parse(fixtureV1Text),
+        v2: JSON.parse(fixtureV2Text),
       },
       metadata: meta,
       invalidRngState: 1.5,
