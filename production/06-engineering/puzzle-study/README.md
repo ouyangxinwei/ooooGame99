@@ -2,7 +2,7 @@
 
 - 状态：**S0 已完成；C01 V0.2 规格已确认；引擎无关参考模型在 Node.js v22.16.0 与 v26.15.0 下均 18/18 通过；首个 Unreal Engine 5.6 Blueprint 适配样例计划已建立，尚未开始引擎实现**
 - 所属主题：[解谜机制研究与多引擎技术积累规划 V0.1](../puzzle-mechanics-cross-engine-study-plan-v0.1.md)
-- 关联许愿池：WP-0002
+- 关联许愿池：[12-解谜机制研究与多引擎技术积累](../../../wishPoolGame/12-puzzle-mechanics-cross-engine-study/README.md)
 - 适用范围：本仓库允许保存的通用机制抽象、原创练习规格和技术学习记录。
 
 ## 从这里开始

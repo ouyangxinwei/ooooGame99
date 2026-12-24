@@ -291,7 +291,7 @@ puzzle-study/
 - 本规划服从根目录 `AGENTS.md`、当前第一章优先规则及第三方作品研究与原创项目隔离规范。
 - 本规划与[引擎环境暂缓的预研与分阶段开发路线](engine-independent-development-roadmap-v0.1.md)保持一致：先做引擎无关规则和伪代码，正式引擎工程须另行评估和批准。
 - 本规划不替代游戏设计文档、Master Development Roadmap、Work Order 或测试验收记录。
-- 许愿池 WP-0002 在研究框架整理完成后可更新为“待制作人决定”；是否批准具体机制、引擎样例或原创游戏应用，仍须分别作出决定。
+- 许愿池事项现统一登记在 [12-解谜机制研究与多引擎技术积累](../../wishPoolGame/12-puzzle-mechanics-cross-engine-study/README.md)；是否批准具体机制、引擎样例或原创游戏应用，仍须分别作出决定。
 
 ## 13. S0 交付登记
 
