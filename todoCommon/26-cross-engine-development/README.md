@@ -3,7 +3,7 @@
 - 类型：长期规划 / 候选待研究主题
 - 当前研究对象：正在开发中的游戏项目（优先以 ooooGame99 为样例）
 - 主要引擎范围：Unreal Engine、Unity、Godot
-- 当前阶段：R0 / AUD-01 至 AUD-10 静态审计已完成；R2 行为契约草案及 5 个用例候选已提交；R2.1 已锁定 CH01 测试数据 profile；R2.2 专项工作流通过：71 项基准测试全部通过，CASE-01～CASE-05 向量已生成并完成 SHA-256 与关键字段抽查。另一次全量项目测试为 820/821 通过，唯一失败是两条既有文档断链（详见 R2.2 报告），不属于本轮跨引擎向量测试。R2.3 已加入独立 JSON 完整性与结构比较器；R2.4 建立 CASE-03 RNG、CASE-04 Scheduler 的独立 JavaScript 参考重放；R2.5 已通过 Python 独立重放 CASE-03 / CASE-04；R2.6 扩展 CASE-01 / CASE-02 的移动与区域进入事件行为投影；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #8](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497039763)）。R2.7 增加 CASE-05 存档迁移与恢复的 Python 独立投影复核，Actions 待验证。
+- 当前阶段：R0 / AUD-01 至 AUD-10 静态审计已完成；R2 行为契约草案及 5 个用例候选已提交；R2.1 已锁定 CH01 测试数据 profile；R2.2 专项工作流通过：71 项基准测试全部通过，CASE-01～CASE-05 向量已生成并完成 SHA-256 与关键字段抽查。另一次全量项目测试为 820/821 通过，唯一失败是两条既有文档断链（详见 R2.2 报告），不属于本轮跨引擎向量测试。R2.3 已加入独立 JSON 完整性与结构比较器；R2.4 建立 CASE-03 RNG、CASE-04 Scheduler 的独立 JavaScript 参考重放；R2.5 已通过 Python 独立重放 CASE-03 / CASE-04；R2.6 扩展 CASE-01 / CASE-02 的移动与区域进入事件行为投影；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #8](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497039763)）。R2.7 增加 CASE-05 存档迁移与恢复的 Python 独立投影复核；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #15](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497940774)）。
 - 当前限制：现阶段开发设备没有独立显卡，运行完整 3D 引擎编辑器、复杂场景和图形性能测试可能较吃力。因此当前研究不以启动真实引擎或完成图形验证为前提。
 - 状态：候选待研究；R0 初步审计报告已提交，但不是完整逐文件审计或真实引擎兼容性测试。本文件不代表已经批准迁移、采用多引擎架构或开始真实引擎开发。
 

@@ -7,6 +7,7 @@
 - Python 测试：`tests/cross-engine/test_reference_model.py`
 - 向量生成器：`scripts/generate-cross-engine-vectors.mjs`
 - CI：`.github/workflows/cross-engine-reference-validator-node26.yml`
+- Actions：[R2.7 Node 26 + Python 3.12 验证 Run #15](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497940774)（completed / success）
 
 ## 1. 目标
 
@@ -34,7 +35,7 @@ Python 标准库独立实现：
 
 ## 5. 自动化验证
 
-Node 26 生成 CASE-01～CASE-05；Python 3.12 独立复核五组用例；JavaScript 参考模型继续复核 CASE-03 / CASE-04；原有 manifest、SHA-256、元数据和向量结构校验继续执行。
+Node 26 生成 CASE-01～CASE-05；Python 3.12 独立复核五组用例；JavaScript 参考模型继续复核 CASE-03 / CASE-04；原有 manifest、SHA-256、元数据和向量结构校验继续执行。R2.7 专项工作流已在 [Actions Run #15](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497940774) 完成，所有步骤成功。
 
 通过标准：CASE-05 的 Python 迁移/恢复投影与 Node 生成的 expected 对应投影一致，且 CASE-01～CASE-04 不回归。
 
