@@ -57,3 +57,10 @@
 
 当前模板均为草稿；尚未在用户设备进行工具试用或跨项目验证。
 
+## 统一任务访问契约
+
+- [AI 工具统一任务访问契约](shared-task-access-contract.md)：定义不同 AI 工具共用的发现、读取、领取、执行、交付、审查和恢复流程。
+- [任务管理 API 契约](../04-architecture-and-engineering/task-management-api-contract.md)：定义工具适配器调用的逻辑操作。
+- 工具适配器只映射工具自身的会话、上下文、权限和审批方式，不改变任务字段、状态、权威源或验收语义。
+
+当前为通用草稿，尚未实现 Claude Code/Codex 接口接入或一致性测试。
