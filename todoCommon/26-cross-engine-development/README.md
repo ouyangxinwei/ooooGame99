@@ -271,3 +271,11 @@
 - [R3.8 覆盖矩阵、边界测试补强与剩余风险清单 V0.1](./current-game-adapter-r38-coverage-and-residual-risks-v0.1.md)
 - R3.8 在 R3.7 专项 Actions 成功后开展：补强 R34-01 输入轴合法性与输入顺序、R34-08 过期回调拒绝、R34-09 各 transition 阶段 fail-closed 行为、R34-10 映射结果溢出，以及 R3.1 Host Stub 的规则步失败清理/Generation 失效。
 - 本轮新增的模拟测试仍属于 Python 引擎无关模型；不代表 Unreal C++、Editor、UBT、World/Actor 生命周期、真实异步线程、物理或打包已验证。覆盖矩阵不使用未经执行的代码覆盖率百分比。
+
+
+## R3.9｜Save/Restore 异步 generation 与完整 MappingProfile 模拟
+
+- [R3.9 Save/Restore 异步 generation 与完整 MappingProfile 模拟 V0.1](./current-game-adapter-r39-save-restore-generation-and-mapping-profile-v0.1.md)
+- 新增独立 Python 模型：`scripts/cross_engine_r39_save_restore_model.py`、`scripts/cross_engine_r39_mapping_profile.py`；新增 `tests/cross-engine/test_r39_save_restore_model.py`，覆盖异步保存快照、恢复请求乱序、generation 失效、非法恢复原子性、重复/迟到回调、MappingProfile V1 校验、边界策略、正逆变换与校准样例。
+- 现有 Python harness 自动发现测试；专项 workflow 增加两个 R3.9 模型脚本的 push / pull_request path filters。
+- 不修改正式 Save V4 或游戏规则，不代表真实 Unreal async save/load、线程、UObject 生命周期、目标平台 slot 并发或真实坐标校准已验证。
