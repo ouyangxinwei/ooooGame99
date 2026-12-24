@@ -49,7 +49,7 @@ class WorldTransitionHost:
         return self.advance_count
 
     def transition(self, new_world_id, new_owner_id, policy, replacement_session=None,
-                   fail_at=None):
+                   fail_at=None, stage_observer=None):
         if self.lifecycle != "ACTIVE":
             raise TransitionError("transition requires an active host")
         if not new_world_id or not new_owner_id:
@@ -63,6 +63,11 @@ class WorldTransitionHost:
         self.generation += 1
         for stage in self.STAGES:
             self.transition_log.append(stage)
+            if stage_observer is not None:
+                stage_observer(stage)
+            if fail_at == stage:
+                self.lifecycle = "FAILED"
+                return False
             if stage == "apply_session_policy":
                 if policy == "PRESERVE_SESSION":
                     self.session = old_session
@@ -73,9 +78,6 @@ class WorldTransitionHost:
             elif stage == "attach_new_world":
                 self.world_id = new_world_id
                 self.owner_id = new_owner_id
-            if fail_at == stage:
-                self.lifecycle = "FAILED"
-                return False
         self.lifecycle = "ACTIVE"
         return True
 

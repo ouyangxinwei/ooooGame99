@@ -43,8 +43,8 @@ jobs:
         run: node --test tests/cross-engine/reference-validator.test.mjs tests/cross-engine/reference-model.test.mjs
       - name: Generate current CH01 vectors
         run: node scripts/generate-cross-engine-vectors.mjs
-      - name: Run independent Python reference-model tests
-        run: python -m unittest discover -s tests/cross-engine -p "test_*.py" -v
+      - name: Run unified cross-engine Python test harness
+        run: python scripts/run_cross_engine_risk_harness.py
       - name: Replay CASE-01 through CASE-05 through the engine-agnostic host stub
         run: |
           python scripts/cross_engine_host_stub.py \

@@ -31,19 +31,23 @@ class R36TransitionTests(unittest.TestCase):
 
     def test_r34_08_transition_order_and_no_advance_during_transition(self):
         host = self.make_host()
-        original_advance = host.advance
-        def transition_probe(*args, **kwargs):
-            host.lifecycle = "TRANSITIONING"
+        observed = []
+
+        def observe_stage(stage):
+            self.assertEqual(host.lifecycle, "TRANSITIONING")
             with self.assertRaisesRegex(TransitionError, "not active"):
-                original_advance("owner-A", 1)
-            host.lifecycle = "ACTIVE"
-            return original_advance(*args, **kwargs)
+                host.advance("owner-A", 1)
+            observed.append(stage)
+
         self.assertEqual(host.STAGES, (
             "pause_old", "invalidate_old_generation", "detach_old_world",
             "attach_new_world", "apply_session_policy", "reset_scheduler",
             "resume_new_world"))
-        self.assertTrue(host.transition("world-B", "owner-B", "PRESERVE_SESSION"))
+        self.assertTrue(host.transition("world-B", "owner-B", "PRESERVE_SESSION",
+                                        stage_observer=observe_stage))
+        self.assertEqual(observed, list(host.STAGES))
         self.assertEqual(host.transition_log, list(host.STAGES))
+        self.assertEqual(host.advance_count, 0)
 
     def test_r34_09_preserve_session_keeps_state_rng_and_checkpoint_but_resets_scheduler(self):
         host = self.make_host()
@@ -69,6 +73,8 @@ class R36TransitionTests(unittest.TestCase):
         self.assertFalse(host.transition("world-B", "owner-B", "PRESERVE_SESSION",
                                          fail_at="attach_new_world"))
         self.assertEqual(host.lifecycle, "FAILED")
+        self.assertEqual(host.world_id, "world-A")
+        self.assertEqual(host.owner_id, "owner-A")
         with self.assertRaisesRegex(TransitionError, "not active"):
             host.advance("owner-A", 1)
 

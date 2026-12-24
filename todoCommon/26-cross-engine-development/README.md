@@ -256,3 +256,11 @@
 - 已完成：R34-08～R34-10 引擎无关模拟，覆盖 World transition 阶段顺序、唯一 Advance owner、generation 迟到回调门闩、PRESERVE_SESSION / REPLACE_SESSION、失败 fail-closed，以及 MappingProfile 校验和正逆坐标变换。
 - 模型：`scripts/cross_engine_r36_transition_model.py`；测试：`tests/cross-engine/test_r36_transition_model.py`；说明：[R3.6 风险模拟 V0.1](./current-game-adapter-r36-transition-risk-simulation-v0.1.md)。既有专项 workflow 的 unittest discovery 会自动纳入新增测试。
 - 本轮只新增独立模拟模型、测试和文档；未修改正式游戏规则、存档、原始 Host Stub 或 R3.5 模型，未创建/运行 Unreal 工程。模拟通过不代表真实引擎生命周期或坐标系已经验证。
+
+
+### R3.7｜统一 Python 测试入口与风险模型边界审查
+
+- 审查结论：R3.5 输入仲裁/规则步/表现派发与 R3.6 World transition/会话策略/坐标映射属于不同职责边界，不合并为单一 RiskHost，也不抽取目前没有稳定共同语义的继承层或通用状态对象。
+- 采用轻量统一方式：新增 `scripts/run_cross_engine_risk_harness.py`，统一发现并执行 `tests/cross-engine/test_*.py`，覆盖 Host Stub、参考模型、R3.5 与 R3.6；专项 workflow 改为调用该入口。模型仍独立，测试入口统一。
+- 复核时发现 R3.6 原有“切换期间禁止 Advance”测试没有实际调用 transition 阶段内的断言。R3.7 为 transition 增加可选阶段观察钩子，逐阶段真实尝试 Advance；并将故障注入定义为阶段动作执行前，确保 attach 阶段失败时旧 World/owner 不被提前替换。
+- 本轮没有合并或重写 R3.5/R3.6 模型，没有修改正式游戏规则、存档或资产。统一 harness 是测试编排入口，不是运行时框架；所有结果仍是 Python 模拟，不代表真实引擎验证。
