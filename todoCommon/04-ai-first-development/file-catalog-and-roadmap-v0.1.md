@@ -551,3 +551,30 @@
 
 本阶段没有修改 `todoCommon/04-ai-first-development/` 以外的任何文件。
 
+## 21. AI-First 任务生命周期管理建设
+
+**状态：通用生命周期文档和记录模板已建立；真实项目试用尚未开始。**
+
+新增：
+- `03-requirement-and-planning/task-lifecycle-overview.md`：全生命周期阶段、阶段门、角色责任、记录关联和 AI 决策边界。
+- `03-requirement-and-planning/task-intake-and-registration.md`：请求捕获、最小登记字段、重复检查和分流。
+- `03-requirement-and-planning/priority-and-dependency-management.md`：优先级维度、决策理由、依赖字段、排序和重排触发条件。
+- `03-requirement-and-planning/task-state-and-progress.md`：通用状态、转换条件、进度报告、检查点和在制品限制。
+- `07-review-and-acceptance/task-closure-and-retrospective.md`：审查/验收/关闭/复盘的区分、关闭检查、归档和反馈。
+- `templates/task-lifecycle-record.md`：贯穿登记、评估、执行、审查和关闭的单项任务记录模板。
+
+更新：
+- `03-requirement-and-planning/README.md`
+- `07-review-and-acceptance/README.md`
+- `templates/README.md`
+- 本目录 `README.md`
+
+**流程原则：** 提出 → 登记 → 澄清/分流 → 评估/排序 → 准备就绪 → 承诺执行 → 执行中 → 审查/验收 → 关闭/归档 → 复盘/反馈。登记不等于批准，优先级不等于执行状态，AI 建议不等于授权，提交或测试通过不自动等于验收关闭。
+
+**证据与成熟度边界：**
+1. 新文件整合现有任务拆分、任务契约、工作订单、标准执行入口和证据化验收方法。
+2. 方法参考了公开的项目/AI 工作流资料，重点保留结构化 intake、人工确认优先级、显式依赖、状态可追踪和证据化关闭等通用原则。
+3. 全部新增方法与模板保持草稿；没有在任何具体项目创建任务、修改任务状态、重排优先级或分配执行者。
+4. 未进行工具集成、自动化、真实任务试点、测试、构建、部署或发布。
+5. 本阶段只在 `todoCommon/04-ai-first-development/` 内新增和更新文档。
+
