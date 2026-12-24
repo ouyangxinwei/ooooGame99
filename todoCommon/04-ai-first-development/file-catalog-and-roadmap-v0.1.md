@@ -171,10 +171,10 @@
 
 | 文件 | 优先级 | 内容职责 |
 |---|---|---|
-| README.md | P2 | 长期任务管理入口 |
+| README.md | P1 | 上下文与任务恢复入口 |
 | context-preparation.md | P2 | 为 AI 准备必要项目上下文 |
 | long-running-task-management.md | P2 | 长任务执行和阶段性记录 |
-| interruption-and-recovery.md | P2 | 中断后的检查与恢复 |
+| interruption-and-recovery.md | P1 | 中断后的检查与恢复 |
 | duplicate-work-prevention.md | P2 | 防止重复执行 |
 | session-handoff.md | P2 | 会话切换和继续执行 |
 | task-state-checkpoint.md | P2 | 阶段性检查点 |
@@ -450,3 +450,33 @@
 7. SIM-01 和通用自动模拟游玩方法均保持草稿，尚未完成跨项目验证。
 
 本阶段没有运行 npm test、GitHub Actions、浏览器、自动模拟游玩、真人试玩、构建、部署或发布，也没有修改本目录以外的任何文件。
+
+
+## 16. 中断恢复实践核查与方法建设
+
+**状态：已完成规范/记录核查和 V0.1 方法提炼；真实中断恢复演练及跨项目验证未开始。**
+
+本阶段只读核查：
+- `production/00-governance/collaboration-standard-v0.1.md` §10：换人或换会话接手的交接字段；
+- 同一规范 §12.6：以仓库最新状态和进度表为准，中断后先核对再继续；
+- `production/03-progress-records/0036-workload-tracking-pilot-registration.md` 与 `0037-workload-tracking-registration.md`：恢复会话的统计关联要求；
+- 0036 阶段报告和最终报告：会话、Git 起止点、未提交文件、提交归属、测试补录的实际记录；
+- Work Order 0207–0209：任务链、阶段交付、审核和未验证事项的记录方式；
+- `production/07-ai-development-system/02-AI持续开发工作体系.md`：作为提案参考，不视为已批准规范。
+
+本阶段仅在本规划目录内新增或更新：
+- `09-context-and-recovery/README.md`：建立主题入口；
+- `09-context-and-recovery/interruption-and-recovery.md`：定义安全暂停、意外中断恢复、Git/任务状态核对、副作用检查和恢复提示词；
+- `examples/context-recovery-case-v0.1.md`：新增 REC-01，记录来源、提炼结果和证据缺口；
+- `examples/README.md`、`README.md`：更新案例索引和建设状态。
+
+**证据与成熟度限制：**
+1. 当前生效协作规范明确要求换会话交接记录完成/未完成/未测试内容、提交与未提交改动、问题和下一步；中断后以仓库状态为准。
+2. 0036/0037 登记规则明确包含恢复会话关联，但没有证明登记任务实际发生过恢复。
+3. 0036 报告展示了实际的阶段报告、会话关联、Git 状态和测试补录记录；不证明统计工具能恢复工作。
+4. 0207–0209 是完成的任务执行记录，不是中断恢复事件。
+5. AI 持续开发工作体系仍是提案，不能升级为当前生效规范。
+6. 尚未找到真实 ESC、Token 耗尽、断网或进程异常中断后成功恢复的完整事件记录。
+7. REC-01 和中断恢复方法保持草稿，需经低风险中断演练和跨项目复用后再评估成熟度。
+
+本阶段没有执行 Claude Code 任务恢复、ESC/断网演练、游戏开发、测试、构建、部署或发布，也没有修改本目录以外的任何文件。
