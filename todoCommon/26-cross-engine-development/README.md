@@ -3,7 +3,7 @@
 - 类型：长期规划 / 候选待研究主题
 - 当前研究对象：正在开发中的游戏项目（优先以 ooooGame99 为样例）
 - 主要引擎范围：Unreal Engine、Unity、Godot
-- 当前阶段：R0 / AUD-01 至 AUD-10 静态审计已完成；R2 行为契约草案及 5 个用例候选已提交；R2.1 已锁定 CH01 测试数据 profile；R2.2 专项工作流通过：71 项基准测试全部通过，CASE-01～CASE-05 向量已生成并完成 SHA-256 与关键字段抽查。另一次全量项目测试为 820/821 通过，唯一失败是两条既有文档断链（详见 R2.2 报告），不属于本轮跨引擎向量测试。R2.3 已加入独立 JSON 完整性与结构比较器；R2.4 建立 CASE-03 RNG、CASE-04 Scheduler 的独立 JavaScript 参考重放；R2.5 已通过 Python 独立重放 CASE-03 / CASE-04；R2.6 扩展 CASE-01 / CASE-02 的移动与区域进入事件行为投影；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #8](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497039763)）。R2.7 增加 CASE-05 存档迁移与恢复的 Python 独立投影复核；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #15](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497940774)）。R3.0 已完成 Unreal / Unity / Godot 最小宿主适配原型设计，定义共同端口、各引擎宿主映射、生命周期和 CASE-01～CASE-05 验收协议；未创建真实引擎工程。R3.1 已加入 Python 引擎无关 Host Stub、8 项宿主单测及 CASE-01～CASE-05 向量回放入口；规则投影继续使用独立参考模型，不导入正式 game 运行时代码，真实引擎仍未验证。 R3.2 已完成 Unreal Engine 5.6 单引擎最小宿主适配骨架设计；R3.3 已完成 Unreal 适配风险桌面推演，覆盖 15 个故障场景并识别 5 项契约缺口；本轮未创建或运行真实 UE 工程。
+- 当前阶段：R0 / AUD-01 至 AUD-10 静态审计已完成；R2 行为契约草案及 5 个用例候选已提交；R2.1 已锁定 CH01 测试数据 profile；R2.2 专项工作流通过：71 项基准测试全部通过，CASE-01～CASE-05 向量已生成并完成 SHA-256 与关键字段抽查。另一次全量项目测试为 820/821 通过，唯一失败是两条既有文档断链（详见 R2.2 报告），不属于本轮跨引擎向量测试。R2.3 已加入独立 JSON 完整性与结构比较器；R2.4 建立 CASE-03 RNG、CASE-04 Scheduler 的独立 JavaScript 参考重放；R2.5 已通过 Python 独立重放 CASE-03 / CASE-04；R2.6 扩展 CASE-01 / CASE-02 的移动与区域进入事件行为投影；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #8](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497039763)）。R2.7 增加 CASE-05 存档迁移与恢复的 Python 独立投影复核；Node 26 + Python 3.12 专项 Actions 全部通过（[Run #15](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51497940774)）。R3.0 已完成 Unreal / Unity / Godot 最小宿主适配原型设计，定义共同端口、各引擎宿主映射、生命周期和 CASE-01～CASE-05 验收协议；未创建真实引擎工程。R3.1 已加入 Python 引擎无关 Host Stub、8 项宿主单测及 CASE-01～CASE-05 向量回放入口；规则投影继续使用独立参考模型，不导入正式 game 运行时代码，真实引擎仍未验证。 R3.2 已完成 Unreal Engine 5.6 单引擎最小宿主适配骨架设计；R3.3 已完成 Unreal 适配风险桌面推演，覆盖 15 个故障场景并识别 5 项契约缺口；R3.4 已将多设备输入仲裁、规则步失败、表现事件失败、坐标映射 profile 和 World transition 顺序细化为引擎无关契约，并定义 10 项后续 Host Stub 测试；R3.4 仅完成文档契约，不代表代码或真实 UE 验证。
 - 当前限制：现阶段开发设备没有独立显卡，运行完整 3D 引擎编辑器、复杂场景和图形性能测试可能较吃力。因此当前研究不以启动真实引擎或完成图形验证为前提。
 - 状态：候选待研究；R0 初步审计报告已提交，但不是完整逐文件审计或真实引擎兼容性测试。本文件不代表已经批准迁移、采用多引擎架构或开始真实引擎开发。
 
@@ -234,3 +234,11 @@
 - 主要发现：需要补齐多设备输入仲裁、规则步中途失败语义、表现事件失败策略、坐标映射 profile、World transition 事务顺序五项契约。
 - 本轮仅为桌面推演和文档更新；未修改 Host Stub/正式游戏代码，未创建或运行 Unreal 工程，未执行编译或引擎测试。
 - 下一步建议：先补齐 P0/P1 契约，再将可在引擎无关层验证的故障场景转成 Host Stub 测试；真实 UE 生命周期与 API 事项留到独立批准的引擎阶段。
+
+
+## 10. R3.4｜Unreal 适配五项风险契约补齐
+
+- [R3.4｜Unreal 适配五项风险契约补齐 V0.1](./current-game-adapter-r34-unreal-risk-contracts-v0.1.md)：将 R3.3 识别的五项缺口细化为引擎无关契约，覆盖多设备输入仲裁、规则步中途失败、表现事件订阅者失败、坐标映射 profile 结构、World transition 事务顺序。
+- 后续候选测试：R34-01～R34-10，覆盖输入合并/去重/断连、单步原子失败、多步失败停止、表现订阅者隔离、World transition、会话策略和坐标转换。
+- 本轮仅提交文档；未修改 Host Stub、正式游戏代码、参考模型或测试；未创建/运行 Unreal 工程。坐标具体轴向/比例/锚点以及 World 会话保留/替换由真实项目规格决定。
+- 下一步建议：R3.5 将完全引擎无关的 R34 场景转成 Python Host Stub 测试，真实 Unreal 生命周期/API/坐标接线继续留待未来引擎验证。
