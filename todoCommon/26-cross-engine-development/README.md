@@ -3,7 +3,7 @@
 - 类型：长期规划 / 候选待研究主题
 - 当前研究对象：正在开发中的游戏项目（优先以 ooooGame99 为样例）
 - 主要引擎范围：Unreal Engine、Unity、Godot
-- 当前阶段：R0 / AUD-01 至 AUD-10 静态审计已完成；R2 行为契约草案及 5 个用例候选已提交；R2.1 已锁定 CH01 测试数据 profile、固定输入与 JSON 输出投影。下一步在 Node 26 执行环境中生成并复核真实 JSON 行为向量，再建立独立只读参考验证器。
+- 当前阶段：R0 / AUD-01 至 AUD-10 静态审计已完成；R2 行为契约草案及 5 个用例候选已提交；R2.1 已锁定 CH01 测试数据 profile；R2.2 已加入只读向量生成器和 Node 26 专项工作流。当前等待 Actions 运行并上传 CASE-01～CASE-05 artifact，之后进行人工复核并建立独立只读参考验证器。
 - 当前限制：现阶段开发设备没有独立显卡，运行完整 3D 引擎编辑器、复杂场景和图形性能测试可能较吃力。因此当前研究不以启动真实引擎或完成图形验证为前提。
 - 状态：候选待研究；R0 初步审计报告已提交，但不是完整逐文件审计或真实引擎兼容性测试。本文件不代表已经批准迁移、采用多引擎架构或开始真实引擎开发。
 
@@ -57,7 +57,9 @@
 - [AUD-08｜测试与运行环境依赖边界审计 V0.1](./current-game-audit-aud08-test-runtime-dependencies-v0.1.md)：审阅 80 个测试文件的组织、Node 26 测试入口、CI 环境、文件系统与浏览器替身依赖；未执行测试或真实浏览器/引擎验证。
 - [AUD-09｜主流程编排、生命周期与系统边界审计 V0.1](./current-game-audit-aud09-orchestration-lifecycle-boundaries-v0.1.md)：审阅启动组装、会话/控制器、页面帧循环、事件分发、错误路径及资源销毁边界；未执行测试或真实引擎验证。
 - [AUD-10｜跨引擎预适配综合结论、优先级与最小行为契约候选 V0.1](./current-game-audit-aud10-cross-engine-readiness-conclusion-v0.1.md)：汇总 AUD-01 至 AUD-09，明确首个最小行为闭环、核心/宿主边界、生命周期验收条件、阶段门槛及真实引擎待验证事项；未运行测试或真实引擎。
-- [R2｜最小跨引擎行为契约草案与确定性用例候选 V0.1](./current-game-contract-r2-v0.1.md)：区分规则行为、宿主调度和持久化三层契约，整理 GameState、Intent、Rule Events、RNG、Scheduler、Save/Restore 的候选语义，并从现有测试/fixture 选出 5 个确定性用例；本轮未生成正式 JSON 向量、未运行测试。\n- [R2.1｜CH01 测试数据基线与行为向量生成规格 V0.1](./current-game-contract-r21-ch01-profile-v0.1.md)：锁定 CH01-BASELINE-2026-12-24 profile、CASE-01～CASE-05 固定输入及输出投影；真实向量必须由 Node 26 当前实现执行生成，本轮尚未生成向量或运行测试。
+- [R2｜最小跨引擎行为契约草案与确定性用例候选 V0.1](./current-game-contract-r2-v0.1.md)：区分规则行为、宿主调度和持久化三层契约，整理 GameState、Intent、Rule Events、RNG、Scheduler、Save/Restore 的候选语义，并从现有测试/fixture 选出 5 个确定性用例；本轮未生成正式 JSON 向量、未运行测试。
+- [R2.1｜CH01 测试数据基线与行为向量生成规格 V0.1](./current-game-contract-r21-ch01-profile-v0.1.md)：锁定 CH01-BASELINE-2026-12-24 profile、CASE-01～CASE-05 固定输入及输出投影。
+- [R2.2｜CH01 行为向量生成器与 Node 26 自动验证 V0.1](./current-game-contract-r22-vector-generator-v0.1.md)：加入只读生成器和独立 Actions 工作流；向量是否成功生成以工作流和 artifact 为准。
 以当前游戏真实仓库为依据，逐步检查：
 
 - 游戏规则、数值计算、战斗逻辑和状态流转。
@@ -180,7 +182,8 @@
 - [x] 完成 R2 最小跨引擎行为契约草案 V0.1：规则行为、宿主调度、持久化三层边界及规范化比较规则（未冻结正式 schema）。
 - [x] 从现有测试与 fixture 中筛选 5 个确定性行为用例候选（尚未生成正式 JSON 向量）。
 - [x] 锁定 CH01 test-data profile、CASE-01 至 CASE-05 固定输入和字段投影（见 R2.1；尚未生成向量）。
-- [ ] 在当前 Node 基准实现上生成并人工复核 CASE-01 至 CASE-05 的 JSON 行为向量。
+- [x] 实现 CASE-01 至 CASE-05 只读 JSON 向量生成器和 Node 26 专项工作流（见 R2.2；CI 运行及 artifact 复核待完成）。
+- [ ] 运行 Node 26 基准测试并生成、人工复核 CASE-01 至 CASE-05 的 JSON 行为向量。
 - [ ] 建立独立只读参考验证器，验证向量重放和差异输出。
 - [ ] 建立独立的引擎无关参考模拟，再评估是否需要 Unreal / Unity / Godot 概念 Stub。
 - [x] 汇总未来需要真实引擎/设备验证的事项（见 AUD-10）；实际验证仍待后续阶段。
