@@ -174,3 +174,23 @@ AI 可协助整理信息、分析优先级、发现依赖、汇总状态和起�
 **本阶段设计约束：** 数据模型只定义逻辑字段，不绑定物理数据库；API 契约不绑定 REST/GraphQL/MCP；工具适配器不改变任务语义；状态与租约分离；所有写入遵循身份授权、版本条件和幂等规则。
 
 **成熟度与边界：** 新增文件均为草稿。没有创建 OpenAPI、数据库 Schema、API 服务、MCP server 或工具插件；没有运行契约测试、并发测试或工具试点。物理实现和传输协议须在载体选型 ADR 批准后决定。
+
+
+## 24. AI-First 任务管理系统技术选型与 MVP 设计
+
+**状态：技术选型分析、MVP 范围、试点计划和部署模式草稿已建立；最终技术决策与试点均未批准或执行。**
+
+新增：
+- [技术选型比较](04-architecture-and-engineering/task-management-technology-selection.md)：比较 Markdown + Git、GitHub Issues + Projects、数据库 + API 和混合架构，给出阶段式选型门槛。
+- [MVP 最小范围](04-architecture-and-engineering/task-management-mvp-scope.md)：定义最小任务闭环、必需能力、非目标、安全底线和成功标准。
+- [低风险试点计划](04-architecture-and-engineering/task-management-pilot-plan.md)：定义试点准入、场景、指标、停止条件、回退和结果记录；未执行。
+- [部署与运行模式比较](04-architecture-and-engineering/task-management-deployment-options.md)：比较纯 Git、GitHub 原生、本地/自托管、托管云服务和混合运行模式。
+- 更新 [任务管理架构 ADR 模板](templates/task-management-architecture-decision-record.md)：增加部署责任、运行参数、MVP/试点批准门。
+
+**当前建议（待批准）：**
+1. 暂不建设数据库/API，避免在并发和查询需求尚未证实前增加运维负担。
+2. 将 Markdown + Git 与 GitHub Issues + Projects 保留为轻量候选，后续 ADR 只能选定一个任务权威写入源。
+3. 若选择的载体不支持原子领取，先采用单写者/协调者串行派发，不把 Issue 指派或 Git 标签视为排他锁。
+4. 只有明确批准 ADR、试点环境、参与者、权限和回退方案后，才进入最小试点。
+
+**成熟度与证据边界：** 新增文档均为草稿。GitHub 官方资料核查了 Projects API 的访问权限和字段/项目项管理方式，但未在本账户验证实际权限、配置或 API 操作。没有创建 Issue/Project、数据库、API、MCP、同步服务或自动化；没有执行试点、并发测试、性能测试、成本测算、构建、部署或发布。本阶段只修改 `todoCommon/04-ai-first-development/` 内文件。
