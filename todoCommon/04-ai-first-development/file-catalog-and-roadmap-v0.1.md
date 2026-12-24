@@ -645,3 +645,24 @@
 - 未创建 OpenAPI、数据库 Schema、API/MCP 服务或工具插件。
 - 未运行契约测试、并发测试、安全测试或真实任务试点。
 - 本阶段只修改 `todoCommon/04-ai-first-development/` 内文件。
+
+
+## 24. 任务管理系统技术选型与 MVP 方案设计
+
+**状态：方案文档已建立；最终技术选型、ADR 批准和低风险试点尚未开始。**
+
+新增：
+- `04-architecture-and-engineering/task-management-technology-selection.md`：技术路线决策条件，比较 Markdown + Git、GitHub Issues + Projects、数据库 + API 和混合架构。
+- `04-architecture-and-engineering/task-management-mvp-scope.md`：最小任务闭环、必须具备能力、暂不实现范围、安全底线和成功标准。
+- `04-architecture-and-engineering/task-management-pilot-plan.md`：试点准入、P-01 至 P-10 场景、成功指标、停止条件、回退策略和结论模板。
+- `04-architecture-and-engineering/task-management-deployment-options.md`：纯 Git、GitHub 原生、本地/自托管、托管云和混合部署责任比较。
+- 更新 `templates/task-management-architecture-decision-record.md`：增加部署/运行参数与 MVP/试点批准门。
+
+**本阶段的暂定建议：**
+1. 不因未来可能需要多 AI 并发而立即自建数据库/API。
+2. 先在 Markdown + Git 和 GitHub 原生工作台之间依据实际工作流做选择；一个任务只允许一个权威写入源。
+3. GitHub Issues/Projects 的指派、字段和状态不等于排他领取租约；无原子协调能力时使用单写者/协调者。
+4. 只有在 ADR 明确批准后才开展低风险试点；双会话并发、权限测试和任何外部写入都必须单独授权。
+5. 若试点证明轻量方案无法满足真实并发、权限或查询需求，再评估数据库/API 服务化。
+
+**证据与成熟度限制：** 官方文档核查支持 Projects API 可通过 GraphQL/REST 管理项目与项目项，并要求相应权限；没有在目标账号验证权限或进行 API 操作。所有方案和计划保持草稿，未执行试点、并发/性能/安全测试、成本测算或部署。
