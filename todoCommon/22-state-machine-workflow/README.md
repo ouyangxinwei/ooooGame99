@@ -38,6 +38,10 @@
 
 ## 最终完整性审计与最小修正决策
 
+- [状态管理完整性审计 V0.1](state-management-completeness-audit-v0.1.md)：静态核对 Flag、World、Autopilot 与测试断言映射；明确搜索及执行证据限制。
+- [状态管理最小修正决策 V0.1](state-management-minimal-fix-decisions-v0.1.md)：建议暂不引入新框架或重构，先确认 ARRIVED writer 并补齐全量检索和测试证据。
+
+
 - [状态管理完整性与最小修正决策 V0.1 研究计划](state-management-completeness-plan-v0.1.md)：核对 Flag ID、World 生命周期、Autopilot 字段及状态转换—测试断言映射；仅审计和提出建议，不修改运行逻辑。
 
 ## 专项状态字段审计
