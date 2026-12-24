@@ -370,3 +370,12 @@
 - 明确 `rectsOverlap` 严格正面积交叠（边/角接触为 false），`segmentIntersectsRect` 采用闭边界（边/角接触为 true），`growRect` 不做负尺寸归一化；提出 CASE-06A/B/C 候选向量。
 - 有条件推荐 Geometry Core Slice 为首个活跃规则微型端口，但 CASE-06 尚未生成、独立参考比较尚未执行，目标语言未选择。
 - 本轮仅静态审阅和桌面推演；未运行测试、未修改正式游戏代码、未创建真实引擎工程。下一步建议 R4.1.6 生成 CASE-06 JSON/manifest 并进行独立参考比较。
+
+
+## R4.1.6｜CASE-06 向量生成、独立参考比较与 Geometry 端口准入复核
+
+- [R4.1.6｜CASE-06 向量生成、独立参考比较与 Geometry 端口准入复核 V0.1](./04-migration-roadmap/current-game-cross-engine-r416-case06-vector-generation-independent-reference-and-geometry-port-gate-v0.1.md)
+- CASE-06 含 27 项向量：rectsOverlap 9 项、growRect 6 项、segmentIntersectsRect 12 项；由 Node 生成器从正式 geometry 模块导出函数生成，并记录源 commit 与 SHA-256。
+- 新增独立 Python 标准库参考模型和统一 harness 回归测试；本地审计基线镜像执行结果 27/27 通过，SHA-256 为 `cd6fd4fd8dd12fb3c2586661d855a41d331f919b8f8462171124aae9d4bb0057`。
+- 重要勘误：R4.1.5 将某个零宽矩形例子预判为 false 不准确；当前 `rectsOverlap` 对内部位置的零宽矩形可返回 true，CASE-06A 已冻结该真实表达式行为。
+- 有条件批准 Geometry Core Slice 进入目标语言微型端口设计准备；Node 26 CI、完整 Python harness、目标语言实现和真实引擎验证仍待完成。
