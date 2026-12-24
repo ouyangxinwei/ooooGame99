@@ -13,8 +13,8 @@ const CREEK = { half: 23, lines: [[[-30, 272], [140, 274], [260, 267], [390, 256
 
 /** @returns {Promise<HTMLCanvasElement>} */
 export async function composeBackground(root = "..") {
-  const forest = await loadImage(`${root}/asset/create-a-high-quality-pixel-art-game-background-fo.webp`);
-  const village = await loadImage(`${root}/asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png`);
+  const forest = await loadImage(`${root}/game/asset/create-a-high-quality-pixel-art-game-background-fo.webp`);
+  const village = await loadImage(`${root}/game/asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png`);
   const grass = texture(forest, [[640, 660, 520, 160], [1180, 600, 330, 200], [760, 420, 300, 160], [1080, 480, 400, 110]], FOREST_SCALE, 420, 7);
   const dirt = texture(village, [[560, 500, 130, 100], [1030, 600, 100, 46], [1240, 300, 80, 70], [640, 390, 80, 100]], VILLAGE_SCALE * 1.1, 900, 21);
   const bed = texture(village, [[180, 716, 160, 70], [440, 716, 170, 72], [880, 738, 230, 58]], VILLAGE_SCALE, 700, 5);

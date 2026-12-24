@@ -186,9 +186,9 @@ function composeEnemy(monster) {
 /** Pictures by file name. */
 export async function composeAll(root = "..") {
   const [forest, village, monster] = await Promise.all([
-    loadImage(`${root}/asset/create-a-high-quality-pixel-art-game-background-fo.webp`),
-    loadImage(`${root}/asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png`),
-    loadImage(`${root}/asset/forest_monster_cutout.png`),
+    loadImage(`${root}/game/asset/create-a-high-quality-pixel-art-game-background-fo.webp`),
+    loadImage(`${root}/game/asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png`),
+    loadImage(`${root}/game/asset/forest_monster_cutout.png`),
   ]);
   return {
     "ch01-a03-dry-creek-forest.webp": await composeBackground(forest, village),
