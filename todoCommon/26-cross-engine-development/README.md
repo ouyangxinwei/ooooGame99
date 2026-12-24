@@ -324,3 +324,12 @@
 - 本阶段基于当前规则源码、AUD-01/AUD-03、R2 行为契约及 CASE-01～CASE-05 跨语言复核结果，区分可保留的规则语义、需要按目标语言重实现的逻辑、引擎宿主适配和表现层重写。
 - 初步结论：优先迁移行为契约与数据语义，不承诺直接共享 JavaScript 源码；重点风险为数值/整数语义、对象与集合语义、事件和 Intent 顺序、空值表达、错误处理及状态复制。
 - 当前只完成源码证据分析和设计级风险预演；没有编写 Unreal C++、Unity C#、Godot GDScript 代码，没有运行真实引擎，也没有修改正式游戏代码。
+
+
+## R4.1.1｜GameState 字段类型映射与风险输入预期
+
+- [R4.1.1｜GameState 字段类型映射与风险输入预期 V0.1](./04-migration-roadmap/current-game-cross-engine-r411-gamestate-field-type-mapping-and-risk-cases-v0.1.md)
+- 本阶段基于 `state.js`、Save V4 验证器/编解码/迁移代码、规则步入口、初始配置、相关测试源码及 AUD-02/R2 文档，整理八个 GameState 分区与 Save V4 外层字段的 required/null/type 语义。
+- 明确区分运行时 GameState 与持久化投影：运行时 `world` 可包含临时状态，但 Save V4 要求 `world` 为空；进行中的事件与 autopilot 待处理交互也不能进入有效存档。
+- 建立 15 项风险输入/预期结果，覆盖缺字段与显式 null、有限数值、RNG uint32 边界、Intent 顺序、build nullable、world 临时状态、事件状态和对象快照/恢复独立性。
+- 当前完成的是静态源码审阅与桌面推演；未运行测试，未创建引擎工程，未编写 C++/C#/GDScript，未修改正式游戏代码。事件运行时完整结构、world 全字段和 38 个规则模块的依赖/迁移分组仍待补充。
