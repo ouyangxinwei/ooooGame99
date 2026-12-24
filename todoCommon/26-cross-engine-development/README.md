@@ -59,7 +59,7 @@
 - [AUD-10｜跨引擎预适配综合结论、优先级与最小行为契约候选 V0.1](./current-game-audit-aud10-cross-engine-readiness-conclusion-v0.1.md)：汇总 AUD-01 至 AUD-09，明确首个最小行为闭环、核心/宿主边界、生命周期验收条件、阶段门槛及真实引擎待验证事项；未运行测试或真实引擎。
 - [R2｜最小跨引擎行为契约草案与确定性用例候选 V0.1](./current-game-contract-r2-v0.1.md)：区分规则行为、宿主调度和持久化三层契约，整理 GameState、Intent、Rule Events、RNG、Scheduler、Save/Restore 的候选语义，并从现有测试/fixture 选出 5 个确定性用例；本轮未生成正式 JSON 向量、未运行测试。
 - [R2.1｜CH01 测试数据基线与行为向量生成规格 V0.1](./current-game-contract-r21-ch01-profile-v0.1.md)：锁定 CH01-BASELINE-2026-12-24 profile、CASE-01～CASE-05 固定输入及输出投影。
-- [R2.2｜CH01 行为向量生成器与 Node 26 自动验证 V0.1](./current-game-contract-r22-vector-generator-v0.1.md)：加入只读生成器和独立 Actions 工作流；Node 26 运行通过（71 passed），五组向量及 manifest 已上传并完成抽查；全量项目测试另有一项既有文档链接检查失败，详见 R2.2 报告。
+- [R2.2｜CH01 行为向量生成器与 Node 26 自动验证 V0.1](./current-game-contract-r22-vector-generator-v0.1.md)：加入只读生成器和独立 Actions 工作流；Node 26 运行通过（71 passed），五组向量及 manifest 已上传并完成抽查（[Actions Run #6](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51493011365)，[下载 artifact](https://github.com/ouyangxinwei/ooooGame99/actions/runs/51493011365/artifacts/17730293754)）；全量项目测试另有一项既有文档链接检查失败，详见 R2.2 报告。
 以当前游戏真实仓库为依据，逐步检查：
 
 - 游戏规则、数值计算、战斗逻辑和状态流转。
