@@ -71,12 +71,12 @@ todoCommon/26-cross-engine-development/vectors/
 - [x] 生成器已加入仓库。
 - [x] 输出目录在写入前创建。
 - [x] Node 26 专项工作流已加入仓库。
-- [ ] GitHub Actions 对当前提交的执行完成。
-- [ ] 五个基准测试文件全部通过。
-- [ ] 五个 JSON 和 manifest 已成功上传。
-- [ ] 人工复核向量内容及 SHA-256。
+- [x] GitHub Actions 执行成功（Run #2，commit `531625056c8456921d1c8a5217dd14741d92a23a`）。
+- [x] 五个基准测试文件全部通过（71 tests，0 fail）。
+- [x] 五个 JSON 和 manifest 已成功上传为 Actions artifact。
+- [x] 人工抽查五组行为结果，六个 JSON 均可解析，manifest 中五个 SHA-256 全部匹配。
 
-只有 Actions 成功且 artifact 存在时，才能将“真实向量生成”标为完成。若工作流失败，按日志修复生成器或用例输入；不得把失败结果包装为向量已通过验证。
+真实向量生成已通过本轮 Actions 和 artifact 抽查。上述证据只证明当前 CH01 profile 的五组基准向量已生成并通过所列检查，不代表已建立跨语言独立参考验证器，也不代表真实引擎兼容性。
 
 ## 4.1 本轮真实执行证据
 
