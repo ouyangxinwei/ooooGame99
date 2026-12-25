@@ -197,3 +197,9 @@ gameGodot/
 - [模块职责、依赖关系与数据流审计](01-current-architecture/02-module-dependency-and-state-flow.md)
 
 未完成项包括全仓 AST/动态调用图、逐字段别名审计、RNG 消费路径和运行时测试；它们不冒充已完成，按阶段 1 审查表分配到后续主题。下一步进入阶段 2 核心规则研究。
+
+## 阶段 2 进度更新（2026-12-25）
+
+阶段 2.1 的移动与几何子主题已完成静态研究，交付见 [移动与几何规则研究](02-core-rules/01-movement-and-geometry.md)。本轮确认了移动碰撞、分轴滑动、几何边界、telegraph 与 checkpoint 判定的差异，并记录现有 JS 测试和 GDScript 草案的数值兼容风险。
+
+**注意：** 执行计划中的 2.1 还包括地图与区域切换，尚未整体验收。下一步继续补齐 area/exit/transition 行为；完成后再进入 2.2 战斗研究。未运行 Node/Python 测试或 Godot。
