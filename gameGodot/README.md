@@ -1,7 +1,7 @@
 # Godot 代码参考库
 
 - **用途：** 为未来可能的 Godot 迁移积累重要模块的实现代码参考，不是当前迁移工程。
-- **源码基准：** `e957a057c41c16bbb87a4fc941238cab0d615395`（ooooGame99）。
+- **既有 GDScript 参考草案基准：** `e957a057c41c16bbb87a4fc941238cab0d615395`（ooooGame99，尚需按当前源码复核）。\n- **当前全量研究基准：** `c6685aee775bc49eafbb7a6d164e129bba0ef1c7`（ooooGame99）。\n- **第一轮结构盘点：** [01-current-architecture/01-structure-inventory.md](research/01-current-architecture/01-structure-inventory.md)。
 - **目标语言：** GDScript。
 - **上手难度初判：** 低—中；这是学习和理解门槛判断，不代表未来迁移工作量。
 - **当前原则：** 只写重要模块的代码草案与必要说明；不准备开发环境、不创建完整工程、不编译、不运行、不测试。

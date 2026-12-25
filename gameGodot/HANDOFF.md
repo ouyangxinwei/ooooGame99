@@ -1,8 +1,8 @@
 # Godot 研究工作交接（HANDOFF）
 
 > 用途：下次继续 `gameGodot` 研究时，先读本文件即可知道目标、原则和下一步动作。
-> 当前状态：研究执行计划已确认并提交；阶段 1 尚未开始。
-> 研究范围：仅限 `ooooGame99/gameGodot`。
+> 当前状态：阶段 1 第一轮源码盘点已提交；1.1、1.2、1.3 第一轮完成，1.4、1.5 部分完成，阶段 1 尚未全部完成。
+> 研究范围：以 ooooGame99/game/ 为当前实现基准，并复核 gameGodot/ 既有研究资料。\n> 当前源码基准：`c6685aee775bc49eafbb7a6d164e129bba0ef1c7`。\n> 第一轮盘点：[阶段 1 结构与运行架构盘点](research/01-current-architecture/01-structure-inventory.md)。
 
 ## 一、先看哪些文件
 
@@ -10,9 +10,9 @@
 
 1. 本文件：`gameGodot/HANDOFF.md`
 2. [详细研究执行计划（44 步、106–160 小时基础工时）](research/01-research-execution-plan.md)\n3. [长期研究路线与范围控制](research/00-research-roadmap.md)
-4. [Godot 目录说明](README.md)
-5. [当前代码映射](research/current-code-mapping.md)
-6. 已有专题：`research/first-migration-experiment-001-movement.md`、`research/gamestate-reference.md`、`research/step-flow-reference.md`、`research/intent-input-contract.md`
+5. [Godot 目录说明](README.md)
+6. [当前代码映射](research/current-code-mapping.md)
+7. 已有专题：`research/first-migration-experiment-001-movement.md`、`research/gamestate-reference.md`、`research/step-flow-reference.md`、`research/intent-input-contract.md`
 
 先理解已有成果，不要重复制作已经存在的内容。
 
@@ -150,4 +150,4 @@
 - [ ] 阶段 7：未来开发路线。
 - [ ] 阶段 8：完整性审查。
 
-**当前唯一下一步：执行详细计划中的阶段 1（1.1–1.5），先完成源码盘点，不要跳到 Godot 工程开发。**
+**当前唯一下一步：继续阶段 1 的 1.4、1.5，补全模块职责/依赖/数据流证据；阶段 1 完成后再进入阶段 2。不要跳到 Godot 工程开发。**
