@@ -1,6 +1,7 @@
 # Godot 当前代码映射
 
-原始概念映射基准：`e957a057c41c16bbb87a4fc941238cab0d615395`。\n当前复核基准：`cf780f704e27b265876c49297fe125bbade3e032`。关键源文件 movement/state/intents/step/save-codec 与原始基准 blob SHA 完全一致；当前模块边界和依赖见 [阶段 1.4–1.5 审计](01-current-architecture/02-module-dependency-and-state-flow.md)。这是概念映射，不构成迁移执行计划。
+原始概念映射基准：`e957a057c41c16bbb87a4fc941238cab0d615395`。
+当前复核基准：`cf780f704e27b265876c49297fe125bbade3e032`。关键源文件 movement/state/intents/step/save-codec 与原始基准 blob SHA 完全一致；当前模块边界和依赖见 [阶段 1.4–1.5 审计](01-current-architecture/02-module-dependency-and-state-flow.md)。这是概念映射，不构成迁移执行计划。
 
 | 当前模块 | Godot 参考方向 | 参考优先级 | 当前状态 |
 |---|---|---|---|
