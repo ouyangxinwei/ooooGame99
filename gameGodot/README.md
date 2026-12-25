@@ -1,7 +1,7 @@
 # Godot 代码参考库
 
 - **用途：** 为未来可能的 Godot 迁移积累重要模块的实现代码参考，不是当前迁移工程。
-- **既有 GDScript 参考草案基准：** `e957a057c41c16bbb87a4fc941238cab0d615395`（ooooGame99，尚需按当前源码复核）。
+- **既有 GDScript 参考草案基准：** `e957a057c41c16bbb87a4fc941238cab0d615395`（ooooGame99；Movement、GameState、Intent、Step、Save codec 对应 JS 文件已复核 blob SHA 一致；其他未核对模块仍需按各自研究基准复核）。
 - **当前研究基准：** `cf780f704e27b265876c49297fe125bbade3e032`（ooooGame99）。
 - **阶段 1：** 1.1–1.5 已完成，静态研究验收通过；详见 [阶段 1 完成审查](research/01-current-architecture/03-stage1-completion-review.md)。
 - **第一轮结构盘点：** [01-current-architecture/01-structure-inventory.md](research/01-current-architecture/01-structure-inventory.md)。
