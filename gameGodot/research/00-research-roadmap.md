@@ -187,3 +187,13 @@ gameGodot/
 已按当前仓库提交 c6685aee775bc49eafbb7a6d164e129bba0ef1c7 完成第一轮 Git tree、入口、模块分层、固定步运行、输入、数据装配、表现层、存档和测试资产盘点。阶段 1 的 1.1、1.2、1.3 第一轮完成，1.4、1.5 仍需进一步追踪；详细证据和未完成项见 [阶段 1 结构与运行架构盘点](01-current-architecture/01-structure-inventory.md)。
 
 本轮确认 game/ 有 232 个文件、gameGodot/ 有 14 个文件，测试目录中有 85 个 .test.js 文件。未运行测试或 Godot；以上为静态盘点结果。
+
+
+## 阶段 1 完成记录
+
+阶段 1 的 1.1–1.5 已完成静态研究验收。模块职责、规则依赖、GameState 状态所有权、输入到规则再到表现/存档的数据流已整理；R4.1.2 的 40 个规则模块依赖审计与当前 game/ 子树完全一致。详细结果见：
+
+- [阶段 1 完成审查](01-current-architecture/03-stage1-completion-review.md)
+- [模块职责、依赖关系与数据流审计](01-current-architecture/02-module-dependency-and-state-flow.md)
+
+未完成项包括全仓 AST/动态调用图、逐字段别名审计、RNG 消费路径和运行时测试；它们不冒充已完成，按阶段 1 审查表分配到后续主题。下一步进入阶段 2 核心规则研究。
