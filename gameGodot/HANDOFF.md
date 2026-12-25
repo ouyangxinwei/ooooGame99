@@ -2,14 +2,18 @@
 
 > 用途：下次继续 `gameGodot` 研究时，先读本文件即可知道目标、原则和下一步动作。
 > 当前状态：阶段 1 第一轮源码盘点已提交；1.1、1.2、1.3 第一轮完成，1.4、1.5 部分完成，阶段 1 尚未全部完成。
-> 研究范围：以 ooooGame99/game/ 为当前实现基准，并复核 gameGodot/ 既有研究资料。\n> 当前源码基准：`c6685aee775bc49eafbb7a6d164e129bba0ef1c7`。\n> 第一轮盘点：[阶段 1 结构与运行架构盘点](research/01-current-architecture/01-structure-inventory.md)。
+> 研究范围：以 ooooGame99/game/ 为当前实现基准，并复核 gameGodot/ 既有研究资料。
+> 当前源码基准：`34efd595092896f85ece0add218593d7401351f1`（本次研究文档提交；实际游戏源码以该提交的父基准 c6685aee775bc49eafbb7a6d164e129bba0ef1c7 为准）。
+> 第一轮盘点：[阶段 1 结构与运行架构盘点](research/01-current-architecture/01-structure-inventory.md)。
 
 ## 一、先看哪些文件
 
 开始工作前按顺序阅读：
 
 1. 本文件：`gameGodot/HANDOFF.md`
-2. [详细研究执行计划（44 步、106–160 小时基础工时）](research/01-research-execution-plan.md)\n3. [长期研究路线与范围控制](research/00-research-roadmap.md)
+2. [详细研究执行计划（44 步、106–160 小时基础工时）](research/01-research-execution-plan.md)
+3. [阶段 1 结构与运行架构盘点](research/01-current-architecture/01-structure-inventory.md)
+4. [长期研究路线与范围控制](research/00-research-roadmap.md)
 5. [Godot 目录说明](README.md)
 6. [当前代码映射](research/current-code-mapping.md)
 7. 已有专题：`research/first-migration-experiment-001-movement.md`、`research/gamestate-reference.md`、`research/step-flow-reference.md`、`research/intent-input-contract.md`
