@@ -3,7 +3,8 @@
 > 用途：下次继续 `gameGodot` 研究时，先读本文件即可知道目标、原则和下一步动作。
 > 当前状态：阶段 1（1.1–1.5）已完成并通过静态研究验收；下一步进入阶段 2 核心规则研究。
 > 研究范围：以 ooooGame99/game/ 为当前实现基准，并复核 gameGodot/ 既有研究资料。
-> 当前游戏源码基准：`c6685aee775bc49eafbb7a6d164e129bba0ef1c7`。\n> 最近研究文档提交：`34efd595092896f85ece0add218593d7401351f1`（随后 HANDOFF 修正见最新提交）。
+> 当前游戏源码基准：`c6685aee775bc49eafbb7a6d164e129bba0ef1c7`。
+> 最近研究文档提交：`34efd595092896f85ece0add218593d7401351f1`（随后 HANDOFF 修正见最新提交）。
 > 第一轮盘点：[阶段 1 结构与运行架构盘点](research/01-current-architecture/01-structure-inventory.md)。
 
 ## 一、先看哪些文件
