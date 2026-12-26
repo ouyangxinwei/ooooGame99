@@ -4,7 +4,7 @@
 - 目的：现在的图片都是临时素材。以后有更好的模型或画师时，按这里的规格和提示词重新制作，替换后不用改游戏规则和绘制代码。
 - 程序读取的清单是 [game/data/assets.js](../../game/data/assets.js)；本文件按同一个 ID 说明每张图该画什么。自动测试会检查：清单里的图片文件存在且尺寸一致、`game/asset/` 里没有未登记的图片、每张图在这里都有一节。
 
-新的素材放在哪里、怎样预览，见 [game/asset/README.md](../../game/asset/README.md)。新素材的提示词放在素材旁边，不写在本文件里。
+四位主要人物的统一概念图生成提示词见[四位主要角色图片生成提示词 V0.1](./character-image-generation-prompts-v0.1.md)。该文件用于概念候选；各项正式游戏素材的专属 Sprite Sheet / 场景提示词仍按本目录 ID 管理，并放在对应素材说明旁边。新的素材放在哪里、怎样预览，见 [game/asset/README.md](../../game/asset/README.md)。
 
 ## 1. 怎样换一张图
 
