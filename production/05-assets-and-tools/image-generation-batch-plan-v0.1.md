@@ -1,6 +1,6 @@
 # 图片生成任务批次计划 V0.1
 
-- 状态：执行规划基线（2026-12-26 更新 B0 首个样板任务）
+- 状态：执行规划基线（2026-12-26 更新 B0 首个样板任务及 A04 首轮候选初审）
 - 适用范围：游戏正式图片素材的生成、替换、验收与来源登记。
 - 权威素材清单：[游戏素材总入口](../../game/asset/README.md)。
 - 图片规格与各素材设计：[图片素材目录 V0.1](./art-asset-catalog-v0.1.md)。
@@ -19,7 +19,7 @@
 
 | 批次 | 优先级 | 范围 | 当前判断 | 完成标志 |
 |---|---|---|---|---|
-| B0 画风与流程样板 | P0 | A04 场景背景 + 岚角色 Sprite Sheet 样板 | **提示词与规格已准备；待生成候选图** | 场景构图、角色网格、画风、导入、预览和来源记录流程通过 |
+| B0 画风与流程样板 | P0 | A04 场景背景 + 岚角色 Sprite Sheet 样板 | **A04 首轮候选已生成但未通过布局验收；岚待生成** | 场景构图、角色网格、画风、导入、预览和来源记录流程通过 |
 | B1 第一章场景 | P0 | A04、A05、A02、A03 | 待执行 | 四个场景有可验收正式候选图，游戏内布局/碰撞/遮挡回归通过 |
 | B2 第一章核心角色 | P0 | 岚、伊芙 | 待执行 | 必要动作和方向表现可读，剧情位置验收通过 |
 | B3 第一章敌人与 Boss | P0 | 林间袭击者、第一章守护者 | 待执行 | 必要战斗动作与判定/预警同步，战斗回归通过 |
@@ -32,29 +32,32 @@
 
 ### 3.1 首个场景样板：A04「旧水道遗迹」
 
-- 提示词：[`A04 旧水道遗迹背景生成提示词`](../../game/asset/backgrounds/ch01-a04-old-waterway-ruins.md)。
-- 目标文件：`game/asset/backgrounds/ch01-a04-old-waterway-ruins.png`。
-- 必须附加参考图：`production/05-assets-and-tools/preview/ch01-a04-layout.png`。
-- 风格参考：`game/asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png`。
-- 预览存档：`production/05-assets-and-tools/preview/ch01-a04-save.json`。
+- 提示词：[A04 旧水道遗迹背景生成提示词](../../game/asset/backgrounds/ch01-a04-old-waterway-ruins.md)。
+- 目标文件：game/asset/backgrounds/ch01-a04-old-waterway-ruins.png。
+- 必须附加参考图：production/05-assets-and-tools/preview/ch01-a04-layout.png。
+- 风格参考：game/asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png。
+- 预览存档：production/05-assets-and-tools/preview/ch01-a04-save.json。
 - 关键约束：严格遵守布局参考；背景保持干燥；水、闸门、机关、节点、角色、敌人和 UI 由游戏单独表现，不画进背景。
-- 当前状态：**提示词已提交，尚未生成候选图，也未完成游戏内验收。**
+- 初轮候选：2026-12-26 已生成一张 1672×941 PNG；石质遗迹风格和干燥水道方向初步可用，但出现参考图未确认的额外竖向石柱/墙垛，且尺寸低于 1920×1080。
+- 初审记录：[A04 背景候选图初审记录](./reviews/ch01-a04-generation-review-2026-12-26.md)。
+- 当前状态：**候选已生成，布局验收未通过；未上传 GitHub、未接入游戏、不得替换现有素材。**
+- 下一步：重新生成更严格遵循布局的候选，优先解决额外结构和分辨率问题；通过后才进入游戏预览。
 
 ### 3.2 角色样板：岚（沿用现有规格，不重复造规格）
 
-- 目标文件：`game/asset/characters/player/player-sprite-sheet.png`。
-- 已有规格与提示词：[`图片素材目录 V0.1`](./art-asset-catalog-v0.1.md) 中的 `player.hero` 条目。
+- 目标文件：game/asset/characters/player/player-sprite-sheet.png。
+- 已有规格与提示词：[图片素材目录 V0.1](./art-asset-catalog-v0.1.md) 中的 player.hero 条目。
 - 现有规格：1024×1024、4×4 格、每格 256×256；具体动作布局和帧数以该条目为准。
 - 生成前必须附上现有岚角色参考图，并遵守服饰局部细节尚未定稿的限制；不得借样板擅自锁定新服饰设计。
 - 当前状态：**既有提示词和技术规格已存在，尚未生成正式候选图。**
 
 ### 3.3 B0 样板验收
 
-- [ ] A04 候选图符合布局、静态背景职责和统一像素风格。
+- [ ] A04 候选图严格符合布局、静态背景职责和统一像素风格。
 - [ ] 岚 Sprite Sheet 严格符合既有 4×4 网格、透明背景、脚底基线、方向和动作定义。
 - [ ] 两张候选图均保留原始输出和完整生成参数。
-- [ ] 通过 `npm run assets` 检查登记、文件格式和尺寸。
-- [ ] 使用 `npm run preview` 与 `http://localhost:8770/game/?art=1` 检查实际画面。
+- [ ] 通过 npm run assets 检查登记、文件格式和尺寸。
+- [ ] 使用 npm run preview 与 http://localhost:8770/game/?art=1 检查实际画面。
 - [ ] 使用对应存档检查布局、碰撞、遮挡、动作和玩家可读性。
 - [ ] 来源、工具/模型、日期、提示词版本及许可状态均有记录。
 - [ ] 制作人确认样板方向后，才扩展同类图片生成。
@@ -63,14 +66,14 @@
 
 | 顺序 | 场景 | 目标文件 | 当前状态 | 主要工作 |
 |---|---|---|---|---|
-| 1 | A04 旧水道遗迹 | `game/asset/backgrounds/ch01-a04-old-waterway-ruins.png` | **提示词已补齐；待样板生成** | 根据布局参考图先做首张场景样板 |
-| 2 | A05 源流节点 | `game/asset/backgrounds/ch01-a05-sourceflow-node.png` | 只差提示词 | 复用 A04 已确认的画风规范，保持节点/机关由游戏绘制 |
-| 3 | A02 枯溪小径 | `game/asset/backgrounds/ch01-a02-dry-creek-trail.webp` | 临时图 | 用完整场景图替换现有程序拼合背景，核对路线与可行走区域 |
-| 4 | A03 枯溪森林 | `game/asset/backgrounds/ch01-a03-dry-creek-forest.webp` | 临时图 | 用完整场景图替换现有程序拼合背景，保留战斗空地和通路 |
+| 1 | A04 旧水道遗迹 | game/asset/backgrounds/ch01-a04-old-waterway-ruins.png | **首轮候选已生成但未通过布局验收** | 重新生成，严格对照布局参考图 |
+| 2 | A05 源流节点 | game/asset/backgrounds/ch01-a05-sourceflow-node.png | 只差提示词 | A04 画风样板通过后复用规范，保持节点/机关由游戏绘制 |
+| 3 | A02 枯溪小径 | game/asset/backgrounds/ch01-a02-dry-creek-trail.webp | 临时图 | 用完整场景图替换现有程序拼合背景，核对路线与可行走区域 |
+| 4 | A03 枯溪森林 | game/asset/backgrounds/ch01-a03-dry-creek-forest.webp | 临时图 | 用完整场景图替换现有程序拼合背景，保留战斗空地和通路 |
 
 参考材料：
-- A04 布局图与存档：`production/05-assets-and-tools/preview/ch01-a04-layout.png`、`ch01-a04-save.json`。
-- A05 布局图与存档：`production/05-assets-and-tools/preview/ch01-a05-layout.png`、`ch01-a05-save.json`。
+- A04 布局图与存档：production/05-assets-and-tools/preview/ch01-a04-layout.png、ch01-a04-save.json。
+- A05 布局图与存档：production/05-assets-and-tools/preview/ch01-a05-layout.png、ch01-a05-save.json。
 - 场景通用画风与构图要求：见[图片素材目录](./art-asset-catalog-v0.1.md)。
 
 场景图只负责静态环境。水位、水流、闸门、机关、人物、敌人、谜题状态和交互标记仍由游戏表现层绘制；换图后必须复核碰撞与遮挡数据，不得为迁就图片改变路线、标记和检查点。
@@ -79,8 +82,8 @@
 
 | 素材 | 目标文件 | 当前状态 | 制作重点 |
 |---|---|---|---|
-| 岚 | `game/asset/characters/player/player-sprite-sheet.png` | 临时图 | 优先补足必要动作与方向表现；沿用现有角色概念，不启动已暂缓的服饰细节重设计 |
-| 伊芙 | `game/asset/characters/npc/eve-sprite-sheet.png` | 临时图 | 补足维护水道、转身和必要对话反应；已完成的转身表现先复用 |
+| 岚 | game/asset/characters/player/player-sprite-sheet.png | 临时图 | 优先补足必要动作与方向表现；沿用现有角色概念，不启动已暂缓的服饰细节重设计 |
+| 伊芙 | game/asset/characters/npc/eve-sprite-sheet.png | 临时图 | 补足维护水道、转身和必要对话反应；已完成的转身表现先复用 |
 
 制作边界：
 - 岚优先覆盖待机/移动、普通攻击、受击、交互及必要的 Sourceflow 能力表现。
@@ -92,8 +95,8 @@
 
 | 素材 | 目标文件 | 当前状态 | 制作重点 |
 |---|---|---|---|
-| 林间袭击者 | `game/asset/characters/enemies/forest-raider.webp` | 临时图 | 补足现有站立/受击之外确有需要的动作与方向 |
-| 第一章守护者 | `game/asset/characters/enemies/guardian.png` | 等提示词 | 按已定 Boss 规则制作必要动作，优先保证预警、攻击、受击和阶段反馈可读 |
+| 林间袭击者 | game/asset/characters/enemies/forest-raider.webp | 临时图 | 补足现有站立/受击之外确有需要的动作与方向 |
+| 第一章守护者 | game/asset/characters/enemies/guardian.png | 等提示词 | 按已定 Boss 规则制作必要动作，优先保证预警、攻击、受击和阶段反馈可读 |
 
 制作边界：
 - 先复核现有动作和程序变形，避免为已有表现重复生成图片。
@@ -111,7 +114,7 @@
 第二章 A01–A08、第三章 A01–A07、第四章 A01–A06，以及后续章节 NPC、敌人和 Boss 的素材缺口继续保留在[素材总入口](../../../game/asset/README.md)和设计同步登记册中。本计划不删除、不视为已完成，也不在第一章样板和核心缺口尚未验收前批量生成。
 
 第二章 A05「调节分站」已有可直接执行的提示词文件：
-`game/asset/backgrounds/ch02-a05-regulating-station.md`。它是现成流程参考，不改变当前第一章优先策略。
+game/asset/backgrounds/ch02-a05-regulating-station.md。它是现成流程参考，不改变当前第一章优先策略。
 
 ## 9. 每张图片的标准交付记录
 
@@ -133,11 +136,11 @@
 2. 阅读对应素材目录条目、同名提示词说明（如已存在）、布局参考图和存档。
 3. 若提示词缺失，先补齐提示词文件；提示词通过检查后再生成。
 4. 生成候选图，保留原始文件和生成参数，不直接覆盖当前运行时素材。
-5. 按目标文件名放入 `game/asset/`，使用 art 预览模式检查。
-6. 运行 `npm run assets` 与 `npm test`；场景图还要检查碰撞、遮挡、路线和存档进入效果。
+5. 按目标文件名放入 game/asset/，使用 art 预览模式检查。
+6. 运行 npm run assets 与 npm test；场景图还要检查碰撞、遮挡、路线和存档进入效果。
 7. 记录来源与许可，制作人确认采用后再替换正式资源。
 8. 一批完成后复盘风格一致性、返工原因和成本，再开始下一批。
 
 ## 11. 当前下一步
 
-**执行 B0 样板生成，而不是批量出图。** 先生成 A04 背景候选和岚 Sprite Sheet 候选，按第 3.3 节逐项验收；通过后再完成 A05 提示词和 B1 场景批次。样板未通过前，不启动第二至第四章素材批量制作。
+**继续完成 B0，不批量出图。** 先重新生成符合 A04 布局且达到目标分辨率的候选；随后生成岚 Sprite Sheet 候选。两者通过视觉与技术验收后，再补齐 A05 提示词并启动 B1。样板未通过前，不启动第二至第四章素材批量制作。
