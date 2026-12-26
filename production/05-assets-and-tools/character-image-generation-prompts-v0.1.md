@@ -67,7 +67,7 @@ Her visual identity should communicate warmth, practical knowledge, community re
 **身份基线：** 流动记录者和古代文明调查者。好奇、理性、重视证据和记录，但不是无所不知的导师；会结合环境证据修正自己的判断。
 
 ```text
-Design Vane, a traveling field researcher and careful recorder of ancient civilizations.
+Design Vayne, a traveling field researcher and careful recorder of ancient civilizations.
 He should look like someone who walks between settlements and ruins, observes details, compares evidence
 and keeps a practical record of what he discovers.
 Give him an intelligent, curious and thoughtful presence without making him look like an all-knowing wizard,
@@ -87,7 +87,7 @@ His visual identity should communicate curiosity, evidence-based thinking, mobil
 **身份基线：** 有责任感、强硬务实的修复团体负责人。亲眼见过聚落因环境衰退而消失，希望尽快帮助更多地区；方案有短期收益，也会转移区域压力。不能脸谱化为邪恶反派。
 
 ```text
-Design Thern, the pragmatic leader of a group devoted to restoring ancient infrastructure.
+Design Theron, the pragmatic leader of a group devoted to restoring ancient infrastructure.
 He has personally witnessed communities decline under environmental hardship, and his appearance should convey
 responsibility, urgency, experience and firm decision-making.
 He should look like a capable organizer and hands-on restoration leader who has spent time around old facilities,
