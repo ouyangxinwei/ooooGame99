@@ -5,7 +5,7 @@ extends RefCounted
 
 var data: Dictionary
 var state: Dictionary
-## The last exit leads into an area the trial does not have: the player stays in it and the run is over.
+## The last exit leads into an area the trial does not have: the player stays here, with the objective of here, and the run is over.
 var stays_at_end := true
 var ended := false
 var _saved: Dictionary
@@ -35,7 +35,7 @@ func step(keyboard: Variant = null) -> Array[Dictionary]:
 		state = _saved.duplicate(true)
 		events.append({"type": "encounter.restarted"})
 	var plan := {"input": keyboard, "autopilot": state["autopilot"]} if keyboard != null else AutopilotRules.plan(state, data)
-	var before := {"areaId": state["areaId"], "x": state["x"], "y": state["y"]}
+	var before := {"areaId": state["areaId"], "x": state["x"], "y": state["y"], "stage": state["stage"], "objectiveId": state["objectiveId"]}
 	events.append_array(TrialStep.advance(state, plan["input"], plan["autopilot"], data))
 	if stays_at_end and not data["areas"].has(state["areaId"]):
 		ended = true

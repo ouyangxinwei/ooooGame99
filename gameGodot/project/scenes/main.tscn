@@ -1,7 +1,8 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/fight_view.gd" id="2"]
+[ext_resource type="Script" path="res://scenes/details_view.gd" id="3"]
 
 [sub_resource type="LabelSettings" id="text"]
 font_size = 15
@@ -37,6 +38,10 @@ centered = false
 
 [node name="Props" type="Node2D" parent="."]
 texture_filter = 4
+
+[node name="Details" type="Node2D" parent="."]
+physics_interpolation_mode = 2
+script = ExtResource("3")
 
 [node name="Fight" type="Node2D" parent="."]
 script = ExtResource("2")

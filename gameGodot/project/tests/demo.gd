@@ -47,6 +47,10 @@ func _watch() -> void:
 	if state["flags"].get("ch01_forest_gate_open", false):
 		_take("gate-opening", 15)
 		_take("gate-open", 60)
+	if state["areaId"] == "CH01-A01" and state["y"] < 60:
+		_take("village-exit")
+	if state["areaId"] == "CH01-A02" and state["x"] > 600:
+		_take("a02-details")
 	if state["areaId"] == "CH01-A01" and state["x"] > 700 and state["y"] < 215:
 		_take("under-the-tree")
 	if state["areaId"] == "CH01-A03":
@@ -94,6 +98,8 @@ func _check(state: Dictionary) -> void:
 	for phase in ["approach", "windup", "strike", "recovery"]:
 		if not _phases.has(phase):
 			problems.append("the enemy never came to %s" % phase)
+	if _main.objective.text != "目标：进入旧水道入口":
+		problems.append(_main.objective.text)
 	if _read != ["CH01-E002", "CH01-E011", "CH01-E012"]:
 		problems.append("read %s" % [_read])
 	if state["events"].get("CH01-E005") != "completed" or state["quests"] != {"CH01-Q001": "completed", "CH01-Q002": "completed", "CH01-Q003": "completed"}:

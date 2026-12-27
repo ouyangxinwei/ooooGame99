@@ -1566,6 +1566,8 @@
      ]
     }
    ],
+   "pickups": [],
+   "backdropDecor": [],
    "markers": [
     {
      "id": "CH01-A01-NPC-EVE",
@@ -1813,6 +1815,58 @@
     }
    ],
    "occluders": [],
+   "pickups": [
+    {
+     "id": "CH01-A02-HERB-POUCH",
+     "itemId": "item.herb-pouch",
+     "eventId": "CH01-E011",
+     "x": 353,
+     "y": 228
+    },
+    {
+     "id": "CH01-A02-GAUGING-POLE",
+     "itemId": "weapon.gauging-pole",
+     "eventId": "CH01-E013",
+     "x": 666,
+     "y": 42
+    }
+   ],
+   "backdropDecor": [
+    {
+     "kind": "puddles",
+     "inGreybox": true,
+     "points": [
+      [
+       258,
+       273,
+       15
+      ],
+      [
+       418,
+       262,
+       11
+      ],
+      [
+       742,
+       279,
+       17
+      ],
+      [
+       905,
+       274,
+       10
+      ]
+     ]
+    },
+    {
+     "kind": "gaugestone",
+     "inGreybox": true,
+     "x": 633,
+     "y": 12,
+     "w": 32,
+     "h": 22
+    }
+   ],
    "markers": [
     {
      "id": "CH01-A02-TRACE",
@@ -2005,6 +2059,16 @@
     }
    ],
    "occluders": [],
+   "pickups": [
+    {
+     "id": "CH01-A03-TOOTH-CHARM",
+     "itemId": "equipment.tooth-charm",
+     "eventId": "CH01-E014",
+     "x": 403,
+     "y": 424
+    }
+   ],
+   "backdropDecor": [],
    "markers": [
     {
      "id": "CH01-A03-BARRIER",

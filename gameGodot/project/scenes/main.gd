@@ -25,12 +25,17 @@ var show_shapes := false
 var _notice_left := 0.0
 var _clip_time := 0.0
 var _ended := false
+## The gate that is opening now: { closed, open, y, time, seconds }, or {}.
+var _opening := {}
+## The quest the notice speaks of, or "".
+var _told_quest := ""
 ## Kept, so that a new area does not have to wait for its pictures.
 var _textures: Array[Texture2D] = []
 
 @onready var backdrop: Sprite2D = $Backdrop
 @onready var props: Node2D = $Props
 @onready var player: Sprite2D = $Player
+@onready var details: DetailsView = $Details
 @onready var fight: FightView = $Fight
 @onready var shapes: Node2D = $Shapes
 @onready var covers: Node2D = $Covers
@@ -112,6 +117,7 @@ func _physics_process(delta: float) -> void:
 	for event in events:
 		_tell(event)
 	_clip_time += delta
+	details.show_step(state, events, _move_gate(delta), delta)
 	fight.show_step(state, events, delta)
 	_show_player()
 	_show_story()
@@ -132,6 +138,11 @@ func _tell(event: Dictionary) -> void:
 				_show_notice(event["text"])
 		"quest.started":
 			_show_notice("新任务：" + data["questNames"][event["questId"]])
+			_told_quest = event["questId"]
+		"quest.completed":
+			# Done already: no longer news.
+			if _told_quest == event["questId"]:
+				_show_notice("")
 		"event.completed":
 			_open_gates()
 		"encounter.started":
@@ -178,6 +189,8 @@ func _show_area() -> void:
 	title.text = area["name"]
 	backdrop.texture = Pictures.texture(area["backdrop"], data)
 	backdrop.scale = Vector2(area["width"], area["height"]) / backdrop.texture.get_size()
+	_opening = {}
+	details.show_area(area, state)
 	for old in props.get_children():
 		old.queue_free()
 	for obstacle: Dictionary in area["obstacles"]:
@@ -247,11 +260,23 @@ func _open_gates() -> void:
 		prop.set_meta("clip", "open")
 		open.modulate.a = 0.0
 		props.add_child(open)
-		var seconds: float = data["assets"][obstacle["sprite"]].get("openingMs", 700) / 1000.0
-		var tween := open.create_tween().set_parallel()
-		tween.tween_property(open, "modulate:a", 1.0, seconds)
-		tween.tween_property(prop, "modulate:a", 0.0, seconds)
-		tween.tween_property(prop, "position:y", prop.position.y + 10.0, seconds)
+		_opening = {"closed": prop, "open": open, "y": prop.position.y, "time": 0.0, "seconds": data["assets"][obstacle["sprite"]].get("openingMs", 700) / 1000.0}
+
+
+## One step of the change, so that it stands still in a pause. Returns the dust to draw.
+func _move_gate(delta: float) -> Dictionary:
+	if _opening.is_empty():
+		return {}
+	_opening["time"] += delta
+	var share := minf(1.0, _opening["time"] / _opening["seconds"])
+	var closed: Sprite2D = _opening["closed"]
+	closed.modulate.a = 1.0 - share
+	closed.position.y = _opening["y"] + 10.0 * share
+	_opening["open"].modulate.a = share
+	var at := Vector2(closed.position.x, _opening["y"])
+	if share >= 1.0:
+		_opening = {}
+	return {"at": at, "share": share}
 
 
 ## Parts of the picture that stand in front of a player behind them, such as the crown of the old tree.
@@ -285,7 +310,11 @@ func _show_name() -> void:
 			exit_name.text = marker["label"] if automatic or not is_target else "E %s：%s" % [VERBS[target["kind"]], target["name"]]
 			exit_name.reset_size()
 			var width := exit_name.size.x
-			exit_name.position = Vector2(clampf(marker["x"] - width / 2, 4, data["config"]["logicalWidth"] - width - 4), maxf(marker["y"] - (74 if marker.has("sprite") else 38), 4))
+			# Over the head of whoever stands there; beside the way where there is no room above.
+			var at := Vector2(marker["x"] - width / 2, marker["y"] - 78)
+			if at.y < 4:
+				at = Vector2(marker["x"] + 28, marker["y"] - 10)
+			exit_name.position = Vector2(clampf(at.x, 4, data["config"]["logicalWidth"] - width - 4), at.y)
 			exit_name.show()
 			if is_target:
 				return
@@ -295,6 +324,7 @@ func _show_notice(text: String, seconds := NOTICE_SECONDS) -> void:
 	notice.text = text
 	notice.visible = text != ""
 	_notice_left = seconds
+	_told_quest = ""
 
 
 ## F1: what the rules see, over the picture.

@@ -185,6 +185,8 @@ function exportArea(area) {
     const missing = [...UNSUPPORTED_EXIT_FIELDS.filter((key) => key in exit), ...UNSUPPORTED_REACH_FIELDS.filter((key) => key in exit.onReach)];
     if (missing.length > 0) throw new Error(`${exit.id}: ${missing.join(", ")} not in the trial`);
   }
-  const { id, name, width, height, backdrop, obstacles, exits, occluders = [] } = area;
-  return { id, name, width, height, backdrop, obstacles, exits, occluders, markers: area.markers.filter((marker) => marker.kind === "exit" || usedMarkers.has(marker.id)) };
+  const { id, name, width, height, backdrop, obstacles, exits, occluders = [], pickups = [], backdropDecor = [] } = area;
+  // Kinds scenes/details_view.gd draws.
+  for (const { kind } of backdropDecor) if (!["puddles", "gaugestone"].includes(kind)) throw new Error(`${area.id}: ${kind} is not drawn in the trial`);
+  return { id, name, width, height, backdrop, obstacles, exits, occluders, pickups, backdropDecor, markers: area.markers.filter((marker) => marker.kind === "exit" || usedMarkers.has(marker.id)) };
 }
