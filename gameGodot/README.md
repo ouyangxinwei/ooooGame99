@@ -11,20 +11,36 @@
 
 统一规则见仓库根目录 [ENGINE-CODE-REFERENCE-GUIDELINES.md](../ENGINE-CODE-REFERENCE-GUIDELINES.md)。
 
-## 能运行的试做：A02 走到 A03
+## 能运行的试做：A02 走到 A03，打一场战斗
 
-任务和结果见 [0213](../production/work-orders/0213-godot-trial-a02-a03.md)。用 Godot 4.8 普通版（不是 .NET 版）打开 `project/project.godot`，按 F5 运行。WASD 移动，R 重来，F1 显示碰撞范围。
+任务和结果见 [0213](../production/work-orders/0213-godot-trial-a02-a03.md) 和 [0215](../production/work-orders/0215-godot-autowalk-and-a03-fight.md)。用 Godot 4.8 普通版（不是 .NET 版）打开 `project/project.godot`，按 F5 运行。
+
+启动后不用按键：角色自己从 A02 走到 A03，打倒林间袭击者，走到维护入口的落石前停下，显示“演示结束”，全程约 24 秒。
+
+| 按键 | 作用 |
+|---|---|
+| P 或 Esc | 暂停、继续 |
+| R | 从 A02 重新开始 |
+| Tab | 在自动行走和键盘之间切换 |
+| WASD、J | 键盘操作时移动、攻击 |
+| F1 | 显示碰撞范围和战斗触发范围 |
+
+战斗打输了，会回到最近的存档点重来。存档点只记在内存里，不写文件。
 
 | 位置 | 内容 |
 |---|---|
-| `project/rules/` | 移动、出口和单步规则，对应 `game/rules/` |
+| `project/rules/` | 移动、出口、战斗、敌人、绕路、存档点和自动行走的规则，对应 `game/rules/` 和 `game/input/autopilot.js` |
 | `project/scenes/` | 画面和按键 |
 | `project/data/`、`project/assets/` | 从 `game/` 导出的数据和图片，不要手改 |
 | `tools/export-data.js` | 重新导出；加 `--check` 只检查是否过期 |
-| `tools/check-parity.js` | 和真正的 JS 规则逐步对照，后面写 Godot 控制台程序（`..._console.exe`）的路径 |
-| `project/tests/walk_through.gd` | 自动按键走完全程 |
+| `tools/check-parity.js` | 和真正的 JS 规则逐步对照，后面写 Godot 控制台程序（`..._console.exe`）的路径，约 45 秒 |
+| `project/tests/demo.gd` | 不按键，看演示能不能走到结束 |
+| `project/tests/controls.gd` | 暂停、继续、重新开始、切换键盘、打输重来 |
+| `project/tests/walk_through.gd` | 用移动键从 A02 走到 A03 |
 
-`game/` 改了 A02、A03、移动速度或相关图片后，要重新导出并再对照一次。
+运行后三个测试（无窗口、加快速度）：`Godot控制台程序 --headless --fixed-fps 60 --path gameGodot/project --script res://tests/demo.gd`。去掉前两个选项就是有窗口的正常速度，最后加 `-- 文件夹` 会保存截图。
+
+`game/` 改了 A02、A03、移动、林间袭击者、基础攻击、自动行走的路线或规则、相关图片后，要重新导出并再对照一次。导出时遇到试做没有的规则会停下报错。
 
 ## 当前已有参考代码
 

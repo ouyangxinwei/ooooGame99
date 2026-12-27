@@ -1,42 +1,79 @@
 extends Node2D
-## Runs the rules at 60 steps a second and shows their state. Nodes never decide movement or exits.
+## Runs the rules at 60 steps a second and shows their state. It starts by itself and plays from A02 to the barrier of
+## A03; Tab changes to the keyboard and back. Nodes never decide movement, hits or exits.
 
 const DATA_FILE := "res://data/trial.json"
 const EXIT_NAME_DISTANCE := 110.0
 const NOTICE_SECONDS := 2.5
-const MOVE_KEYS := {"trial_left": KEY_A, "trial_right": KEY_D, "trial_up": KEY_W, "trial_down": KEY_S}
+const HINT_SECONDS := 4.5
+const KEYS := {
+	true: "自动行走　P 暂停或继续　R 重新开始　Tab 改用键盘　F1 显示碰撞范围",
+	false: "WASD 移动　J 攻击　P 暂停或继续　R 重新开始　Tab 改回自动　F1 显示碰撞范围",
+}
+const ACTION_KEYS := {"trial_attack": KEY_J, "trial_left": KEY_A, "trial_right": KEY_D, "trial_up": KEY_W, "trial_down": KEY_S}
 
 var data: Dictionary
-var state: Dictionary
+var run: TrialRun
+var state: Dictionary:
+	get:
+		return run.state
+var automatic := true
+var paused := false
 var show_shapes := false
 var _notice_left := 0.0
 var _clip_time := 0.0
+var _ended := false
+## Kept, so that a new area does not have to wait for its pictures.
+var _textures: Array[Texture2D] = []
 
 @onready var backdrop: Sprite2D = $Backdrop
 @onready var props: Node2D = $Props
 @onready var player: Sprite2D = $Player
+@onready var fight: FightView = $Fight
 @onready var shapes: Node2D = $Shapes
 @onready var exit_name: Label = $ExitName
 @onready var title: Label = $Title
 @onready var notice: Label = $Notice
+@onready var banner: Label = $Banner
+@onready var keys: Label = $Keys
 
 
 func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA_FILE))
-	for action: String in MOVE_KEYS:
+	for id: String in data["assets"]:
+		_textures.append(Pictures.texture(id, data))
+	for action: String in ACTION_KEYS:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
 			var key := InputEventKey.new()
-			key.physical_keycode = MOVE_KEYS[action]
+			key.physical_keycode = ACTION_KEYS[action]
 			InputMap.action_add_event(action, key)
 	shapes.draw.connect(_draw_shapes)
+	run = TrialRun.new(data)
 	restart()
 
 
+## Back to the start of A02, playing on in the same way as before.
 func restart() -> void:
-	state = TrialStep.create_state(data)
+	run.restart()
+	paused = false
+	_ended = false
 	_show_notice("")
 	_show_area()
+	_show_banner()
+
+
+func set_paused(value: bool) -> void:
+	paused = value
+	_show_banner()
+
+
+func set_automatic(value: bool) -> void:
+	automatic = value
+	if automatic:
+		state["autopilot"] = AutopilotRules.take_over(state, data)
+	_show_notice("自动行走" if automatic else "改用键盘")
+	_show_banner()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -44,26 +81,75 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if event.physical_keycode == KEY_R:
 		restart()
+	elif event.physical_keycode == KEY_P or event.physical_keycode == KEY_ESCAPE:
+		set_paused(not paused)
+	elif event.physical_keycode == KEY_TAB:
+		set_automatic(not automatic)
 	elif event.physical_keycode == KEY_F1:
 		show_shapes = not show_shapes
 		shapes.queue_redraw()
 
 
 func _physics_process(delta: float) -> void:
-	var dx := _held("trial_right") - _held("trial_left")
-	var dy := _held("trial_down") - _held("trial_up")
-	for event in TrialStep.advance(state, dx, dy, data):
-		if event["type"] == "area.entered":
-			_show_area()
-		elif event["type"] == "exit.blocked":
-			_show_notice("出口未开放")
-	_clip_time += delta
-	_show_player()
+	if paused:
+		return
+	var keyboard: Variant = null if automatic else {
+		"dx": _held("trial_right") - _held("trial_left"),
+		"dy": _held("trial_down") - _held("trial_up"),
+		"attack": Input.is_action_just_pressed("trial_attack"),
+	}
+	var events := run.step(keyboard)
 	_notice_left -= delta
 	if _notice_left <= 0.0:
 		notice.hide()
+	for event in events:
+		_tell(event)
+	_clip_time += delta
+	fight.show_step(state, events, delta)
+	_show_player()
+	_show_end()
 	if show_shapes:
 		shapes.queue_redraw()
+
+
+func _tell(event: Dictionary) -> void:
+	match event["type"]:
+		"area.entered":
+			_show_area()
+		"exit.blocked":
+			_show_notice(data["text"]["fightExit"] if event["reason"] == "fighting" else "出口未开放")
+		"encounter.started":
+			_show_notice(data["encounter"]["startHint"], HINT_SECONDS)
+		"encounter.completed":
+			_show_notice("胜利！%s被打倒了。" % data["enemyType"]["name"], HINT_SECONDS)
+		"encounter.restarted":
+			_show_area()
+			_show_notice(data["text"]["encounterRestarted"], HINT_SECONDS)
+
+
+## Said once, when the autopilot has finished or cannot go on.
+func _show_end() -> void:
+	var phase: String = state["autopilot"]["phase"]
+	var ended := automatic and (phase == "completed" or phase == "stuck")
+	if ended == _ended:
+		return
+	_ended = ended
+	_show_banner()
+	if ended:
+		print("演示结束" if phase == "completed" else "自动行走停住了：%s" % state["autopilot"]["stuckReason"])
+
+
+func _show_banner() -> void:
+	keys.text = KEYS[automatic]
+	if paused:
+		banner.text = "已暂停"
+	elif _ended and state["autopilot"]["phase"] == "completed":
+		banner.text = "演示结束"
+	elif _ended:
+		banner.text = "自动行走停住了，按 R 重新开始"
+	else:
+		banner.text = ""
+	banner.visible = banner.text != ""
 
 
 ## A tap shorter than one step still counts.
@@ -74,7 +160,7 @@ func _held(action: String) -> float:
 func _show_area() -> void:
 	var area: Dictionary = data["areas"][state["areaId"]]
 	title.text = area["name"]
-	backdrop.texture = _picture(area["backdrop"])
+	backdrop.texture = Pictures.texture(area["backdrop"], data)
 	backdrop.scale = Vector2(area["width"], area["height"]) / backdrop.texture.get_size()
 	for old in props.get_children():
 		old.queue_free()
@@ -82,11 +168,14 @@ func _show_area() -> void:
 		if obstacle.has("sprite"):
 			var clip := "open" if MovementRules.is_obstacle_open(obstacle, state["flags"]) else "closed"
 			var prop := Sprite2D.new()
-			_set_up_sprite(prop, obstacle["sprite"])
-			_set_frame(prop, obstacle["sprite"], clip)
+			Pictures.set_up(prop, obstacle["sprite"], data, data["assets"][obstacle["sprite"]]["draw"]["feetBelow"])
+			Pictures.set_frame(prop, obstacle["sprite"], clip, data)
 			prop.position = Vector2(obstacle["x"] + obstacle["w"] / 2, obstacle["y"] + obstacle["h"] / 2)
 			props.add_child(prop)
-	_set_up_sprite(player, data["config"]["playerSprite"])
+	var hero: String = data["config"]["playerSprite"]
+	Pictures.set_up(player, hero, data, data["assets"][hero]["draw"]["feetBelow"])
+	fight.reset(data)
+	fight.show_step(state, [], 0.0)
 	_show_player()
 	# Otherwise the picture glides across the map from the old place to the new one.
 	player.reset_physics_interpolation()
@@ -94,11 +183,13 @@ func _show_area() -> void:
 
 
 func _show_player() -> void:
-	player.position = Vector2(state["x"], state["y"])
-	_set_frame(player, data["config"]["playerSprite"], "%s.%s" % ["walk" if state["moving"] else "idle", state["facing"]])
+	var pose := fight.player_pose()
+	player.position = Vector2(state["x"], state["y"]) + pose["offset"]
+	player.modulate.a = pose["alpha"]
+	Pictures.set_frame(player, data["config"]["playerSprite"], "%s.%s" % ["walk" if state["moving"] else "idle", state["facing"]], data, _clip_time)
 	exit_name.hide()
 	for marker: Dictionary in data["areas"][state["areaId"]]["markers"]:
-		if player.position.distance_to(Vector2(marker["x"], marker["y"])) <= EXIT_NAME_DISTANCE:
+		if Vector2(state["x"], state["y"]).distance_to(Vector2(marker["x"], marker["y"])) <= EXIT_NAME_DISTANCE:
 			exit_name.text = marker["label"]
 			exit_name.reset_size()
 			var width := exit_name.size.x
@@ -106,35 +197,10 @@ func _show_player() -> void:
 			exit_name.show()
 
 
-func _show_notice(text: String) -> void:
+func _show_notice(text: String, seconds := NOTICE_SECONDS) -> void:
 	notice.text = text
 	notice.visible = text != ""
-	_notice_left = NOTICE_SECONDS
-
-
-func _picture(id: String) -> Texture2D:
-	return load("res://" + data["assets"][id]["file"].replace("asset/", "assets/"))
-
-
-## The feet of the picture stand feetBelow units under the node.
-func _set_up_sprite(sprite: Sprite2D, id: String) -> void:
-	var asset: Dictionary = data["assets"][id]
-	var cell := Vector2(asset["cell"][0], asset["cell"][1])
-	sprite.texture = _picture(id)
-	sprite.region_enabled = true
-	sprite.centered = false
-	sprite.scale = Vector2(asset["draw"]["width"], asset["draw"]["height"]) / cell
-	sprite.offset = Vector2(-cell.x / 2, asset["draw"]["feetBelow"] / sprite.scale.y - cell.y)
-
-
-func _set_frame(sprite: Sprite2D, id: String, clip_name: String) -> void:
-	var asset: Dictionary = data["assets"][id]
-	var clip: Dictionary = asset["clips"][clip_name]
-	var index := 0
-	if clip.has("frameMs"):
-		index = int(_clip_time * 1000.0 / clip["frameMs"]) % int(clip["frames"].size())
-	var cell := Vector2(asset["cell"][0], asset["cell"][1])
-	sprite.region_rect = Rect2(Vector2(clip["frames"][index][0], clip["frames"][index][1]) * cell, cell)
+	_notice_left = seconds
 
 
 ## F1: what the rules see, over the picture.
@@ -148,5 +214,12 @@ func _draw_shapes() -> void:
 	for exit: Dictionary in area["exits"]:
 		var t: Dictionary = exit["trigger"]
 		shapes.draw_rect(Rect2(t["x"], t["y"], t["w"], t["h"]), Color(0.2, 0.6, 1, 0.45))
+	if data["encounter"]["areaId"] == area["id"] and not state["events"].has(data["encounter"]["eventId"]):
+		var t: Dictionary = data["encounter"]["trigger"]
+		shapes.draw_rect(Rect2(t["x"], t["y"], t["w"], t["h"]), Color(1, 0.8, 0.2, 0.25))
+	if state["encounter"] != null:
+		var enemy: Dictionary = state["encounter"]["enemy"]
+		var size: float = data["enemyType"]["halfSize"]
+		shapes.draw_rect(Rect2(enemy["x"] - size, enemy["y"] - size, size * 2, size * 2), Color.ORANGE_RED, false, 1.5)
 	var half: float = data["config"]["playerHalfSize"]
 	shapes.draw_rect(Rect2(state["x"] - half, state["y"] - half, half * 2, half * 2), Color.YELLOW, false, 1.5)

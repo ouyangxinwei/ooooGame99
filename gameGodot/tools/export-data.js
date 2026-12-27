@@ -1,5 +1,6 @@
 /**
- * Export what the Godot trial (0213) needs from the real game: area data, numbers, texts and pictures.
+ * Export what the Godot trial (0213, 0215) needs from the real game: area data, the fight, the autopilot's routes,
+ * numbers, texts and pictures.
  * The JavaScript game stays the only source; never edit the exported files by hand.
  *
  * node gameGodot/tools/export-data.js           write project/data/trial.json and project/assets/
@@ -9,19 +10,43 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildGameData } from "../../game/app/game-data.js";
+import { createInitialState, createCheckpointAutopilot } from "../../game/rules/state.js";
+import { getPlayerStats } from "../../game/rules/player-stats.js";
 
 const AREA_IDS = ["CH01-A02", "CH01-A03"];
 const START_EXIT = { areaId: "CH01-A01", toAreaId: "CH01-A02" };
+const ENCOUNTER_ID = "CH01-ENC-FOREST";
+// The demo ends before the closed barrier of A03: what follows needs the lever.
+const LAST_ROUTE = "CH01-A03-R02";
 const PROJECT = fileURLToPath(new URL("../project/", import.meta.url));
 const GAME = fileURLToPath(new URL("../../game/", import.meta.url));
 // Rules the trial does not have. Data that needs one must stop the export instead of being ignored.
 const UNSUPPORTED_EXIT_FIELDS = ["nextChapter", "afterEvent"];
 const UNSUPPORTED_REACH_FIELDS = ["startQuests", "objectiveVariants"];
 
+// Everything the ported rules know. A field that is not listed here changes the fight in a way the trial would miss.
+const KNOWN = {
+  encounter: ["id", "areaId", "eventId", "trigger", "enemies", "startHint"],
+  enemyPlace: ["typeId", "x", "y", "facing"],
+  enemyType: ["id", "name", "sprite", "behaviour", "hp", "speed", "halfSize", "attackStartDistance", "telegraphOffset", "telegraphRadius", "windupSteps", "strikeSteps", "recoverySteps", "cooldownSteps", "damage", "invulnSteps"],
+  result: ["setFlags"],
+  checkpoint: ["id", "name", "chapterId", "areaId", "position", "facing", "planId", "planStepIndex", "trigger", "requiresFlags", "saveable"],
+  walk: ["kind", "routeId", "untilStage"],
+  combat: ["kind", "encounterId", "eventId"],
+};
+
 const data = buildGameData();
 const areas = Object.fromEntries(AREA_IDS.map((id) => [id, exportArea(data.areas[id])]));
 const start = data.areas[START_EXIT.areaId].exits.find((exit) => exit.onReach.transition?.areaId === START_EXIT.toAreaId).onReach;
-const assetIds = new Set([data.config.playerSprite]);
+const encounter = exportEncounter(data.encounters[ENCOUNTER_ID]);
+const enemyType = data.enemyTypes[encounter.enemy.typeId];
+const autopilotPlans = exportPlans();
+const autopilotRoutes = Object.fromEntries(Object.values(autopilotPlans).flatMap(({ steps }) => steps).filter(({ routeId }) => routeId).map(({ routeId }) => [routeId, { waypoints: data.autopilotRoutes[routeId].waypoints }]));
+const checkpoints = exportCheckpoints();
+const { maxHp, attackDamage, attackReach, attackWidth, attackWindupSteps, attackRecoverySteps } = getPlayerStats(createInitialState({ data, checkpointId: data.config.startCheckpointId, seed: 1 }).player, data);
+const { playerInvulnSteps, hitFlashSteps } = data.config.combat;
+const { stallStepLimit, progressEpsilon, encounterStuckSteps, dodgeMargin, keepDistance } = data.config.autopilot;
+const assetIds = new Set([data.config.playerSprite, enemyType.sprite]);
 for (const area of Object.values(areas)) {
   assetIds.add(area.backdrop);
   for (const { sprite } of area.obstacles) if (sprite) assetIds.add(sprite);
@@ -36,7 +61,11 @@ const trial = {
     playerSpeed: data.config.playerSpeed,
     playerHalfSize: data.config.playerHalfSize,
     playerSprite: data.config.playerSprite,
+    combat: { playerInvulnSteps, hitFlashSteps },
+    autopilot: { stallStepLimit, progressEpsilon, encounterStuckSteps, dodgeMargin, keepDistance },
   },
+  // Of a new player: the trial has no levels, equipment or skills.
+  playerStats: { maxHp, attackDamage, attackReach, attackWidth, attackWindupSteps, attackRecoverySteps },
   // As the player comes out of A01, with the quest the exit of A02 asks for.
   start: {
     areaId: START_EXIT.toAreaId,
@@ -46,7 +75,16 @@ const trial = {
     objectiveId: start.objectiveId,
     quests: { "CH01-Q002": "active" },
     flags: {},
+    events: {},
+    checkpointId: null,
+    autopilot: { ...checkpoints.find(({ areaId }) => areaId === START_EXIT.toAreaId).autopilot, waypointIndex: 0 },
   },
+  text: { fightExit: data.text.hints.fightExit, encounterRestarted: data.text.notices.encounter_restarted },
+  encounter,
+  enemyType,
+  checkpoints,
+  autopilotPlans,
+  autopilotRoutes,
   stages: data.stages,
   areas,
   assets,
@@ -67,6 +105,53 @@ if (process.argv.includes("--check")) {
     else writeFileSync(to, content);
   }
   console.log(`${files.length} files, ${stale.length} written.`);
+}
+
+function onlyKnown(kind, object, where) {
+  const unknown = Object.keys(object).filter((key) => !KNOWN[kind].includes(key));
+  if (unknown.length > 0) throw new Error(`${where}: ${unknown.join(", ")} not in the trial`);
+}
+
+function exportEncounter(source) {
+  onlyKnown("encounter", source, source.id);
+  const others = Object.values(data.encounters).filter(({ id, areaId }) => AREA_IDS.includes(areaId) && id !== source.id);
+  if (others.length > 0 || source.enemies.length !== 1) throw new Error("The trial has one fight with one enemy");
+  const { enemies: [enemy], ...rest } = source;
+  onlyKnown("enemyPlace", enemy, source.id);
+  const type = data.enemyTypes[enemy.typeId];
+  onlyKnown("enemyType", type, type.id);
+  if (type.behaviour !== "melee") throw new Error(`${type.id}: behaviour ${type.behaviour} not in the trial`);
+  const { onComplete } = data.events[source.eventId];
+  onlyKnown("result", onComplete, source.eventId);
+  return { ...rest, enemy, setFlags: onComplete.setFlags };
+}
+
+/** The main route without what the trial does not have (talking and operating), up to LAST_ROUTE. */
+function exportPlans() {
+  const plans = {};
+  for (const areaId of AREA_IDS) {
+    const plan = Object.values(data.autopilotPlans).find((one) => one.areaId === areaId);
+    const steps = plan.steps.filter(({ kind, detour }) => !detour && (kind === "walk" || kind === "combat"));
+    const last = steps.findIndex(({ routeId }) => routeId === LAST_ROUTE);
+    if (last >= 0) steps.length = last + 1;
+    for (const step of steps) onlyKnown(step.kind, step, plan.id);
+    plans[plan.id] = { id: plan.id, areaId, steps, next: last >= 0 ? null : plan.next };
+  }
+  for (const { id, next } of Object.values(plans)) if (next && !plans[next]) throw new Error(`${id}: the next plan ${next} is not in the trial`);
+  if (!Object.values(plans).some(({ next }) => next === null)) throw new Error(`No plan ends with ${LAST_ROUTE}`);
+  return plans;
+}
+
+/** autopilot: what a restart from there goes on with; its step is counted in the shortened plan. */
+function exportCheckpoints() {
+  return Object.values(data.checkpoints).filter(({ areaId, trigger }) => AREA_IDS.includes(areaId) && trigger).map((checkpoint) => {
+    onlyKnown("checkpoint", checkpoint, checkpoint.id);
+    const { id, name, areaId, trigger, requiresFlags = [], saveable, planId } = checkpoint;
+    const planStepIndex = autopilotPlans[planId].steps.indexOf(data.autopilotPlans[planId].steps[checkpoint.planStepIndex]);
+    if (planStepIndex < 0) throw new Error(`${id}: its step is not in the trial`);
+    const { stepIndex, phase, routeId, waypointIndex, bestDistance, stallSteps, stuckReason } = createCheckpointAutopilot({ ...checkpoint, planStepIndex }, { autopilotPlans, autopilotRoutes });
+    return { id, name, areaId, trigger, requiresFlags, saveable, autopilot: { planId, stepIndex, phase, routeId, waypointIndex, bestDistance, stallSteps, stuckReason } };
+  });
 }
 
 function exportArea(area) {

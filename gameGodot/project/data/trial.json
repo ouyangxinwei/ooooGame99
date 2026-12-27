@@ -5,7 +5,26 @@
   "logicalHeight": 540,
   "playerSpeed": 90,
   "playerHalfSize": 8,
-  "playerSprite": "player.hero"
+  "playerSprite": "player.hero",
+  "combat": {
+   "playerInvulnSteps": 45,
+   "hitFlashSteps": 8
+  },
+  "autopilot": {
+   "stallStepLimit": 120,
+   "progressEpsilon": 0.25,
+   "encounterStuckSteps": 6000,
+   "dodgeMargin": 4,
+   "keepDistance": 40
+  }
+ },
+ "playerStats": {
+  "maxHp": 3,
+  "attackDamage": 1,
+  "attackReach": 28,
+  "attackWidth": 24,
+  "attackWindupSteps": 6,
+  "attackRecoverySteps": 14
  },
  "start": {
   "areaId": "CH01-A02",
@@ -17,7 +36,256 @@
   "quests": {
    "CH01-Q002": "active"
   },
-  "flags": {}
+  "flags": {},
+  "events": {},
+  "checkpointId": null,
+  "autopilot": {
+   "planId": "CH01-A02-PLAN",
+   "stepIndex": 0,
+   "phase": "idle",
+   "routeId": "CH01-A02-R01",
+   "waypointIndex": 0,
+   "bestDistance": null,
+   "stallSteps": 0,
+   "stuckReason": null
+  }
+ },
+ "text": {
+  "fightExit": "还在战斗，现在走不开。",
+  "encounterRestarted": "战斗失败，已回到最近的存档点重来。"
+ },
+ "encounter": {
+  "id": "CH01-ENC-FOREST",
+  "areaId": "CH01-A03",
+  "eventId": "CH01-E004",
+  "trigger": {
+   "x": 280,
+   "y": 220,
+   "w": 200,
+   "h": 160
+  },
+  "startHint": "前方的林间出现了一个敌对身影。它察觉到你的靠近，开始向你逼近。",
+  "enemy": {
+   "typeId": "CH01-ENEMY-MELEE",
+   "x": 440,
+   "y": 300,
+   "facing": "west"
+  },
+  "setFlags": [
+   "ch01_forest_encounter_done"
+  ]
+ },
+ "enemyType": {
+  "id": "CH01-ENEMY-MELEE",
+  "name": "林间袭击者",
+  "sprite": "enemy.forest-raider",
+  "behaviour": "melee",
+  "hp": 3,
+  "speed": 60,
+  "halfSize": 10,
+  "attackStartDistance": 34,
+  "telegraphOffset": 22,
+  "telegraphRadius": 22,
+  "windupSteps": 40,
+  "strikeSteps": 8,
+  "recoverySteps": 45,
+  "cooldownSteps": 30,
+  "damage": 1,
+  "invulnSteps": 10
+ },
+ "checkpoints": [
+  {
+   "id": "CH01-CP03",
+   "name": "枯溪入口",
+   "areaId": "CH01-A02",
+   "trigger": {
+    "x": 100,
+    "y": 114,
+    "w": 12,
+    "h": 32
+   },
+   "requiresFlags": [],
+   "saveable": true,
+   "autopilot": {
+    "planId": "CH01-A02-PLAN",
+    "stepIndex": 0,
+    "phase": "idle",
+    "routeId": "CH01-A02-R01",
+    "waypointIndex": 1,
+    "bestDistance": null,
+    "stallSteps": 0,
+    "stuckReason": null
+   }
+  },
+  {
+   "id": "CH01-CP04",
+   "name": "森林入口",
+   "areaId": "CH01-A03",
+   "trigger": {
+    "x": 100,
+    "y": 284,
+    "w": 12,
+    "h": 32
+   },
+   "requiresFlags": [],
+   "saveable": true,
+   "autopilot": {
+    "planId": "CH01-A03-PLAN",
+    "stepIndex": 0,
+    "phase": "idle",
+    "routeId": "CH01-A03-R01",
+    "waypointIndex": 1,
+    "bestDistance": null,
+    "stallSteps": 0,
+    "stuckReason": null
+   }
+  },
+  {
+   "id": "CH01-CP05",
+   "name": "道路机关前",
+   "areaId": "CH01-A03",
+   "trigger": {
+    "x": 504,
+    "y": 220,
+    "w": 32,
+    "h": 12
+   },
+   "requiresFlags": [
+    "ch01_forest_encounter_done"
+   ],
+   "saveable": true,
+   "autopilot": {
+    "planId": "CH01-A03-PLAN",
+    "stepIndex": 2,
+    "phase": "idle",
+    "routeId": "CH01-A03-R02",
+    "waypointIndex": 1,
+    "bestDistance": null,
+    "stallSteps": 0,
+    "stuckReason": null
+   }
+  }
+ ],
+ "autopilotPlans": {
+  "CH01-A02-PLAN": {
+   "id": "CH01-A02-PLAN",
+   "areaId": "CH01-A02",
+   "steps": [
+    {
+     "kind": "walk",
+     "routeId": "CH01-A02-R01"
+    },
+    {
+     "kind": "walk",
+     "routeId": "CH01-A02-R02",
+     "untilStage": "forest_deep"
+    }
+   ],
+   "next": "CH01-A03-PLAN"
+  },
+  "CH01-A03-PLAN": {
+   "id": "CH01-A03-PLAN",
+   "areaId": "CH01-A03",
+   "steps": [
+    {
+     "kind": "walk",
+     "routeId": "CH01-A03-R01"
+    },
+    {
+     "kind": "combat",
+     "encounterId": "CH01-ENC-FOREST",
+     "eventId": "CH01-E004"
+    },
+    {
+     "kind": "walk",
+     "routeId": "CH01-A03-R02"
+    }
+   ],
+   "next": null
+  }
+ },
+ "autopilotRoutes": {
+  "CH01-A02-R01": {
+   "waypoints": [
+    {
+     "x": 70,
+     "y": 130,
+     "tolerance": 6
+    },
+    {
+     "x": 150,
+     "y": 130,
+     "tolerance": 6
+    },
+    {
+     "x": 302,
+     "y": 130,
+     "tolerance": 6
+    },
+    {
+     "x": 302,
+     "y": 190,
+     "tolerance": 6
+    }
+   ]
+  },
+  "CH01-A02-R02": {
+   "waypoints": [
+    {
+     "x": 392,
+     "y": 195,
+     "tolerance": 6
+    },
+    {
+     "x": 508,
+     "y": 195,
+     "tolerance": 6
+    },
+    {
+     "x": 508,
+     "y": 130,
+     "tolerance": 6
+    },
+    {
+     "x": 944,
+     "y": 130,
+     "tolerance": 6
+    }
+   ]
+  },
+  "CH01-A03-R01": {
+   "waypoints": [
+    {
+     "x": 60,
+     "y": 300,
+     "tolerance": 6
+    },
+    {
+     "x": 240,
+     "y": 300,
+     "tolerance": 6
+    }
+   ]
+  },
+  "CH01-A03-R02": {
+   "waypoints": [
+    {
+     "x": 520,
+     "y": 300,
+     "tolerance": 6
+    },
+    {
+     "x": 520,
+     "y": 140,
+     "tolerance": 6
+    },
+    {
+     "x": 724,
+     "y": 140,
+     "tolerance": 6
+    }
+   ]
+  }
  },
  "stages": [
   "village",
@@ -599,6 +867,60 @@
     "attackWindup",
     "attackRecovery",
     "hit"
+   ]
+  },
+  "enemy.forest-raider": {
+   "id": "enemy.forest-raider",
+   "type": "sprite",
+   "file": "asset/characters/enemies/forest-raider.webp",
+   "width": 320,
+   "height": 160,
+   "quality": "placeholder",
+   "cell": [
+    160,
+    160
+   ],
+   "draw": {
+    "width": 50,
+    "height": 50,
+    "feetBelow": 3
+   },
+   "clips": {
+    "idle": {
+     "frames": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    "hit": {
+     "frames": [
+      [
+       1,
+       0
+      ]
+     ]
+    }
+   },
+   "procedural": [
+    "idle",
+    "approach",
+    "windup",
+    "strike",
+    "recovery",
+    "hit",
+    "fall"
+   ],
+   "mirrorFacing": "east",
+   "shadow": [
+    18,
+    5.5
+   ],
+   "debris": [
+    "#6fae35",
+    "#c9c92f",
+    "#7a4a26"
    ]
   },
   "scene.dry-creek": {

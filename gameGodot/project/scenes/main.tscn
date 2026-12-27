@@ -1,11 +1,17 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/fight_view.gd" id="2"]
 
 [sub_resource type="LabelSettings" id="text"]
 font_size = 15
 outline_size = 5
 outline_color = Color(0.1, 0.1, 0.08, 0.85)
+
+[sub_resource type="LabelSettings" id="large"]
+font_size = 34
+outline_size = 10
+outline_color = Color(0.1, 0.1, 0.08, 0.9)
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -17,32 +23,64 @@ centered = false
 [node name="Props" type="Node2D" parent="."]
 texture_filter = 4
 
+[node name="Fight" type="Node2D" parent="."]
+script = ExtResource("2")
+
+[node name="Ground" type="Node2D" parent="Fight"]
+z_index = 1
+physics_interpolation_mode = 2
+
+[node name="Enemy" type="Sprite2D" parent="Fight"]
+visible = false
+z_index = 2
+texture_filter = 4
+
+[node name="Over" type="Node2D" parent="Fight"]
+z_index = 5
+physics_interpolation_mode = 2
+
 [node name="Player" type="Sprite2D" parent="."]
+z_index = 3
 texture_filter = 4
 
 [node name="Shapes" type="Node2D" parent="."]
+z_index = 6
 physics_interpolation_mode = 2
 
 [node name="ExitName" type="Label" parent="."]
+z_index = 7
 visible = false
 label_settings = SubResource("text")
 
 [node name="Title" type="Label" parent="."]
+z_index = 7
 offset_left = 12.0
 offset_top = 8.0
 label_settings = SubResource("text")
 
 [node name="Notice" type="Label" parent="."]
+z_index = 7
 visible = false
-offset_left = 330.0
+offset_left = 130.0
 offset_top = 60.0
-offset_right = 630.0
+offset_right = 830.0
 offset_bottom = 84.0
 label_settings = SubResource("text")
 horizontal_alignment = 1
 
 [node name="Keys" type="Label" parent="."]
+z_index = 7
 offset_left = 12.0
 offset_top = 510.0
-text = "WASD 移动　R 重来　F1 显示碰撞范围"
 label_settings = SubResource("text")
+
+[node name="Banner" type="Label" parent="."]
+visible = false
+z_index = 7
+offset_left = 130.0
+offset_top = 240.0
+offset_right = 830.0
+offset_bottom = 290.0
+label_settings = SubResource("large")
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -1,5 +1,5 @@
 extends SceneTree
-## Plays the real scene from A02 into A03 by pressing the movement keys, and fails if it does not arrive.
+## Plays the real scene by hand from A02 into A03 by pressing the movement keys, and fails if it does not arrive.
 ## Godot --path gameGodot/project --script res://tests/walk_through.gd [-- <folder for pictures>]
 ## With --headless it checks the way only.
 
@@ -19,6 +19,7 @@ func _initialize() -> void:
 	if not _main.has_method("restart"):
 		_finish(false, "the scene script does not load")
 		return
+	_main.automatic = false
 	physics_frame.connect(_drive)
 
 
