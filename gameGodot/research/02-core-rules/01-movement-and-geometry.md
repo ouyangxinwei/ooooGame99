@@ -163,7 +163,7 @@ Lane 分支使用分离轴定理（SAT）风格的四个投影轴：世界 X、�
 
 ### 7.2 独立几何参考
 
-`tests/cross-engine/test_r416_geometry_reference.py` 调用 `scripts/cross_engine_geometry_reference.py`，对 `todoCommon/26-cross-engine-development/vectors/CASE-06` 断言向量数量为 27。测试源码能证明该测试预期验证 27 个向量，但本轮没有直接读取向量文件或执行 Python 测试，因此不报告向量全部通过。
+`tests/cross-engine/test_r416_geometry_reference.py` 调用 `scripts/cross_engine_geometry_reference.py`，对 `todoCommon/优先做/26-cross-engine-development/vectors/CASE-06` 断言向量数量为 27。测试源码能证明该测试预期验证 27 个向量，但本轮没有直接读取向量文件或执行 Python 测试，因此不报告向量全部通过。
 
 ### 7.3 本轮未执行的测试
 

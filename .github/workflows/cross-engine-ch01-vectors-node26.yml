@@ -8,7 +8,7 @@ on:
       - "game/**"
       - "tests/**"
       - "data/**"
-      - "todoCommon/26-cross-engine-development/**"
+      - "todoCommon/优先做/26-cross-engine-development/**"
       - "package.json"
       - ".github/workflows/cross-engine-ch01-vectors-node26.yml"
   pull_request:
@@ -17,7 +17,7 @@ on:
       - "game/**"
       - "tests/**"
       - "data/**"
-      - "todoCommon/26-cross-engine-development/**"
+      - "todoCommon/优先做/26-cross-engine-development/**"
       - "package.json"
       - ".github/workflows/cross-engine-ch01-vectors-node26.yml"
   workflow_dispatch:
@@ -64,6 +64,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cross-engine-ch01-vectors-${{ github.sha }}
-          path: todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24/
+          path: todoCommon/优先做/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24/
           if-no-files-found: error
           retention-days: 30

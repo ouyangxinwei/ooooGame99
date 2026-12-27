@@ -26,7 +26,7 @@ AUD-01 已对 `game/rules/*.js` 的 38 个模块进行直接依赖边界检查�
 
 | 证据 | 路径 | 对迁移判断的意义 |
 |---|---|---|
-| 规则依赖审计 | `todoCommon/26-cross-engine-development/01-current-game-audit/current-game-audit-aud01-rules-dependency-v0.1.md` | 38 个规则模块未发现直接 Web/渲染/引擎 API 依赖；审计边界有限 |
+| 规则依赖审计 | `todoCommon/优先做/26-cross-engine-development/01-current-game-audit/current-game-audit-aud01-rules-dependency-v0.1.md` | 38 个规则模块未发现直接 Web/渲染/引擎 API 依赖；审计边界有限 |
 | GameState 字段与构造 | `game/rules/state.js` | 八个状态分区；普通数据状态；初始状态构造依赖规则、数据和 RNG |
 | 规则步入口 | `game/rules/step.js` | 单逻辑步、输入顺序、内部阶段顺序、返回新状态和有序事件 |
 | Intent 契约 | `game/rules/intents.js` | 输入源统一转换为类型化普通对象；规则不区分设备来源 |
@@ -34,7 +34,7 @@ AUD-01 已对 `game/rules/*.js` 的 38 个模块进行直接依赖边界检查�
 | 错误类型 | `game/core/errors.js` | RecoverableError/FatalError，包含 name/code/context |
 | RNG 测试 | `tests/core/rng.test.js` | 相同 seed 序列、不同 seed、[0,1) 范围、输入不变性、非法 seed |
 | 规则步测试 | `tests/rules/step.test.js` | 新状态/不修改输入、Intent 顺序、首步事件顺序、未知 Intent 和缺字段错误 |
-| 行为契约 | `todoCommon/26-cross-engine-development/02-behavior-contracts/current-game-contract-r2-v0.1.md` | Rule / Host / Save 三层边界，状态、Intent、step、events、RNG 契约 |
+| 行为契约 | `todoCommon/优先做/26-cross-engine-development/02-behavior-contracts/current-game-contract-r2-v0.1.md` | Rule / Host / Save 三层边界，状态、Intent、step、events、RNG 契约 |
 | 跨语言复核 | `.../current-game-contract-r25-cross-language-python-v0.1.md`、`...r26-case01-case02-python-v0.1.md`、`...r27-case05-python-v0.1.md` | Python 已独立复核部分行为投影；不等于完整规则系统移植 |
 
 ### 2.1 当前行为基线的覆盖边界

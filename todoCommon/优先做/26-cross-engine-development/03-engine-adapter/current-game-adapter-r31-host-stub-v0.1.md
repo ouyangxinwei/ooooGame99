@@ -72,7 +72,7 @@ R3.1 把 R3.0 中的宿主职责变成可执行的轻量模拟。它验证宿主
 
 ```bash
 python scripts/cross_engine_host_stub.py \
-  --vectors-dir todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24
+  --vectors-dir todoCommon/优先做/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24
 ```
 
 入口读取生成器产生的 manifest 和五组 JSON 输入，调用独立 Python 参考模型，再通过 Host Stub / 对应端口执行宿主边界检查，输出规范化 JSON 回放摘要。

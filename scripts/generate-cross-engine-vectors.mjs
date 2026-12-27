@@ -1,7 +1,7 @@
 /**
  * Generate deterministic cross-engine behavior vectors from the current game implementation.
  * This script is read-only with respect to game source and fixtures. It writes only under
- * todoCommon/26-cross-engine-development/vectors/.
+ * todoCommon/优先做/26-cross-engine-development/vectors/.
  */
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -27,7 +27,7 @@ import { loadGameData } from "../tests/fixtures/game-data.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PROFILE = "CH01-BASELINE-2026-12-24";
-const OUTPUT_DIR = resolve(ROOT, "todoCommon/26-cross-engine-development/vectors", PROFILE);
+const OUTPUT_DIR = resolve(ROOT, "todoCommon/优先做/26-cross-engine-development/vectors", PROFILE);
 const SOURCE_COMMIT = process.env.GITHUB_SHA || process.env.CROSS_ENGINE_SOURCE_COMMIT || "unresolved-local";
 const data = loadGameData();
 mkdirSync(OUTPUT_DIR, { recursive: true });

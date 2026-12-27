@@ -23,7 +23,7 @@
 生成器只在以下位置写文件：
 
 ```text
-todoCommon/26-cross-engine-development/vectors/
+todoCommon/优先做/26-cross-engine-development/vectors/
   CH01-BASELINE-2026-12-24/
     manifest.json
     CASE-01.json

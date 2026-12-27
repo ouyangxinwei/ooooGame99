@@ -32,9 +32,6 @@
 | [01-story/four-chapter-mainline-skeleton-l1-v0.1.md](../../design/01-story/four-chapter-mainline-skeleton-l1-v0.1.md) | 已对齐 | 第三、四章未做 |
 | [01-story/four-chapter-story-flow-and-event-continuity-v0.1.md](../../design/01-story/four-chapter-story-flow-and-event-continuity-v0.1.md) | 已对齐 | 第三、四章未做 |
 | [01-story/story-framework-v0.2.md](../../design/01-story/story-framework-v0.2.md) | 已对齐 | 第三、四章未做 |
-| [02-gameplay/chapter-return-state-contract-v0.1.md](../../design/02-gameplay/chapter-return-state-contract-v0.1.md) | 不作依据 | 跨章节回访，制作人决定暂时不做，见[许愿池](../../wishPoolGame/暂时不做/11-teleport-points/README.md) |
-| [02-gameplay/chapter-teleport-and-cross-chapter-return-v0.1.md](../../design/02-gameplay/chapter-teleport-and-cross-chapter-return-v0.1.md) | 不作依据 | 旧版，已被 V0.2 取代 |
-| [02-gameplay/chapter-teleport-and-cross-chapter-return-v0.2.md](../../design/02-gameplay/chapter-teleport-and-cross-chapter-return-v0.2.md) | 不作依据 | 跨章节回访，制作人决定暂时不做，见[许愿池](../../wishPoolGame/暂时不做/11-teleport-points/README.md) |
 | [02-gameplay/character-build-items-and-trade-v0.1.md](../../design/02-gameplay/character-build-items-and-trade-v0.1.md) | 已对齐 |  |
 | [02-gameplay/combat-enemy-and-boss-design-v0.1.md](../../design/02-gameplay/combat-enemy-and-boss-design-v0.1.md) | 已对齐 | 第三、四章未做 |
 | [02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md](../../design/02-gameplay/distributed-restoration-and-regional-linking-rules-v0.1.md) | 已对齐 | 连接部分属第三、四章，未做 |

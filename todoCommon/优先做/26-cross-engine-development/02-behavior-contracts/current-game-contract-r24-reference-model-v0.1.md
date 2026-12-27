@@ -36,7 +36,7 @@
 node --test tests/cross-engine/reference-model.test.mjs
 node scripts/generate-cross-engine-vectors.mjs
 node scripts/validate-cross-engine-vectors.mjs \
-  --vectors-dir todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24 \
+  --vectors-dir todoCommon/优先做/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24 \
   --reference-model
 ```
 

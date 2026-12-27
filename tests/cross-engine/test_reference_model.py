@@ -88,7 +88,7 @@ class ReferenceModelTests(unittest.TestCase):
         self.assertEqual(result["roundTrip"]["restoredIsIndependent"], True)
 
     def test_generated_vectors_match_python_replay(self):
-        directory = Path(__file__).resolve().parents[2] / "todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24"
+        directory = Path(__file__).resolve().parents[2] / "todoCommon/优先做/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24"
         if not (directory / "manifest.json").exists(): self.skipTest("vectors not generated")
         self.assertEqual(validate_vectors(directory), ["CASE-01", "CASE-02", "CASE-03", "CASE-04", "CASE-05"])
 

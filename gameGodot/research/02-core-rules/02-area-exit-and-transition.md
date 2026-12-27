@@ -125,11 +125,11 @@ E01–E09 用人工搭建的状态运行，验证的是规则行为，不是完�
 
 - 移动、检查点、剧情、区域、数据、流程和自动跑图计划相关的 Node 测试：335 项，通过 334 项。
 - 未通过的 1 项是 `tests/data/tools.test.js` 的文档链接检查，与游戏规则无关。失效链接大多指向 `todoCommon`、`wishPoolGame` 搬动前的位置。
-- CASE-06 几何向量：指定搬动后的目录运行，27/27 通过。`tests/cross-engine/test_r416_geometry_reference.py` 仍指向旧目录，直接运行会报找不到文件。
+- CASE-06 几何向量：指定搬动后的目录运行，27/27 通过。`tests/cross-engine/test_r416_geometry_reference.py` 当时仍指向旧目录，直接运行会报找不到文件（2026-12-27 已改好）。
 - 没有运行全部测试、浏览器试玩和 Godot。
 
 ## 10. 待确认
 
 - [ ] `checkExit` 的拒绝分支会读取 `exit.trigger`，但 5 个不靠走路触发的出口没有它。如果这类出口走到该分支，会报错。目前没有发现能走到的情况，但没有逐一证明；以后增加同类出口时要注意。
-- [ ] `todoCommon/26-cross-engine-development` 已移到 `todoCommon/优先做/` 下，但 `scripts/`、`tests/cross-engine/` 和 `.github/workflows/` 仍用旧路径。属于本研究范围外，等制作人决定是否修。
+- [x] `todoCommon/26-cross-engine-development` 移到 `todoCommon/优先做/` 后留下的旧路径，已于 2026-12-27 改好。
 - [ ] E10、E11 分别在 2.2 战斗和 2.5 剧情研究时补实测。

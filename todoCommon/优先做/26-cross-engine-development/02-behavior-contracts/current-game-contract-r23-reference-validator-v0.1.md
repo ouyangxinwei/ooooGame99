@@ -25,7 +25,7 @@ R2.3 建立的是独立的 JSON 基线完整性检查与输出比较器。它不
 
 ```sh
 node scripts/validate-cross-engine-vectors.mjs \
-  --vectors-dir todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24
+  --vectors-dir todoCommon/优先做/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24
 ```
 
 比较外部实现输出：

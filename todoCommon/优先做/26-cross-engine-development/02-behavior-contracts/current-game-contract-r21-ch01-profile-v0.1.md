@@ -130,7 +130,7 @@
 建议每个 case 一个独立 JSON 文件，避免一个超大文件难以定位差异：
 
 ```text
-todoCommon/26-cross-engine-development/vectors/
+todoCommon/优先做/26-cross-engine-development/vectors/
   CH01-BASELINE-2026-12-24/
     manifest.json
     CASE-01.json

@@ -38,7 +38,7 @@
 3. 执行 `scripts/generate-cross-engine-vectors.mjs`，生成五个 JSON 和 manifest。
 4. 将生成目录上传为 30 天有效的 Actions artifact。
 
-**边界：**生成器只写入 `todoCommon/26-cross-engine-development/vectors/`；工作流不提交生成文件、不修改正式游戏代码、不部署、不运行 Unreal / Unity / Godot。只有工作流成功且 artifact 存在，才能认定向量生成阶段完成。
+**边界：**生成器只写入 `todoCommon/优先做/26-cross-engine-development/vectors/`；工作流不提交生成文件、不修改正式游戏代码、不部署、不运行 Unreal / Unity / Godot。只有工作流成功且 artifact 存在，才能认定向量生成阶段完成。
 
 ### c01-reference-model-node26.yml
 

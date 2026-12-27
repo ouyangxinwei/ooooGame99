@@ -1,6 +1,6 @@
 /**
  * Generate CASE-06 from the production geometry module.
- * Writes only to todoCommon/26-cross-engine-development/vectors/CASE-06/.
+ * Writes only to todoCommon/优先做/26-cross-engine-development/vectors/CASE-06/.
  */
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { rectsOverlap, growRect, segmentIntersectsRect } from "../game/rules/geometry.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const output = resolve(root, "todoCommon/26-cross-engine-development/vectors/CASE-06");
+const output = resolve(root, "todoCommon/优先做/26-cross-engine-development/vectors/CASE-06");
 const sourceCommit = process.env.CROSS_ENGINE_SOURCE_COMMIT || process.env.GITHUB_SHA || "unresolved-local";
 const baseRect = { x: 0, y: 0, w: 10, h: 10 };
 

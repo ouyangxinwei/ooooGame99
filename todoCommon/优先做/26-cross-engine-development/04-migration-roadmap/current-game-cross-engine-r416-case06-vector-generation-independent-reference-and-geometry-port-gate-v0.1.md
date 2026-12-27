@@ -28,10 +28,10 @@ R4.1.5 的 CASE-06A 草案曾将“零宽矩形”一概标为 `rectsOverlap=fal
 
 - 生成器：`scripts/generate-cross-engine-geometry-vectors.mjs`
   - 直接 import 正式 `game/rules/geometry.js` 的三个导出函数。
-  - 只写入 `todoCommon/26-cross-engine-development/vectors/CASE-06/`。
+  - 只写入 `todoCommon/优先做/26-cross-engine-development/vectors/CASE-06/`。
   - 输出 CASE-06.json 与 manifest.json；manifest 记录 SHA-256、向量数量、生成器和源 commit。
-- 向量：`todoCommon/26-cross-engine-development/vectors/CASE-06/CASE-06.json`
-- 清单：`todoCommon/26-cross-engine-development/vectors/CASE-06/manifest.json`
+- 向量：`todoCommon/优先做/26-cross-engine-development/vectors/CASE-06/CASE-06.json`
+- 清单：`todoCommon/优先做/26-cross-engine-development/vectors/CASE-06/manifest.json`
 - 独立参考：`scripts/cross_engine_geometry_reference.py`
   - 仅使用 Python 标准库。
   - 不导入 JS、正式游戏模块或生成器。
@@ -43,7 +43,7 @@ R4.1.5 的 CASE-06A 草案曾将“零宽矩形”一概标为 `rectsOverlap=fal
 
 ```bash
 CROSS_ENGINE_SOURCE_COMMIT=<source-commit> node scripts/generate-cross-engine-geometry-vectors.mjs
-python scripts/cross_engine_geometry_reference.py --vectors-dir todoCommon/26-cross-engine-development/vectors/CASE-06
+python scripts/cross_engine_geometry_reference.py --vectors-dir todoCommon/优先做/26-cross-engine-development/vectors/CASE-06
 python scripts/run_cross_engine_risk_harness.py
 ```
 

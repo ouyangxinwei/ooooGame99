@@ -33,8 +33,8 @@
 | `game/rules/step.js` | 单步如何更新 progress/player/world/events/puzzles/autopilot；事件有序输出 |
 | `game/data/game-config.js` | 初始 build/items 的真实默认结构 |
 | `tests/rules/state.test.js` | 八分区存在性与初始状态代表性断言 |
-| `todoCommon/26-cross-engine-development/01-current-game-audit/current-game-audit-aud02-gamestate-save-v0.1.md` | 运行时与持久化边界的既有审计结论 |
-| `todoCommon/26-cross-engine-development/02-behavior-contracts/current-game-contract-r2-v0.1.md` | 跨语言契约基线 |
+| `todoCommon/优先做/26-cross-engine-development/01-current-game-audit/current-game-audit-aud02-gamestate-save-v0.1.md` | 运行时与持久化边界的既有审计结论 |
+| `todoCommon/优先做/26-cross-engine-development/02-behavior-contracts/current-game-contract-r2-v0.1.md` | 跨语言契约基线 |
 
 解释约定：
 - **Save 必需**：有效 Save V4 验证必须有该字段；缺失与显式 null 是两种不同输入。

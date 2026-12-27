@@ -15,7 +15,7 @@ on:
       - "scripts/cross_engine_r39_mapping_profile.py"
       - "scripts/run_cross_engine_risk_harness.py"
       - "tests/cross-engine/**"
-      - "todoCommon/26-cross-engine-development/**"
+      - "todoCommon/优先做/26-cross-engine-development/**"
       - ".github/workflows/cross-engine-reference-validator-node26.yml"
   pull_request:
     paths:
@@ -28,7 +28,7 @@ on:
       - "scripts/cross_engine_r310_slot_write_model.py"
       - "scripts/cross_engine_r39_mapping_profile.py"
       - "tests/cross-engine/**"
-      - "todoCommon/26-cross-engine-development/**"
+      - "todoCommon/优先做/26-cross-engine-development/**"
       - ".github/workflows/cross-engine-reference-validator-node26.yml"
   workflow_dispatch:
 permissions:
@@ -54,22 +54,22 @@ jobs:
         run: node scripts/generate-cross-engine-vectors.mjs
       - name: Generate and verify CASE-06 Geometry vectors
         run: |
-          SOURCE_COMMIT="$(python -c 'import json; print(json.load(open("todoCommon/26-cross-engine-development/vectors/CASE-06/manifest.json", encoding="utf-8"))["source"]["sourceCommit"])')"
+          SOURCE_COMMIT="$(python -c 'import json; print(json.load(open("todoCommon/优先做/26-cross-engine-development/vectors/CASE-06/manifest.json", encoding="utf-8"))["source"]["sourceCommit"])')"
           CROSS_ENGINE_SOURCE_COMMIT="$SOURCE_COMMIT" node scripts/generate-cross-engine-geometry-vectors.mjs
-          python scripts/cross_engine_geometry_reference.py --vectors-dir todoCommon/26-cross-engine-development/vectors/CASE-06
-          git diff --exit-code -- todoCommon/26-cross-engine-development/vectors/CASE-06
+          python scripts/cross_engine_geometry_reference.py --vectors-dir todoCommon/优先做/26-cross-engine-development/vectors/CASE-06
+          git diff --exit-code -- todoCommon/优先做/26-cross-engine-development/vectors/CASE-06
       - name: Run unified cross-engine Python test harness
         run: python scripts/run_cross_engine_risk_harness.py
       - name: Replay CASE-01 through CASE-05 through the engine-agnostic host stub
         run: |
           python scripts/cross_engine_host_stub.py \
-            --vectors-dir todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24
+            --vectors-dir todoCommon/优先做/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24
       - name: Replay CASE-01 through CASE-05 independently in Python
         run: |
           python scripts/cross_engine_reference_model.py \
-            --vectors-dir todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24
+            --vectors-dir todoCommon/优先做/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24
       - name: Verify manifest, checksums, metadata, and independent JavaScript replay
         run: |
           node scripts/validate-cross-engine-vectors.mjs \
-            --vectors-dir todoCommon/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24 \
+            --vectors-dir todoCommon/优先做/26-cross-engine-development/vectors/CH01-BASELINE-2026-12-24 \
             --reference-model
