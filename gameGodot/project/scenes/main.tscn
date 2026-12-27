@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/fight_view.gd" id="2"]
@@ -12,6 +12,21 @@ outline_color = Color(0.1, 0.1, 0.08, 0.85)
 font_size = 34
 outline_size = 10
 outline_color = Color(0.1, 0.1, 0.08, 0.9)
+
+[sub_resource type="LabelSettings" id="talk"]
+font_size = 18
+
+[sub_resource type="StyleBoxFlat" id="box"]
+bg_color = Color(0.08, 0.09, 0.07, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.64, 0.42, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -41,6 +56,10 @@ physics_interpolation_mode = 2
 
 [node name="Player" type="Sprite2D" parent="."]
 z_index = 3
+texture_filter = 4
+
+[node name="Covers" type="Node2D" parent="."]
+z_index = 5
 texture_filter = 4
 
 [node name="Shapes" type="Node2D" parent="."]
@@ -84,3 +103,40 @@ offset_bottom = 290.0
 label_settings = SubResource("large")
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Objective" type="Label" parent="."]
+z_index = 7
+offset_left = 12.0
+offset_top = 30.0
+label_settings = SubResource("text")
+
+[node name="Talk" type="Panel" parent="."]
+visible = false
+z_index = 8
+offset_left = 130.0
+offset_top = 396.0
+offset_right = 830.0
+offset_bottom = 502.0
+theme_override_styles/panel = SubResource("box")
+
+[node name="Speaker" type="Label" parent="Talk"]
+modulate = Color(0.95, 0.83, 0.52, 1)
+offset_left = 18.0
+offset_top = 8.0
+label_settings = SubResource("talk")
+
+[node name="Line" type="Label" parent="Talk"]
+offset_left = 18.0
+offset_top = 36.0
+offset_right = 682.0
+offset_bottom = 90.0
+label_settings = SubResource("talk")
+autowrap_mode = 1
+
+[node name="Count" type="Label" parent="Talk"]
+modulate = Color(1, 1, 1, 0.7)
+offset_left = 482.0
+offset_top = 8.0
+offset_right = 682.0
+label_settings = SubResource("text")
+horizontal_alignment = 2

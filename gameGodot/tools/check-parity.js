@@ -4,8 +4,8 @@
  *
  * node gameGodot/tools/check-parity.js <path to the Godot 4.8 console program>   (or set GODOT)
  *
- * Dialogues and devices are not in the trial, so the real rules run with every event but the fight done, and the
- * autopilot with the shortened plans of data/trial.json. Going back after a lost fight follows
+ * Most cases start in A02 with every event but the fight done; "the demo" starts in A01 with nothing done. The autopilot
+ * has the plans of data/trial.json, and what the trial leaves out (optional things to look at) is not there. Going back after a lost fight follows
  * game/app/controller.js and session-saves.js.
  */
 import { spawn } from "node:child_process";
@@ -29,7 +29,11 @@ const PARTS = 10;
 const FIGHT_EVENT = "CH01-E004";
 /** What is compared of each event; the values stand in the same order as in the Godot rules. */
 const EVENTS = {
-  "exit.blocked": (c) => [c.exitId, c.reason],
+  "event.completed": (c) => [c.eventId],
+  "quest.completed": (c) => [c.questId],
+  "quest.started": (c) => [c.questId],
+  "interaction.rejected": (c) => [c.reason, c.hint ?? ""],
+  "exit.blocked": (c) => [c.exitId, c.reason, c.reason === "fighting" ? "" : c.hint ?? ""],
   "exit.reached": (c) => [c.exitId],
   "area.exited": (c) => [c.exitId],
   "area.entered": (c) => [c.exitId],
@@ -53,7 +57,12 @@ const base = createInitialState({ data: deepFreeze(structuredClone(full)), check
 const copy = structuredClone(full);
 Object.assign(copy.autopilotPlans, trial.autopilotPlans);
 for (const { id, autopilot } of trial.checkpoints) copy.checkpoints[id].planStepIndex = autopilot.stepIndex;
+const kept = new Set(trial.interactables.map(({ id }) => id));
+for (const { id, areaId } of Object.values(copy.interactables)) if (trial.areas[areaId] && !kept.has(id)) delete copy.interactables[id];
 const data = deepFreeze(copy);
+const done = Object.fromEntries(Object.keys(trial.events).filter((id) => id !== FIGHT_EVENT).map((id) => [id, "completed"]));
+/** As the player comes out of the village. */
+const fromA02 = { ...trial.start, areaId: "CH01-A02", x: 30, y: 130, facing: "east", stage: "creek_trail", objectiveId: "CH01-OBJ-FOLLOW-CREEK", quests: { "CH01-Q002": "active" }, events: done, checkpointId: null, autopilot: { ...trial.checkpoints.find(({ id }) => id === "CH01-CP03").autopilot, waypointIndex: 0 } };
 // Not the last choice of the game either: after it nothing is saved any more.
 const otherEvents = Object.fromEntries(Object.keys(data.events).filter((id) => id !== FIGHT_EVENT && data.events[id].kind !== "choice").map((id) => [id, { status: "completed" }]));
 const half = trial.config.playerHalfSize;
@@ -119,10 +128,11 @@ function playInGodot(part) {
 }
 
 function createState({ areaId, x, y, facing, stage, objectiveId, quests, flags, events, checkpointId, autopilot, encounter }) {
+  const others = events === trial.start.events ? {} : Object.fromEntries(Object.entries(otherEvents).filter(([id]) => !trial.events[id]));
   const { enemy, ...fight } = encounter ?? {};
   return {
     ...base,
-    events: { ...otherEvents, ...Object.fromEntries(Object.entries(events).map(([id, status]) => [id, { status }])), ...(encounter ? { [FIGHT_EVENT]: { status: "in_progress" } } : {}) },
+    events: { ...others, ...Object.fromEntries(Object.entries(events).filter(([, status]) => status).map(([id, status]) => [id, { status }])), ...(encounter ? { [FIGHT_EVENT]: { status: "in_progress" } } : {}) },
     flags,
     player: { ...base.player, x, y, facing, moving: false },
     progress: { ...base.progress, areaId, enteredAreaId: areaId, stage, objectiveId, quests, checkpointId },
@@ -151,8 +161,8 @@ function playReal({ name, start, play, wants }) {
     state = before;
     failed = false;
     const manual = asked !== "auto";
-    const plan = manual ? { intents: [{ type: "move", dx: asked[0], dy: asked[1] }, ...(asked[2] ? [{ type: "attack" }] : [])], autopilot: state.autopilot } : planAutopilot(state, data);
-    const input = manual ? [asked[0], asked[1], Boolean(asked[2])] : [];
+    const plan = manual ? { intents: [{ type: "move", dx: asked[0], dy: asked[1] }, ...(asked[3] ? [{ type: "interact" }] : []), ...(asked[4] ? [{ type: "advance_dialogue" }] : []), ...(asked[2] ? [{ type: "attack" }] : [])], autopilot: state.autopilot } : planAutopilot(state, data);
+    const input = manual ? [asked[0], asked[1], Boolean(asked[2]), Boolean(asked[3]), Boolean(asked[4])] : [];
     const last = inputs.at(-1);
     if (last && JSON.stringify(last.slice(1)) === JSON.stringify(input)) last[0] += 1;
     else inputs.push([1, ...input]);
@@ -181,6 +191,8 @@ function describe({ player, progress, events, flags, world, autopilot: auto }, t
     player.facing, player.moving, progress.areaId, progress.stage, progress.objectiveId, progress.checkpointId,
     events[FIGHT_EVENT]?.status ?? null, flags.ch01_forest_encounter_done === true,
     auto.planId, auto.stepIndex, auto.phase, auto.routeId, auto.waypointIndex, auto.stallSteps, auto.stuckReason,
+    auto.actionSent, auto.waitSteps, auto.seenLineIndex, trial.interactables.map(({ eventId }) => [events[eventId]?.status ?? null, events[eventId]?.lineIndex ?? null]),
+    ["CH01-Q001", "CH01-Q002", "CH01-Q003"].map((id) => progress.quests[id] ?? null),
   ];
   if (world.encounter) {
     const { status, player: fighter, enemies: [enemy] } = world.encounter;
@@ -210,13 +222,13 @@ function follow(list) {
 }
 
 function inForest(fields) {
-  return { ...trial.start, areaId: "CH01-A03", x: 740, y: 140, stage: "forest_deep", ...fields };
+  return { ...fromA02, areaId: "CH01-A03", x: 740, y: 140, stage: "forest_deep", ...fields };
 }
 
 /** Walking alone. */
 function namedCases() {
-  const { start } = trial;
-  const over = { events: { [FIGHT_EVENT]: "completed" } };
+  const start = fromA02;
+  const over = { events: { ...done, [FIGHT_EVENT]: "completed" } };
   const opened = { ch01_forest_encounter_done: true, ch01_forest_gate_open: true };
   const road = [[1, 0, 242], [0, 1, 45], [1, 0, 78], [0, -1, 45], [1, 0, 300], [1, 0, 60]];
   return [
@@ -242,7 +254,7 @@ function wanders() {
   return Array.from({ length: WANDERS }, (_, n) => {
     const areaId = n % 2 === 0 ? "CH01-A02" : "CH01-A03";
     const flags = n % 4 === 3 ? { ch01_forest_gate_open: true } : {};
-    return { name: `wander ${n}`, start: { ...trial.start, areaId, ...freePlace(areaId, flags, half), flags }, play: wander(WANDER_STEPS) };
+    return { name: `wander ${n}`, start: { ...fromA02, areaId, ...freePlace(areaId, flags, half), flags }, play: wander(WANDER_STEPS) };
   });
 }
 
@@ -343,13 +355,16 @@ function storyFights() {
   };
   let started = false;
   return [
-    { name: "the demo", start: trial.start, play: auto(3600), wants: ["area.entered", "encounter.completed", "checkpoint.reached CH01-CP05 true"] },
-    { name: "the demo at a closed exit", start: { ...trial.start, quests: {} }, play: auto(1500), wants: ["exit.blocked"] },
-    { name: "the autopilot against a wall", start: { ...trial.start, x: 392, y: 408, autopilot: { ...trial.start.autopilot, waypointIndex: 2 } }, play: auto(400) },
+    { name: "the demo", start: trial.start, play: auto(4000), wants: ["area.exited CH01-A03-EXIT-RUINS", "encounter.completed", "checkpoint.reached CH01-CP05 true", "quest.started CH01-Q003", "event.completed CH01-E005"] },
+    { name: "keys at random in the village", start: trial.start, play: (state, n) => (n < 900 ? [Math.sign(random() - 0.4), 0, false, random() < 0.05, random() < 0.05] : n < 1500 ? [state.player.x < 600 ? 1 : -1, 0, false, n % 40 === 0, n % 25 === 0] : null), wants: ["event.completed CH01-E002", "interaction.rejected already_completed"] },
+    { name: "the lever too early", start: inForest({ x: 640, y: 205, events: { ...done, "CH01-E005": undefined, "CH01-E012": undefined } }), play: (_, n) => (n < 30 ? [0, 0, false, n % 10 === 0, false] : null), wants: ["interaction.rejected precondition"] },
+    { name: "the barrier read twice, by hand", start: inForest({ x: 735, y: 140, events: { ...done, "CH01-E005": undefined, "CH01-E012": undefined } }), play: (_, n) => (n < 120 ? [0, 0, false, n % 30 === 0, n % 30 === 15] : null), wants: ["event.completed CH01-E012", "quest.started CH01-Q003"] },
+    { name: "the demo at a closed exit", start: { ...fromA02, quests: {} }, play: auto(1500), wants: ["exit.blocked"] },
+    { name: "the autopilot against a wall", start: { ...fromA02, x: 392, y: 408, autopilot: { ...fromA02.autopilot, waypointIndex: 2 } }, play: auto(400) },
     {
       // The first fight is lost standing still; the autopilot goes on from CP04 and wins.
       name: "lost, back to CP04, won",
-      start: trial.start,
+      start: fromA02,
       play: (state, n) => {
         if (n === 0) [started, lost] = [false, 0];
         if (state.world.encounter) started = true;
@@ -367,7 +382,7 @@ function storyFights() {
     },
     {
       name: "by hand from A02 to the barrier",
-      start: { ...trial.start, x: 930, y: 130 },
+      start: { ...fromA02, x: 930, y: 130 },
       play: (state, n) => {
         if (n === 0) rest = 0;
         if (state.progress.areaId === "CH01-A02") return [1, 0, false];
@@ -406,7 +421,7 @@ function randomFights() {
       () => [0, 0, false],
     ];
     const style = styles[n % styles.length];
-    const start = fightAt(player, enemy, { hp: 1 + Math.floor(between(0, 3)) }, { autopilot: { ...trial.start.autopilot, planId: "CH01-A03-PLAN", stepIndex: 1, phase: "running", routeId: null } });
+    const start = fightAt(player, enemy, { hp: 1 + Math.floor(between(0, 3)) }, { autopilot: { ...fromA02.autopilot, planId: "CH01-A03-PLAN", stepIndex: 1, phase: "running", routeId: null } });
     return { name: `fight ${n}`, start, play: (state, i) => (i < FIGHT_STEPS ? style(state, i) : null) };
   });
 }

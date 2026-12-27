@@ -45,7 +45,7 @@ static func is_enemy_in_attack_range(state: Dictionary, data: Dictionary) -> boo
 ## The fight starts when the player's centre is in its trigger, once.
 static func start_if_entered(state: Dictionary, data: Dictionary) -> Array[Dictionary]:
 	var encounter: Dictionary = data["encounter"]
-	if is_running(state) or encounter["areaId"] != state["areaId"] or state["events"].has(encounter["eventId"]):
+	if is_running(state) or state["dialogue"] != null or encounter["areaId"] != state["areaId"] or state["events"].has(encounter["eventId"]):
 		return []
 	if not GeometryRules.is_inside(state["x"], state["y"], encounter["trigger"]):
 		return []
@@ -110,9 +110,7 @@ static func advance(state: Dictionary, attack: bool, data: Dictionary) -> Array[
 
 	if enemy["hp"] <= 0:
 		events.append({"type": "encounter.completed", "playerHp": fighter["hp"]})
-		state["events"][data["encounter"]["eventId"]] = "completed"
-		for flag: String in data["encounter"]["setFlags"]:
-			state["flags"][flag] = true
+		events.append_array(StoryRules.complete(state, data["encounter"]["eventId"], data))
 		state["encounter"] = null
 	elif fighter["hp"] <= 0:
 		events.append({"type": "encounter.failed", "enemyHp": enemy["hp"]})

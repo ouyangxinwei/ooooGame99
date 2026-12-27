@@ -1,5 +1,5 @@
 /**
- * Export what the Godot trial (0213, 0215) needs from the real game: area data, the fight, the autopilot's routes,
+ * Export what the Godot trial (0213, 0215, 0216) needs from the real game: area data, talks, quests, the fight, the autopilot's routes,
  * numbers, texts and pictures.
  * The JavaScript game stays the only source; never edit the exported files by hand.
  *
@@ -13,43 +13,48 @@ import { buildGameData } from "../../game/app/game-data.js";
 import { createInitialState, createCheckpointAutopilot } from "../../game/rules/state.js";
 import { getPlayerStats } from "../../game/rules/player-stats.js";
 
-const AREA_IDS = ["CH01-A02", "CH01-A03"];
-const START_EXIT = { areaId: "CH01-A01", toAreaId: "CH01-A02" };
+const AREA_IDS = ["CH01-A01", "CH01-A02", "CH01-A03"];
 const ENCOUNTER_ID = "CH01-ENC-FOREST";
-// The demo ends before the closed barrier of A03: what follows needs the lever.
-const LAST_ROUTE = "CH01-A03-R02";
+// The demo ends at the exit of A03 into A04.
+const LAST_ROUTE = "CH01-A03-R04";
 const PROJECT = fileURLToPath(new URL("../project/", import.meta.url));
 const GAME = fileURLToPath(new URL("../../game/", import.meta.url));
 // Rules the trial does not have. Data that needs one must stop the export instead of being ignored.
 const UNSUPPORTED_EXIT_FIELDS = ["nextChapter", "afterEvent"];
-const UNSUPPORTED_REACH_FIELDS = ["startQuests", "objectiveVariants"];
+const UNSUPPORTED_REACH_FIELDS = ["objectiveVariants"];
 
 // Everything the ported rules know. A field that is not listed here changes the fight in a way the trial would miss.
 const KNOWN = {
   encounter: ["id", "areaId", "eventId", "trigger", "enemies", "startHint"],
   enemyPlace: ["typeId", "x", "y", "facing"],
   enemyType: ["id", "name", "sprite", "behaviour", "hp", "speed", "halfSize", "attackStartDistance", "telegraphOffset", "telegraphRadius", "windupSteps", "strikeSteps", "recoverySteps", "cooldownSteps", "damage", "invulnSteps"],
-  result: ["setFlags"],
+  result: ["setFlags", "completeQuests", "startQuests", "objectiveId"],
+  interactable: ["id", "kind", "name", "areaId", "markerId", "interactRadius", "eventId", "reviewUntilFlag"],
+  event: ["id", "name", "kind", "targetId", "dialogueId", "requires", "refusalHints", "onComplete"],
+  interact: ["kind", "targetId", "eventId"],
   checkpoint: ["id", "name", "chapterId", "areaId", "position", "facing", "planId", "planStepIndex", "trigger", "requiresFlags", "saveable"],
   walk: ["kind", "routeId", "untilStage"],
   combat: ["kind", "encounterId", "eventId"],
 };
 
 const data = buildGameData();
+const usedMarkers = new Set(Object.values(data.autopilotPlans).flatMap(({ steps }) => steps).filter(({ kind, detour }) => kind === "interact" && !detour).map(({ targetId }) => data.interactables[targetId]?.markerId));
 const areas = Object.fromEntries(AREA_IDS.map((id) => [id, exportArea(data.areas[id])]));
-const start = data.areas[START_EXIT.areaId].exits.find((exit) => exit.onReach.transition?.areaId === START_EXIT.toAreaId).onReach;
+const opening = createInitialState({ data, checkpointId: data.config.startCheckpointId, seed: 1 });
 const encounter = exportEncounter(data.encounters[ENCOUNTER_ID]);
 const enemyType = data.enemyTypes[encounter.enemy.typeId];
 const autopilotPlans = exportPlans();
 const autopilotRoutes = Object.fromEntries(Object.values(autopilotPlans).flatMap(({ steps }) => steps).filter(({ routeId }) => routeId).map(({ routeId }) => [routeId, { waypoints: data.autopilotRoutes[routeId].waypoints }]));
 const checkpoints = exportCheckpoints();
-const { maxHp, attackDamage, attackReach, attackWidth, attackWindupSteps, attackRecoverySteps } = getPlayerStats(createInitialState({ data, checkpointId: data.config.startCheckpointId, seed: 1 }).player, data);
+const { interactables, events } = exportTalks();
+const texts = (table) => Object.fromEntries(Object.values(data[table]).filter(({ id }) => id.startsWith("CH01")).map(({ id, name, label }) => [id, name ?? label]));
+const { maxHp, attackDamage, attackReach, attackWidth, attackWindupSteps, attackRecoverySteps } = getPlayerStats(opening.player, data);
 const { playerInvulnSteps, hitFlashSteps } = data.config.combat;
-const { stallStepLimit, progressEpsilon, encounterStuckSteps, dodgeMargin, keepDistance } = data.config.autopilot;
+const { dialogueReadSteps, dialogueStuckSteps, stallStepLimit, progressEpsilon, encounterStuckSteps, dodgeMargin, keepDistance } = data.config.autopilot;
 const assetIds = new Set([data.config.playerSprite, enemyType.sprite]);
 for (const area of Object.values(areas)) {
   assetIds.add(area.backdrop);
-  for (const { sprite } of area.obstacles) if (sprite) assetIds.add(sprite);
+  for (const { sprite } of [...area.obstacles, ...area.markers]) if (sprite) assetIds.add(sprite);
 }
 const assets = Object.fromEntries([...assetIds].map((id) => [id, data.assets[id]]));
 
@@ -62,23 +67,29 @@ const trial = {
     playerHalfSize: data.config.playerHalfSize,
     playerSprite: data.config.playerSprite,
     combat: { playerInvulnSteps, hitFlashSteps },
-    autopilot: { stallStepLimit, progressEpsilon, encounterStuckSteps, dodgeMargin, keepDistance },
+    autopilot: { dialogueReadSteps, dialogueStuckSteps, stallStepLimit, progressEpsilon, encounterStuckSteps, dodgeMargin, keepDistance },
   },
   // Of a new player: the trial has no levels, equipment or skills.
   playerStats: { maxHp, attackDamage, attackReach, attackWidth, attackWindupSteps, attackRecoverySteps },
-  // As the player comes out of A01, with the quest the exit of A02 asks for.
   start: {
-    areaId: START_EXIT.toAreaId,
-    ...start.transition.position,
-    facing: start.transition.facing,
-    stage: start.stage,
-    objectiveId: start.objectiveId,
-    quests: { "CH01-Q002": "active" },
+    areaId: opening.progress.areaId,
+    x: opening.player.x,
+    y: opening.player.y,
+    facing: opening.player.facing,
+    stage: opening.progress.stage,
+    objectiveId: opening.progress.objectiveId,
+    quests: opening.progress.quests,
     flags: {},
-    events: {},
-    checkpointId: null,
-    autopilot: { ...checkpoints.find(({ areaId }) => areaId === START_EXIT.toAreaId).autopilot, waypointIndex: 0 },
+    // Entering the first area does nothing but this.
+    events: Object.fromEntries(Object.values(data.events).filter(({ kind, areaId }) => kind === "area_enter" && areaId === opening.progress.areaId).map(({ id }) => [id, "completed"])),
+    checkpointId: opening.progress.checkpointId,
+    autopilot: opening.autopilot,
   },
+  questNames: texts("quests"),
+  objectives: texts("objectives"),
+  interactables,
+  events,
+  dialogues: Object.fromEntries(Object.values(events).filter(({ dialogueId }) => dialogueId).map(({ dialogueId }) => [dialogueId, data.dialogues[dialogueId]])),
   text: { fightExit: data.text.hints.fightExit, encounterRestarted: data.text.notices.encounter_restarted },
   encounter,
   enemyType,
@@ -123,15 +134,30 @@ function exportEncounter(source) {
   if (type.behaviour !== "melee") throw new Error(`${type.id}: behaviour ${type.behaviour} not in the trial`);
   const { onComplete } = data.events[source.eventId];
   onlyKnown("result", onComplete, source.eventId);
-  return { ...rest, enemy, setFlags: onComplete.setFlags };
+  return { ...rest, enemy };
 }
 
-/** The main route without what the trial does not have (talking and operating), up to LAST_ROUTE. */
+/** What the main route talks to, looks at and operates; the optional things are left out. */
+function exportTalks() {
+  const steps = Object.values(autopilotPlans).flatMap((plan) => plan.steps);
+  const interactables = steps.filter(({ kind }) => kind === "interact").map(({ targetId }) => data.interactables[targetId]);
+  const events = steps.filter(({ eventId }) => eventId).map(({ eventId }) => data.events[eventId]);
+  for (const target of interactables) onlyKnown("interactable", target, target.id);
+  for (const event of events) {
+    if (event.kind !== "encounter") onlyKnown("event", event, event.id);
+    onlyKnown("result", event.onComplete, event.id);
+  }
+  // Entering an area may do nothing in the trial.
+  for (const event of Object.values(data.events)) if (event.kind === "area_enter" && AREA_IDS.includes(event.areaId) && event.onComplete) throw new Error(`${event.id}: results of entering an area are not in the trial`);
+  return { interactables, events: Object.fromEntries(events.map((event) => [event.id, event])) };
+}
+
+/** The main route without its optional steps, up to LAST_ROUTE. */
 function exportPlans() {
   const plans = {};
   for (const areaId of AREA_IDS) {
     const plan = Object.values(data.autopilotPlans).find((one) => one.areaId === areaId);
-    const steps = plan.steps.filter(({ kind, detour }) => !detour && (kind === "walk" || kind === "combat"));
+    const steps = plan.steps.filter(({ kind, detour }) => !detour && ["walk", "combat", "interact"].includes(kind));
     const last = steps.findIndex(({ routeId }) => routeId === LAST_ROUTE);
     if (last >= 0) steps.length = last + 1;
     for (const step of steps) onlyKnown(step.kind, step, plan.id);
@@ -149,17 +175,16 @@ function exportCheckpoints() {
     const { id, name, areaId, trigger, requiresFlags = [], saveable, planId } = checkpoint;
     const planStepIndex = autopilotPlans[planId].steps.indexOf(data.autopilotPlans[planId].steps[checkpoint.planStepIndex]);
     if (planStepIndex < 0) throw new Error(`${id}: its step is not in the trial`);
-    const { stepIndex, phase, routeId, waypointIndex, bestDistance, stallSteps, stuckReason } = createCheckpointAutopilot({ ...checkpoint, planStepIndex }, { autopilotPlans, autopilotRoutes });
-    return { id, name, areaId, trigger, requiresFlags, saveable, autopilot: { planId, stepIndex, phase, routeId, waypointIndex, bestDistance, stallSteps, stuckReason } };
+    return { id, name, areaId, trigger, requiresFlags, saveable, autopilot: createCheckpointAutopilot({ ...checkpoint, planStepIndex }, { autopilotPlans, autopilotRoutes }) };
   });
 }
 
 function exportArea(area) {
-  if (area.closedWays?.length || area.occluders?.length) throw new Error(`${area.id}: closedWays and occluders are not in the trial`);
+  if (area.closedWays?.length) throw new Error(`${area.id}: closedWays are not in the trial`);
   for (const exit of area.exits) {
     const missing = [...UNSUPPORTED_EXIT_FIELDS.filter((key) => key in exit), ...UNSUPPORTED_REACH_FIELDS.filter((key) => key in exit.onReach)];
     if (missing.length > 0) throw new Error(`${exit.id}: ${missing.join(", ")} not in the trial`);
   }
-  const { id, name, width, height, backdrop, obstacles, exits } = area;
-  return { id, name, width, height, backdrop, obstacles, exits, markers: area.markers.filter(({ kind }) => kind === "exit") };
+  const { id, name, width, height, backdrop, obstacles, exits, occluders = [] } = area;
+  return { id, name, width, height, backdrop, obstacles, exits, occluders, markers: area.markers.filter((marker) => marker.kind === "exit" || usedMarkers.has(marker.id)) };
 }

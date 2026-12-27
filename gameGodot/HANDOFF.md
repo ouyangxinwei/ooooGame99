@@ -89,7 +89,7 @@
 - 只做阅读、分析、研究文档和必要的参考草案。
 - 不修改正式游戏设计，不修改原有 JavaScript 业务代码。
 - 不移动或重构原游戏目录。
-- 不创建完整 Godot 工程。例外：制作人 2026-12-27 同意在 `project/` 小范围试做，见 [0213](../production/work-orders/0213-godot-trial-a02-a03.md) 和 [0215](../production/work-orders/0215-godot-autowalk-and-a03-fight.md)。
+- 不创建完整 Godot 工程。例外：制作人 2026-12-27 同意在 `project/` 小范围试做，见 [0213](../production/work-orders/0213-godot-trial-a02-a03.md) 、[0215](../production/work-orders/0215-godot-autowalk-and-a03-fight.md) 和 [0216](../production/work-orders/0216-godot-village-talks-and-gate.md)。
 - 不要求所有 GDScript 草案现在就能编译、运行。
 - 不为追求目录齐全而制造空文件、空架构或大量无意义代码。
 
@@ -143,4 +143,4 @@
 
 **当前唯一下一步：阶段 2.2 战斗、攻击、防御和敌人行为研究。`project/` 的试做另按任务单进行，不扩大范围。**
 
-**`project/` 试做的现状：** 自动行走和 A03 的战斗已做完，见 [0215](../production/work-orders/0215-godot-autowalk-and-a03-fight.md)。`project/rules/` 里的战斗、敌人和绕路规则已和 JS 逐步对照过，做 2.2 研究时可以直接参考；它只包含一个敌人和基础攻击，没有技能、多个敌人和 Boss。
+**`project/` 试做的现状：** A01 到 A03 的主线已能自动连续走完，见 [0216](../production/work-orders/0216-godot-village-talks-and-gate.md)。A04 以后还没有做，要制作人同意才开始。`project/rules/` 里的战斗、敌人和绕路规则已和 JS 逐步对照过，做 2.2 研究时可以直接参考；它只包含一个敌人和基础攻击，没有技能、多个敌人和 Boss。

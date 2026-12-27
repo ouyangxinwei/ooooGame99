@@ -5,6 +5,9 @@ extends RefCounted
 
 var data: Dictionary
 var state: Dictionary
+## The last exit leads into an area the trial does not have: the player stays in it and the run is over.
+var stays_at_end := true
+var ended := false
 var _saved: Dictionary
 var _restart_pending := false
 
@@ -18,18 +21,26 @@ func restart() -> void:
 	state = TrialStep.create_state(data)
 	_saved = state.duplicate(true)
 	_restart_pending = false
+	ended = false
 
 
-## keyboard: { dx, dy, attack }, or null to let the autopilot play this step.
+## keyboard: { dx, dy, attack, interact, advance }, or null to let the autopilot play this step.
 func step(keyboard: Variant = null) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
+	if ended:
+		return events
 	# A lost fight is seen for one step, then the last save comes back before anything else happens.
 	if _restart_pending:
 		_restart_pending = false
 		state = _saved.duplicate(true)
 		events.append({"type": "encounter.restarted"})
 	var plan := {"input": keyboard, "autopilot": state["autopilot"]} if keyboard != null else AutopilotRules.plan(state, data)
+	var before := {"areaId": state["areaId"], "x": state["x"], "y": state["y"]}
 	events.append_array(TrialStep.advance(state, plan["input"], plan["autopilot"], data))
+	if stays_at_end and not data["areas"].has(state["areaId"]):
+		ended = true
+		state.merge(before, true)
+		events = events.filter(func(event: Dictionary) -> bool: return event["type"] != "area.entered")
 	for event in events:
 		if event["type"] == "checkpoint.reached" and event["saveable"]:
 			_save(keyboard != null)

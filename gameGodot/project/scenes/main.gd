@@ -1,6 +1,6 @@
 extends Node2D
-## Runs the rules at 60 steps a second and shows their state. It starts by itself and plays from A02 to the barrier of
-## A03; Tab changes to the keyboard and back. Nodes never decide movement, hits or exits.
+## Runs the rules at 60 steps a second and shows their state. It starts by itself and plays from A01 to the exit of
+## A03; Tab changes to the keyboard and back. Nodes never decide movement, talks, hits or exits.
 
 const DATA_FILE := "res://data/trial.json"
 const EXIT_NAME_DISTANCE := 110.0
@@ -8,9 +8,11 @@ const NOTICE_SECONDS := 2.5
 const HINT_SECONDS := 4.5
 const KEYS := {
 	true: "自动行走　P 暂停或继续　R 重新开始　Tab 改用键盘　F1 显示碰撞范围",
-	false: "WASD 移动　J 攻击　P 暂停或继续　R 重新开始　Tab 改回自动　F1 显示碰撞范围",
+	false: "WASD 移动　E 交互　空格 继续　J 攻击　P 暂停　R 重新开始　Tab 改回自动　F1 碰撞范围",
 }
-const ACTION_KEYS := {"trial_attack": KEY_J, "trial_left": KEY_A, "trial_right": KEY_D, "trial_up": KEY_W, "trial_down": KEY_S}
+const VERBS := {"npc": "交谈", "observable": "查看", "mechanism": "操作"}
+const COVER_ALPHA := 0.55
+const ACTION_KEYS := {"trial_attack": KEY_J, "trial_interact": KEY_E, "trial_advance": KEY_SPACE, "trial_left": KEY_A, "trial_right": KEY_D, "trial_up": KEY_W, "trial_down": KEY_S}
 
 var data: Dictionary
 var run: TrialRun
@@ -31,7 +33,10 @@ var _textures: Array[Texture2D] = []
 @onready var player: Sprite2D = $Player
 @onready var fight: FightView = $Fight
 @onready var shapes: Node2D = $Shapes
+@onready var covers: Node2D = $Covers
 @onready var exit_name: Label = $ExitName
+@onready var objective: Label = $Objective
+@onready var talk: Panel = $Talk
 @onready var title: Label = $Title
 @onready var notice: Label = $Notice
 @onready var banner: Label = $Banner
@@ -53,7 +58,7 @@ func _ready() -> void:
 	restart()
 
 
-## Back to the start of A02, playing on in the same way as before.
+## Back to the start of A01, playing on in the same way as before.
 func restart() -> void:
 	run.restart()
 	paused = false
@@ -97,6 +102,8 @@ func _physics_process(delta: float) -> void:
 		"dx": _held("trial_right") - _held("trial_left"),
 		"dy": _held("trial_down") - _held("trial_up"),
 		"attack": Input.is_action_just_pressed("trial_attack"),
+		"interact": Input.is_action_just_pressed("trial_interact"),
+		"advance": Input.is_action_just_pressed("trial_advance"),
 	}
 	var events := run.step(keyboard)
 	_notice_left -= delta
@@ -107,6 +114,7 @@ func _physics_process(delta: float) -> void:
 	_clip_time += delta
 	fight.show_step(state, events, delta)
 	_show_player()
+	_show_story()
 	_show_end()
 	if show_shapes:
 		shapes.queue_redraw()
@@ -117,7 +125,15 @@ func _tell(event: Dictionary) -> void:
 		"area.entered":
 			_show_area()
 		"exit.blocked":
-			_show_notice(data["text"]["fightExit"] if event["reason"] == "fighting" else "出口未开放")
+			var closed: String = event["text"] if event["text"] != "" else "出口未开放"
+			_show_notice(data["text"]["fightExit"] if event["reason"] == "fighting" else closed)
+		"interaction.rejected":
+			if event["text"] != "":
+				_show_notice(event["text"])
+		"quest.started":
+			_show_notice("新任务：" + data["questNames"][event["questId"]])
+		"event.completed":
+			_open_gates()
 		"encounter.started":
 			_show_notice(data["encounter"]["startHint"], HINT_SECONDS)
 		"encounter.completed":
@@ -130,20 +146,20 @@ func _tell(event: Dictionary) -> void:
 ## Said once, when the autopilot has finished or cannot go on.
 func _show_end() -> void:
 	var phase: String = state["autopilot"]["phase"]
-	var ended := automatic and (phase == "completed" or phase == "stuck")
+	var ended := run.ended or (automatic and (phase == "completed" or phase == "stuck"))
 	if ended == _ended:
 		return
 	_ended = ended
 	_show_banner()
 	if ended:
-		print("演示结束" if phase == "completed" else "自动行走停住了：%s" % state["autopilot"]["stuckReason"])
+		print("演示结束" if run.ended or phase == "completed" else "自动行走停住了：%s" % state["autopilot"]["stuckReason"])
 
 
 func _show_banner() -> void:
 	keys.text = KEYS[automatic]
 	if paused:
 		banner.text = "已暂停"
-	elif _ended and state["autopilot"]["phase"] == "completed":
+	elif _ended and (run.ended or state["autopilot"]["phase"] == "completed"):
 		banner.text = "演示结束"
 	elif _ended:
 		banner.text = "自动行走停住了，按 R 重新开始"
@@ -170,13 +186,22 @@ func _show_area() -> void:
 			var prop := Sprite2D.new()
 			Pictures.set_up(prop, obstacle["sprite"], data, data["assets"][obstacle["sprite"]]["draw"]["feetBelow"])
 			Pictures.set_frame(prop, obstacle["sprite"], clip, data)
+			prop.set_meta("obstacle", obstacle)
+			prop.set_meta("clip", clip)
 			prop.position = Vector2(obstacle["x"] + obstacle["w"] / 2, obstacle["y"] + obstacle["h"] / 2)
 			props.add_child(prop)
+	for marker: Dictionary in area["markers"]:
+		if marker.has("sprite"):
+			var person := NpcView.new()
+			person.set_up(marker, data)
+			props.add_child(person)
+	_show_covers(area)
 	var hero: String = data["config"]["playerSprite"]
 	Pictures.set_up(player, hero, data, data["assets"][hero]["draw"]["feetBelow"])
 	fight.reset(data)
 	fight.show_step(state, [], 0.0)
 	_show_player()
+	_show_story()
 	# Otherwise the picture glides across the map from the old place to the new one.
 	player.reset_physics_interpolation()
 	shapes.queue_redraw()
@@ -187,14 +212,83 @@ func _show_player() -> void:
 	player.position = Vector2(state["x"], state["y"]) + pose["offset"]
 	player.modulate.a = pose["alpha"]
 	Pictures.set_frame(player, data["config"]["playerSprite"], "%s.%s" % ["walk" if state["moving"] else "idle", state["facing"]], data, _clip_time)
+	for prop in props.get_children():
+		if prop is NpcView:
+			prop.look_at_player(state["x"], state["y"])
+	for cover in covers.get_children():
+		cover.visible = state["y"] < cover.get_meta("baseY")
+	_show_name()
+
+
+## What the objective is, and the line being read.
+func _show_story() -> void:
+	objective.text = "目标：" + data["objectives"][state["objectiveId"]]
+	talk.visible = state["dialogue"] != null
+	if not talk.visible:
+		return
+	var lines := StoryRules.lines(state, data)
+	var line: Dictionary = lines[int(state["dialogue"]["lineIndex"])]
+	$Talk/Speaker.text = line["speaker"]
+	$Talk/Line.text = line["text"]
+	$Talk/Count.text = "%d/%d%s" % [state["dialogue"]["lineIndex"] + 1, lines.size(), "" if automatic else "　空格 继续"]
+
+
+## A gate whose flag has just been set: the closed picture fades into the open one.
+func _open_gates() -> void:
+	for prop in props.get_children():
+		if not prop.has_meta("obstacle") or prop.get_meta("clip") == "open":
+			continue
+		var obstacle: Dictionary = prop.get_meta("obstacle")
+		if not MovementRules.is_obstacle_open(obstacle, state["flags"]):
+			continue
+		var open: Sprite2D = prop.duplicate()
+		Pictures.set_frame(open, obstacle["sprite"], "open", data)
+		open.set_meta("clip", "open")
+		prop.set_meta("clip", "open")
+		open.modulate.a = 0.0
+		props.add_child(open)
+		var seconds: float = data["assets"][obstacle["sprite"]].get("openingMs", 700) / 1000.0
+		var tween := open.create_tween().set_parallel()
+		tween.tween_property(open, "modulate:a", 1.0, seconds)
+		tween.tween_property(prop, "modulate:a", 0.0, seconds)
+		tween.tween_property(prop, "position:y", prop.position.y + 10.0, seconds)
+
+
+## Parts of the picture that stand in front of a player behind them, such as the crown of the old tree.
+func _show_covers(area: Dictionary) -> void:
+	for old in covers.get_children():
+		old.free()
+	for cover: Dictionary in area["occluders"]:
+		var piece := Polygon2D.new()
+		var points := PackedVector2Array()
+		var on_picture := PackedVector2Array()
+		for point: Array in cover["points"]:
+			points.append(Vector2(point[0], point[1]))
+			on_picture.append(Vector2(point[0], point[1]) / backdrop.scale)
+		piece.polygon = points
+		piece.uv = on_picture
+		piece.texture = backdrop.texture
+		piece.color.a = COVER_ALPHA
+		piece.set_meta("baseY", cover["baseY"])
+		covers.add_child(piece)
+
+
+## The name of the thing in reach, with its key, or of an exit close by.
+func _show_name() -> void:
 	exit_name.hide()
+	var target := StoryRules.nearest(state, data)
+	var problem := StoryRules.explain(state, target, data)
+	var usable := problem == "" or problem == "precondition" or (problem == "already_completed" and StoryRules.can_review(state, target))
 	for marker: Dictionary in data["areas"][state["areaId"]]["markers"]:
-		if Vector2(state["x"], state["y"]).distance_to(Vector2(marker["x"], marker["y"])) <= EXIT_NAME_DISTANCE:
-			exit_name.text = marker["label"]
+		var is_target: bool = usable and marker["id"] == target["markerId"]
+		if is_target or (marker["kind"] == "exit" and Vector2(state["x"], state["y"]).distance_to(Vector2(marker["x"], marker["y"])) <= EXIT_NAME_DISTANCE):
+			exit_name.text = marker["label"] if automatic or not is_target else "E %s：%s" % [VERBS[target["kind"]], target["name"]]
 			exit_name.reset_size()
 			var width := exit_name.size.x
-			exit_name.position = Vector2(clampf(marker["x"] - width / 2, 4, data["config"]["logicalWidth"] - width - 4), marker["y"] - 38)
+			exit_name.position = Vector2(clampf(marker["x"] - width / 2, 4, data["config"]["logicalWidth"] - width - 4), maxf(marker["y"] - (74 if marker.has("sprite") else 38), 4))
 			exit_name.show()
+			if is_target:
+				return
 
 
 func _show_notice(text: String, seconds := NOTICE_SECONDS) -> void:

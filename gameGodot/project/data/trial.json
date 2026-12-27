@@ -11,6 +11,8 @@
    "hitFlashSteps": 8
   },
   "autopilot": {
+   "dialogueReadSteps": 120,
+   "dialogueStuckSteps": 360,
    "stallStepLimit": 120,
    "progressEpsilon": 0.25,
    "encounterStuckSteps": 6000,
@@ -27,27 +29,257 @@
   "attackRecoverySteps": 14
  },
  "start": {
-  "areaId": "CH01-A02",
-  "x": 30,
-  "y": 130,
+  "areaId": "CH01-A01",
+  "x": 60,
+  "y": 350,
   "facing": "east",
-  "stage": "creek_trail",
-  "objectiveId": "CH01-OBJ-FOLLOW-CREEK",
+  "stage": "village",
+  "objectiveId": "CH01-OBJ-TALK-EVE",
   "quests": {
-   "CH01-Q002": "active"
+   "CH01-Q001": "active"
   },
   "flags": {},
-  "events": {},
-  "checkpointId": null,
+  "events": {
+   "CH01-E001": "completed"
+  },
+  "checkpointId": "CH01-CP01",
   "autopilot": {
-   "planId": "CH01-A02-PLAN",
+   "planId": "CH01-A01-PLAN",
    "stepIndex": 0,
    "phase": "idle",
-   "routeId": "CH01-A02-R01",
+   "routeId": "CH01-A01-R01",
    "waypointIndex": 0,
    "bestDistance": null,
    "stallSteps": 0,
-   "stuckReason": null
+   "stuckReason": null,
+   "actionSent": false,
+   "waitSteps": 0,
+   "seenLineIndex": null
+  }
+ },
+ "questNames": {
+  "CH01-Q001": "调查村庄水源",
+  "CH01-Q002": "沿枯溪寻找异常",
+  "CH01-Q003": "打开旧水道入口",
+  "CH01-Q004": "恢复旧水道节点",
+  "CH01-Q005": "返回村庄确认结果"
+ },
+ "objectives": {
+  "CH01-OBJ-TALK-EVE": "与伊芙交谈",
+  "CH01-OBJ-VILLAGE-EXIT": "前往村庄出口",
+  "CH01-OBJ-FOLLOW-CREEK": "沿枯溪寻找异常",
+  "CH01-OBJ-OPEN-GATE": "找到操作点打开道路",
+  "CH01-OBJ-ENTER-RUINS": "进入旧水道入口",
+  "CH01-OBJ-SEARCH-RUINS": "调查旧水道，调整导流结构",
+  "CH01-OBJ-GO-NODE": "导流已生效：前往源流节点",
+  "CH01-OBJ-RESTORE-NODE": "恢复源流节点",
+  "CH01-OBJ-LEAVE-NODE": "节点局部稳定，上游仍有异常：离开节点空间",
+  "CH01-OBJ-TALK-EVE-END": "返回村庄，与伊芙确认结果",
+  "CH01-OBJ-GO-UPSTREAM": "前往村庄出口，确认上游方向",
+  "CH01-OBJ-CHAPTER-DONE": "第一章完成。下一章方向：沿旧水路前往古代城市。"
+ },
+ "interactables": [
+  {
+   "id": "CH01-NPC-EVE",
+   "kind": "npc",
+   "name": "伊芙",
+   "areaId": "CH01-A01",
+   "markerId": "CH01-A01-NPC-EVE",
+   "interactRadius": 40,
+   "eventId": "CH01-E002"
+  },
+  {
+   "id": "CH01-OBS-CREEK-TRACE",
+   "kind": "observable",
+   "name": "异常水痕",
+   "areaId": "CH01-A02",
+   "markerId": "CH01-A02-TRACE",
+   "interactRadius": 40,
+   "eventId": "CH01-E011"
+  },
+  {
+   "id": "CH01-OBS-FOREST-BARRIER",
+   "kind": "observable",
+   "name": "堵住的维护入口",
+   "areaId": "CH01-A03",
+   "markerId": "CH01-A03-BARRIER",
+   "interactRadius": 40,
+   "reviewUntilFlag": "ch01_forest_gate_open",
+   "eventId": "CH01-E012"
+  },
+  {
+   "id": "CH01-MECH-FOREST-GATE",
+   "kind": "mechanism",
+   "name": "操作装置",
+   "areaId": "CH01-A03",
+   "markerId": "CH01-A03-GATE-LEVER",
+   "interactRadius": 40,
+   "eventId": "CH01-E005"
+  }
+ ],
+ "events": {
+  "CH01-E002": {
+   "id": "CH01-E002",
+   "name": "伊芙告知上游水量下降",
+   "kind": "npc_dialogue",
+   "targetId": "CH01-NPC-EVE",
+   "dialogueId": "CH01-DLG-001",
+   "requires": {
+    "quests": {
+     "CH01-Q001": "active"
+    },
+    "flags": [],
+    "flagsNot": [
+     "ch01_intro_talk_done"
+    ]
+   },
+   "onComplete": {
+    "setFlags": [
+     "ch01_intro_talk_done",
+     "ch01_investigation_started"
+    ],
+    "completeQuests": [
+     "CH01-Q001"
+    ],
+    "objectiveId": "CH01-OBJ-VILLAGE-EXIT"
+   }
+  },
+  "CH01-E011": {
+   "id": "CH01-E011",
+   "name": "枯溪水痕观察",
+   "kind": "observe",
+   "targetId": "CH01-OBS-CREEK-TRACE",
+   "dialogueId": "CH01-CLUE-001",
+   "requires": {
+    "quests": {
+     "CH01-Q002": "active"
+    },
+    "flags": [],
+    "flagsNot": [
+     "ch01_creek_trace_observed"
+    ]
+   },
+   "onComplete": {
+    "setFlags": [
+     "ch01_creek_trace_observed"
+    ]
+   }
+  },
+  "CH01-E004": {
+   "id": "CH01-E004",
+   "name": "森林遭遇",
+   "kind": "encounter",
+   "areaId": "CH01-A03",
+   "encounterId": "CH01-ENC-FOREST",
+   "onComplete": {
+    "setFlags": [
+     "ch01_forest_encounter_done"
+    ]
+   }
+  },
+  "CH01-E012": {
+   "id": "CH01-E012",
+   "name": "发现道路障碍",
+   "kind": "observe",
+   "targetId": "CH01-OBS-FOREST-BARRIER",
+   "dialogueId": "CH01-CLUE-002",
+   "requires": {
+    "quests": {
+     "CH01-Q002": "active"
+    },
+    "flags": [],
+    "flagsNot": [
+     "ch01_forest_barrier_found"
+    ]
+   },
+   "onComplete": {
+    "setFlags": [
+     "ch01_forest_barrier_found"
+    ],
+    "completeQuests": [
+     "CH01-Q002"
+    ],
+    "startQuests": [
+     "CH01-Q003"
+    ],
+    "objectiveId": "CH01-OBJ-OPEN-GATE"
+   }
+  },
+  "CH01-E005": {
+   "id": "CH01-E005",
+   "name": "道路机关开启",
+   "kind": "operate",
+   "targetId": "CH01-MECH-FOREST-GATE",
+   "requires": {
+    "quests": {
+     "CH01-Q003": "active"
+    },
+    "flags": [
+     "ch01_forest_encounter_done"
+    ],
+    "flagsNot": [
+     "ch01_forest_gate_open"
+    ]
+   },
+   "refusalHints": [
+    {
+     "flag": "ch01_forest_encounter_done",
+     "text": "林间的身影还在附近，现在动手太危险。"
+    },
+    {
+     "flag": "ch01_forest_barrier_found",
+     "text": "装置上的连接线通向前方。先看看那边堵住了什么。"
+    }
+   ],
+   "onComplete": {
+    "setFlags": [
+     "ch01_forest_gate_open"
+    ],
+    "completeQuests": [
+     "CH01-Q003"
+    ],
+    "objectiveId": "CH01-OBJ-ENTER-RUINS"
+   }
+  }
+ },
+ "dialogues": {
+  "CH01-DLG-001": {
+   "id": "CH01-DLG-001",
+   "style": "dialogue",
+   "lines": [
+    {
+     "speaker": "伊芙",
+     "text": "最近从上游流下来的水越来越少。村里的水渠和农田都受到了影响，再这样下去，大家的日常用水也会越来越困难。"
+    },
+    {
+     "speaker": "伊芙",
+     "text": "你沿着干涸的河道往上游走，看看水是从哪里开始变少的。也许能找到问题的源头。"
+    },
+    {
+     "speaker": "伊芙",
+     "text": "我留在村里检查水渠和取水点，尽量维持现有的供水。等你查明上游的情况，再回来告诉我。"
+    }
+   ]
+  },
+  "CH01-CLUE-001": {
+   "id": "CH01-CLUE-001",
+   "style": "observation",
+   "lines": [
+    {
+     "speaker": "观察",
+     "text": "河床已经干涸，岸边的石面上却还留着一片湿痕。痕迹沿着枯溪朝林间延伸，像是有水曾从这里经过。"
+    }
+   ]
+  },
+  "CH01-CLUE-002": {
+   "id": "CH01-CLUE-002",
+   "style": "observation",
+   "lines": [
+    {
+     "speaker": "观察",
+     "text": "前方的岩石通道被倒下的木头和石块堵住。不远处有一处操作装置，一条连接线从装置延伸至堵塞处。"
+    }
+   ]
   }
  },
  "text": {
@@ -70,10 +302,7 @@
    "x": 440,
    "y": 300,
    "facing": "west"
-  },
-  "setFlags": [
-   "ch01_forest_encounter_done"
-  ]
+  }
  },
  "enemyType": {
   "id": "CH01-ENEMY-MELEE",
@@ -95,6 +324,32 @@
  },
  "checkpoints": [
   {
+   "id": "CH01-CP02",
+   "name": "古树广场",
+   "areaId": "CH01-A01",
+   "trigger": {
+    "x": 380,
+    "y": 334,
+    "w": 12,
+    "h": 32
+   },
+   "requiresFlags": [],
+   "saveable": true,
+   "autopilot": {
+    "planId": "CH01-A01-PLAN",
+    "stepIndex": 0,
+    "phase": "idle",
+    "routeId": "CH01-A01-R01",
+    "waypointIndex": 1,
+    "bestDistance": null,
+    "stallSteps": 0,
+    "stuckReason": null,
+    "actionSent": false,
+    "waitSteps": 0,
+    "seenLineIndex": null
+   }
+  },
+  {
    "id": "CH01-CP03",
    "name": "枯溪入口",
    "areaId": "CH01-A02",
@@ -114,7 +369,10 @@
     "waypointIndex": 1,
     "bestDistance": null,
     "stallSteps": 0,
-    "stuckReason": null
+    "stuckReason": null,
+    "actionSent": false,
+    "waitSteps": 0,
+    "seenLineIndex": null
    }
   },
   {
@@ -137,7 +395,10 @@
     "waypointIndex": 1,
     "bestDistance": null,
     "stallSteps": 0,
-    "stuckReason": null
+    "stuckReason": null,
+    "actionSent": false,
+    "waitSteps": 0,
+    "seenLineIndex": null
    }
   },
   {
@@ -162,11 +423,39 @@
     "waypointIndex": 1,
     "bestDistance": null,
     "stallSteps": 0,
-    "stuckReason": null
+    "stuckReason": null,
+    "actionSent": false,
+    "waitSteps": 0,
+    "seenLineIndex": null
    }
   }
  ],
  "autopilotPlans": {
+  "CH01-A01-PLAN": {
+   "id": "CH01-A01-PLAN",
+   "areaId": "CH01-A01",
+   "steps": [
+    {
+     "kind": "walk",
+     "routeId": "CH01-A01-R01"
+    },
+    {
+     "kind": "interact",
+     "targetId": "CH01-NPC-EVE",
+     "eventId": "CH01-E002"
+    },
+    {
+     "kind": "walk",
+     "routeId": "CH01-A01-R03"
+    },
+    {
+     "kind": "walk",
+     "routeId": "CH01-A01-R02",
+     "untilStage": "creek_trail"
+    }
+   ],
+   "next": "CH01-A02-PLAN"
+  },
   "CH01-A02-PLAN": {
    "id": "CH01-A02-PLAN",
    "areaId": "CH01-A02",
@@ -174,6 +463,11 @@
     {
      "kind": "walk",
      "routeId": "CH01-A02-R01"
+    },
+    {
+     "kind": "interact",
+     "targetId": "CH01-OBS-CREEK-TRACE",
+     "eventId": "CH01-E011"
     },
     {
      "kind": "walk",
@@ -199,12 +493,98 @@
     {
      "kind": "walk",
      "routeId": "CH01-A03-R02"
+    },
+    {
+     "kind": "interact",
+     "targetId": "CH01-OBS-FOREST-BARRIER",
+     "eventId": "CH01-E012"
+    },
+    {
+     "kind": "walk",
+     "routeId": "CH01-A03-R03"
+    },
+    {
+     "kind": "interact",
+     "targetId": "CH01-MECH-FOREST-GATE",
+     "eventId": "CH01-E005"
+    },
+    {
+     "kind": "walk",
+     "routeId": "CH01-A03-R04",
+     "untilStage": "waterway_ruins"
     }
    ],
    "next": null
   }
  },
  "autopilotRoutes": {
+  "CH01-A01-R01": {
+   "waypoints": [
+    {
+     "x": 256,
+     "y": 350,
+     "tolerance": 6
+    },
+    {
+     "x": 512,
+     "y": 350,
+     "tolerance": 6
+    }
+   ]
+  },
+  "CH01-A01-R03": {
+   "waypoints": [
+    {
+     "x": 512,
+     "y": 356,
+     "tolerance": 4
+    },
+    {
+     "x": 604,
+     "y": 356,
+     "tolerance": 6
+    },
+    {
+     "x": 604,
+     "y": 326,
+     "tolerance": 4
+    },
+    {
+     "x": 712,
+     "y": 326,
+     "tolerance": 4
+    }
+   ]
+  },
+  "CH01-A01-R02": {
+   "waypoints": [
+    {
+     "x": 712,
+     "y": 205,
+     "tolerance": 4
+    },
+    {
+     "x": 785,
+     "y": 205,
+     "tolerance": 4
+    },
+    {
+     "x": 785,
+     "y": 160,
+     "tolerance": 4
+    },
+    {
+     "x": 822,
+     "y": 160,
+     "tolerance": 4
+    },
+    {
+     "x": 822,
+     "y": 20,
+     "tolerance": 6
+    }
+   ]
+  },
   "CH01-A02-R01": {
    "waypoints": [
     {
@@ -285,6 +665,34 @@
      "tolerance": 6
     }
    ]
+  },
+  "CH01-A03-R03": {
+   "waypoints": [
+    {
+     "x": 640,
+     "y": 140,
+     "tolerance": 6
+    },
+    {
+     "x": 640,
+     "y": 200,
+     "tolerance": 6
+    }
+   ]
+  },
+  "CH01-A03-R04": {
+   "waypoints": [
+    {
+     "x": 640,
+     "y": 140,
+     "tolerance": 6
+    },
+    {
+     "x": 944,
+     "y": 140,
+     "tolerance": 6
+    }
+   ]
   }
  },
  "stages": [
@@ -322,6 +730,861 @@
   "ch04_complete"
  ],
  "areas": {
+  "CH01-A01": {
+   "id": "CH01-A01",
+   "name": "A01 边境村庄",
+   "width": 960,
+   "height": 540,
+   "backdrop": "scene.village",
+   "obstacles": [
+    {
+     "id": "house-01",
+     "kind": "house",
+     "x": 62,
+     "y": 30,
+     "w": 173,
+     "h": 118
+    },
+    {
+     "id": "house-01-stall",
+     "kind": "house",
+     "x": 120,
+     "y": 148,
+     "w": 57,
+     "h": 18
+    },
+    {
+     "id": "house-01-crates",
+     "kind": "fence",
+     "x": 8,
+     "y": 135,
+     "w": 54,
+     "h": 24
+    },
+    {
+     "id": "house-01-side-stall",
+     "kind": "fence",
+     "x": 218,
+     "y": 118,
+     "w": 77,
+     "h": 38
+    },
+    {
+     "id": "house-02",
+     "kind": "house",
+     "x": 284,
+     "y": 10,
+     "w": 98,
+     "h": 98
+    },
+    {
+     "id": "house-03",
+     "kind": "house",
+     "x": 0,
+     "y": 170,
+     "w": 172,
+     "h": 135
+    },
+    {
+     "id": "house-03-hedge",
+     "kind": "hedge",
+     "x": 172,
+     "y": 215,
+     "w": 40,
+     "h": 50
+    },
+    {
+     "id": "house-03-flowers",
+     "kind": "hedge",
+     "x": 180,
+     "y": 285,
+     "w": 66,
+     "h": 30
+    },
+    {
+     "id": "house-03-fence-west",
+     "kind": "fence",
+     "x": 78,
+     "y": 305,
+     "w": 60,
+     "h": 31
+    },
+    {
+     "id": "house-03-fence-south",
+     "kind": "fence",
+     "x": 138,
+     "y": 322,
+     "w": 84,
+     "h": 19
+    },
+    {
+     "id": "roadside-tree",
+     "kind": "rock",
+     "x": 30,
+     "y": 325,
+     "w": 14,
+     "h": 16
+    },
+    {
+     "id": "roadside-rock-01",
+     "kind": "rock",
+     "x": 222,
+     "y": 315,
+     "w": 22,
+     "h": 14
+    },
+    {
+     "id": "roadside-rock-02",
+     "kind": "rock",
+     "x": 258,
+     "y": 297,
+     "w": 26,
+     "h": 29
+    },
+    {
+     "id": "roadside-rock-03",
+     "kind": "rock",
+     "x": 314,
+     "y": 362,
+     "w": 38,
+     "h": 16
+    },
+    {
+     "id": "well",
+     "kind": "well",
+     "x": 281,
+     "y": 180,
+     "w": 69,
+     "h": 41
+    },
+    {
+     "id": "buckets-west",
+     "kind": "buckets",
+     "x": 195,
+     "y": 203,
+     "w": 24,
+     "h": 20
+    },
+    {
+     "id": "buckets-middle",
+     "kind": "buckets",
+     "x": 224,
+     "y": 220,
+     "w": 62,
+     "h": 28
+    },
+    {
+     "id": "buckets-east",
+     "kind": "buckets",
+     "x": 286,
+     "y": 232,
+     "w": 84,
+     "h": 22
+    },
+    {
+     "id": "water-jars",
+     "kind": "rock",
+     "x": 368,
+     "y": 212,
+     "w": 26,
+     "h": 32
+    },
+    {
+     "id": "ancient-tree",
+     "kind": "hedge",
+     "x": 538,
+     "y": 160,
+     "w": 64,
+     "h": 46
+    },
+    {
+     "id": "ancient-tree-bed-north",
+     "kind": "hedge",
+     "x": 485,
+     "y": 206,
+     "w": 180,
+     "h": 16
+    },
+    {
+     "id": "ancient-tree-bed",
+     "kind": "hedge",
+     "x": 456,
+     "y": 222,
+     "w": 234,
+     "h": 66
+    },
+    {
+     "id": "ancient-tree-bed-south",
+     "kind": "hedge",
+     "x": 500,
+     "y": 288,
+     "w": 126,
+     "h": 22
+    },
+    {
+     "id": "dry-canal-west-end",
+     "kind": "canal",
+     "x": 0,
+     "y": 372,
+     "w": 140,
+     "h": 84
+    },
+    {
+     "id": "dry-canal-west",
+     "kind": "canal",
+     "x": 140,
+     "y": 384,
+     "w": 236,
+     "h": 72
+    },
+    {
+     "id": "bridge-rail-west",
+     "kind": "canal",
+     "x": 376,
+     "y": 384,
+     "w": 13,
+     "h": 32
+    },
+    {
+     "id": "dry-canal-east",
+     "kind": "canal",
+     "x": 452,
+     "y": 384,
+     "w": 206,
+     "h": 72
+    },
+    {
+     "id": "bridge-rail-east",
+     "kind": "canal",
+     "x": 440,
+     "y": 416,
+     "w": 12,
+     "h": 40
+    },
+    {
+     "id": "field-fence-north-01",
+     "kind": "fence",
+     "x": 648,
+     "y": 362,
+     "w": 52,
+     "h": 12
+    },
+    {
+     "id": "field-fence-north-02",
+     "kind": "fence",
+     "x": 700,
+     "y": 344,
+     "w": 65,
+     "h": 14
+    },
+    {
+     "id": "field-fence-north-03",
+     "kind": "fence",
+     "x": 765,
+     "y": 334,
+     "w": 135,
+     "h": 16
+    },
+    {
+     "id": "field-fence-west",
+     "kind": "fence",
+     "x": 666,
+     "y": 374,
+     "w": 10,
+     "h": 96
+    },
+    {
+     "id": "field-fence-south-01",
+     "kind": "fence",
+     "x": 638,
+     "y": 470,
+     "w": 60,
+     "h": 22
+    },
+    {
+     "id": "field-fence-south-02",
+     "kind": "fence",
+     "x": 698,
+     "y": 482,
+     "w": 200,
+     "h": 18
+    },
+    {
+     "id": "field-barrel",
+     "kind": "fence",
+     "x": 836,
+     "y": 322,
+     "w": 22,
+     "h": 12
+    },
+    {
+     "id": "field-scarecrow",
+     "kind": "fence",
+     "x": 916,
+     "y": 380,
+     "w": 14,
+     "h": 16
+    },
+    {
+     "id": "east-stall",
+     "kind": "house",
+     "x": 896,
+     "y": 185,
+     "w": 64,
+     "h": 85
+    },
+    {
+     "id": "east-fence",
+     "kind": "fence",
+     "x": 826,
+     "y": 180,
+     "w": 70,
+     "h": 25
+    },
+    {
+     "id": "east-baskets",
+     "kind": "fence",
+     "x": 848,
+     "y": 215,
+     "w": 48,
+     "h": 38
+    },
+    {
+     "id": "east-rock-01",
+     "kind": "rock",
+     "x": 800,
+     "y": 183,
+     "w": 26,
+     "h": 20
+    },
+    {
+     "id": "east-rock-02",
+     "kind": "rock",
+     "x": 860,
+     "y": 140,
+     "w": 40,
+     "h": 40
+    },
+    {
+     "id": "east-bushes",
+     "kind": "hedge",
+     "x": 900,
+     "y": 145,
+     "w": 60,
+     "h": 40
+    },
+    {
+     "id": "east-rock-03",
+     "kind": "rock",
+     "x": 812,
+     "y": 280,
+     "w": 34,
+     "h": 18
+    },
+    {
+     "id": "east-crates",
+     "kind": "fence",
+     "x": 900,
+     "y": 303,
+     "w": 46,
+     "h": 22
+    },
+    {
+     "id": "woods-north-west",
+     "kind": "hedge",
+     "x": 0,
+     "y": 0,
+     "w": 62,
+     "h": 130
+    },
+    {
+     "id": "woods-north-02",
+     "kind": "hedge",
+     "x": 235,
+     "y": 0,
+     "w": 49,
+     "h": 90
+    },
+    {
+     "id": "woods-north-03",
+     "kind": "hedge",
+     "x": 382,
+     "y": 0,
+     "w": 290,
+     "h": 112
+    },
+    {
+     "id": "woods-north-04",
+     "kind": "hedge",
+     "x": 672,
+     "y": 0,
+     "w": 127,
+     "h": 104
+    },
+    {
+     "id": "woods-north-east",
+     "kind": "hedge",
+     "x": 850,
+     "y": 0,
+     "w": 110,
+     "h": 106
+    },
+    {
+     "id": "bush-west-edge",
+     "kind": "hedge",
+     "x": 0,
+     "y": 345,
+     "w": 22,
+     "h": 27
+    },
+    {
+     "id": "woods-south-west-01",
+     "kind": "hedge",
+     "x": 0,
+     "y": 456,
+     "w": 95,
+     "h": 84
+    },
+    {
+     "id": "woods-south-west-02",
+     "kind": "hedge",
+     "x": 95,
+     "y": 480,
+     "w": 60,
+     "h": 60
+    },
+    {
+     "id": "woods-south-west-03",
+     "kind": "hedge",
+     "x": 155,
+     "y": 492,
+     "w": 95,
+     "h": 48
+    },
+    {
+     "id": "south-rock-01",
+     "kind": "rock",
+     "x": 262,
+     "y": 456,
+     "w": 28,
+     "h": 12
+    },
+    {
+     "id": "south-rock-02",
+     "kind": "rock",
+     "x": 268,
+     "y": 506,
+     "w": 24,
+     "h": 14
+    },
+    {
+     "id": "south-rock-03",
+     "kind": "rock",
+     "x": 526,
+     "y": 508,
+     "w": 55,
+     "h": 32
+    },
+    {
+     "id": "woods-south-east",
+     "kind": "hedge",
+     "x": 755,
+     "y": 500,
+     "w": 205,
+     "h": 40
+    }
+   ],
+   "exits": [
+    {
+     "id": "CH01-A01-EXIT-FOREST",
+     "markerId": "CH01-A01-EXIT-FOREST",
+     "trigger": {
+      "x": 802,
+      "y": 8,
+      "w": 44,
+      "h": 28
+     },
+     "requiresFlags": [
+      "ch01_investigation_started"
+     ],
+     "refusalHints": [
+      {
+       "flag": "ch01_investigation_started",
+       "text": "先和伊芙谈谈，再出发。"
+      }
+     ],
+     "onReach": {
+      "stage": "creek_trail",
+      "objectiveId": "CH01-OBJ-FOLLOW-CREEK",
+      "startQuests": [
+       "CH01-Q002"
+      ],
+      "transition": {
+       "areaId": "CH01-A02",
+       "position": {
+        "x": 30,
+        "y": 130
+       },
+       "facing": "east"
+      }
+     }
+    }
+   ],
+   "occluders": [
+    {
+     "id": "ancient-tree-crown",
+     "baseY": 288,
+     "points": [
+      [
+       430,
+       64
+      ],
+      [
+       431,
+       108
+      ],
+      [
+       444,
+       110
+      ],
+      [
+       443,
+       123
+      ],
+      [
+       432,
+       122
+      ],
+      [
+       425,
+       115
+      ],
+      [
+       410,
+       117
+      ],
+      [
+       402,
+       125
+      ],
+      [
+       399,
+       140
+      ],
+      [
+       404,
+       150
+      ],
+      [
+       412,
+       153
+      ],
+      [
+       407,
+       165
+      ],
+      [
+       408,
+       172
+      ],
+      [
+       424,
+       179
+      ],
+      [
+       426,
+       195
+      ],
+      [
+       437,
+       199
+      ],
+      [
+       455,
+       202
+      ],
+      [
+       470,
+       197
+      ],
+      [
+       482,
+       201
+      ],
+      [
+       496,
+       198
+      ],
+      [
+       499,
+       186
+      ],
+      [
+       510,
+       190
+      ],
+      [
+       518,
+       187
+      ],
+      [
+       535,
+       194
+      ],
+      [
+       540,
+       206
+      ],
+      [
+       602,
+       206
+      ],
+      [
+       602,
+       186
+      ],
+      [
+       612,
+       191
+      ],
+      [
+       624,
+       190
+      ],
+      [
+       632,
+       197
+      ],
+      [
+       645,
+       201
+      ],
+      [
+       660,
+       197
+      ],
+      [
+       664,
+       186
+      ],
+      [
+       676,
+       191
+      ],
+      [
+       690,
+       190
+      ],
+      [
+       701,
+       180
+      ],
+      [
+       702,
+       172
+      ],
+      [
+       713,
+       170
+      ],
+      [
+       714,
+       155
+      ],
+      [
+       719,
+       147
+      ],
+      [
+       716,
+       137
+      ],
+      [
+       706,
+       130
+      ],
+      [
+       706,
+       118
+      ],
+      [
+       690,
+       110
+      ],
+      [
+       680,
+       100
+      ],
+      [
+       680,
+       64
+      ]
+     ]
+    },
+    {
+     "id": "well-roof",
+     "baseY": 221,
+     "points": [
+      [
+       277,
+       155
+      ],
+      [
+       286,
+       138
+      ],
+      [
+       286,
+       136
+      ],
+      [
+       337,
+       131
+      ],
+      [
+       341,
+       133
+      ],
+      [
+       341,
+       139
+      ],
+      [
+       349,
+       152
+      ],
+      [
+       348,
+       157
+      ],
+      [
+       341,
+       157
+      ],
+      [
+       341,
+       180
+      ],
+      [
+       334,
+       180
+      ],
+      [
+       334,
+       161
+      ],
+      [
+       297,
+       161
+      ],
+      [
+       297,
+       182
+      ],
+      [
+       289,
+       182
+      ],
+      [
+       289,
+       158
+      ]
+     ]
+    },
+    {
+     "id": "scarecrow",
+     "baseY": 396,
+     "points": [
+      [
+       900,
+       344
+      ],
+      [
+       906,
+       337
+      ],
+      [
+       918,
+       338
+      ],
+      [
+       922,
+       330
+      ],
+      [
+       929,
+       328
+      ],
+      [
+       936,
+       331
+      ],
+      [
+       937,
+       340
+      ],
+      [
+       952,
+       346
+      ],
+      [
+       951,
+       351
+      ],
+      [
+       945,
+       358
+      ],
+      [
+       931,
+       355
+      ],
+      [
+       931,
+       374
+      ],
+      [
+       929,
+       392
+      ],
+      [
+       922,
+       392
+      ],
+      [
+       920,
+       374
+      ],
+      [
+       920,
+       360
+      ],
+      [
+       919,
+       352
+      ]
+     ]
+    }
+   ],
+   "markers": [
+    {
+     "id": "CH01-A01-NPC-EVE",
+     "kind": "npc",
+     "sprite": "npc.eve",
+     "x": 540,
+     "y": 338,
+     "label": "伊芙"
+    },
+    {
+     "id": "CH01-A01-EXIT-FOREST",
+     "kind": "exit",
+     "facing": "north",
+     "x": 822,
+     "y": 36,
+     "label": "通往枯溪"
+    }
+   ]
+  },
   "CH01-A02": {
    "id": "CH01-A02",
    "name": "A02 枯溪入口与林间小径",
@@ -549,7 +1812,15 @@
      }
     }
    ],
+   "occluders": [],
    "markers": [
+    {
+     "id": "CH01-A02-TRACE",
+     "kind": "trace",
+     "x": 305,
+     "y": 220,
+     "label": "异常水痕"
+    },
     {
      "id": "CH01-A02-EXIT-DEEP-FOREST",
      "kind": "exit",
@@ -733,7 +2004,22 @@
      }
     }
    ],
+   "occluders": [],
    "markers": [
+    {
+     "id": "CH01-A03-BARRIER",
+     "kind": "barrier",
+     "x": 756,
+     "y": 140,
+     "label": "堵住的维护入口"
+    },
+    {
+     "id": "CH01-A03-GATE-LEVER",
+     "kind": "lever",
+     "x": 640,
+     "y": 228,
+     "label": "操作装置"
+    },
     {
      "id": "CH01-A03-EXIT-RUINS",
      "kind": "exit",
@@ -922,6 +2208,65 @@
     "#c9c92f",
     "#7a4a26"
    ]
+  },
+  "scene.village": {
+   "id": "scene.village",
+   "type": "scene",
+   "file": "asset/a_detailed_top_down_isometric_ish_pixel_art_rpg.png",
+   "width": 1672,
+   "height": 941,
+   "quality": "placeholder"
+  },
+  "npc.eve": {
+   "id": "npc.eve",
+   "type": "sprite",
+   "file": "asset/characters/npc/eve-sprite-sheet.png",
+   "width": 1024,
+   "height": 1024,
+   "quality": "placeholder",
+   "cell": [
+    256,
+    256
+   ],
+   "draw": {
+    "width": 50,
+    "height": 50,
+    "feetBelow": 2
+   },
+   "clips": {
+    "idle.south": {
+     "frames": [
+      [
+       3,
+       0
+      ]
+     ]
+    },
+    "idle.west": {
+     "frames": [
+      [
+       0,
+       1
+      ]
+     ]
+    },
+    "idle.east": {
+     "frames": [
+      [
+       1,
+       1
+      ]
+     ]
+    },
+    "idle.north": {
+     "frames": [
+      [
+       0,
+       3
+      ]
+     ]
+    }
+   }
   },
   "scene.dry-creek": {
    "id": "scene.dry-creek",

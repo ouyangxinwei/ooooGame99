@@ -31,9 +31,10 @@ static func check(state: Dictionary, from_x: float, from_y: float, data: Diction
 		if not problem.is_empty():
 			# Told once, when the player comes in.
 			if not GeometryRules.is_inside(from_x, from_y, exit["trigger"]):
-				events.append({"type": "exit.blocked", "exitId": exit["id"], "reason": problem["code"]})
+				events.append({"type": "exit.blocked", "exitId": exit["id"], "reason": problem["code"], "text": StoryRules.refusal_text(state, exit)})
 			continue
 		events.append({"type": "exit.reached", "exitId": exit["id"]})
+		events.append_array(StoryRules.start_quests(state, reach.get("startQuests", [])))
 		# A stage never goes back.
 		if data["stages"].find(reach["stage"]) > data["stages"].find(state["stage"]):
 			state["stage"] = reach["stage"]

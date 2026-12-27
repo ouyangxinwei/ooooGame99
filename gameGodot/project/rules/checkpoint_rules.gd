@@ -15,5 +15,5 @@ static func check(state: Dictionary, from_x: float, from_y: float, data: Diction
 		if not checkpoint["requiresFlags"].all(func(flag: String) -> bool: return MovementRules.is_set(state["flags"], flag)):
 			continue
 		state["checkpointId"] = checkpoint["id"]
-		return [{"type": "checkpoint.reached", "checkpointId": checkpoint["id"], "saveable": checkpoint["saveable"] and not CombatRules.is_running(state)}]
+		return [{"type": "checkpoint.reached", "checkpointId": checkpoint["id"], "saveable": checkpoint["saveable"] and not CombatRules.is_running(state) and state["dialogue"] == null}]
 	return []

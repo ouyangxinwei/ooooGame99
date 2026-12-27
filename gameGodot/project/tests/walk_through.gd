@@ -20,10 +20,19 @@ func _initialize() -> void:
 		_finish(false, "the scene script does not load")
 		return
 	_main.automatic = false
+	_begin.call_deferred()
 	physics_frame.connect(_drive)
 
 
+## The walk starts where the player comes out of the village.
+func _begin() -> void:
+	_main.state.merge({"areaId": "CH01-A02", "x": 30.0, "y": 130.0, "stage": "creek_trail", "quests": {"CH01-Q002": "active"}}, true)
+	_main._show_area()
+
+
 func _drive() -> void:
+	if _main.state["areaId"] == "CH01-A01":
+		return
 	_steps += 1
 	if _steps == 30:
 		_take("1-a02-start")

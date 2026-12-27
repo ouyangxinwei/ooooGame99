@@ -1,16 +1,45 @@
 class_name AutopilotRules
 extends RefCounted
-## Port of the walk and combat steps of game/input/autopilot.js. It only reads the state: plan() returns the same kind
-## of input the keyboard gives (direction and attack) and its own next notes, which TrialStep stores.
+## Port of the walk, interact and combat steps of game/input/autopilot.js. It only reads the state: plan() returns the same kind
+## of input the keyboard gives (direction, attack, interact, next line) and its own next notes, which TrialStep stores.
 
 
-## { "input": { dx, dy, attack }, "autopilot": Dictionary }
+## { "input": { dx, dy, attack, interact, advance }, "autopilot": Dictionary }
 static func plan(state: Dictionary, data: Dictionary) -> Dictionary:
 	var autopilot: Dictionary = state["autopilot"].duplicate()
 	if autopilot["phase"] == "completed" or autopilot["phase"] == "stuck":
 		return _result(autopilot)
 	var step: Dictionary = data["autopilotPlans"][autopilot["planId"]]["steps"][int(autopilot["stepIndex"])]
-	return _fight(state, autopilot, step, data) if step["kind"] == "combat" else _walk(state, autopilot, step, data)
+	if step["kind"] == "combat":
+		return _fight(state, autopilot, step, data)
+	if step["kind"] == "interact":
+		return _interact(state, autopilot, step, data)
+	return _walk(state, autopilot, step, data)
+
+
+## One interact, then every line for its reading time.
+static func _interact(state: Dictionary, autopilot: Dictionary, step: Dictionary, data: Dictionary) -> Dictionary:
+	var status: String = state["events"].get(step["eventId"], "")
+	if status == "completed":
+		return _next_step(state, autopilot, data)
+	autopilot["phase"] = "running"
+	if status == "in_progress":
+		var limits: Dictionary = data["config"]["autopilot"]
+		var line: float = state["dialogue"]["lineIndex"]
+		autopilot["waitSteps"] = autopilot["waitSteps"] + 1 if autopilot["seenLineIndex"] != null and autopilot["seenLineIndex"] == line else 1
+		autopilot["seenLineIndex"] = line
+		if autopilot["waitSteps"] > limits["dialogueStuckSteps"]:
+			return _stuck(autopilot, "dialogue_not_advancing")
+		var result := _result(autopilot)
+		result["input"]["advance"] = autopilot["waitSteps"] == limits["dialogueReadSteps"]
+		return result
+	if not autopilot["actionSent"]:
+		autopilot["actionSent"] = true
+		var result := _result(autopilot)
+		result["input"]["interact"] = true
+		return result
+	# It was sent and nothing has started: the rules refused it. Never tried again.
+	return _stuck(autopilot, "interaction_rejected:%s" % StoryRules.explain(state, StoryRules.nearest(state, data), data))
 
 
 static func _walk(state: Dictionary, autopilot: Dictionary, step: Dictionary, data: Dictionary) -> Dictionary:
@@ -53,8 +82,13 @@ static func _walk(state: Dictionary, autopilot: Dictionary, step: Dictionary, da
 	if stall > limits["stallStepLimit"]:
 		return _stuck(autopilot, "no_progress")
 	if autopilot.has("findsWay"):
+		# Looking for a way is slow where much stands around: only at the start, at each corner, or when held up.
+		var corner: Variant = autopilot["findsWay"]
+		if corner is Dictionary and _distance_to(state, corner) > 1.0 and state["moving"]:
+			return _towards(autopilot, state, corner)
 		var to: Dictionary = waypoints[index]
-		return _towards(autopilot, state, PursuitRules.next_point(state["x"], state["y"], to["x"], to["y"], to["tolerance"], data["config"]["playerHalfSize"], data["areas"][state["areaId"]], state["flags"]))
+		autopilot["findsWay"] = PursuitRules.next_point(state["x"], state["y"], to["x"], to["y"], to["tolerance"], data["config"]["playerHalfSize"], data["areas"][state["areaId"]], state["flags"])
+		return _towards(autopilot, state, autopilot["findsWay"])
 	return _towards(autopilot, state, waypoints[index])
 
 
@@ -120,26 +154,28 @@ static func _at(current: Dictionary, step_index: int, waypoint_index: int, phase
 	return {
 		"planId": current["id"], "stepIndex": step_index, "phase": phase, "routeId": current["steps"][step_index].get("routeId"),
 		"waypointIndex": waypoint_index, "bestDistance": null, "stallSteps": 0, "stuckReason": null,
+		"actionSent": false, "waitSteps": 0, "seenLineIndex": null,
 	}
 
 
 ## Not in the real game, where the mode is chosen before the start: the notes to go on with after the player has walked
-## by hand. Of what is still to do before the next fight, the furthest waypoint in a straight free line; without any, the
+## by hand. Of what is still to do before the next talk or fight, the furthest waypoint in a straight free line; without any, the
 ## first one, and findsWay: round what stands between, as the enemy walks, until it is there.
 static func take_over(state: Dictionary, data: Dictionary) -> Dictionary:
 	var current: Dictionary = data["autopilotPlans"].values().filter(func(one: Dictionary) -> bool: return one["areaId"] == state["areaId"])[0]
 	var steps: Array = current["steps"]
 	var first := 0
 	for i in steps.size():
-		if steps[i]["kind"] == "combat":
-			if CombatRules.is_running(state):
+		if steps[i].has("eventId"):
+			var status: String = state["events"].get(steps[i]["eventId"], "")
+			if status == "in_progress":
 				return _at(current, i, 0, "running")
-			if state["events"].get(steps[i]["eventId"], "") == "completed":
+			if status == "completed":
 				first = i + 1
 	var best := _at(current, first, 0, "running")
 	best["findsWay"] = true
 	for i in range(first, steps.size()):
-		if steps[i]["kind"] == "combat":
+		if steps[i].has("eventId"):
 			break
 		var waypoints: Array = data["autopilotRoutes"][steps[i]["routeId"]]["waypoints"]
 		for n in waypoints.size():
@@ -170,7 +206,7 @@ static func _stuck(autopilot: Dictionary, reason: String) -> Dictionary:
 
 
 static func _result(autopilot: Dictionary, dx := 0.0, dy := 0.0, attack := false) -> Dictionary:
-	return {"input": {"dx": dx, "dy": dy, "attack": attack}, "autopilot": autopilot}
+	return {"input": {"dx": dx, "dy": dy, "attack": attack, "interact": false, "advance": false}, "autopilot": autopilot}
 
 
 static func _distance_to(state: Dictionary, to: Dictionary) -> float:

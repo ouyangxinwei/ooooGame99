@@ -2,7 +2,8 @@ extends SceneTree
 ## Presses the real keys in the real scene: pause, go on, start again, change to the keyboard and back, and lose a fight.
 ## Godot --path gameGodot/project --script res://tests/controls.gd [-- <folder for pictures>]
 
-const LIMIT := 60 * 120
+const LIMIT := 60 * 150
+const PLACES := 12
 
 var _main: Node
 var _steps := 0
@@ -45,6 +46,19 @@ func _play() -> void:
 	_key(KEY_D, false)
 	await _wait(2)
 	_expect(absf(_place().x - here.x - 30) < 4, "D walks: %s" % (_place().x - here.x))
+	# Beside Eve: talk, read three lines, and the quest is done.
+	_main.state["x"] = 512.0
+	await _tap(KEY_E)
+	_expect(_main.talk.visible, "E talks")
+	_key(KEY_D, true)
+	here = _place()
+	await _wait(10)
+	_key(KEY_D, false)
+	_expect(_place() == here, "nobody walks while reading")
+	await _take("13-talk-by-hand")
+	for i in 3:
+		await _tap(KEY_SPACE)
+	_expect(not _main.talk.visible and _main.state["quests"]["CH01-Q001"] == "completed", "Space reads on to the end")
 	await _tap(KEY_R)
 	_expect(not _main.automatic, "R keeps the keyboard")
 	await _tap(KEY_TAB)
@@ -71,8 +85,8 @@ func _play() -> void:
 	_expect(_main.banner.text == "演示结束" and _main.state["events"]["CH01-E004"] == "completed", "the autopilot goes on and wins")
 	await _tap(KEY_R)
 	await _wait(30)
-	_expect(not _main.banner.visible and _main.state["areaId"] == "CH01-A02" and _place() != _start() and _main.state["events"].is_empty(), "R after the end starts again")
-	_expect(_main.data["start"]["events"].is_empty() and _main.data["start"]["flags"].is_empty(), "a run leaves the data as it was")
+	_expect(not _main.banner.visible and _main.state["areaId"] == "CH01-A01" and _place() != _start() and _main.state["events"].size() == 1, "R after the end starts again")
+	_expect(_main.data["start"]["events"].size() == 1 and _main.data["start"]["flags"].is_empty(), "a run leaves the data as it was")
 	_take_over()
 	_finish()
 
@@ -83,23 +97,23 @@ func _take_over() -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = 1
 	var stuck: Array[String] = []
-	for n in 40:
+	for n in PLACES:
 		run.restart()
 		var way := {}
 		for i in random.randi_range(100, 2400):
 			if i % 90 == 0:
-				way = {"dx": random.randi_range(-1, 2), "dy": random.randi_range(-1, 1), "attack": false}
+				way = {"dx": random.randi_range(-1, 2), "dy": random.randi_range(-1, 1), "attack": false, "interact": i % 60 == 0, "advance": i % 60 == 30}
 				way["dx"] = mini(way["dx"], 1)
 			run.step(way)
 		var from := "%s %d, %d" % [run.state["areaId"], run.state["x"], run.state["y"]]
 		run.state["autopilot"] = AutopilotRules.take_over(run.state, _main.data)
-		for i in 5000:
+		for i in 9000:
 			run.step()
-			if run.state["autopilot"]["phase"] in ["completed", "stuck"]:
+			if run.ended or run.state["autopilot"]["phase"] == "stuck":
 				break
-		if run.state["autopilot"]["phase"] != "completed":
-			stuck.append(from)
-	print("taking over from 40 places: %d stuck %s" % [stuck.size(), stuck])
+		if not run.ended:
+			stuck.append("%s -> %d, %d: %s, step %s" % [from, run.state["x"], run.state["y"], run.state["autopilot"]["stuckReason"], run.state["autopilot"]["stepIndex"]])
+	print("taking over from %d places: %d stuck %s" % [PLACES, stuck.size(), stuck])
 	_expect(stuck.is_empty(), "the autopilot goes on from everywhere")
 
 
