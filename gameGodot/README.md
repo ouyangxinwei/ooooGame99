@@ -7,9 +7,24 @@
 - **第一轮结构盘点：** [01-current-architecture/01-structure-inventory.md](research/01-current-architecture/01-structure-inventory.md)。
 - **目标语言：** GDScript。
 - **上手难度初判：** 低—中；这是学习和理解门槛判断，不代表未来迁移工作量。
-- **当前原则：** 只写重要模块的代码草案与必要说明；不准备开发环境、不创建完整工程、不编译、不运行、不测试。
+- **当前原则：** `code/` 和 `research/` 只写重要模块的代码草案与必要说明，不要求能运行。能运行的只有 `project/` 里的小范围试做（制作人 2026-12-27 同意）。
 
 统一规则见仓库根目录 [ENGINE-CODE-REFERENCE-GUIDELINES.md](../ENGINE-CODE-REFERENCE-GUIDELINES.md)。
+
+## 能运行的试做：A02 走到 A03
+
+任务和结果见 [0213](../production/work-orders/0213-godot-trial-a02-a03.md)。用 Godot 4.8 普通版（不是 .NET 版）打开 `project/project.godot`，按 F5 运行。WASD 移动，R 重来，F1 显示碰撞范围。
+
+| 位置 | 内容 |
+|---|---|
+| `project/rules/` | 移动、出口和单步规则，对应 `game/rules/` |
+| `project/scenes/` | 画面和按键 |
+| `project/data/`、`project/assets/` | 从 `game/` 导出的数据和图片，不要手改 |
+| `tools/export-data.js` | 重新导出；加 `--check` 只检查是否过期 |
+| `tools/check-parity.js` | 和真正的 JS 规则逐步对照，后面写 Godot 控制台程序（`..._console.exe`）的路径 |
+| `project/tests/walk_through.gd` | 自动按键走完全程 |
+
+`game/` 改了 A02、A03、移动速度或相关图片后，要重新导出并再对照一次。
 
 ## 当前已有参考代码
 
@@ -53,4 +68,4 @@
 - [长期研究路线与范围控制](research/00-research-roadmap.md)：研究深度、范围边界和长期维护原则。
 - [HANDOFF 工作交接](HANDOFF.md)：当前进度与下一步执行入口。
 
-当前只做研究、分析和参考资料整理，不修改正式 JS 游戏设计/业务代码，不启动完整 Godot 迁移工程。
+当前只做研究、分析和参考资料整理，不修改正式 JS 游戏设计/业务代码，不启动完整 Godot 迁移工程。`project/` 的小范围试做除外。

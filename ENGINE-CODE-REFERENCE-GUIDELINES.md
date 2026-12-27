@@ -6,6 +6,8 @@
 
 ## 2. 当前阶段明确不做
 
+> **例外（制作人 2026-12-27 同意）：** Godot 可以在 `gameGodot/project/` 做小范围试做，允许建工程、运行和测试。范围以任务卡 [0213](production/work-orders/0213-godot-trial-a02-a03.md) 为准。试做不等于决定迁移；Unity 和 Unreal 不变。
+
 - 不安装或准备 Godot、Unity、Unreal 开发环境。
 - 不创建完整引擎工程，不进行完整游戏迁移。
 - 不编译、不运行、不做自动化测试或性能测试。

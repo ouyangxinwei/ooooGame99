@@ -1,4 +1,4 @@
-# Status: L2 — GDScript 4 draft; not imported, parsed, or run in Godot.
+# Status: reference draft. The version that runs and is compared with the game: project/rules/movement_rules.gd.
 # Source: game/rules/movement.js at e957a057c41c16bbb87a4fc941238cab0d615395
 # First real-module migration experiment. Pure rules; no Node or scene dependency.
 class_name MovementRules
@@ -28,7 +28,7 @@ static func is_body_blocked(x: float, y: float, half_size: float, area: Dictiona
 static func move_body(position: Dictionary, intent: Dictionary, options: Dictionary) -> Dictionary:
     var dx := float(intent["dx"])
     var dy := float(intent["dy"])
-    var direction_length := Vector2(dx, dy).length()
+    var direction_length := sqrt(dx * dx + dy * dy) # Vector2 is 32 bit and drifts from JavaScript.
     if is_zero_approx(direction_length):
         return {"x": float(position["x"]), "y": float(position["y"]), "moved": false}
     if direction_length > 1.0:

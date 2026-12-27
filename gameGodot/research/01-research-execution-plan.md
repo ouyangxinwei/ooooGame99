@@ -19,7 +19,7 @@
 
 - 不修改正式游戏设计和原有 JavaScript 业务代码。
 - 不移动或重构原游戏目录。
-- 不创建完整可运行的 Godot 工程，不安装/配置 Godot 环境。
+- 不创建完整可运行的 Godot 工程，不安装/配置 Godot 环境（`gameGodot/project/` 的小范围试做除外，见 [0213](../../production/work-orders/0213-godot-trial-a02-a03.md)）。
 - 不把 GDScript 参考草案说成已经编译、运行或测试通过。
 - 不为了目录齐全而制造空文件、空架构或机械翻译所有 JS 模块。
 
