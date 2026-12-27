@@ -23,5 +23,5 @@ No music, no voice, no other sounds, no electronic or science fiction tone.
 
 ## 做完后填写
 
-- 生成工具和日期：
-- 能不能商用、修改和放进游戏：
+- 生成工具和日期：没有用提示词生成。2026-12-27 用 Kenney 的现成声音剪辑混合（Impact Sounds：impactMetal_heavy_003（三次）、impactPlate_heavy_004、impactSoft_heavy_001；RPG Audio：creak2），候选，等制作人试听
+- 能不能商用、修改和放进游戏：都可以。CC0，不要求署名；登记见[素材与许可证登记表](../../../../production/05-assets-and-tools/asset-and-license-register.md)第 5.2 节

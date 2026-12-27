@@ -115,33 +115,35 @@ npm run assets
 
 下面 32 个都**可以做**：点文件名打开提示词，生成后放进 `effects/`，就能在预览里听到。
 
+其中 14 个已经放了候选（2026-12-27，用 Kenney 的免费声音制作，任务 0214），等制作人试听；表里写着“候选”。不满意就直接覆盖。
+
 | 种类 | 声音 | 文件名 |
 |---|---|---|
-| 战斗 | 挥动武器 | [`swing.mp3`](audio/effects/swing.md) |
-| 战斗 | 打中敌人 | [`hit-enemy.mp3`](audio/effects/hit-enemy.md) |
-| 战斗 | 主角受击 | [`hit-player.mp3`](audio/effects/hit-player.md) |
-| 战斗 | 攻击被挡住 | [`blocked.mp3`](audio/effects/blocked.md) |
+| 战斗 | 挥动武器 | [`swing.mp3`](audio/effects/swing.md)（候选） |
+| 战斗 | 打中敌人 | [`hit-enemy.mp3`](audio/effects/hit-enemy.md)（候选） |
+| 战斗 | 主角受击 | [`hit-player.mp3`](audio/effects/hit-player.md)（候选） |
+| 战斗 | 攻击被挡住 | [`blocked.mp3`](audio/effects/blocked.md)（候选） |
 | 战斗 | 敌人准备攻击 | [`warning.mp3`](audio/effects/warning.md) |
 | 战斗 | 使用武器技能 | [`skill.mp3`](audio/effects/skill.md) |
 | 战斗 | Boss 改变招式 | [`rumble.mp3`](audio/effects/rumble.md) |
 | 战斗 | 放水冲敌人 | [`flood.mp3`](audio/effects/flood.md) |
 | 战斗 | 战斗失败 | [`fail.mp3`](audio/effects/fail.md) |
-| 行动和物品 | 泥土上的脚步 | [`step-earth.mp3`](audio/effects/step-earth.md) |
-| 行动和物品 | 石地上的脚步 | [`step-stone.mp3`](audio/effects/step-stone.md) |
+| 行动和物品 | 泥土上的脚步 | [`step-earth.mp3`](audio/effects/step-earth.md)（候选） |
+| 行动和物品 | 石地上的脚步 | [`step-stone.mp3`](audio/effects/step-stone.md)（候选） |
 | 行动和物品 | 使用草药 | [`heal.mp3`](audio/effects/heal.md) |
-| 行动和物品 | 获得物品 | [`gain.mp3`](audio/effects/gain.md) |
-| 行动和物品 | 更换装备 | [`equip.mp3`](audio/effects/equip.md) |
+| 行动和物品 | 获得物品 | [`gain.mp3`](audio/effects/gain.md)（候选） |
+| 行动和物品 | 更换装备 | [`equip.mp3`](audio/effects/equip.md)（候选） |
 | 行动和物品 | 升级 | [`level-up.mp3`](audio/effects/level-up.md) |
 | 行动和物品 | 使用感知 | [`perceive.mp3`](audio/effects/perceive.md) |
-| 界面和提示 | 打开窗口 | [`window-open.mp3`](audio/effects/window-open.md) |
-| 界面和提示 | 关闭窗口 | [`window-close.mp3`](audio/effects/window-close.md) |
+| 界面和提示 | 打开窗口 | [`window-open.mp3`](audio/effects/window-open.md)（候选） |
+| 界面和提示 | 关闭窗口 | [`window-close.mp3`](audio/effects/window-close.md)（候选） |
 | 界面和提示 | 目标更新 | [`objective.mp3`](audio/effects/objective.md) |
 | 界面和提示 | 存档成功 | [`saved.mp3`](audio/effects/saved.md) |
-| 界面和提示 | 操作不成功 | [`refused.mp3`](audio/effects/refused.md) |
-| 机关和水 | 操作机关 | [`mechanism.mp3`](audio/effects/mechanism.md) |
+| 界面和提示 | 操作不成功 | [`refused.mp3`](audio/effects/refused.md)（候选） |
+| 机关和水 | 操作机关 | [`mechanism.mp3`](audio/effects/mechanism.md)（候选） |
 | 机关和水 | 水流改道 | [`water-turned.mp3`](audio/effects/water-turned.md) |
-| 机关和水 | 沉重的闸门 | [`heavy-gate.mp3`](audio/effects/heavy-gate.md) |
-| 机关和水 | 敲三下管子 | [`pipe-knock.mp3`](audio/effects/pipe-knock.md) |
+| 机关和水 | 沉重的闸门 | [`heavy-gate.mp3`](audio/effects/heavy-gate.md)（候选） |
+| 机关和水 | 敲三下管子 | [`pipe-knock.mp3`](audio/effects/pipe-knock.md)（候选） |
 | 机关和水 | 分站启动 | [`station-start.mp3`](audio/effects/station-start.md) |
 | 节点 | 第一处节点恢复 | [`node-restored.mp3`](audio/effects/node-restored.md) |
 | 节点 | 旧节点恢复 | [`small-node.mp3`](audio/effects/small-node.md) |

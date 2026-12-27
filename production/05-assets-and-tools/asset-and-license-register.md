@@ -65,6 +65,20 @@
 
 线索：林间背景原图（WebP）内嵌的元数据显示由 Meta 的 AI 生成服务产出，它是 A02、A03 背景的拼图来源之一；没有校验签名，许可仍未确认，见 [0096 样张检查](../work-orders/archive/0096-p0-art-sample-review-v0.1.md)。
 
+### 5.2 音效候选（2026-12-27，0214）
+
+`game/asset/audio/effects/` 中的 14 个 MP3，由下面三个素材包里的声音剪辑、混合而成。只在 `?art=1` 的预览里播放，还没有正式采用。
+
+| 素材包 | 作者 | 原始来源 | 下载文件的 SHA-256 | 许可证 |
+|---|---|---|---|---|
+| RPG Audio | Kenney | <https://kenney.nl/assets/rpg-audio> | `6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b` | CC0 1.0 |
+| Impact Sounds | Kenney | <https://kenney.nl/assets/impact-sounds> | `029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8` | CC0 1.0 |
+| Interface Sounds（下载了，没有使用） | Kenney | <https://kenney.nl/assets/interface-sounds> | `f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232` | CC0 1.0 |
+
+- 状态：**LICENSE_VERIFIED**。2026-12-27 核对了官网页面和包里的许可文件：可以商用、修改和分发，不要求署名。
+- 每个声音用了哪些原文件，写在它旁边的 `.md` 最后一节。
+- 修改：剪掉前后空白、变速、滤波、混合、统一音量、转成单声道 MP3。
+
 ## 6. 发布前检查
 
 - [ ] 所有随发行版本分发的第三方内容均已登记。
