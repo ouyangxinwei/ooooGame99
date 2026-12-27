@@ -202,4 +202,4 @@ gameGodot/
 
 阶段 2.1 的移动与几何子主题已完成静态研究，交付见 [移动与几何规则研究](02-core-rules/01-movement-and-geometry.md)。本轮确认了移动碰撞、分轴滑动、几何边界、telegraph 与 checkpoint 判定的差异，并记录现有 JS 测试和 GDScript 草案的数值兼容风险。
 
-**注意：** 执行计划中的 2.1 还包括地图与区域切换，尚未整体验收。下一步继续补齐 area/exit/transition 行为；完成后再进入 2.2 战斗研究。未运行 Node/Python 测试或 Godot。
+**2026-12-26 更新：** 2.1 的[地图与区域切换规则研究](02-core-rules/02-area-exit-and-transition.md)也已完成，步骤 2.1 结束。相关 Node 测试和 CASE-06 几何向量已运行，结果见该文档第 9 节；未运行 Godot。下一步进入 2.2 战斗研究。
