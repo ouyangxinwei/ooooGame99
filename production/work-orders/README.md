@@ -230,6 +230,8 @@
 - 四章都已做完；以后的内容等制作人决定。
 
 **小维护**
+- `scripts/`、`tests/cross-engine/` 和两个跨引擎工作流仍用 `todoCommon/26-cross-engine-development` 旧路径，文件夹已搬到 `todoCommon/优先做/` 下，要一起改。
+- 跨章节回访的设计在 `design/02-gameplay/` 和许愿池里各有一份，要决定保留哪一份。
 - 过长的函数以后改到那里时再拆，见 [0202](archive/0202-code-review-fixes.md)。玩家看不到变化，不属于设计书，也不属于拓展。
 - `0120` 背景审查工作流使用 0123 之前的旧坐标，更换村庄图片会自动生成过时证据。建议停用。
 

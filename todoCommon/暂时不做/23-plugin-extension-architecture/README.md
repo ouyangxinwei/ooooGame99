@@ -22,5 +22,5 @@
 
 ## 关联
 - [通用待办库](../README.md)
-- [多技术栈与跨技术架构](../01-multi-tech-stack/README.md)
+- [多技术栈与跨技术架构](../../优先做/01-multi-tech-stack/README.md)
 - [功能开关与动态配置](../14-feature-flags-remote-config/README.md)

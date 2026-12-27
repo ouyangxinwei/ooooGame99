@@ -22,4 +22,4 @@
 
 ## 关联
 - [通用待办库](../README.md)
-- [跨平台与设备兼容性](../13-cross-platform-compatibility/README.md)
+- [跨平台与设备兼容性](../../已完成/13-cross-platform-compatibility/README.md)

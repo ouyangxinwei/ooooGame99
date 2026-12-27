@@ -240,7 +240,7 @@
 
 - [通用待办库](../README.md)
 - [多技术栈与跨技术架构](../01-multi-tech-stack/README.md)
-- [跨平台与设备兼容性](../13-cross-platform-compatibility/README.md)
+- [跨平台与设备兼容性](../../已完成/13-cross-platform-compatibility/README.md)
 
 
 ## 8. R3.2｜Unreal Engine 单引擎适配骨架设计

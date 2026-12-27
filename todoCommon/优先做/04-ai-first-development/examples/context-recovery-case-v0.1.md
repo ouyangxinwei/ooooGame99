@@ -9,14 +9,14 @@
 
 | 来源 | 关键内容 | 来源性质与证据边界 |
 |---|---|---|
-| [设计—开发—审核协作总规范 V0.1 §10](../../../production/00-governance/collaboration-standard-v0.1.md) | 换人或换会话接手时，记录已完成/未完成/未测试内容、最后提交与未提交改动、问题与失败尝试、批准决定与假设、下一步；接手者先核对实际代码 | 制作人批准、当前生效规范 |
-| [设计—开发—审核协作总规范 V0.1 §12.6](../../../production/00-governance/collaboration-standard-v0.1.md) | 中断后进度以仓库为准；继续前查看最新 main、未提交改动和进度表，不重复已完成工作 | 制作人批准、当前生效规范 |
-| [0036 工作量统计试点登记](../../../production/03-progress-records/0036-workload-tracking-pilot-registration.md) | 明确主会话、恢复会话、新会话和子会话分别关联任务；只统计关联时刻之后的记录 | 已登记的真实任务记录；规定了恢复会话的登记方式，不证明本次确实发生过恢复 |
-| [0036 阶段报告](../../../production/03-progress-records/0036-workload-reports/01-开发完成.md)与[最终报告](../../../production/03-progress-records/0036-workload-reports/02-最终报告.md) | 记录会话、阶段、Git 起止点、未提交文件、提交归属和人工补录测试；阶段报告和最终报告可对照 | 已生成的实际统计报告；不能据此推断发生过中断 |
-| [0037 工作量统计登记](../../../production/03-progress-records/0037-workload-tracking-registration.md) | 将恢复会话纳入任务会话关联范围，并要求从关联时刻开始计量 | 已登记的真实任务记录；没有恢复事件执行证据 |
-| [Claude Code 工作量统计工具说明](../../../tools/claude-workload-tracker/README.md) | 会话关联、Transcript 只读、Git 起止状态、提交归属确认和测试人工补录；明确会话异常退出时末回合可能不完整 | 工具开发验收记录和统计口径；工具自身不负责恢复工作 |
-| [AI 持续开发工作体系](../../../production/07-ai-development-system/02-AI持续开发工作体系.md) | 提出中断后检查分支、HEAD、工作区、提交、任务清单和测试，再从未完成步骤继续 | **提案，尚未采用**；仅作补充参考，不能当作已批准规则 |
-| [Work Order 0207](../../../production/work-orders/archive/0207-stopping-the-start.md)、[0208](../../../production/work-orders/archive/0208-the-choice.md)、[0209](../../../production/work-orders/archive/0209-two-ends.md) | 任务链按前置/后续任务推进，逐步记录实现、自查、独立审核、自动演示和未验证事项 | 已完成的任务执行记录；展示阶段性交付与证据记录，不是中断恢复案例 |
+| [设计—开发—审核协作总规范 V0.1 §10](../../../../production/00-governance/collaboration-standard-v0.1.md) | 换人或换会话接手时，记录已完成/未完成/未测试内容、最后提交与未提交改动、问题与失败尝试、批准决定与假设、下一步；接手者先核对实际代码 | 制作人批准、当前生效规范 |
+| [设计—开发—审核协作总规范 V0.1 §12.6](../../../../production/00-governance/collaboration-standard-v0.1.md) | 中断后进度以仓库为准；继续前查看最新 main、未提交改动和进度表，不重复已完成工作 | 制作人批准、当前生效规范 |
+| [0036 工作量统计试点登记](../../../../production/03-progress-records/0036-workload-tracking-pilot-registration.md) | 明确主会话、恢复会话、新会话和子会话分别关联任务；只统计关联时刻之后的记录 | 已登记的真实任务记录；规定了恢复会话的登记方式，不证明本次确实发生过恢复 |
+| [0036 阶段报告](../../../../production/03-progress-records/0036-workload-reports/01-开发完成.md)与[最终报告](../../../../production/03-progress-records/0036-workload-reports/02-最终报告.md) | 记录会话、阶段、Git 起止点、未提交文件、提交归属和人工补录测试；阶段报告和最终报告可对照 | 已生成的实际统计报告；不能据此推断发生过中断 |
+| [0037 工作量统计登记](../../../../production/03-progress-records/0037-workload-tracking-registration.md) | 将恢复会话纳入任务会话关联范围，并要求从关联时刻开始计量 | 已登记的真实任务记录；没有恢复事件执行证据 |
+| [Claude Code 工作量统计工具说明](../../../../tools/claude-workload-tracker/README.md) | 会话关联、Transcript 只读、Git 起止状态、提交归属确认和测试人工补录；明确会话异常退出时末回合可能不完整 | 工具开发验收记录和统计口径；工具自身不负责恢复工作 |
+| [AI 持续开发工作体系](../../../../production/07-ai-development-system/02-AI持续开发工作体系.md) | 提出中断后检查分支、HEAD、工作区、提交、任务清单和测试，再从未完成步骤继续 | **提案，尚未采用**；仅作补充参考，不能当作已批准规则 |
+| [Work Order 0207](../../../../production/work-orders/archive/0207-stopping-the-start.md)、[0208](../../../../production/work-orders/archive/0208-the-choice.md)、[0209](../../../../production/work-orders/archive/0209-two-ends.md) | 任务链按前置/后续任务推进，逐步记录实现、自查、独立审核、自动演示和未验证事项 | 已完成的任务执行记录；展示阶段性交付与证据记录，不是中断恢复案例 |
 
 ## 2. 可确认的实践结论
 

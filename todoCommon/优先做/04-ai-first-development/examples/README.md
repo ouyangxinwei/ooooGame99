@@ -24,16 +24,16 @@
 
 | 来源 | 可提炼主题 | 来源状态 |
 |---|---|---|
-| [TASK-TEMPLATE.md](../../../production/work-orders/TASK-TEMPLATE.md) | 任务契约 | 已读取；项目任务模板 |
-| [development-task-chain.md](../../../production/work-orders/development-task-chain.md) | 任务拆分与依赖 | 已读取；当前生效的项目任务链 |
-| [collaboration-standard-v0.1.md](../../../production/00-governance/collaboration-standard-v0.1.md) | 协作边界与验收 | 已读取；制作人批准、当前生效 |
-| [02-AI持续开发工作体系.md](../../../production/07-ai-development-system/02-AI持续开发工作体系.md) | 持续执行流程 | 已读取；提案，尚未采用 |
-| [parallel-preparation-ai-dispatch-guide-v0.1.md](../../../production/00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md) | 多 AI 工作包派发 | 已读取；项目专用派发说明 |
-| [design-code-coverage-v0.1.md](../../../production/03-progress-records/design-code-coverage-v0.1.md) | 设计与实现覆盖审查 | 已读取；当前有效的项目对照记录 |
-| [Claude Code 工作量统计工具](../../../tools/claude-workload-tracker/README.md) | 工作量与 Token 统计 | 已读取；工具开发验收通过，试点状态见来源文档 |
-| [设计—开发—审核协作总规范](../../../production/00-governance/collaboration-standard-v0.1.md) §10、§12.6 | 会话交接与中断后继续 | 已读取；制作人批准、当前生效 |
-| [0036 工作量统计试点登记](../../../production/03-progress-records/0036-workload-tracking-pilot-registration.md)、[0037 登记](../../../production/03-progress-records/0037-workload-tracking-registration.md) | 恢复会话关联和任务统计边界 | 已读取；真实登记记录，不证明实际发生恢复 |
-| [图片生成批次计划](../../../production/05-assets-and-tools/image-generation-batch-plan-v0.1.md) | 美术资产生成批次 | 已读取；执行规划基线，批次仍待执行 |
+| [TASK-TEMPLATE.md](../../../../production/work-orders/TASK-TEMPLATE.md) | 任务契约 | 已读取；项目任务模板 |
+| [development-task-chain.md](../../../../production/work-orders/development-task-chain.md) | 任务拆分与依赖 | 已读取；当前生效的项目任务链 |
+| [collaboration-standard-v0.1.md](../../../../production/00-governance/collaboration-standard-v0.1.md) | 协作边界与验收 | 已读取；制作人批准、当前生效 |
+| [02-AI持续开发工作体系.md](../../../../production/07-ai-development-system/02-AI持续开发工作体系.md) | 持续执行流程 | 已读取；提案，尚未采用 |
+| [parallel-preparation-ai-dispatch-guide-v0.1.md](../../../../production/00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md) | 多 AI 工作包派发 | 已读取；项目专用派发说明 |
+| [design-code-coverage-v0.1.md](../../../../production/03-progress-records/design-code-coverage-v0.1.md) | 设计与实现覆盖审查 | 已读取；当前有效的项目对照记录 |
+| [Claude Code 工作量统计工具](../../../../tools/claude-workload-tracker/README.md) | 工作量与 Token 统计 | 已读取；工具开发验收通过，试点状态见来源文档 |
+| [设计—开发—审核协作总规范](../../../../production/00-governance/collaboration-standard-v0.1.md) §10、§12.6 | 会话交接与中断后继续 | 已读取；制作人批准、当前生效 |
+| [0036 工作量统计试点登记](../../../../production/03-progress-records/0036-workload-tracking-pilot-registration.md)、[0037 登记](../../../../production/03-progress-records/0037-workload-tracking-registration.md) | 恢复会话关联和任务统计边界 | 已读取；真实登记记录，不证明实际发生恢复 |
+| [图片生成批次计划](../../../../production/05-assets-and-tools/image-generation-batch-plan-v0.1.md) | 美术资产生成批次 | 已读取；执行规划基线，批次仍待执行 |
 
 ## 尚待核查
 

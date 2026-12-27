@@ -9,14 +9,14 @@
 
 | 编号 | 案例主题 | 主要来源 | 来源状态 | 可提炼结论 |
 |---|---|---|---|---|
-| ENG-01 | 任务契约与交付卡 | [TASK-TEMPLATE.md](../../../production/work-orders/TASK-TEMPLATE.md) | 项目实际使用的任务模板 | 任务目标、依据、范围、非目标、完成标准、结果和审查应形成闭环 |
-| ENG-02 | 任务链与依赖排序 | [development-task-chain.md](../../../production/work-orders/development-task-chain.md) | 当前生效的项目任务链 | 任务需显式表达前置关系、阶段顺序、批准依据和跨阶段回归约束 |
-| ENG-03 | 设计—开发—审核职责分离 | [collaboration-standard-v0.1.md](../../../production/00-governance/collaboration-standard-v0.1.md) | 制作人批准、当前生效 | 设计决策、实现职责、独立审核和最终验收不可混淆 |
-| ENG-04 | 设计与实现覆盖审查 | [design-code-coverage-v0.1.md](../../../production/03-progress-records/design-code-coverage-v0.1.md) | 当前有效的项目对照记录 | 用双向清单和差异编号管理设计/实现缺口，同时公开人工核对局限 |
-| ENG-05 | AI 长期持续执行流程 | [02-AI持续开发工作体系.md](../../../production/07-ai-development-system/02-AI持续开发工作体系.md) | **提案，尚未采用** | 可作为中断恢复、上下文管理和证据驱动执行的候选框架，不可当作已批准制度 |
-| ENG-06 | 多 AI 工作包派发 | [parallel-preparation-ai-dispatch-guide-v0.1.md](../../../production/00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md) | 项目专用派发说明 | 派发前核对权威工作包，交付时保留来源、版本、参数、失败和验证证据 |
-| ENG-07 | AI 工作量统计工具 | [Claude Code 工作量统计工具 README](../../../tools/claude-workload-tracker/README.md) | 工具开发验收通过；试点状态另行登记 | 将任务登记、会话关联、Token、时间、Git 和人工补录测试分开记录 |
-| ENG-08 | 图片生成批次管理 | [image-generation-batch-plan-v0.1.md](../../../production/05-assets-and-tools/image-generation-batch-plan-v0.1.md) | 执行规划基线；批次待执行 | 先样板后批量、逐项验收、保留来源许可，不能把计划误报为产出 |
+| ENG-01 | 任务契约与交付卡 | [TASK-TEMPLATE.md](../../../../production/work-orders/TASK-TEMPLATE.md) | 项目实际使用的任务模板 | 任务目标、依据、范围、非目标、完成标准、结果和审查应形成闭环 |
+| ENG-02 | 任务链与依赖排序 | [development-task-chain.md](../../../../production/work-orders/development-task-chain.md) | 当前生效的项目任务链 | 任务需显式表达前置关系、阶段顺序、批准依据和跨阶段回归约束 |
+| ENG-03 | 设计—开发—审核职责分离 | [collaboration-standard-v0.1.md](../../../../production/00-governance/collaboration-standard-v0.1.md) | 制作人批准、当前生效 | 设计决策、实现职责、独立审核和最终验收不可混淆 |
+| ENG-04 | 设计与实现覆盖审查 | [design-code-coverage-v0.1.md](../../../../production/03-progress-records/design-code-coverage-v0.1.md) | 当前有效的项目对照记录 | 用双向清单和差异编号管理设计/实现缺口，同时公开人工核对局限 |
+| ENG-05 | AI 长期持续执行流程 | [02-AI持续开发工作体系.md](../../../../production/07-ai-development-system/02-AI持续开发工作体系.md) | **提案，尚未采用** | 可作为中断恢复、上下文管理和证据驱动执行的候选框架，不可当作已批准制度 |
+| ENG-06 | 多 AI 工作包派发 | [parallel-preparation-ai-dispatch-guide-v0.1.md](../../../../production/00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md) | 项目专用派发说明 | 派发前核对权威工作包，交付时保留来源、版本、参数、失败和验证证据 |
+| ENG-07 | AI 工作量统计工具 | [Claude Code 工作量统计工具 README](../../../../tools/claude-workload-tracker/README.md) | 工具开发验收通过；试点状态另行登记 | 将任务登记、会话关联、Token、时间、Git 和人工补录测试分开记录 |
+| ENG-08 | 图片生成批次管理 | [image-generation-batch-plan-v0.1.md](../../../../production/05-assets-and-tools/image-generation-batch-plan-v0.1.md) | 执行规划基线；批次待执行 | 先样板后批量、逐项验收、保留来源许可，不能把计划误报为产出 |
 
 ## 2. 提炼案例
 

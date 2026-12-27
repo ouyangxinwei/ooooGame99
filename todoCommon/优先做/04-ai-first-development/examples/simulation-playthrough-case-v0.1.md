@@ -22,13 +22,13 @@ ooooGame99 在第一章自动模拟验证中，逐步建立了从静态基线盘
 
 | 来源 | 核查结论 | 可支持的结论 |
 |---|---|---|
-| [0041 S1 模拟验证基线采集](../../../production/work-orders/archive/0041-first-chapter-s1-simulation-baseline.md) | 只读基线采集完成；当时全量实际测试待执行 | 先核查当前 SHA、测试命令、自动驾驶调用链、失败恢复与 CI 边界；历史测试不能冒充本次结果 |
-| [0042 独立 Node 26 全量测试工作流](../../../production/work-orders/archive/0042-test-only-github-actions-node26.md) | 工作流已建立并被 GitHub 识别；首次实际运行记录仍待补 | 测试入口应与部署工作流隔离，避免测试动作产生 Pages 发布副作用 |
-| [0043 自动驾驶路线覆盖与重规划差异核对](../../../production/work-orders/archive/0043-autopilot-route-coverage-and-replanning-spec-review.md) | 静态覆盖审查完成；重规划规范差异待决策 | 复用既有端到端测试；明确固定路线受阻后的 STUCK 行为与重规划要求之间的差异 |
-| [0044 关键状态、恢复与软锁覆盖审核](../../../production/work-orders/archive/0044-first-chapter-state-recovery-and-softlock-coverage-review.md) | 静态覆盖审查完成；当时 Node 26 实际运行待补 | 事件重复触发、失败恢复、存档恢复、损坏输入和软锁应分别检查，静态断言盘点不等于运行通过 |
-| [0072 自动模拟通关验证与证据标准](../../../production/work-orders/archive/0072-chapter1-mainline-autosimulation-validation-and-evidence-standard.md) | 验证标准设计完成；该任务本身未执行测试 | 建立 E0–E4 证据等级和主线终态、失败条件、运行报告字段 |
-| [0093 支线自动演示路线](../../../production/work-orders/archive/0093-chapter1-optional-content-autopilot-demo-route.md) | 已记录 Node 26 自动化测试与本地浏览器自动演示结果；部署和线上一致性证据另有边界 | 实际扩展主线/全内容两条路线，并验证支线绕行、存档跨路线恢复及失败诊断 |
-| [0095 地图独立测试入口与相邻区域衔接验证](../../../production/work-orders/archive/0095-chapter1-area-isolated-testing-and-adjacent-transition-verification.md) | 阶段 A 静态核查完成；浏览器导入与存档隔离仍待实际验证 | 按单区域、相邻区域、完整流程分层；局部改动不必每次跑完整章节 |
+| [0041 S1 模拟验证基线采集](../../../../production/work-orders/archive/0041-first-chapter-s1-simulation-baseline.md) | 只读基线采集完成；当时全量实际测试待执行 | 先核查当前 SHA、测试命令、自动驾驶调用链、失败恢复与 CI 边界；历史测试不能冒充本次结果 |
+| [0042 独立 Node 26 全量测试工作流](../../../../production/work-orders/archive/0042-test-only-github-actions-node26.md) | 工作流已建立并被 GitHub 识别；首次实际运行记录仍待补 | 测试入口应与部署工作流隔离，避免测试动作产生 Pages 发布副作用 |
+| [0043 自动驾驶路线覆盖与重规划差异核对](../../../../production/work-orders/archive/0043-autopilot-route-coverage-and-replanning-spec-review.md) | 静态覆盖审查完成；重规划规范差异待决策 | 复用既有端到端测试；明确固定路线受阻后的 STUCK 行为与重规划要求之间的差异 |
+| [0044 关键状态、恢复与软锁覆盖审核](../../../../production/work-orders/archive/0044-first-chapter-state-recovery-and-softlock-coverage-review.md) | 静态覆盖审查完成；当时 Node 26 实际运行待补 | 事件重复触发、失败恢复、存档恢复、损坏输入和软锁应分别检查，静态断言盘点不等于运行通过 |
+| [0072 自动模拟通关验证与证据标准](../../../../production/work-orders/archive/0072-chapter1-mainline-autosimulation-validation-and-evidence-standard.md) | 验证标准设计完成；该任务本身未执行测试 | 建立 E0–E4 证据等级和主线终态、失败条件、运行报告字段 |
+| [0093 支线自动演示路线](../../../../production/work-orders/archive/0093-chapter1-optional-content-autopilot-demo-route.md) | 已记录 Node 26 自动化测试与本地浏览器自动演示结果；部署和线上一致性证据另有边界 | 实际扩展主线/全内容两条路线，并验证支线绕行、存档跨路线恢复及失败诊断 |
+| [0095 地图独立测试入口与相邻区域衔接验证](../../../../production/work-orders/archive/0095-chapter1-area-isolated-testing-and-adjacent-transition-verification.md) | 阶段 A 静态核查完成；浏览器导入与存档隔离仍待实际验证 | 按单区域、相邻区域、完整流程分层；局部改动不必每次跑完整章节 |
 
 ## 3. 真实实践拆解
 

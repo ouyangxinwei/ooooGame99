@@ -3,7 +3,7 @@
 - 日期：2026-12-24
 - 状态：基于现有代码的逻辑数据契约提案；字段落位与存档实现尚待代码级设计
 - 关联设计：[剧情驱动的跨章节回访设计 V0.2](chapter-teleport-and-cross-chapter-return-v0.2.md)
-- 关联审查：[`11-teleport-points/technical-audit-v0.2.md`](../../wishPoolGame/优先做/11-teleport-points/technical-audit-v0.2.md)
+- 关联审查：[`11-teleport-points/technical-audit-v0.2.md`](../../wishPoolGame/暂时不做/11-teleport-points/technical-audit-v0.2.md)
 - 适用范围：一个剧情指定的“后续章节 → 指定旧章节地点 → 完成条件 → 返回原剧情”的最小闭环
 - 边界：本文只定义状态含义、数据约束和待决事项，不规定必须新增同名字段，不代表已修改代码或存档格式。
 

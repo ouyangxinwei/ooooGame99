@@ -142,10 +142,10 @@
 
 仓库中已经存在与引擎无关逻辑准备相关的文档和样例，本次不重复创建同类内容：
 
-1. [引擎环境暂缓的预研与分阶段开发路线](../../production/06-engineering/engine-independent-development-roadmap-v0.1.md)：已记录在真实引擎环境暂缓时，先积累规则、伪代码、数据结构和验证案例的路线。
-2. [解谜机制研究与多引擎技术积累规划](../../production/06-engineering/puzzle-mechanics-cross-engine-study-plan-v0.1.md)：已定义解谜机制规格、成熟度和多引擎样例研究方法。
-3. [C01 Node.js 参考模型](../../production/06-engineering/puzzle-study/reference-model/c01-reference-model.mjs)：已有可执行的引擎无关压力板/石门机制参考模型。
-4. [C01 Unreal Engine 5.6 Blueprint 适配样例计划](../../production/06-engineering/puzzle-study/C01-unreal-56-blueprint-adapter-sample-plan-v0.1.md)：已有 Unreal 5.6 Blueprint 的 L0 计划，但尚未创建真实工程或蓝图代码。
+1. [引擎环境暂缓的预研与分阶段开发路线](../../../../production/06-engineering/engine-independent-development-roadmap-v0.1.md)：已记录在真实引擎环境暂缓时，先积累规则、伪代码、数据结构和验证案例的路线。
+2. [解谜机制研究与多引擎技术积累规划](../../../../production/06-engineering/puzzle-mechanics-cross-engine-study-plan-v0.1.md)：已定义解谜机制规格、成熟度和多引擎样例研究方法。
+3. [C01 Node.js 参考模型](../../../../production/06-engineering/puzzle-study/reference-model/c01-reference-model.mjs)：已有可执行的引擎无关压力板/石门机制参考模型。
+4. [C01 Unreal Engine 5.6 Blueprint 适配样例计划](../../../../production/06-engineering/puzzle-study/C01-unreal-56-blueprint-adapter-sample-plan-v0.1.md)：已有 Unreal 5.6 Blueprint 的 L0 计划，但尚未创建真实工程或蓝图代码。
 5. C01 研究记录显示 Node.js 参考模型已通过对应测试；这只能证明参考模型测试通过，不是 Unreal、Unity 或 Godot 的真实引擎验证。
 
 本主题 26 的职责是从**当前游戏实际代码**出发，记录跨引擎依赖边界和迁移风险；上述既有文档继续维护其原有研究方法和 C01 专项成果。

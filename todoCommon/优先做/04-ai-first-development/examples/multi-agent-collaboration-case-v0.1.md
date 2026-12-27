@@ -8,12 +8,12 @@
 
 | 来源 | 可确认内容 | 来源性质与限制 |
 |---|---|---|
-| [B 线 PREP 任务派发指南 V0.1](../../../production/00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md) | 派发前核对权威工作包、状态、依赖和暂停条件；为独立工作分配任务编号；交付时保留来源、版本、参数、失败、验证和遗留事项；不同执行者保持清晰资源边界，同一文件由集成者顺序更新 | 项目专用派发说明；证明规则存在，不证明实际并行派发成功 |
-| [可并行提前准备工作包 V0.1](../../../production/00-governance/parallel-preparation-work-packages-v0.1.md) | 定义可独立/有依赖的 PREP 工作包，并列出候选并行组合；强调许可、来源和验证证据 | 项目专用任务池；“可并行”是规划属性，不等于已执行 |
-| [A/B 双轨推进机制 V0.1](../../../production/00-governance/two-track-progress-and-advance-preparation-v0.1.md) | B 线可以准备独立工作，但不得阻塞 A 线；未决设计不能被准备工作擅自锁定 | 项目当前有效原则；适用范围仅为该项目 |
-| [设计—开发—审核协作总规范 V0.1 §2、§7、§10、§12.1、§12.9](../../../production/00-governance/collaboration-standard-v0.1.md) | 角色可按任务分配；同一文件同一时间只由一人修改；当前集中开发由单一会话写入；分块前先看交集、共用部分先做、明确顺序和依赖 | 制作人批准、当前生效；项目当前规则明确限制并行写入 |
-| [任务模板](../../../production/work-orders/TASK-TEMPLATE.md) | 工作包可以记录目标、依据、范围、非目标、主要文件、依赖、做法、完成标准、测试和审核 | 实际使用的项目任务模板；不是专门的多代理模板 |
-| [开发任务链](../../../production/work-orders/development-task-chain.md) | 通过任务前置关系、阶段顺序和逐项交付控制紧密耦合工作 | 当前生效的项目任务链；不能推断多代理同时写入 |
+| [B 线 PREP 任务派发指南 V0.1](../../../../production/00-governance/parallel-preparation-ai-dispatch-guide-v0.1.md) | 派发前核对权威工作包、状态、依赖和暂停条件；为独立工作分配任务编号；交付时保留来源、版本、参数、失败、验证和遗留事项；不同执行者保持清晰资源边界，同一文件由集成者顺序更新 | 项目专用派发说明；证明规则存在，不证明实际并行派发成功 |
+| [可并行提前准备工作包 V0.1](../../../../production/00-governance/parallel-preparation-work-packages-v0.1.md) | 定义可独立/有依赖的 PREP 工作包，并列出候选并行组合；强调许可、来源和验证证据 | 项目专用任务池；“可并行”是规划属性，不等于已执行 |
+| [A/B 双轨推进机制 V0.1](../../../../production/00-governance/two-track-progress-and-advance-preparation-v0.1.md) | B 线可以准备独立工作，但不得阻塞 A 线；未决设计不能被准备工作擅自锁定 | 项目当前有效原则；适用范围仅为该项目 |
+| [设计—开发—审核协作总规范 V0.1 §2、§7、§10、§12.1、§12.9](../../../../production/00-governance/collaboration-standard-v0.1.md) | 角色可按任务分配；同一文件同一时间只由一人修改；当前集中开发由单一会话写入；分块前先看交集、共用部分先做、明确顺序和依赖 | 制作人批准、当前生效；项目当前规则明确限制并行写入 |
+| [任务模板](../../../../production/work-orders/TASK-TEMPLATE.md) | 工作包可以记录目标、依据、范围、非目标、主要文件、依赖、做法、完成标准、测试和审核 | 实际使用的项目任务模板；不是专门的多代理模板 |
+| [开发任务链](../../../../production/work-orders/development-task-chain.md) | 通过任务前置关系、阶段顺序和逐项交付控制紧密耦合工作 | 当前生效的项目任务链；不能推断多代理同时写入 |
 
 ## 2. 可确认的经验
 

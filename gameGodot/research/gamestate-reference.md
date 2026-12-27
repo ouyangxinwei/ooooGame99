@@ -62,9 +62,9 @@ Dictionary 是当前阶段的低耦合参考方案，不是最终架构结论。
 
 仓库已有更深入的状态/存档审计，本文件不重复展开全部字段验证矩阵：
 
-- [AUD-02：GameState 与存档可序列化边界审计](../../todoCommon/26-cross-engine-development/01-current-game-audit/current-game-audit-aud02-gamestate-save-v0.1.md)
-- [R4.1.1：GameState 字段类型映射与风险案例](../../todoCommon/26-cross-engine-development/04-migration-roadmap/current-game-cross-engine-r411-gamestate-field-type-mapping-and-risk-cases-v0.1.md)
-- [R4.1.2：规则模块依赖、状态读写范围与迁移切片](../../todoCommon/26-cross-engine-development/04-migration-roadmap/current-game-cross-engine-r412-rule-module-dependency-state-scope-and-migration-slices-v0.1.md)
+- [AUD-02：GameState 与存档可序列化边界审计](../../todoCommon/优先做/26-cross-engine-development/01-current-game-audit/current-game-audit-aud02-gamestate-save-v0.1.md)
+- [R4.1.1：GameState 字段类型映射与风险案例](../../todoCommon/优先做/26-cross-engine-development/04-migration-roadmap/current-game-cross-engine-r411-gamestate-field-type-mapping-and-risk-cases-v0.1.md)
+- [R4.1.2：规则模块依赖、状态读写范围与迁移切片](../../todoCommon/优先做/26-cross-engine-development/04-migration-roadmap/current-game-cross-engine-r412-rule-module-dependency-state-scope-and-migration-slices-v0.1.md)
 
 ## 7. 第二轮自我检查：当前可能不够全面的部分
 

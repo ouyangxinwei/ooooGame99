@@ -12,11 +12,11 @@
 
 ## 2. 当前实现
 
-- 工具代码：[tools/claude-workload-tracker/README.md](../../tools/claude-workload-tracker/README.md)。
+- 工具代码：[tools/claude-workload-tracker/README.md](../../../tools/claude-workload-tracker/README.md)。
 - 当前版本：0.1.0；Python 3.11+ 标准库；不使用 Hooks，不修改 Claude Code 配置，不在后台自动运行。
 - 统计流程：登记任务 → 每个参与会话显式关联 → 按需生成阶段/最终报告。
 - 已记录单元测试 16/16 通过（Python 3.11.9 与 3.14），以及真实样本 Token 核对和本机流程演练。
-- 0036 试点：[试点登记](../../production/03-progress-records/0036-workload-tracking-pilot-registration.md)；相关报告位于 `production/03-progress-records/0036-workload-reports/`。
+- 0036 试点：[试点登记](../../../production/03-progress-records/0036-workload-tracking-pilot-registration.md)；相关报告位于 `production/03-progress-records/0036-workload-reports/`。
 
 ## 3. 本轮完成范围与未完成事项
 

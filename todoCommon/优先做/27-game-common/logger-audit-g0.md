@@ -9,7 +9,7 @@
 
 ## 1. 真实实现与 API
 
-源文件：[game/core/logger.js](../../game/core/logger.js)
+源文件：[game/core/logger.js](../../../game/core/logger.js)
 
 当前导出：
 
@@ -35,27 +35,27 @@
 
 ### 2.1 初始化和配置
 
-[bootstrap.js](../../game/app/bootstrap.js) 是当前配置入口：
+[bootstrap.js](../../../game/app/bootstrap.js) 是当前配置入口：
 
 - 根据 URL 参数 `?log=debug` 选择 DEBUG，否则 INFO。
 - 注入 ISO 时间函数。
 - 注入 `consoleSink(win.console)`。
 - 创建 `app/bootstrap` logger，并向 session/controller/settings/save-slots 等模块传入命名 logger。
 
-[ browser.js ](../../game/app/browser.js) 中的 `consoleSink` 把日志级别映射到 console 对应方法；浏览器 API 因此位于 app 适配层，不在 core logger 内。
+[ browser.js ](../../../game/app/browser.js) 中的 `consoleSink` 把日志级别映射到 console 对应方法；浏览器 API 因此位于 app 适配层，不在 core logger 内。
 
 ### 2.2 运行时写入
 
-- [controller.js](../../game/app/controller.js) 接收 logger 依赖，并在开始、暂停、恢复、重启、步进丢失等运行事件中写入日志。
-- [page.js](../../game/app/page.js) 直接导入 `getRecentLogs` 供调试面板读取；页面异常通过注入的 logger 记录。
-- [debug-panel.js](../../game/ui/debug-panel.js) 只读最近日志，用于显示最后一个 WARN/ERROR 和最近规则事件；不会写入业务日志。
-- [diagnostics.test.js](../../tests/app/diagnostics.test.js) 从完整页面启动路径验证启动、失败、调试级别和若干诊断日志。
+- [controller.js](../../../game/app/controller.js) 接收 logger 依赖，并在开始、暂停、恢复、重启、步进丢失等运行事件中写入日志。
+- [page.js](../../../game/app/page.js) 直接导入 `getRecentLogs` 供调试面板读取；页面异常通过注入的 logger 记录。
+- [debug-panel.js](../../../game/ui/debug-panel.js) 只读最近日志，用于显示最后一个 WARN/ERROR 和最近规则事件；不会写入业务日志。
+- [diagnostics.test.js](../../../tests/app/diagnostics.test.js) 从完整页面启动路径验证启动、失败、调试级别和若干诊断日志。
 
 这说明 logger 当前同时服务于应用启动、游戏运行控制、浏览器诊断和调试 UI。它不是仅由一个业务模块私有使用的工具。
 
 ## 3. 当前测试证据
 
-[logger.test.js](../../tests/core/logger.test.js) 已覆盖：
+[logger.test.js](../../../tests/core/logger.test.js) 已覆盖：
 
 1. entry 标准字段、时间注入、错误摘要与 entry 冻结。
 2. 未配置时使用 null 时间且不输出 sink。
@@ -64,7 +64,7 @@
 5. JSON 导出与 reset。
 6. 未知级别（TRACE）被拒绝。
 
-[diagnostics.test.js](../../tests/app/diagnostics.test.js) 还覆盖页面集成中的启动日志、失败日志、调试日志开关和不应产生逐帧日志等场景。
+[diagnostics.test.js](../../../tests/app/diagnostics.test.js) 还覆盖页面集成中的启动日志、失败日志、调试日志开关和不应产生逐帧日志等场景。
 
 **本轮没有执行 Node 测试。** 上述为静态阅读测试代码得出的覆盖范围，不代表测试在当前环境已通过。
 

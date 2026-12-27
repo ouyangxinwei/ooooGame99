@@ -104,8 +104,8 @@
 ## 关联
 
 - [通用待办库](../README.md)
-- [通用待办事项收集、整理与转化流程](../workflow-v0.1.md)
-- [多技术栈与跨技术架构](../01-multi-tech-stack/README.md)
+- [通用待办事项收集、整理与转化流程](../../workflow-v0.1.md)
+- [多技术栈与跨技术架构](../../优先做/01-multi-tech-stack/README.md)
 - [数据库与数据模型](../03-database-architecture/README.md)
 - [调试日志](../05-debug-log/README.md)
 - [系统可观测性与运行监控](../16-observability-monitoring/README.md)

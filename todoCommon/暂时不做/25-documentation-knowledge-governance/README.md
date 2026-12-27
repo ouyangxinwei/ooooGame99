@@ -22,4 +22,4 @@
 
 ## 关联
 - [通用待办库](../README.md)
-- [AI-First 游戏开发与提示词体系](../04-ai-first-development/README.md)
+- [AI-First 游戏开发与提示词体系](../../优先做/04-ai-first-development/README.md)

@@ -9,7 +9,7 @@
 
 ## 1. 当前实现与 API
 
-源文件：[game/core/rng.js](../../game/core/rng.js)
+源文件：[game/core/rng.js](../../../game/core/rng.js)
 
 当前导出两个函数：
 
@@ -31,7 +31,7 @@
 
 ### 2.1 初始状态创建
 
-[game/rules/state.js](../../game/rules/state.js) 导入 `createRngState`。在 `createInitialState({ data, checkpointId, seed })` 构造完整 GameState 时，写入：
+[game/rules/state.js](../../../game/rules/state.js) 导入 `createRngState`。在 `createInitialState({ data, checkpointId, seed })` 构造完整 GameState 时，写入：
 
 ```js
 rng: createRngState(seed)
@@ -41,15 +41,15 @@ rng: createRngState(seed)
 
 ### 2.2 控制器创建
 
-[game/app/controller.js](../../game/app/controller.js) 接收 seed，并通过 `openingState()` 调用 `createInitialState`。控制器负责持有当前 GameState；规则执行返回新 state 后由 controller 替换。
+[game/app/controller.js](../../../game/app/controller.js) 接收 seed，并通过 `openingState()` 调用 `createInitialState`。控制器负责持有当前 GameState；规则执行返回新 state 后由 controller 替换。
 
 本轮读取到的 combat 规则注释明确说明当前战斗不使用随机数，结果由相同输入确定。现有代码路径是否还有其他实际随机数消费点，需要在后续全仓调用关系审计中最终确认。
 
 ### 2.3 存档持久化与校验
 
-[save-validation.js](../../game/save/save-validation.js) 将 `rng` 作为 GameState 的固定分区，且只允许 `seed`、`state` 两个字段。校验要求两者都是 0 到 0xffffffff 范围内的整数。
+[save-validation.js](../../../game/save/save-validation.js) 将 `rng` 作为 GameState 的固定分区，且只允许 `seed`、`state` 两个字段。校验要求两者都是 0 到 0xffffffff 范围内的整数。
 
-[save-codec.test.js](../../tests/save/save-codec.test.js) 覆盖：
+[save-codec.test.js](../../../tests/save/save-codec.test.js) 覆盖：
 
 - 保存、转文本、解析、反序列化后，GameState（包含 RNG）完全一致。
 - 恢复出来的状态是独立副本。
@@ -60,7 +60,7 @@ rng: createRngState(seed)
 
 ## 3. 当前测试证据
 
-[tests/core/rng.test.js](../../tests/core/rng.test.js) 当前覆盖：
+[tests/core/rng.test.js](../../../tests/core/rng.test.js) 当前覆盖：
 
 1. 相同 seed 生成相同序列。
 2. 不同 seed 生成不同序列（测试样本）。
@@ -68,7 +68,7 @@ rng: createRngState(seed)
 4. `nextRandom` 不修改输入状态。
 5. 非整数 seed 抛出 TypeError。
 
-[tests/rules/state.test.js](../../tests/rules/state.test.js) 检查初始状态包含标准分区；[save-codec.test.js](../../tests/save/save-codec.test.js) 检查 RNG 状态随存档往返和无效状态拒绝。
+[tests/rules/state.test.js](../../../tests/rules/state.test.js) 检查初始状态包含标准分区；[save-codec.test.js](../../../tests/save/save-codec.test.js) 检查 RNG 状态随存档往返和无效状态拒绝。
 
 **本轮没有执行 Node 测试。** 以上仅是静态阅读测试代码确认的覆盖范围，不代表测试已通过。
 

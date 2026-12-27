@@ -2,7 +2,7 @@
 
 - 状态：**S0 已完成；C01 V0.2 规格已确认；引擎无关参考模型在 Node.js v22.16.0 与 v26.15.0 下均 18/18 通过；2026-12-24 起三引擎整体迁移研究转入仓库根目录独立项目**
 - 所属主题：[解谜机制研究规划 V0.1](../puzzle-mechanics-cross-engine-study-plan-v0.1.md)（2026-12-24 范围调整后仅负责解谜机制规格）
-- 关联许愿池：[12-解谜机制研究](../../../wishPoolGame/12-puzzle-mechanics-cross-engine-study/README.md)
+- 关联许愿池：[12-解谜机制研究](../../../wishPoolGame/已完成/12-puzzle-mechanics-cross-engine-study/README.md)
 - 整体游戏假设迁移入口：[Godot](../../../gameGodot/README.md) · [Unity](../../../gameUnity/README.md) · [Unreal Engine](../../../gameUnrealEngine/README.md)
 - 适用范围：本仓库允许保存的通用机制抽象、原创练习规格和技术学习记录。
 
