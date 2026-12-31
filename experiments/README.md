@@ -10,3 +10,4 @@
 | 目录 | 对应任务 | 说明 |
 |---|---|---|
 | [0096-visual-combat-slice/](0096-visual-combat-slice/README.md) | 0096 | 第一章单画面高品质网页视觉与基础战斗最小原型（第一轮程序，占位资源） |
+| [0217-swordsman-village-demo/](0217-swordsman-village-demo/README.md) | 0217 | 第一张地图上的人物动作和打怪演示：剑客穿巫女服，五种怪物 |

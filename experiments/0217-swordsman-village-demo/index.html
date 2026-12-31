@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>剑客村庄演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #11150f; color: #eef0e6; font: 15px/1.5 system-ui, "Microsoft YaHei", sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px; }
+  #frame { position: relative; width: min(100%, calc((100vh - 64px) * 16 / 9)); aspect-ratio: 16 / 9; }
+  canvas { display: block; width: 100%; height: 100%; border-radius: 6px; background: #20281a; }
+  #loading { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; text-align: center; background: #20281a; border-radius: 6px; }
+  #loading progress { width: 260px; accent-color: #d8434f; }
+  #bar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: center; font-size: 13px; color: #b9c0ab; }
+  button { font: inherit; color: #eef0e6; background: #2c3625; border: 1px solid #4a573e; border-radius: 4px; padding: 3px 12px; cursor: pointer; }
+  button:hover { background: #3a4731; }
+  button:focus-visible { outline: 2px solid #f0c46a; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div id="frame">
+  <canvas id="stage" width="1920" height="1080" aria-label="剑客在边境村庄里打怪物的演示"></canvas>
+  <div id="loading"><div id="loadingText">正在生成人物动作…</div><progress id="progress" max="1" value="0"></progress></div>
+</div>
+<div id="bar">
+  <button type="button" id="auto">自己操作</button>
+  <button type="button" id="zoom">看全图</button>
+  <button type="button" id="slow">慢放</button>
+  <button type="button" id="again">重新开始</button>
+  <span>移动 WASD / 方向键 · J 挥砍（连按三连击）· K 翻滚 · L 剑气弹 · I 格挡 · Z 远近 · P 暂停</span>
+</div>
+<script src="src/map.js"></script>
+<script src="src/figures.js"></script>
+<script src="src/monsters.js"></script>
+<script src="src/sim.js"></script>
+<script src="src/view.js"></script>
+</body>
+</html>

@@ -79,6 +79,16 @@
 - 每个声音用了哪些原文件，写在它旁边的 `.md` 最后一节。
 - 修改：剪掉前后空白、变速、滤波、混合、统一音量、转成单声道 MP3。
 
+### 5.3 隔离演示的人物和怪物代码（2026-12-29，0217）
+
+只在 `experiments/0217-swordsman-village-demo/` 使用，不进正式游戏。
+
+- 内容：`src/figures.js`、`src/monsters.js`，取自 制作人自己的改版 `miko.html`。
+- 原始来源：Baylel-Games/susuki 的 `art/characters.html`，提交 d68c1d9，作者 Baylel Games。
+- 许可证：MIT，可以商用、修改和分发，须保留版权声明；声明在同目录 `LICENSE-susuki.txt`。
+- 修改：miko.html 增加了巫女、剑客、动作和怪物；本演示把剑客和巫女服合在一起，增加了八个方向的出图。
+- 状态：2026-12-31 已到原仓库核对：该提交的 `LICENSE` 是 MIT，与附带的声明一致，`art/characters.html` 存在。演示用的村庄图片与正式游戏相同，仍是 **REVIEW_REQUIRED**。
+
 ## 6. 发布前检查
 
 - [ ] 所有随发行版本分发的第三方内容均已登记。
