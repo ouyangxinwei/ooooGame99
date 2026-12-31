@@ -73,7 +73,7 @@
 
 ## 7. 当前阶段
 
-- 当前阶段：A线已于 2026-12-20 调整为 MPG 优先；各章进度只看 `production/work-orders/README.md`。第一章主线 A01–A06 已在 `game/` 实现并可连续完成；`prototype/index.html` 只是早期参考。
+- 当前阶段：A线已于 2026-12-20 调整为 MPG 优先；各章进度只看 `production/work-orders/README.md`。四章主线和两个结局已在 `game/` 实现；`prototype/index.html` 只是早期参考。
 - 新功能开发自 2026-12-22 起暂停，等制作人恢复；制作人说“开始集中开发”即为恢复该轮范围内的开发。未结束的任务见 `production/work-orders/README.md`；设计有、游戏没有的内容见 `production/03-progress-records/design-development-sync-register-v0.1.md` 第 0 节。0026 的 G1–G4 和试玩清单保留为旧灰盒版本的验证记录，不再作为 A 线唯一完成标准。
 - 正式美术/动画/音频、复杂成长系统和正式引擎决策按路线图及后续制作人决定推进；第一阶段 JSON 定点存档已实现，后续修改不得破坏。不得把尚未运行或试玩的内容报告为已验收。
 
