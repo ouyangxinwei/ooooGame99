@@ -46,6 +46,6 @@
 - 不同执行者应有清晰文件/资源边界；同一文件由集成者顺序更新，不并发覆盖。
 - 完成工作包后，更新 PREP 权威文件中的状态，并在对应 Work Order 记录交付与验收证据。
 - 不要为了同步状态而把相同的 PREP 批次表复制到本指南或其他文档。
-- 通用任务拆分、状态、审查和交接规则遵循 [PersonalSkills《AI 项目协作规范 V1.0》](https://github.com/ouyangxinwei/PersonalSkills/blob/main/projectCollaboration/ai-project-collaboration-standard-v1.0.md)。
+- 任务拆分、状态、审查和交接规则以[协作规范](collaboration-standard-v0.1.md)为准；通用方法来源：PersonalSkills《AI 项目协作规范 V1.0》（仅供参考，无需读取）。
 
 **本指南回答“如何派发和交付 B 线任务”；它不重新定义 PREP 工作包，也不决定 A 线当前阶段。**

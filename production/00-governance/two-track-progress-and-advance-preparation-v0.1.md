@@ -30,7 +30,7 @@ B 线的具体工作包、PREP 编号、优先级、批次、状态、依赖和�
 - B 线工作包与状态：由 PREP 工作包文件维护。
 - 具体派发方式：参阅[B 线 AI 派发指南](parallel-preparation-ai-dispatch-guide-v0.1.md)。
 - 跨专业任务编号、依赖、责任人、交付与验收证据：统一使用[Work Orders 任务中心](../work-orders/README.md)。
-- 通用 AI 协作、执行状态和交接规范：遵循 [PersonalSkills《AI 项目协作规范 V1.0》](https://github.com/ouyangxinwei/PersonalSkills/blob/main/projectCollaboration/ai-project-collaboration-standard-v1.0.md)。
+- AI 协作、执行状态和交接规范：以[协作规范](collaboration-standard-v0.1.md)为准；通用方法来源：PersonalSkills《AI 项目协作规范 V1.0》（仅供参考，无需读取）。
 
 ## 4. 维护规则
 

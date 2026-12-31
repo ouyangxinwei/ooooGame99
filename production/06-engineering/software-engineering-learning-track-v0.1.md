@@ -3,7 +3,7 @@
 - 状态：实践方向基线 / 待随实际开发验证
 - 日期：2026-12-19
 - 适用范围：BeyondOasis 仓库中的工作室原创游戏开发
-- 上位通用方法：[PersonalSkills 跨项目软件工程方法整合与实践路线 V0.1](https://github.com/ouyangxinwei/PersonalSkills/blob/main/softwareDev/cross-project-engineering-methods-integration-v0.1.md)
+- 上位通用方法：PersonalSkills《跨项目软件工程方法整合与实践路线 V0.1》（仅供参考，无需读取）
 - 项目现有入口：[仓库 AGENTS.md](../../AGENTS.md)
 
 ## 1. 双目标定位

@@ -6,7 +6,7 @@
 - 当前边界：这些任务不替代第一段灰盒主线，不要求现在锁定最终引擎、角色细节、正式美术规格或完整音乐风格。
 
 
-> **通用规范来源：** 本文件维护《沉寂之境》的具体 PREP 工作包、优先级、素材需求和项目执行约束，不作为跨项目通用工作包清单。通用任务拆分、并行依赖和派发原则见 [PersonalSkills《AI 项目协作规范 V1.0](https://github.com/ouyangxinwei/PersonalSkills/blob/main/projectCollaboration/ai-project-collaboration-standard-v1.0.md)。
+> **通用规范来源：** 本文件维护《沉寂之境》的具体 PREP 工作包、优先级、素材需求和项目执行约束，不作为跨项目通用工作包清单。通用任务拆分、并行依赖和派发原则来源：PersonalSkills《AI 项目协作规范 V1.0》（仅供参考，无需读取）。
 
 ## 1. 执行方式
 
