@@ -12,7 +12,7 @@
 | 想了解什么 | 入口 |
 |---|---|
 | 每一步怎么做、用什么提示词 | [使用流程手册](使用流程手册.md) |
-| 当前制作重点与许愿池 | [第一章当前唯一重点制作规则](production/00-governance/chapter-1-first-priority-policy-v0.1.md) · [许愿池](wishPoolGame/README.md) |
+| 当前制作重点与许愿池 | [章节制作范围规则](production/00-governance/chapter-1-first-priority-policy-v0.1.md) · [许愿池](wishPoolGame/README.md) |
 | 设计基线、故事、玩法与关卡 | [Design 文档入口](design/README.md) |
 | 未批准的设计提案 | [设计提案区](proposals/README.md) |
 | 设计主题的权威文件及相互关系 | [权威设计文档关系索引](design/00-overview/authoritative-design-document-index-v0.1.md) |
@@ -59,7 +59,7 @@
 - 四章 L1 主线骨架和主要设计基线已建立；各主题的当前有效设计以 Design 权威索引指向的专项文档为准。
 - 正式游戏在 `game/`：四章主线和两个结局、可选探索、战斗、装备、升级、道具、技能、存档、地图、菜单、章节 Boss、键盘、触屏和手柄操作都有第一版。第一章的 A04、A05、第二至四章的画面和 Boss 都是程序画的临时图形，部分声音也是临时版。
 - 早期原型在 `prototype/`，只读，不再追加功能。
-- **当前内容制作范围：** 已经做完、正在做和等待启动的内容，只看[任务中心](production/work-orders/README.md)。详细规则见 [第一章当前唯一重点制作规则](production/00-governance/chapter-1-first-priority-policy-v0.1.md)。
+- **当前内容制作范围：** 已经做完、正在做和等待启动的内容，只看[任务中心](production/work-orders/README.md)。详细规则见 [章节制作范围规则](production/00-governance/chapter-1-first-priority-policy-v0.1.md)。
 - 地图/区域开发遵循“先复用、后扩展”：先检查已实现系统，优先通过配置和数据复用；只有存在真实能力缺口时才新增代码。详细规则见 [开发推进方法与成熟度规范 §6.1](production/01-roadmap/development-approach-and-maturity-standard-v0.1.md)。
 - AI 开发按需读取系统索引和相关地图，不默认遍历全部历史地图；系统变更按影响范围检查和回归。详见 [共用系统复用登记册与影响范围分析规范](production/06-engineering/reusable-system-registry-and-impact-analysis-v0.1.md)。
 - 旧版四项灰盒门禁记录保留为历史验证参考，不再定义 A 线的唯一完成目标。

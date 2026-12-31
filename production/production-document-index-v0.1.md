@@ -17,7 +17,7 @@
 | 设计、开发、审核的协作流程 | [协作总规范](00-governance/collaboration-standard-v0.1.md) | 唯一依据：角色、任务大小、设计版本、问题分类、状态、推送和交接。 |
 | A/B 双轨项目适配 | [双轨推进机制](00-governance/two-track-progress-and-advance-preparation-v0.1.md) | 只维护 A/B 关系与协调原则；不维护当前阶段或 PREP 状态。 |
 | PREP 工作包内容与优先级 | [PREP 工作包](00-governance/parallel-preparation-work-packages-v0.1.md) | 唯一维护 PREP 定义、依赖、优先级、批次和状态的文件。 |
-| 当前章节制作范围 | [第一章当前唯一重点制作规则](00-governance/chapter-1-first-priority-policy-v0.1.md) | 第一章是当前唯一实际内容制作重点；第二至第四章暂缓实际内容开发，规定重新启动条件。 |
+| 当前章节制作范围 | [章节制作范围规则](00-governance/chapter-1-first-priority-policy-v0.1.md) | 四章主线已做完；新内容由制作人启动，规定启动方式和一直有效的约束。 |
 | 许愿池收集与转化流程 | [许愿池流程](../wishPoolGame/workflow-v0.1.md) | 想法快速收集、集中整理、状态管理及转为正式设计/任务的唯一流程。 |
 | 许愿池记录 | [许愿池](../wishPoolGame/README.md) | 单一持续追加记录文件；记录不等于批准或排期。 |
 | AI 开发体系（提案） | [AI 开发体系](07-ai-development-system/README.md) | 无人值守与任务调度方案，尚未采用；不覆盖当前协作规则。 |
@@ -105,7 +105,7 @@
 
 1. 本项目协作配置：`00-governance/` 对应文件。
 2. 工程开发规则：`06-engineering/README.md` 列出的当前工程规范。
-3. 当前章节内容制作范围：第一章当前唯一重点规则；总体阶段与长期路线：master 路线图；具体工作拆解以四章任务拆解为准，并服从当前范围规则。
+3. 当前章节内容制作范围：章节制作范围规则；总体阶段与长期路线：master 路线图；具体工作拆解以四章任务拆解为准，并服从当前范围规则。
 4. 专项游戏设计：`design/` 对应权威文档。
 5. PREP 内容、优先级与状态：PREP 工作包文件。
 6. 具体任务执行和验收：对应 work-order 最新证据。
